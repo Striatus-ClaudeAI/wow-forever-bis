@@ -48,10 +48,17 @@ jobs:
             exit 0
           }
           # only the timestamp changed? then keep the old file (no daily commit), unless the last commit is a month old
-          $strip = { param($t) $t -replace '"fetchedAt":"[^"]*"', '' }
-          $same = (& $strip ((git show HEAD:data/data.js) -join "`n")) -eq (& $strip ((Get-Content data/data.js -Raw -Encoding UTF8).TrimEnd()))
+          # put the old timestamp back and let git compare the files byte for byte
+          $file = (Resolve-Path data/data.js).Path; $enc = New-Object Text.UTF8Encoding($false)
+          $oldStamp = [regex]::Match(((git show HEAD:data/data.js) -join ''), '"fetchedAt":"[^"]*"').Value
+          $txt = [IO.File]::ReadAllText($file, $enc)
+          $newStamp = [regex]::Match($txt, '"fetchedAt":"[^"]*"').Value
+          [IO.File]::WriteAllText($file, $txt.Replace($newStamp, $oldStamp), $enc)
+          git diff --quiet -- data/data.js
+          $same = ($LASTEXITCODE -eq 0)
           $age = (New-TimeSpan -Start ([datetime](git log -1 --format=%cI)) -End (Get-Date)).TotalDays
-          if ($same -and $age -lt 30) { git checkout -- data/data.js }
+          if ($same -and $age -lt 30) { git checkout -- data/data.js; 'Lists unchanged.' }
+          else { [IO.File]::WriteAllText($file, $txt, $enc) }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data
