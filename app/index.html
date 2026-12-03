@@ -307,7 +307,9 @@ const INST = {}; (D.instances||[]).forEach(d => INST[d.name] = d);
 /* ---- profiles: everything a person sets lives in their profile (viewable by all, editable with their code);
    device-only things (side panel open, last profile viewed) stay in this browser */
 const DB = window.BisProfiles;
-const PKEYS = ['spec','faction','ownedBy','tier','focus','filters','presets','specOf','custom','customOn'];
+const PKEYS = ['spec','faction','ownedBy','tier','focus','filters','presets','specOf','custom','customOn','sheets'];
+// each tier (Pre-Raid, Raid...) is its own sheet with its own filters, highlighted dungeon, saved filters and Custom list switch
+const SHEET_KEYS = ['filters','focus','presets','customOn'];
 const dev = {
   get(k,def){ try{ const v = localStorage.getItem('bis.'+k); return v==null?def:JSON.parse(v); }catch(e){ return def; } },
   set(k,v){ try{ localStorage.setItem('bis.'+k, JSON.stringify(v)); }catch(e){} }
@@ -318,9 +320,17 @@ const pinOf = id => { try{ return sessionStorage.getItem('bis.pin.' + id); }catc
 const setPin = (id, pin) => { try{ if(pin) sessionStorage.setItem('bis.pin.' + id, pin); else sessionStorage.removeItem('bis.pin.' + id); }catch(e){} };
 const canEdit = () => !!(P.id && pinOf(P.id));
 // profile keys: read from / written to the profile on screen. While it is locked, changes only last until you switch away.
+const firstTier = () => { const sp = D.specs[specKey] || D.specs[Object.keys(D.specs)[0]]; const f = sp && sp.fac && (sp.fac[faction] || sp.fac.Alliance); const ts = (f && f.tiers) || []; return ((ts.find(x => x.bis && x.bis.length) || ts[0]) || {}).name || 'Pre-Raid'; };
+const sheetName = () => tierName || firstTier();
 const store = {
-  get(k,def){ if(PKEYS.includes(k)){ const v = P.data[k]; return v === undefined || v === null ? def : JSON.parse(JSON.stringify(v)); } return dev.get(k,def); },
-  set(k,v){ if(PKEYS.includes(k)){ P.data[k] = v; if(canEdit()) queueSave(); return; } dev.set(k,v); }
+  get(k,def){
+    if(SHEET_KEYS.includes(k)){ const sn = sheetName(), s = (P.data.sheets || {})[sn];
+      let v = s && k in s ? s[k] : (sn === firstTier() ? P.data[k] : undefined);   // older profiles kept these outside sheets
+      return v === undefined || v === null ? def : JSON.parse(JSON.stringify(v)); }
+    if(PKEYS.includes(k)){ const v = P.data[k]; return v === undefined || v === null ? def : JSON.parse(JSON.stringify(v)); } return dev.get(k,def); },
+  set(k,v){
+    if(SHEET_KEYS.includes(k)){ const sh = P.data.sheets = P.data.sheets || {}; (sh[sheetName()] = sh[sheetName()] || {})[k] = v; if(canEdit()) queueSave(); return; }
+    if(PKEYS.includes(k)){ P.data[k] = v; if(canEdit()) queueSave(); return; } dev.set(k,v); }
 };
 const clsOf = k => (D.specs[k] && D.specs[k].cls) || '';
 let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn;
@@ -341,6 +351,7 @@ function loadState(){
   customOn = !!store.get('customOn', false);
   expanded = new Set();
 }
+function loadSheet(){ tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); expanded = new Set(); }
 function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
 
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -803,7 +814,7 @@ document.addEventListener('click', e => {
   const pop = $('#pop');
   if(!e.target.closest('#pop') && !(t && t.dataset.pop)) pop.classList.remove('open');
   if(!t) return;
-  if(t.dataset.tier){ tierName = t.dataset.tier; store.set('tier', tierName); render(); }
+  if(t.dataset.tier){ if(t.dataset.tier === tierName) return; tierName = t.dataset.tier; store.set('tier', tierName); loadSheet(); render(); }
   else if(t.dataset.more){ const s = t.dataset.more; expanded.has(s) ? expanded.delete(s) : expanded.add(s); render(); }
   else if(t.dataset.focus){ setFocus(t.dataset.focus); }
   else if('clear' in t.dataset){ setFocus(null); }
@@ -827,7 +838,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(dlgOpen()){ closeDlg(); return; } $('#pop').classList.remove('open'); if(focus) setFocus(null); } });
 $('#focusSel').addEventListener('change', e => setFocus(e.target.value || null));
-function setSpec(k){ specKey = k; store.set('spec', specKey); const so = store.get('specOf', {}); so[clsOf(k)] = k; store.set('specOf', so); tierName = null; owned = new Set((ownedBy[clsOf(k)] || []).map(String)); expanded = new Set(); render(); }
+function setSpec(k){ specKey = k; store.set('spec', specKey); const so = store.get('specOf', {}); so[clsOf(k)] = k; store.set('specOf', so); const keep = tierName; tier(); if(tierName !== keep) loadSheet();   /* stay on the same tier (sheet) if this spec has it */ owned = new Set((ownedBy[clsOf(k)] || []).map(String)); expanded = new Set(); render(); }
 $('#spec').addEventListener('change', e => setSpec(e.target.value));
 $('#fac').addEventListener('click', e => { const b = e.target.closest('[data-fac]'); if(!b || b.dataset.fac === faction) return; faction = b.dataset.fac; store.set('faction', faction); render(); });
 $('#clsSel').addEventListener('change', e => {
@@ -938,7 +949,8 @@ function unlockDialog(after){
       setPin(P.id, pin); renderProfileBar();
       // keep what is on screen (class, spec, filters...) but take collected items and presets from the saved profile
       const fresh = await DB.get(P.id);
-      if(fresh){ const view = {spec: specKey, faction, tier: tierName, focus, filters: filt, specOf: P.data.specOf, customOn}; P = fresh; Object.assign(P.data, view);
+      if(fresh){ const view = {spec: specKey, faction, tier: tierName, specOf: P.data.specOf}; P = fresh; Object.assign(P.data, view);
+        store.set('filters', filt); store.set('focus', focus); store.set('customOn', customOn);
         ownedBy = store.get('ownedBy', {}) || {}; owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); presets = store.get('presets', []); custom = store.get('custom', {}) || {}; }
       if(after) after();
       render(); queueSave(); toast(`Editing ${P.name}'s profile.`, 'ok');
