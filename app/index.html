@@ -151,7 +151,8 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
   .layout:not(.collapsed) #side{grid-column:1;grid-row:1;position:static;max-height:none;padding:10px 0 0 8px}
   .layout:not(.collapsed) #center{grid-column:1;grid-row:2;margin-left:8px;top:10px;max-height:calc(100vh - 20px)}
   .layout:not(.collapsed) main>.col:first-child{grid-column:2;grid-row:1/span 2;padding-top:10px}
-  .layout:not(.collapsed) main>.col:last-child{grid-column:3;grid-row:1/span 2;padding-top:10px}
+  .layout:not(.collapsed) main>.col:last-of-type{grid-column:3;grid-row:1/span 2;padding-top:10px}
+  .layout:not(.collapsed) #farm{grid-column:1/-1;grid-row:3;margin-left:8px}
 }
 @media (max-width:1340px){ .layout.collapsed main{grid-template-columns:1fr 1fr} #center{grid-column:1/-1;order:-1;position:static!important;max-height:none!important} }
 /* narrower: the panel becomes a strip above the lists */
@@ -243,6 +244,14 @@ body.focus .tile:not(.hasHit){opacity:.5}
 /* centre */
 #center{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:start;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
 #center>*{flex-shrink:0}
+#farm{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:12px;min-width:0}
+#farm h2{margin-top:0}
+#farm .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+#farm .row{background:var(--panel2);border-color:var(--line);align-content:start}
+#farm .row:hover{border-color:var(--faint)}
+#farm .bosses{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px 14px;align-items:start}
+#farm .boss{margin-top:0}
+#farm .altonly .rows{margin-top:6px}
 .info{min-height:92px;background:var(--panel2);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--dim)}
 .info .l{margin-top:3px}
 .info b{color:var(--text);font-weight:600}
@@ -274,8 +283,24 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 .k.obt{background:#2f5d3c;color:#d6ffe0}
 .k.alt{background:var(--panel);color:var(--dim);border:1px solid var(--line)}
 .refs{color:var(--faint);font-size:11px}
+/* hover panel */
+.ih{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.ih .nm{font-size:13px}
+.ih .isl{margin-left:auto;color:var(--faint);font-size:11px}
+.gtab{margin-top:6px;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:3px 7px;align-items:center}
+.gtr{display:contents}
+.gtn{color:var(--text);font-size:12px}
+.gtw{color:var(--dim);font-size:11px;line-height:1.25}
+.setb{margin-top:7px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.sett{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--accent)}
+.pw{display:inline-block;margin:1px 4px 1px 0;color:var(--text)}
+.sbon{font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbon.got{color:var(--q2)}
+/* the Wowhead tooltip docks under the hover panel (see dockTip) */
+body.ttdock .wowhead-tooltip{position:fixed!important;top:var(--tty)!important;left:var(--ttx)!important;right:auto!important}
+body.ttdock.ttR .wowhead-tooltip{left:auto!important;right:var(--ttr)!important}
 .granks{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px}
-.gr{display:inline-block;padding:1px 7px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.gr{display:inline-block;text-align:center;min-width:26px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 .gr b{font-weight:700}
 .gr.top{border-color:var(--accent);color:var(--accent)}
 .gr.mid{border-color:var(--ok);color:var(--ok)}
@@ -554,10 +579,12 @@ function collect(T){
 }
 const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
 
-function centerHTML(T){
+function infoHTML(){
+  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover an item to see how each guide ranks it, where it comes from and what to pair it with.</span></div>`;
+}
+function farmHTML(T){
   const all = collect(T);
-  let h = `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
-
+  let h = '';
   if(focus){
     const isType = focus.startsWith('type:');
     const title = isType ? TYPE[focus.slice(5)] : focus;
@@ -574,6 +601,7 @@ function centerHTML(T){
     });
     const need = all.filter(x => hits(x.id) && !owned.has(x.id));
     h += `<div class="hint">Still needed here: ${need.filter(x=>x.role==='BiS').length} BiS · ${need.filter(x=>x.role==='2nd best').length} 2nd best · ${need.filter(x=>x.role.startsWith('Alt')).length} alternatives</div>`;
+    h += `<div class="bosses">`;
     groups.forEach((rows, boss) => {
       h += `<div class="boss"><div class="boss-h">${esc(boss)}</div>`;
       rows.sort((a,b) => b.x.w - a.x.w).forEach(({x, chance, note}) => {
@@ -584,7 +612,7 @@ function centerHTML(T){
       });
       h += `</div>`;
     });
-    return h + `</div>`;
+    return h + `</div></div>`;
   }
 
   // Where to farm: each dungeon with what it gives; places with only alternatives go in a fold-out section
@@ -607,9 +635,10 @@ function centerHTML(T){
            `<div class="n">${nb ? '<b>' + nb + ' BiS</b> ' : ''}${no ? no + ' 2nd ' : ''}${na ? na + ' alt' : ''}</div><div class="icons">${icons}</div></div>`;
   }).join('');
   const altOnly = (map, key) => { const n = [...map.values()].filter(m => !isMain([...m.values()])).length; if(!n) return '';
-    return `<details class="altonly" data-alt-key="${key}"${altOpen[key] ? ' open' : ''}><summary>Only alternatives (${n})</summary>${rows(map, false)}</details>`; };
-  h += `<div><h2>Where to farm</h2>${rows(by, true) || '<div class="hint">No dungeon has BiS or 2nd best items here.</div>'}${altOnly(by, 'dungeon')}</div>`;
-  h += `<div><h2>Other sources</h2>${rows(byType, true)}${altOnly(byType, 'other')}</div>`;
+    return `<details class="altonly" data-alt-key="${key}"${altOpen[key] ? ' open' : ''}><summary>Only alternatives (${n})</summary><div class="rows">${rows(map, false)}</div></details>`; };
+  const main = rows(by, true);
+  h += `<div><h2>Where to farm</h2>${main ? '<div class="rows">' + main + '</div>' : '<div class="hint">No dungeon has BiS or 2nd best items here.</div>'}${altOnly(by, 'dungeon')}</div>`;
+  h += `<div><h2>Other sources</h2><div class="rows">${rows(byType, true)}</div>${altOnly(byType, 'other')}</div>`;
   return h;
 }
 
@@ -746,8 +775,9 @@ function render(){
   const head = `<div class="colhead"><span></span><span>BiS</span><span>2nd best</span><span>Alternatives</span></div>`;
   $('#main').innerHTML =
     `<div class="col">${head}${LEFT.map(s => tile(T,s)).join('')}</div>` +
-    `<div id="center">${centerHTML(T)}</div>` +
-    `<div class="col">${head}${RIGHT.map(s => tile(T,s)).join('')}</div>`;
+    `<div id="center">${infoHTML()}</div>` +
+    `<div class="col">${head}${RIGHT.map(s => tile(T,s)).join('')}</div>` +
+    `<section id="farm">${farmHTML(T)}</section>`;
   if(window.$WowheadPower && window.$WowheadPower.refreshLinks) try{ window.$WowheadPower.refreshLinks(); }catch(e){}
 }
 function setFocus(f){ focus = f || null; store.set('focus', focus); render(); }
@@ -756,9 +786,55 @@ function showInfo(el){
   const box = $('#info'); if(!box) return;
   const id = el.dataset.id, it = item(id), s = it.src || {};
   let ctx = {}; try{ ctx = JSON.parse(el.dataset.ctx || '{}'); }catch(e){}
+  const T = tier() || {}, sp = D.specs[specKey] || {};
   const L = [];
-  L.push(`<b class="nm q${it.q}" style="display:inline">${esc(it.name)}</b> · ${esc(LABEL[ctx.slot]||'')} · <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''} · <a class="wh" href="https://www.wowhead.com/forever/item=${id}" target="_blank" rel="noopener">Wowhead ↗</a>`);
-  if(it.stats) L.push(`<div class="l">${esc(it.stats)}${it.bind ? ' · ' + it.bind : ''}</div>`);
+  /* item stats are left to the Wowhead tooltip; this panel is about rankings, source and pairing */
+  L.push(`<div class="ih"><b class="nm q${it.q}">${esc(it.name)}</b> <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''}<span class="isl">${esc(LABEL[ctx.slot]||'')}</span></div>`);
+
+  /* how each guide ranks it: place among the items still in this slot's list, plus the guide's own wording */
+  const refs = ctx.refs || [], g = ctx.g || {};
+  const names = (sp.sources || []).map(x => x.name);
+  const guides = [['iv', 'Icy Veins', 'Icy Veins ']].concat(names.includes('Method') && T.name === firstTierOf(specKey) ? [['method', 'Method', 'Method ']] : []);
+  if(ctx.g){
+    const rowsG = guides.map(([k, label, pre]) => {
+      const said = [...new Set(refs.filter(r => r.startsWith(pre)).map(r => r.slice(pre.length)))].join(', ');
+      const rk = g[k] ? `<span class="gr${g[k] === 1 ? ' top' : g[k] <= 3 ? ' mid' : ''}">#${g[k]}</span>` : '<span class="gr none">–</span>';
+      return `<div class="gtr"><span class="gtn">${label}</span>${rk}<span class="gtw">${g[k] ? esc(said) : 'not listed'}</span></div>`;
+    }).join('');
+    L.push(`<div class="gtab" title="Place in each guide among the items still in this list (Horde-only and unusable picks removed). Score: ${ctx.score}">${rowsG}</div>`);
+  } else if(refs.some(r => r.startsWith('Other guides'))){
+    L.push(`<div class="gtab"><div class="gtr"><span class="gtn">Guides</span><span class="gr none">–</span><span class="gtw">not in this spec&#39;s guides; suggested by ${esc(refs.find(r => r.startsWith('Other guides')).replace('Other guides: ', ''))}</span></div></div>`);
+  } else if(ctx.custom){
+    L.push(`<div class="l hint">Added to your custom list.</div>`);
+  }
+  if(ctx.variant) L.push(`<div class="l" style="color:var(--accent)">Take the “${esc(ctx.variant)}” version</div>`);
+  if(ctx.twoHand) L.push(`<div class="l" style="color:var(--accent)">Two-hander: replaces main hand + off hand</div>`);
+  if(ctx.ench) L.push(`<div class="l">Enchant: <span style="color:var(--q2)">${esc(item(ctx.ench).name)}</span></div>`);
+
+  /* item set: which other pieces this spec's lists recommend, and the bonus they give together */
+  const set = it.set && D.sets && D.sets[it.set];
+  if(set){
+    const roleOf = new Map(collect(T).map(x => [String(x.id), x.role]));
+    const inList = new Set(Object.values(T.ranked || {}).flat().map(x => String(x.id)));
+    const pieces = (set.pieces || []).map(p => {
+      const ids = (p.ids || []).map(String);
+      const mine = ids.includes(String(id));
+      const pick = ids.find(x => roleOf.has(x)) || ids.find(x => inList.has(x));
+      return { p, mine, pick };
+    });
+    const listed = pieces.filter(x => x.mine || x.pick), others = listed.filter(x => !x.mine);
+    const n = listed.length;
+    const tag = x => { const r = roleOf.get(x.pick); return r ? `<span class="k ${kcls(r)}">${esc(r)}</span>` : '<span class="k alt">ranked</span>'; };
+    let h = `<div class="setb"><div><span class="sett">Set</span> <b>${esc(set.name)}</b> <span class="hint">(${n} of ${set.size} in this list)</span></div>`;
+    if(others.length) h += `<div class="l">Pair with: ${others.map(x => `<span class="pw">${esc((D.items[x.pick] || {}).name || x.p.name)} ${tag(x)}</span>`).join(' ')}</div>`;
+    else h += `<div class="l hint">No other piece of this set is in this spec&#39;s lists.</div>`;
+    /* the strongest bonuses this list reaches (or the first one if it reaches none), one line each */
+    const reach = (set.bonuses || []).filter(b => b.n <= n), bon = reach.length ? reach.slice(-3) : (set.bonuses || []).slice(0, 1);
+    if(bon.length) h += bon.map(b => `<div class="l sbon${b.n <= n ? ' got' : ''}" title="${esc(b.text)}">(${b.n}) ${esc(b.text)}</div>`).join('');
+    L.push(h + '</div>');
+  }
+
+  /* where it comes from */
   let t = `<i class="dot" style="background:${color(s)}"></i>${esc(TYPE[s.type]||'')}`;
   if(s.type === 'upgrade'){
     t += s.via ? `: bring <b>${esc(s.via)}</b>` + (s.instance ? ` (${esc(s.instance)} – ${esc(s.boss)}${pct(s.chance)})` : ' (world drop)') : '';
@@ -773,21 +849,25 @@ function showInfo(el){
   (s.also||[]).forEach(a => L.push(`<div class="l">↳ ${a.kind === 'component' ? 'Needs ' + esc(a.via) + ': ' : a.kind === 'quest' ? '' : 'Also: '}${a.instance ? esc(a.instance) + ' – ' : ''}${esc(a.boss)}${pct(a.chance)}</div>`));
   if(it.rep) L.push(`<div class="l">Needs <b>${esc(it.rep)}</b> at ${esc(it.repStanding)}</div>`);
   if(s.seasonal) L.push(`<div class="l" style="color:var(--s-seasonal)">Seasonal: ${esc(s.seasonal)} only – kept out of BiS / 2nd best</div>`);
-  if(ctx.variant) L.push(`<div class="l" style="color:var(--accent)">Take the “${esc(ctx.variant)}” version</div>`);
-  if(ctx.twoHand) L.push(`<div class="l" style="color:var(--accent)">Two-hander: replaces main hand + off hand</div>`);
-  if(ctx.ench) L.push(`<div class="l">Enchant: <span style="color:var(--q2)">${esc(item(ctx.ench).name)}</span></div>`);
-  if(ctx.g || (ctx.refs||[]).length){
-    /* where each guide puts this item, among the items still in the list for this slot */
-    const sp = D.specs[specKey] || {}, names = (sp.sources || []).map(x => x.name), T = tier() || {}, g = ctx.g || {};
-    const guides = [['iv', 'Icy Veins']].concat(names.includes('Method') && T.name === firstTierOf(specKey) ? [['method', 'Method']] : []);
-    const chip = ([k, label]) => g[k] ? `<span class="gr${g[k] === 1 ? ' top' : g[k] <= 3 ? ' mid' : ''}">${label} <b>#${g[k]}</b></span>` : `<span class="gr none">${label} <b>not listed</b></span>`;
-    if(ctx.g) L.push(`<div class="l granks" title="Place in each guide among the items still in this list (Horde-only and unusable picks removed)">Guide ranks: ${guides.map(chip).join('')}</div>`);
-    else if((ctx.refs||[]).some(r => r.startsWith('Other guides'))) L.push(`<div class="l granks"><span class="gr none">Not in this spec&#39;s guides</span> suggested by similar specs&#39; guides</div>`);
-    if((ctx.refs||[]).length) L.push(`<div class="l refs">As written in the guides: ${esc(ctx.refs.join(' · '))} · score ${ctx.score}</div>`);
+  if(it.status !== 'verified' || (it.notes||[]).length || it.fit){
+    const st = it.status === 'verified' ? '<span style="color:var(--ok)">✓ verified</span>' : it.status === 'corrected' ? '<span style="color:var(--fix)">guide info corrected</span>' : '<span style="color:var(--warn)">not fully verified</span>';
+    L.push(`<div class="l refs">${st}${(it.notes||[]).length ? ': ' + it.notes.map(esc).join(' · ') : ''}${it.fit ? ' · ' + esc(it.fit) : ''}</div>`);
   }
-  const st = it.status === 'verified' ? '<span style="color:var(--ok)">✓ verified in 2+ sources</span>' : it.status === 'corrected' ? '<span style="color:var(--fix)">guide info corrected</span>' : '<span style="color:var(--warn)">not fully verified</span>';
-  L.push(`<div class="l">${st}${(it.notes||[]).length ? ': ' + it.notes.map(esc).join(' · ') : ''}${it.fit ? ' · ' + esc(it.fit) : ''}</div>`);
   box.innerHTML = L.join('');
+}
+/* Dock the Wowhead tooltip beside the info panel, over the item column the mouse is NOT in,
+   so it never covers the panel or the hovered item. Only when the panel sits between the two item columns. */
+function dockTip(el){
+  const B = document.body, c = $('#center'), info = $('#info'), cols = [...document.querySelectorAll('main>.col')], col = el.closest('.col');
+  const off = () => B.classList.remove('ttdock', 'ttR');
+  if(!c || !info || !col || cols.length < 2 || getComputedStyle(c).position !== 'sticky') return off();
+  const cr = c.getBoundingClientRect(), l = cols[0].getBoundingClientRect(), r = cols[cols.length - 1].getBoundingClientRect();
+  if(!(l.right <= cr.left + 1 && r.left >= cr.right - 1)) return off();
+  B.style.setProperty('--tty', Math.round(Math.max(8, cr.top)) + 'px');
+  B.style.setProperty('--ttx', Math.round(cr.right + 8) + 'px');
+  B.style.setProperty('--ttr', Math.round(document.documentElement.clientWidth - cr.left + 8) + 'px');
+  B.classList.add('ttdock');
+  B.classList.toggle('ttR', col === cols[cols.length - 1]);
 }
 
 /* ---- custom lists (per spec and tier, saved in the profile) */
@@ -887,7 +967,11 @@ document.addEventListener('contextmenu', e => {
   const id = el.dataset.id || el.dataset.jump;
   needEdit(() => toggleOwned(id));
 });
-document.addEventListener('mouseover', e => { const el = e.target.closest('.it[data-id]'); if(el) showInfo(el); });
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest('.it[data-id]');
+  if(el){ showInfo(el); dockTip(el); }
+  else if(!e.target.closest('.wowhead-tooltip')) document.body.classList.remove('ttdock', 'ttR');
+});
 document.addEventListener('keydown', e => {
   const typing = e.target.closest && e.target.closest('input,textarea,select');
   if(e.target.id === 'presetName' && e.key === 'Enter'){ e.preventDefault(); needEdit(savePreset); return; }

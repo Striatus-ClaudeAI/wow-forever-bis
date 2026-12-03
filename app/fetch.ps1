@@ -127,7 +127,7 @@ $prev = $null
 $prevTxt = Read-Text $prevFile
 if ($prevTxt) { try { $prev = ($prevTxt -replace '^\s*window\.BIS_DATA\s*=\s*', '' -replace ';\s*$', '') | ConvertFrom-Json } catch { $prev = $null } }
 
-$script:out = [ordered]@{ fetchedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm'); libraryChecked = ''; faction = 'Alliance'; factions = $Factions; specs = [ordered]@{}; items = [ordered]@{}; instances = @(); errors = @() }
+$script:out = [ordered]@{ fetchedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm'); libraryChecked = ''; faction = 'Alliance'; factions = $Factions; specs = [ordered]@{}; items = [ordered]@{}; sets = [ordered]@{}; instances = @(); errors = @() }
 $out = $script:out
 
 # ---- 1. download every guide page at once (on failure keep the saved copy)
@@ -177,6 +177,20 @@ if ($new.Count) {
 }
 Apply-Overrides $lib
 foreach ($s in $mSlugs) { Apply-MethodHints $lib $mParsed[$s] }
+# item sets, from the Wowhead tooltip (once per item; a failed download is tried again next run)
+$needSet = @($lib.items.Keys | Where-Object { -not $lib.items[$_].Contains('setCk') })
+if ($needSet.Count) {
+    Say "  checking $($needSet.Count) item(s) for item sets..."
+    $u = @{}; foreach ($k in $needSet) { $u[$k] = "https://nether.wowhead.com/forever/tooltip/item/$k" }
+    $pages = Get-Texts $u
+    foreach ($k in $needSet) {
+        if (-not $pages[$k] -or $pages[$k] -notmatch '"tooltip"') { continue }
+        $st = Parse-WhSet $pages[$k]
+        $lib.items[$k].setCk = 1
+        if ($st) { $lib.items[$k].set = $st.id; $lib.sets["$($st.id)"] = [ordered]@{ name = $st.name; size = $st.size; pieces = $st.pieces; bonuses = $st.bonuses } }
+        $libChanged = $true
+    }
+}
 
 # ---- source per faction (cached)
 $srcCache = @{}
@@ -366,6 +380,7 @@ foreach ($id in @($ids.Keys)) {
     $o = [ordered]@{ name = $it.name; q = $it.q; icon = $it.icon; bind = $it.bind; stats = (Get-StatLine $it.stats); status = $it.status; notes = $notes; src = $s
                      rep = $(if ($it.req) { ($it.req -split ' - ')[0] } else { '' }); repStanding = $(if ($it.req) { ($it.req -split ' - ')[1] } else { '' }) }
     if (($sh | ConvertTo-Json -Depth 8 -Compress) -ne ($s | ConvertTo-Json -Depth 8 -Compress)) { $o.srcH = $sh }
+    if ($it.set -and $lib.sets.Contains("$($it.set)")) { $o.set = $it.set; $out.sets["$($it.set)"] = $lib.sets["$($it.set)"] }
     $out.items[$id] = $o
     foreach ($x in @($s, $sh)) { if ($x.instance) { $used[$x.instance] = $x.type }; foreach ($a in @($x.also)) { if ($a.instance) { $used[$a.instance] = 'dungeon' } } }
 }

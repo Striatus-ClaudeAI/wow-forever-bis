@@ -84,6 +84,18 @@ function Get-Texts([hashtable]$urls, [string]$agent = $UA) {
 }
 
 # ---------------------------------------------------- Wowhead (Forever)
+# The item set an item belongs to (from its Wowhead tooltip): id, name, piece ids, bonuses "(n) Set: text"
+function Parse-WhSet([string]$json) {
+    try { $j = $json | ConvertFrom-Json } catch { return $null }
+    $tt = [string]$j.tooltip
+    $m = [regex]::Match($tt, 'item-set=(\d+)[^"]*"[^>]*>([^<]+)</a>\s*\(\d+/(\d+)\)')
+    if (-not $m.Success) { return $null }
+    $rest = $tt.Substring($m.Index)
+    # one entry per piece; a piece can exist in several versions (ids after "si", colon separated)
+    $pieces = @([regex]::Matches($rest, '<!--si([\d:]+)--><a href="[^"]*">([^<]+)</a>') | ForEach-Object { [ordered]@{ name = (Clean $_.Groups[2].Value); ids = @($_.Groups[1].Value -split ':' | ForEach-Object { [int]$_ }) } })
+    $bon = @([regex]::Matches($rest, '(?s)\((\d+)\) Set\s*:\s*(.*?)</span>') | ForEach-Object { [ordered]@{ n = [int]$_.Groups[1].Value; text = (Clean $_.Groups[2].Value) } })
+    return [ordered]@{ id = [int]$m.Groups[1].Value; name = (Clean $m.Groups[2].Value); size = [int]$m.Groups[3].Value; pieces = $pieces; bonuses = $bon }
+}
 function Parse-WhItem([string]$json) {
     if (-not $json) { return $null }
     try { $j = $json | ConvertFrom-Json } catch { return $null }
@@ -355,7 +367,7 @@ function New-Library { return [ordered]@{ version = 1; updated = ''; zones = [or
 function Get-Library {
     $l = Read-Json $LibFile
     if (-not $l) { $l = New-Library }
-    foreach ($k in 'zones','npcs','quests','items') { if (-not $l.Contains($k) -or $null -eq $l[$k]) { $l[$k] = [ordered]@{} } }
+    foreach ($k in 'zones','npcs','quests','items','sets') { if (-not $l.Contains($k) -or $null -eq $l[$k]) { $l[$k] = [ordered]@{} } }
     return $l
 }
 
