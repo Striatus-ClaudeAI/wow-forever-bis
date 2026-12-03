@@ -1,0 +1,61 @@
+# Daily: fetch the guides, save the lists if they are complete, and keep the free Supabase project awake.
+name: Update BiS lists
+
+on:
+  schedule:
+    - cron: '17 5 * * *'      # every day 05:17 UTC
+  workflow_dispatch: {}        # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Keep the profile database awake
+        shell: powershell
+        run: |
+          $cfg = Get-Content app/config.js -Raw
+          $url = [regex]::Match($cfg, "supabaseUrl:\s*'([^']+)'").Groups[1].Value
+          $key = [regex]::Match($cfg, "supabaseAnonKey:\s*'([^']+)'").Groups[1].Value
+          if ($url -and $key) {
+            curl.exe -s -o NUL -w "Supabase answered %{http_code}`n" "$url/rest/v1/profiles?select=id&limit=1" -H "apikey: $key"
+          } else { 'No Supabase configured.' }
+
+      - name: Fetch the guides
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File app/fetch.ps1 -Quiet
+
+      - name: Save only complete results
+        shell: powershell
+        run: |
+          function Read-Data($t) { ($t -replace '^\s*window\.BIS_DATA\s*=\s*', '' -replace ';\s*$', '') | ConvertFrom-Json }
+          $new = Read-Data (Get-Content data/data.js -Raw -Encoding UTF8)
+          $old = Read-Data ((git show HEAD:data/data.js) -join "`n")
+          $newN = @($new.specs.PSObject.Properties).Count; $oldN = @($old.specs.PSObject.Properties).Count
+          $errs = @($new.errors | Where-Object { $_ })
+          if ($errs.Count -or $newN -lt $oldN) {
+            "Not saving: $newN of $oldN specs, $($errs.Count) problem(s):"; $errs
+            git checkout -- data
+            exit 0
+          }
+          # only the timestamp changed? then keep the old file (no daily commit), unless the last commit is a month old
+          $strip = { param($t) $t -replace '"fetchedAt":"[^"]*"', '' }
+          $same = (& $strip ((git show HEAD:data/data.js) -join "`n")) -eq (& $strip ((Get-Content data/data.js -Raw -Encoding UTF8).TrimEnd()))
+          $age = (New-TimeSpan -Start ([datetime](git log -1 --format=%cI)) -End (Get-Date)).TotalDays
+          if ($same -and $age -lt 30) { git checkout -- data/data.js }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { 'No changes.'; exit 0 }
+          git commit -m "Update BiS lists $(Get-Date -Format 'yyyy-MM-dd')"
+          git push

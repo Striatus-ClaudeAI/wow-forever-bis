@@ -1,0 +1,17 @@
+{
+  "_readme": "Hand-checked corrections applied on top of the automatic verification. Each entry records why. Keys are Wowhead/Icy Veins ids.",
+  "npcs": {
+    "14684": {
+      "instance": "Stratholme - Living",
+      "short": "Strat Live",
+      "type": "dungeon",
+      "event": "Scourge Invasion",
+      "status": "manual",
+      "notes": [
+        "Checked 2026-12-02. Wowhead (Forever): zone Stratholme. Warcraft Wiki 'Stratholme (Classic)': listed under King's Square (Encounters) and as a Scarlet-side mini-boss. The guide's 'Stratholme - Undead' is not supported.",
+        "In Classic he only spawned during the Scourge Invasion event. Wowhead (Forever) shows a 27.8% drop for Chains of the Lich, but Icy Veins has no drop data yet, so he may be event-only in Forever too."
+      ]
+    }
+  },
+  "items": {}
+}

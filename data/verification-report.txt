@@ -1,0 +1,525 @@
+Verification report  2026-12-03 10:28
+Sources: Wowhead (Forever) tooltips, Icy Veins Forever database, Warcraft Wiki (Classic), the guide text
+
+== NPCs / bosses
+verified   Lord Alexei Barov              Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance (Classic) / Barov Family Vault, Scholomance
+verified   Highlord Omokk                 Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Lower Blackrock Spire / Mok'Doom, Lower Blackrock Spire | guide=Lower Blackrock Spire | roster=Lower Blackrock Spire
+verified   Samuel Hawke                   Arathi Highlands             wowhead=Arathi Highlands (Zone) | wiki=
+verified   Jed Runewatcher                Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Upper Blackrock Spire (Classic) / Upper Blackrock Spire | guide=Upper Blackrock Spire | roster=Upper Blackrock Spire
+verified   Blackhand Thug                 Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki= | roster=Upper Blackrock Spire
+partial    Legashi Summoner               Blackmaw Hold                wowhead=Blackmaw Hold (Dungeon) | wiki=(no wiki page)
+           ! Only Wowhead knows this NPC
+verified   Cannon Master Willey           Stratholme - Living          wowhead=Stratholme (Dungeon) | wiki=Stratholme (Classic) / Stratholme | guide=Stratholme - Living | roster=Stratholme - Living
+verified   Archivist Galford              Stratholme - Living          wowhead=Stratholme (Dungeon) | wiki=Stratholme (Classic) / Scarlet Bastion, Stratholme | guide=Stratholme - Living | roster=Stratholme - Living
+verified   Impaan the Imprisoner          Blackmaw Hold                wowhead=Blackmaw Hold (Dungeon) | wiki=(no wiki page) | guide=Blackmaw Hold
+           ! Forever-only NPC: Wowhead + guide agree
+verified   Commander Randolph             Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=Wintergrasp
+verified   The Unforgiven                 Stratholme - Living          wowhead=Stratholme (Dungeon) | wiki=Stratholme Main Gate / Market Row, Stratholme Main Gate | guide=Stratholme - Living | roster=Stratholme - Living
+verified   Pusillin                       Dire Maul East               wowhead=Dire Maul (Dungeon) | wiki=Dire Maul / Dire Maul East | guide=Dire Maul East
+corrected  Immol'thar                     Dire Maul West               wowhead=Dire Maul (Dungeon) | wiki=Dire Maul / Prison of Immol'thar, Capital Gardens | guide=Dire Maul East | roster=Dire Maul West
+           ! Guide says Dire Maul East, Warcraft Wiki says Dire Maul West (zone Dire Maul confirmed by Wowhead)
+verified   Volchan                        Burning Steppes              wowhead=Burning Steppes (Zone) | wiki=
+verified   Malor the Zealous              Stratholme - Living          wowhead=Stratholme (Dungeon) | wiki=Stratholme (Classic) / Hall of Lights, Stratholme | guide=Stratholme - Living | roster=Stratholme - Living
+verified   Houndmaster Grebmar            Blackrock Depths             wowhead=Blackrock Depths (Dungeon) | wiki=
+verified   Scarlet Executioner            Western Plaguelands          wowhead=Western Plaguelands (Zone) | wiki=
+verified   Jekyll Flandring               Alterac Mountains            wowhead=Alterac Mountains (Zone) | wiki=
+verified   Ranger Lord Hawkspear          Eastern Plaguelands          wowhead=Eastern Plaguelands (Zone) | wiki=Eastern Plaguelands
+manual     Balzaphon                      Stratholme - Living          wowhead=Stratholme (Dungeon) | wiki=Stratholme (Classic) / Unknown | guide=Stratholme - Undead | roster=Stratholme - Living
+           ! Checked 2026-12-02. Wowhead (Forever): zone Stratholme. Warcraft Wiki 'Stratholme (Classic)': listed under King's Square (Encounters) and as a Scarlet-side mini-boss. The guide's 'Stratholme - Undead' is not supported.
+           ! In Classic he only spawned during the Scourge Invasion event. Wowhead (Forever) shows a 27.8% drop for Chains of the Lich, but Icy Veins has no drop data yet, so he may be event-only in Forever too.
+verified   Thanthaldis Snowgleam          Alterac Mountains            wowhead=Alterac Mountains (Zone) | wiki=
+           ! Open-world NPC: location from Wowhead (Forever)
+partial    Eldreth Darter                 Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=western Dire Maul
+           ! Wing unknown inside Dire Maul
+verified   War Master Voone               Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Lower Blackrock Spire / Tazz'Alor, Lower Blackrock Spire | roster=Lower Blackrock Spire
+partial    Postmaster Malown              Stratholme                   wowhead=Stratholme (Dungeon) | wiki=Stratholme Main Gate / Stratholme Main Gate; Road to Stratholme
+           ! Wing unknown inside Stratholme
+verified   Guard Mol'dar                  Dire Maul North              wowhead=Dire Maul (Dungeon) | wiki=Dire Maul / Gordok Commons
+conflict   Instructor Malicia             Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Malicia's Outpost, Western Plaguelands | guide=Scholomance
+           ! Wowhead (Forever) says Scholomance; Warcraft Wiki says Malicia's Outpost, Western Plaguelands
+verified   Gelvas Grimegate               Elwynn Forest                wowhead=Elwynn Forest (Zone) | wiki=
+verified   Rutherford Twing               Arathi Highlands             wowhead=Arathi Highlands (Zone) | wiki=
+verified   Doctor Theolen Krastinov       Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance / Butcher's Sanctum, Scholomance
+verified   Urok Doomhowl                  Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Lower Blackrock Spire / Hordemar City, Lower Blackrock Spire | guide=Lower Blackrock Spire | roster=Lower Blackrock Spire
+verified   Darkmaster Gandling            Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance / Headmaster's Study, Scholomance | guide=Scholomance
+verified   Commander Mortimer             Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=
+verified   Guard Slip'kik                 Dire Maul North              wowhead=Dire Maul (Dungeon) | wiki=Dire Maul / Gordok Commons
+verified   Captain Balinda Stonehearth    Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=Alterac Valley / Stonehearth Outpost, Alterac Valley; Purgation Isle, Hillsbrad Foothills
+verified   Aspect of Banality             Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance
+verified   Tendris Warpwood               Dire Maul West               wowhead=Dire Maul (Dungeon) | wiki= | guide=Dire Maul West | roster=Dire Maul West
+verified   Wing Commander Guse            Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=Alterac Valley / Alterac Valley
+verified   Jandice Barov                  Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance / Hall of Illusions, Scholomance
+verified   Quartermaster Zigris           Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Lower Blackrock Spire / Lower Blackrock Spire | guide=Lower Blackrock Spire | roster=Lower Blackrock Spire
+verified   Pix Xizzix                     Stranglethorn Vale           wowhead=Stranglethorn Vale (Zone) | wiki=Booty Bay, Stranglethorn Vale<br>Port Authority, Undermine
+verified   Legashi Slayer                 Azshara                      wowhead=Azshara (Zone) | wiki=(no wiki page)
+           ! Open-world NPC: location from Wowhead (Forever)
+verified   Ok'thor the Breaker            Blackrock Depths             wowhead=Blackrock Depths (Dungeon) | wiki= | guide=Blackrock Depths
+verified   Scarlet High Clerist           Western Plaguelands          wowhead=Western Plaguelands (Zone) | wiki=Western Plaguelands
+verified   Commander Louis Philips        Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=Tower Point, Alterac Valley
+verified   Kelm Hargunth                  The Barrens                  wowhead=The Barrens (Zone) | wiki=
+           ! Open-world NPC: location from Wowhead (Forever)
+verified   Legashi Satyr                  Azshara                      wowhead=Azshara (Zone) | wiki=
+verified   Ras Frostwhisper               Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance (Classic) / Laboratory, Scholomance
+partial    Magister Kalendris             Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=
+           ! Wing unknown inside Dire Maul
+verified   General Drakkisath             Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Upper Blackrock Spire (Classic) / The Spire Throne, Upper Blackrock Spire | guide=Upper Blackrock Spire | roster=Upper Blackrock Spire
+verified   Linken                         Un'Goro Crater               wowhead=Un'Goro Crater (Zone) | wiki=Various
+verified   Golem Lord Argelmach           Blackrock Depths             wowhead=Blackrock Depths (Dungeon) | wiki=
+verified   High Interrogator Gerstahn     Blackrock Depths             wowhead=Blackrock Depths (Dungeon) | wiki=Blackrock Depths / Detention Block, Blackrock Depths
+verified   Prince Skaldrenox              Silithus                     wowhead=Silithus (Zone) | wiki=Silithus
+verified   Snickerfang Matriarch          Blasted Lands                wowhead=Blasted Lands (Zone) | wiki=(no wiki page)
+           ! Open-world NPC: location from Wowhead (Forever)
+verified   Lieutenant Lonadin             Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=Unknown
+verified   Illiyana Moonblaze             Ashenvale                    wowhead=Ashenvale (Zone) | wiki=
+verified   Skarr the Unbreakable          Feralas                      wowhead=Feralas (Zone) | wiki=Lower Wilds, Feralas
+verified   King Mosh                      Un'Goro Crater               wowhead=Un'Goro Crater (Zone) | wiki=Un'Goro Crater
+verified   Blazeroar                      Alcaz Prison                 wowhead=Alcaz Prison (Dungeon) | wiki=
+corrected  Lord Valthalak                 Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Upper Blackrock Spire (Classic) / Furnace, Upper Blackrock Spire | guide=Lower Blackrock Spire | roster=Upper Blackrock Spire
+           ! Guide says Lower Blackrock Spire, Warcraft Wiki says Upper Blackrock Spire (zone Blackrock Spire confirmed by Wowhead)
+verified   Gruklash                       Burning Steppes              wowhead=Burning Steppes (Zone) | wiki=
+partial    Devilsaur                      The Shaper's Terrace         wowhead=The Shaper's Terrace (Dungeon) | wiki=
+           ! Only Wowhead knows this NPC
+verified   Mother Smolderweb              Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Lower Blackrock Spire / Skitterweb Tunnels, Lower Blackrock Spire | guide=Lower Blackrock Spire | roster=Lower Blackrock Spire
+partial    Mizzle the Crafty              Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=Dire Maul / Gordok's Seat, Dire Maul
+           ! Wing unknown inside Dire Maul
+verified   Plugger Spazzring              Blackrock Depths             wowhead=Blackrock Depths (Dungeon) | wiki=
+verified   Pyroguard Emberseer            Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Upper Blackrock Spire (Classic) / Hall of Binding, Upper Blackrock Spire | guide=Upper Blackrock Spire | roster=Upper Blackrock Spire
+partial    Devilsaur                      The Shaper's Terrace         wowhead=The Shaper's Terrace (Dungeon) | wiki=
+           ! Only Wowhead knows this NPC
+verified   Alzzin the Wildshaper          Dire Maul East               wowhead=Dire Maul (Dungeon) | wiki=Dire Maul / Shrine of Eldretharr, Warpwood Quarter | roster=Dire Maul East
+partial    Legashi Ritualist              Blackmaw Hold                wowhead=Blackmaw Hold (Dungeon) | wiki=(no wiki page)
+           ! Only Wowhead knows this NPC
+verified   Vectus                         Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance (Classic) / Viewing Room, Scholomance
+verified   Death Wailer                   Mount Hyjal                  wowhead=Mount Hyjal (Zone) | wiki=(no wiki page)
+           ! Open-world NPC: location from Wowhead (Forever)
+verified   Grand Crusader Dathrohan       Stratholme - Living          wowhead=Stratholme (Dungeon) | wiki=The Scarlet Bastion, Stratholme | roster=Stratholme - Living
+verified   Warchief Rend Blackhand        Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Blackrock Stadium, Upper Blackrock Spire | roster=Upper Blackrock Spire
+verified   Hydrospawn                     Dire Maul East               wowhead=Dire Maul (Dungeon) | wiki=Dire Maul / Shrine of Eldretharr, Warpwood Quarter | guide=Dire Maul East
+verified   Grizzle Snowpaw                Winterspring                 wowhead=Winterspring (Zone) | wiki=Winterspring
+verified   Commander Dardosh              Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=Wintergrasp; Alterac Valley
+verified   The Windreaver                 Silithus                     wowhead=Silithus (Zone) | wiki=
+verified   Mopes                          Blackmaw Hold                wowhead=Blackmaw Hold (Dungeon) | wiki=(no wiki page) | guide=Blackmaw Hold
+           ! Forever-only NPC: Wowhead + guide agree
+verified   Mokvar                         Orgrimmar                    wowhead=Orgrimmar (City) | wiki=
+verified   The Razza                      Feralas                      wowhead=Feralas (Zone) | wiki=Lower Wilds, Feralas
+verified   Warder Stilgiss                Blackrock Depths             wowhead=Blackrock Depths (Dungeon) | wiki=Blackrock Depths / Black Vault, Blackrock Depths
+verified   Goraluk Anvilcrack             Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Upper Blackrock Spire (Classic) / Upper Blackrock Spire | guide=Upper Blackrock Spire | roster=Upper Blackrock Spire
+partial    Legashi Subjugator             Blackmaw Hold                wowhead=Blackmaw Hold (Dungeon) | wiki=(no wiki page)
+           ! Only Wowhead knows this NPC
+verified   Aspect of Corruption           Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance
+verified   Magistrate Barthilas           Stratholme - Undead          wowhead=Stratholme (Dungeon) | wiki=Stratholme Service Entrance / The Gauntlet, Stratholme Service Entrance | guide=Stratholme - Undead | roster=Stratholme - Undead
+verified   Deliana                        Ironforge                    wowhead=Ironforge (City) | wiki=
+verified   The Beast                      Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Upper Blackrock Spire (Classic) / Furnace, Upper Blackrock Spire | roster=Upper Blackrock Spire
+verified   Baron Rivendare                Stratholme - Undead          wowhead=Stratholme (Dungeon) | wiki=Unknown (lore)<br> Various (in-game) | guide=Stratholme - Undead | roster=Stratholme - Undead
+verified   Legashi Slayer                 Azshara                      wowhead=Azshara (Zone) | wiki=(no wiki page)
+           ! Open-world NPC: location from Wowhead (Forever)
+verified   Nanaya                         The Shaper's Terrace         wowhead=The Shaper's Terrace (Dungeon) | wiki=(no wiki page) | guide=The Shaper's Terrace
+           ! Forever-only NPC: Wowhead + guide agree
+partial    Crimson Battle Mage            Stratholme                   wowhead=Stratholme (Dungeon) | wiki=(no wiki page)
+           ! Wing unknown inside Stratholme
+verified   Firebrand Invoker              Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki= | roster=Lower Blackrock Spire
+partial    Risen Construct                Scholomance                  wowhead=Scholomance (Dungeon) | wiki=(no wiki page)
+           ! Only Wowhead knows this NPC
+verified   Lieutenant Largent             Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=(no wiki page)
+           ! Open-world NPC: location from Wowhead (Forever)
+partial    Shrieking Banshee              Stratholme                   wowhead=Stratholme (Dungeon) | wiki=(no wiki page)
+           ! Wing unknown inside Stratholme
+partial    Eldreth Sorcerer               Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=western Dire Maul
+           ! Wing unknown inside Dire Maul
+verified   Scholomance Adept              Scholomance                  wowhead=Scholomance (Dungeon) | wiki=
+partial    Arcane Aberration              Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=
+           ! Wing unknown inside Dire Maul
+verified   Rage Talon Fire Tongue         Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=(no wiki page) | roster=Upper Blackrock Spire
+verified   Splintered Skeleton            Scholomance                  wowhead=Scholomance (Dungeon) | wiki=
+partial    Thuzadin Shadowcaster          Stratholme                   wowhead=Stratholme (Dungeon) | wiki=(no wiki page)
+           ! Wing unknown inside Stratholme
+verified   Scarshield Spellbinder         Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=(no wiki page) | roster=Lower Blackrock Spire
+verified   Bloodaxe Evoker                Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Hordemar City, Lower Blackrock Spire | roster=Lower Blackrock Spire
+partial    Eldreth Apparition             Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=(no wiki page)
+           ! Wing unknown inside Dire Maul
+partial    Eldreth Seether                Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=western Dire Maul
+           ! Wing unknown inside Dire Maul
+verified   Smolderthorn Mystic            Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki= | roster=Lower Blackrock Spire
+conflict   The Ravenian                   Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Andorhal, Western Plaguelands
+           ! Wowhead (Forever) says Scholomance; Warcraft Wiki says Andorhal, Western Plaguelands
+verified   Risen Bonewarder               Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Shadow Vault, Scholomance
+verified   High Protector Lorik           Western Plaguelands          wowhead=Western Plaguelands (Zone) | wiki=Unknown
+partial    Crimson Monk                   Stratholme                   wowhead=Stratholme (Dungeon) | wiki=(no wiki page)
+           ! Wing unknown inside Stratholme
+partial    Crimson Sorcerer               Stratholme                   wowhead=Stratholme (Dungeon) | wiki=Stratholme
+           ! Wing unknown inside Stratholme
+verified   Wailing Banshee                Stratholme - Undead          wowhead=Stratholme (Dungeon) | wiki=
+verified   Crypt Beast                    Stratholme - Undead          wowhead=Stratholme (Dungeon) | wiki=
+partial    Crimson Inquisitor             Stratholme                   wowhead=Stratholme (Dungeon) | wiki=
+           ! Wing unknown inside Stratholme
+verified   Lorekeeper Polkelt             Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance (Classic) / Hall of Secrets, Scholomance
+partial    Crypt Crawler                  Stratholme                   wowhead=Stratholme (Dungeon) | wiki=Sands of Nasam, Borean Tundra
+           ! Wing unknown inside Stratholme
+verified   Lieutenant Greywand            Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=Unknown
+partial    Thuzadin Necromancer           Stratholme                   wowhead=Stratholme (Dungeon) | wiki=(no wiki page)
+           ! Wing unknown inside Stratholme
+partial    Diseased Ghoul                 Scholomance                  wowhead=Scholomance (Dungeon) | wiki=(no wiki page)
+           ! Only Wowhead knows this NPC
+verified   Firebrand Pyromancer           Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=(no wiki page) | roster=Lower Blackrock Spire
+verified   Commander Karl Philips         Alterac Valley               wowhead=Alterac Valley (Battleground) | wiki=(no wiki page)
+           ! Open-world NPC: location from Wowhead (Forever)
+partial    Eldreth Spirit                 Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=Dire Maul
+           ! Wing unknown inside Dire Maul
+partial    Arcane Torrent                 Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=(no wiki page)
+           ! Wing unknown inside Dire Maul
+verified   Hearthsinger Forresten         Stratholme - Living          wowhead=Stratholme (Dungeon) | wiki=Stratholme Main Gate / Market Row, Stratholme Main Gate | roster=Stratholme - Living
+partial    Lady Illucia Barov             Scholomance                  wowhead=Scholomance (Dungeon) | wiki=(no wiki page)
+           ! Only Wowhead knows this NPC
+partial    Guard Fengus                   Dire Maul                    wowhead=Dire Maul (Dungeon) | wiki=(no wiki page)
+           ! Wing unknown inside Dire Maul
+verified   Smolderthorn Witch Doctor      Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki= | roster=Lower Blackrock Spire
+verified   Gizrul the Slavener            Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Lower Blackrock Spire / Halycon's Lair, Lower Blackrock Spire | roster=Lower Blackrock Spire
+verified   Rage Talon Flamescale          Upper Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki=Upper Blackrock Spire | roster=Upper Blackrock Spire
+verified   Scholomance Handler            Scholomance                  wowhead=Scholomance (Dungeon) | wiki=Scholomance
+verified   Spectral Researcher            Scholomance                  wowhead=Scholomance (Dungeon) | wiki=
+verified   Scarshield Raider              Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki= | roster=Lower Blackrock Spire
+verified   Scarshield Warlock             Lower Blackrock Spire        wowhead=Blackrock Spire (Zone) | wiki= | roster=Lower Blackrock Spire
+verified   Theldren                       Blackrock Depths             wowhead=Blackrock Depths (Dungeon) | wiki=Blackrock Depths / Ring of the Law, Blackrock Depths
+verified   Spectral Teacher               Scholomance                  wowhead=Scholomance (Dungeon) | wiki=
+
+== Quests
+partial    Libram of Focus                Both                                icyveins=Dungeon / Both / Dire Maul Shareable Reference | wiki=(wiki page is about something else - ignored)
+partial    An Earnest Proposition (Orgrimmar) Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+partial    An Earnest Proposition (Orgrimmar) Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+partial    The Darkreaver Menace (Ironforge) Alliance                            icyveins=Dungeon / Both Category: Shaman / 
+           ! Only Icy Veins (Forever) data
+           ! Faction from the quest name (Alliance); Icy Veins says Both Category: Shaman
+partial    The Darkreaver Menace (Orgrimmar, Part 2) Both Category: Shaman                          icyveins=Dungeon / Both Category: Shaman / 
+           ! Only Icy Veins (Forever) data
+partial    An Earnest Proposition (Orgrimmar) Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+partial    Saving the Best for Last (Orgrimmar) Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+partial    Just Compensation (Orgrimmar)  Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+partial    An Earnest Proposition (Ironforge, Alliance) Alliance                            icyveins=Dungeon / Alliance / Ironforge
+           ! Only Icy Veins (Forever) data
+partial    Saving the Best for Last (Ironforge) Alliance                            icyveins=Dungeon / Alliance / Ironforge Shareable Reference
+           ! Only Icy Veins (Forever) data
+partial    Just Compensation (Ironforge)  Alliance                            icyveins=Dungeon / Alliance / Ironforge
+           ! Only Icy Veins (Forever) data
+partial    For The Horde!                 Horde      Upper Blackrock Spire    icyveins=Dungeon / Both / Blackrock Spire | wiki=(wiki page is about something else - ignored) | method=Horde
+           ! Wing from objective: Warchief Rend Blackhand is in Upper Blackrock Spire (wiki roster)
+           ! Faction from Method's guide (Horde); was 'Both'
+verified   Destroy Morphaz                Both Category: Mage                          icyveins=Dungeon / Both Category: Mage /  | wiki= / Mage
+partial    Anthion's Parting Words (Ironforge, Part 1) Alliance                            icyveins=Dungeon / Alliance / Ironforge
+           ! Only Icy Veins (Forever) data
+verified   Saving Sharpbeak               Both                                icyveins=Elite / Both / The Hinterlands | wiki= / 
+verified   In Dreams                      Both                                icyveins=Elite / Both / Western Plaguelands | wiki= / Western Plaguelands
+partial    Anthion's Parting Words (Orgrimmar, Eastern Plaguelands) Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+verified   Winterfall Activity            Both                                icyveins=quest ID: 8464 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Salfa wants you to kill 8 Winterfall Shaman, 8 Winterfall Den Watchers, and 8 Winterfall Ursa. Salfa is located just outside the entrance to Timbermaw Hold in Winterspring. <ul class="icydb-quest-objectives__list" data- / Both / Timbermaw Hold | wiki= / Winterspring
+verified   It's Dangerous to Go Alone     Both                                icyveins=Elite / Both / Un'Goro Crater | wiki= / Un'Goro Crater
+partial    An Earnest Proposition (Ironforge) Alliance                            icyveins=Dungeon / Both / Ironforge
+           ! Only Icy Veins (Forever) data
+           ! Faction from the quest name (Alliance); Icy Veins says Both
+partial    An Earnest Proposition (Ironforge) Alliance                            icyveins=Dungeon / Both / Ironforge
+           ! Only Icy Veins (Forever) data
+           ! Faction from the quest name (Alliance); Icy Veins says Both
+verified   The Princess Saved?            Horde      Blackrock Depths         icyveins=Dungeon / Both / Blackrock Depths | wiki=Horde / Blackrock Depths | method=Horde
+           ! Faction from Warcraft Wiki (Horde); Icy Veins says Both
+verified   General Drakkisath's Demise    Alliance   Upper Blackrock Spire    icyveins=Dungeon / Both / Blackrock Spire | wiki=Alliance /  | method=Alliance
+           ! Faction from Warcraft Wiki (Alliance); Icy Veins says Both
+           ! Wing from objective: General Drakkisath is in Upper Blackrock Spire (wiki roster)
+verified   The Princess's Surprise        Alliance   Blackrock Depths         icyveins=Dungeon / Both / Blackrock Depths | wiki=Alliance / Blackrock Depths | method=Alliance
+           ! Faction from Warcraft Wiki (Alliance); Icy Veins says Both
+partial    Job Opening: Guard Captain of Revantusk Village Both                                icyveins=Elite / Both / The Hinterlands | wiki=(wiki page is about something else - ignored)
+partial    Harnessing Shadows             Both                                icyveins=Dungeon / Both / Dire Maul Reference | wiki=(wiki page is about something else - ignored)
+partial    Just Compensation (Ironforge)  Alliance                            icyveins=Dungeon / Alliance / Ironforge
+           ! Only Icy Veins (Forever) data
+partial    Just Compensation (Orgrimmar)  Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+partial    Anthion's Parting Words (Ironforge, Part 1) Alliance                            icyveins=Dungeon / Alliance / Ironforge
+           ! Only Icy Veins (Forever) data
+partial    Anthion's Parting Words (Orgrimmar, Eastern Plaguelands) Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+partial    Saving the Best for Last (Ironforge) Alliance                            icyveins=Dungeon / Alliance / Ironforge
+           ! Only Icy Veins (Forever) data
+partial    Just Compensation (Ironforge)  Alliance                            icyveins=Dungeon / Alliance / Ironforge
+           ! Only Icy Veins (Forever) data
+partial    Just Compensation (Orgrimmar)  Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+partial    Saving the Best for Last (Orgrimmar) Horde                               icyveins=Dungeon / Horde / Orgrimmar
+           ! Only Icy Veins (Forever) data
+
+== Items
+verified  226773  Feralheart Cowl                    True   => upgrade Scholomance Wildheart Cowl -> hand in: Saving the Best for Last (Ironforge) 9.42%   needs: Wildheart Cowl, Wildheart Vest || container
+verified  226777  Feralheart Hands                   True   => upgrade Stratholme - Living Wildheart Gloves -> hand in: Just Compensation (Ironforge) 16.64%   needs: Wildheart Belt, Wildheart Gloves || vendor:Mokvar; container
+verified  19426   Orb of the Darkmoon                True   => vendor  Sold by Gelvas Grimegate (Elwynn Forest)   {SEASONAL: Darkmoon Faire}  || vendor:Gelvas Grimegate
+verified  18405   Belt of the Archmage               True   => craft  Tailoring     || craft:Tailoring
+verified  226778  Feralheart Spaulders               True   => upgrade Lower Blackrock Spire Wildheart Spaulders -> hand in: Anthion's Parting Words (Ironforge) 18.5%   needs: Wildheart Boots, Wildheart Kilt, Wildheart Spaulders, Top Piece of Lord Valthalak's Amulet || vendor:Mokvar; container
+verified  252486  Ironfeather Leggings               True   => craft  Leatherworking     || craft:Leatherworking
+corrected 272411  Arcanoweave Cloak                  True   => vendor  Sold by Pix Xizzix (Stranglethorn Vale)     || vendor:Pix Xizzix
+           ! [fix] Guide says 'Leatherworking', but the databases list it as: vendor
+verified  226774  Feralheart Galoshes                True   => upgrade Lower Blackrock Spire Wildheart Boots -> hand in: Anthion's Parting Words (Ironforge) 15.5%   needs: Wildheart Boots, Wildheart Kilt, Wildheart Spaulders, Top Piece of Lord Valthalak's Amulet || vendor:Mokvar; container
+verified  226776  Feralheart Vest                    True   => upgrade Upper Blackrock Spire Wildheart Vest -> hand in: Saving the Best for Last (Ironforge) 10.3%   needs: Wildheart Cowl, Wildheart Vest || container
+verified  12545   Eye of Orgrimmar                   True   => quest  The Princess Saved?  [Horde]   || quest:The Princess Saved?
+corrected 272406  Channeler's Ring                   True   => vendor  Sold by Pix Xizzix (Stranglethorn Vale)     || vendor:Pix Xizzix
+           ! [fix] Guide says 'Lord Valthalak', but the databases list it as: vendor
+verified  13968   Eye of the Beast                   True   => quest Upper Blackrock Spire General Drakkisath's Demise  [Alliance]   || quest:For The Horde!; quest:General Drakkisath's Demise
+verified  226775  Feralheart Wraps                   True   => upgrade  Wildheart Bracers -> hand in: An Earnest Proposition (Ironforge)    needs: Wildheart Bracers || quest:An Earnest Proposition (Ironforge); quest:An Earnest Proposition (Orgrimmar); vendor:Deliana
+verified  272438  Weakness Analyzer                  True   => vendor  Sold by Pix Xizzix (Stranglethorn Vale)     || vendor:Pix Xizzix
+verified  20214   Mindfang                           True   => rep  The Defilers - Exalted  [Horde]   || vendor:Rutherford Twing; rep:The Defilers Exalted
+verified  19315   Therazane's Touch                  True   => rep  Stormpike Guard - Exalted  [Alliance]   || vendor:Jekyll Flandring; vendor:Thanthaldis Snowgleam; rep:Stormpike Guard Exalted
+verified  272430  Swarming Idol                      True   => vendor  Sold by Pix Xizzix (Stranglethorn Vale)     || vendor:Pix Xizzix
+corrected 22267   Spellweaver's Turban               True   => dungeon Upper Blackrock Spire General Drakkisath 23.05%    || drop:General Drakkisath 23.05% [icyveins+wowhead+guide]
+           ! [fix] Guide says 'T0.5 Questline', but the databases list it as: drop
+verified  13253   Hands of Power                     True   => dungeon Lower Blackrock Spire Quartermaster Zigris 8.89%    || drop:Quartermaster Zigris 8.89% [icyveins+wowhead+guide]
+verified  22403   Nacreous Shell Necklace            True   => dungeon Stratholme - Living Cannon Master Willey 17.63%    || drop:Cannon Master Willey 17.63% [icyveins+wowhead+guide]
+verified  11662   Ban'thok Sash                      True   => dungeon Blackrock Depths Ok'thor the Breaker 22.77%    || drop:Ok'thor the Breaker 22.77% [icyveins+wowhead+guide]
+verified  19050   Mantle of the Timbermaw            True   => craft  Tailoring     || craft:Tailoring
+verified  18322   Waterspout Boots                   True   => dungeon Dire Maul East Hydrospawn 17.52%    || drop:Hydrospawn 17.52% [icyveins+wowhead+guide]
+verified  280057  Robes of Dark Summons              True   => dungeon Blackmaw Hold Impaan the Imprisoner 30.92%    || drop:Impaan the Imprisoner 30.92% [icyveins+wowhead+guide]
+verified  13409   Tearfall Bracers                   True   => dungeon Stratholme - Living The Unforgiven 17.58%    || drop:The Unforgiven 17.58% [icyveins+wowhead+guide]
+verified  13964   Witchblade                         True   => dungeon Scholomance Darkmaster Gandling 11.94%    || drop:Darkmaster Gandling 11.94% [icyveins+wowhead+guide]
+verified  18316   Obsidian Bauble                    True   => dungeon Dire Maul East Pusillin 18.29%    || drop:Pusillin 18.29% [icyveins+wowhead+guide]
+verified  2243    Hand of Edward the Odd             True   => world  World drop (BoE / Auction House)     || drop:Ravasaur Trapper 0.87% [icyveins]; drop:Risen Construct 0.06% [icyveins]; drop:Blackhand Elite 0.05% [icyveins]
+verified  18048   Mastersmith's Hammer               True   => dungeon Upper Blackrock Spire Goraluk Anvilcrack 22.99%    || drop:Goraluk Anvilcrack 22.99% [icyveins+wowhead+guide]
+verified  20220   Ironbark Staff                     True   => rep  The Defilers - Exalted  [Horde]   || vendor:Rutherford Twing; rep:The Defilers Exalted
+verified  13937   Headmaster's Charge                True   => dungeon Scholomance Darkmaster Gandling 1.88%    || drop:Darkmaster Gandling 1.88% [icyveins+wowhead+guide]
+verified  280082  Staff of Sorrow                    True   => dungeon Blackmaw Hold Mopes 40%    || drop:Mopes 40% [icyveins+wowhead+guide]
+verified  22335   Lord Valthalak's Staff of Command  True   => dungeon Upper Blackrock Spire Lord Valthalak 24.08%    || drop:Lord Valthalak 24.08% [icyveins+wowhead+guide]
+verified  22253   Tome of the Lost                   True   => dungeon Upper Blackrock Spire General Drakkisath 23.59%    || drop:General Drakkisath 23.59% [icyveins+wowhead+guide]
+verified  23197   Idol of the Moon                   True   => world  World drop (BoE / Auction House)     || drop:Skarr the Unbreakable 3.85% [icyveins]; drop:The Razza 3.39% [icyveins]; drop:Gordok Mastiff 0.12% [icyveins]
+verified  249441  Talons of Wrath                    True   => craft  Enchanting     || craft:Enchanting
+verified  13404   Mask of the Unforgiven             True   => dungeon Stratholme - Living The Unforgiven 18.08%    || drop:The Unforgiven 18.08% [icyveins+wowhead+guide]
+verified  15067   Ironfeather Shoulders              True   => craft  Leatherworking     || craft:Leatherworking
+verified  13386   Archivist Cape                     True   => dungeon Stratholme - Living Archivist Galford 17.84%    || drop:Archivist Galford 17.84% [icyveins+wowhead+guide]
+verified  10249   Master's Cloak                     True   => world  World drop (BoE / Auction House)     || drop:Scarlet Executioner 4% [icyveins]; drop:Commander Randolph 4% [icyveins]; drop:Ranger Lord Hawkspear 3.23% [icyveins]
+verified  15066   Ironfeather Breastplate            True   => craft  Leatherworking     || craft:Leatherworking
+verified  18385   Robe of Everlasting Night          True   => dungeon Dire Maul West Immol'thar 18.01%    || drop:Immol'thar 18.01% [icyveins+wowhead+guide]
+verified  10248   Master's Bracers                   True   => world  World drop (BoE / Auction House)     || drop:Blackhand Thug 2.38% [icyveins]; drop:Captain Balinda Stonehearth 2.08% [icyveins]; drop:General Drakkisath 0.83% [icyveins]
+verified  13258   Slaghide Gauntlets                 True   => dungeon Lower Blackrock Spire Urok Doomhowl 24.23%    || drop:Urok Doomhowl 24.23% [icyveins+wowhead+guide]
+verified  226772  Feralheart Sash                    True   => upgrade Lower Blackrock Spire Wildheart Belt -> hand in: Just Compensation (Ironforge) 8.89%   needs: Wildheart Belt, Wildheart Gloves || vendor:Mokvar; container
+verified  13170   Skyshroud Leggings                 True   => dungeon Lower Blackrock Spire Highlord Omokk 14.15%    || drop:Highlord Omokk 14.15% [icyveins+wowhead+guide]
+verified  10252   Master's Leggings                  True   => world  World drop (BoE / Auction House)     || drop:Ramstein the Gorger 0.73% [icyveins]; drop:Jandice Barov 0.68% [icyveins]; drop:General Drakkisath 0.61% [icyveins]
+verified  10217   Elegant Leggings                   True   => world  World drop (BoE / Auction House)     || drop:Commander Louis Philips 7.69% [icyveins]; drop:Grizzle Snowpaw 4.76% [icyveins]; drop:Death Wailer 3.39% [icyveins]
+verified  15435   Supreme Shoes                      True   => world  World drop (BoE / Auction House)     || drop:Tar Walker 0.47% [icyveins]
+warning   23125   Chains of the Lich                 True   => dungeon Stratholme - Living Balzaphon 27.84%  {SEASONAL: Scourge Invasion}  || drop:Balzaphon 27.84% [wowhead+guide]
+           ! [warn] Only Wowhead lists a drop source (Balzaphon); Icy Veins has no drop data
+verified  12929   Emberfury Talisman                 True   => dungeon Upper Blackrock Spire Pyroguard Emberseer 21.07%    || drop:Pyroguard Emberseer 21.07% [icyveins+wowhead+guide]
+verified  22339   Rune Band of Wizardry              True   => dungeon Upper Blackrock Spire Lord Valthalak 23.41%    || drop:Lord Valthalak 23.41% [icyveins+wowhead+guide]
+verified  22433   Don Mauricio's Band of Domination  True   => dungeon Scholomance Darkmaster Gandling 12.14%    || drop:Darkmaster Gandling 12.14% [icyveins+wowhead+guide]
+verified  13345   Seal of Rivendare                  True   => dungeon Stratholme - Undead Baron Rivendare 14.47%    || drop:Baron Rivendare 14.47% [icyveins+wowhead+guide]
+verified  12930   Briarwood Reed                     True   => dungeon Upper Blackrock Spire Jed Runewatcher 34.12%    || drop:Jed Runewatcher 34.12% [icyveins+wowhead+guide]
+verified  10147   Mighty Armsplints                  True   => world  World drop (BoE / Auction House)     || drop:Ranger Lord Hawkspear 6.45% [icyveins]; drop:Wing Commander Guse 4.76% [icyveins]; drop:King Mosh 3.85% [icyveins]
+verified  12543   Songstone of Ironforge             True   => quest Blackrock Depths The Princess's Surprise  [Alliance]   || quest:The Princess's Surprise
+verified  18727   Crimson Felt Hat                   True   => dungeon Stratholme - Undead Magistrate Barthilas 14.96%    || drop:Magistrate Barthilas 14.96% [icyveins+wowhead+guide]
+warning   12103   Star of Mystaria                   True   => dungeon Stratholme - Living Grand Crusader Dathrohan 19.22%    || drop:Grand Crusader Dathrohan 19.22% [icyveins]
+           ! [warn] Guide says Balnazzar, but the databases do not list that NPC as a source
+verified  18681   Burial Shawl                       True   => dungeon Scholomance Lord Alexei Barov 2.49%    || drop:Lord Alexei Barov 2.49% [icyveins]; drop:Doctor Theolen Krastinov 1.69% [icyveins]; drop:The Ravenian 0.58% [icyveins]
+verified  10246   Master's Vest                      True   => world  World drop (BoE / Auction House)     || drop:General Drakkisath 0.94% [icyveins]; drop:Rage Talon Captain 0.23% [icyveins]; drop:Baron Rivendare 0.07% [icyveins]
+verified  19595   Dryad's Wrist Bindings             True   => rep  Silverwing Sentinels - Exalted  [Alliance]   || vendor:Illiyana Moonblaze; vendor:Kelm Hargunth; rep:Silverwing Sentinels Exalted
+verified  15438   Supreme Gloves                     True   => world  World drop (BoE / Auction House)     || drop:Devilsaur 1.19% [icyveins]; drop:Devilsaur 1.12% [icyveins]; drop:Magister Kalendris 0.21% [icyveins]
+verified  10152   Mighty Leggings                    True   => world  World drop (BoE / Auction House)     || drop:Commander Dardosh 3.7% [icyveins]; drop:Blackhand Thug 1.19% [icyveins]; drop:Jandice Barov 0.99% [icyveins]
+verified  19325   Don Julio's Band                   True   => rep  Stormpike Guard - Exalted  [Alliance]   || vendor:Jekyll Flandring; vendor:Thanthaldis Snowgleam; rep:Stormpike Guard Exalted
+partial   862     Runed Ring                         True   => other       || 
+           ! [warn] No source found in the databases (guide says: Zone Drop in Zul'Farrak)
+verified  13213   Smolderweb's Eye                   True   => dungeon Lower Blackrock Spire Mother Smolderweb 24.7%    || drop:Mother Smolderweb 24.7% [icyveins+wowhead+guide]
+verified  270276  Cleansed Vilebranch Icon           True   => quest  Saving Sharpbeak     || quest:Saving Sharpbeak
+verified  270225  Jewel of the Guard Captain         True   => quest  Job Opening: Guard Captain of Revantusk Village     || quest:Job Opening: Guard Captain of Revantusk Village
+verified  20069   Ironbark Staff                     True   => rep  The League of Arathor - Exalted  [Alliance]   || vendor:Samuel Hawke; rep:The League of Arathor Exalted
+verified  280023  Nanaya's Control Spire             True   => dungeon The Shaper's Terrace Nanaya 29.76%    || drop:Nanaya 29.76% [icyveins+wowhead+guide]
+warning   18534   Rod of the Ogre Magi               True   => dungeon Dire Maul Mizzle the Crafty     || drop:Mizzle the Crafty % [wowhead]
+           ! [warn] Only Wowhead lists a drop source (Mizzle the Crafty); Icy Veins has no drop data
+verified  18353   Stoneflower Staff                  True   => dungeon Dire Maul West Tendris Warpwood 21.88%    || drop:Tendris Warpwood 21.88% [icyveins+wowhead+guide]
+verified  276397  Hand of the Zealous                True   => dungeon Stratholme - Living Malor the Zealous 32.21%    || drop:Malor the Zealous 32.21% [icyveins+wowhead+guide]
+verified  287034  Grove Subjugator's Blade           True   => world  World drop (BoE / Auction House)     || drop:Legashi Slayer 3.66% [icyveins]; drop:Legashi Satyr 1.92% [icyveins]; drop:Legashi Slayer 1.83% [icyveins]
+verified  11904   Spirit of Aquementas               True   => quest  It's Dangerous to Go Alone     || quest:It's Dangerous to Go Alone; vendor:Linken
+rejected  18407   Felcloth Gloves                    False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+rejected  18691   Dark Advisor's Pendant             False  => dungeon Scholomance Vectus 2.86%    || drop:Vectus 2.86% [icyveins+wowhead]
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+rejected  22342   Leggings of Torment                False  => dungeon Upper Blackrock Spire Lord Valthalak 22.74%    || drop:Lord Valthalak 22.74% [icyveins+wowhead]
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+partial   289559  Enchant Boots - Speed                     => other       || 
+           ! [warn] No caster stats found
+           ! [warn] No source found in the databases (guide says: )
+rejected  14153   Robe of the Void                   False  => craft  Crafted     || craft:
+           ! [reject] Class item for Warlock - a druid cannot use it
+partial   273606  Enchant Bracer - Greater Spellpower True   => other       || 
+           ! [warn] No source found in the databases (guide says: )
+rejected  18467   Royal Seal of Eldre'Thalas         False  => quest  Harnessing Shadows    needs: Harnessing Shadows || quest:Harnessing Shadows
+           ! [reject] Class item for Warlock - a druid cannot use it
+rejected  14112   Felcloth Shoulders                 False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+verified  11822   Omnicast Boots                     True   => dungeon Blackrock Depths Golem Lord Argelmach 21.26%    || drop:Golem Lord Argelmach 21.26% [icyveins+wowhead]
+rejected  14136   Robe of Winter Night               False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Frost/Shadow) - Balance casts both Arcane and Nature
+verified  18497   Sublime Wristguards                True   => dungeon Dire Maul North Guard Slip'kik 8.13%    || drop:Guard Slip'kik 8.13% [icyveins]; drop:Guard Mol'dar 6.32% [icyveins]
+rejected  226935  Sorcerer's Crown                   False  => upgrade Scholomance Magister's Crown -> hand in: Saving the Best for Last (Ironforge Shareable Reference) 9.99%   needs: Magister's Crown, Magister's Robes || quest:Saving the Best for Last (Ironforge); quest:Saving the Best for Last (Orgrimmar)
+           ! [reject] Class item for Mage - a druid cannot use it
+rejected  226930  Sorcerer's Gauntlets               False  => upgrade Scholomance Magister's Gloves -> hand in: Just Compensation (Ironforge) 17.93%   needs: Magister's Belt, Magister's Gloves || quest:Just Compensation (Ironforge); quest:Just Compensation (Orgrimmar); vendor:Deliana
+           ! [reject] Class item for Mage - a druid cannot use it
+rejected  226936  Sorcerer's Mantle                  False  => upgrade Scholomance Magister's Mantle -> hand in: Anthion's Parting Words (Ironforge) 17.74%   needs: Magister's Boots, Magister's Leggings, Magister's Mantle || quest:Anthion's Parting Words (Ironforge, Part 1); quest:Anthion's Parting Words (Orgrimmar, Eastern Plaguelands); vendor:Deliana
+           ! [reject] Class item for Mage - a druid cannot use it
+rejected  226933  Sorcerer's Leggings                False  => upgrade Stratholme - Undead Magister's Leggings -> hand in: Anthion's Parting Words (Ironforge) 8.94%   needs: Magister's Boots, Magister's Leggings, Magister's Mantle || quest:Anthion's Parting Words (Ironforge, Part 1); quest:Anthion's Parting Words (Orgrimmar, Eastern Plaguelands); vendor:Deliana
+           ! [reject] Class item for Mage - a druid cannot use it
+rejected  226931  Sorcerer's Sandals                 False  => upgrade Stratholme - Living Magister's Boots -> hand in: Anthion's Parting Words (Ironforge) 18.83%   needs: Magister's Boots, Magister's Leggings, Magister's Mantle || quest:Anthion's Parting Words (Ironforge, Part 1); quest:Anthion's Parting Words (Orgrimmar, Eastern Plaguelands); vendor:Deliana
+           ! [reject] Class item for Mage - a druid cannot use it
+rejected  14152   Robe of the Archmage               False  => craft  Crafted     || craft:
+           ! [reject] Class item for Mage - a druid cannot use it
+rejected  226929  Sorcerer's Bindings                False  => upgrade Lower Blackrock Spire Magister's Bindings -> hand in: An Earnest Proposition (Ironforge) 10.01%   needs: Magister's Bindings || quest:An Earnest Proposition (Ironforge); quest:An Earnest Proposition (Orgrimmar); vendor:Deliana
+           ! [reject] Class item for Mage - a druid cannot use it
+rejected  226934  Sorcerer's Belt                    False  => upgrade Stratholme Magister's Belt -> hand in: Just Compensation (Ironforge) 5.5%   needs: Magister's Belt, Magister's Gloves || quest:Just Compensation (Ironforge); quest:Just Compensation (Orgrimmar); vendor:Deliana
+           ! [reject] Class item for Mage - a druid cannot use it
+verified  22231   Kayser's Boots of Precision        True   => dungeon Lower Blackrock Spire War Master Voone 15.49%    || drop:War Master Voone 15.49% [icyveins+wowhead]
+verified  13390   The Postmaster's Band              True   => dungeon Stratholme Postmaster Malown 2.95%    || drop:Postmaster Malown 2.95% [icyveins+wowhead]
+verified  10041   Dreamweave Circlet                 True   => craft  Crafted     || craft:
+verified  15999   Spellpower Goggles Xtreme Plus     True   => craft  Crafted     || craft:
+rejected  11782   Boreal Mantle                      False  => dungeon Blackrock Depths Warder Stilgiss 23.68%    || drop:Warder Stilgiss 23.68% [icyveins+wowhead]
+           ! [reject] School-specific spell damage (Frost) - Balance casts both Arcane and Nature
+verified  18720   Shroud of the Nathrezim            True   => dungeon Stratholme - Living Grand Crusader Dathrohan 17.7%    || drop:Grand Crusader Dathrohan 17.7% [icyveins]
+verified  18350   Amplifying Cloak                   True   => dungeon Dire Maul Magister Kalendris 17.34%    || drop:Magister Kalendris 17.34% [icyveins+wowhead]
+verified  15421   Shroud of the Exile                True   => quest  In Dreams     || quest:In Dreams
+verified  19085   Frostwolf Advisor's Cloak          True   => rep  Frostwolf Clan - Honored  [Horde]   || vendor:Jekyll Flandring; rep:Frostwolf Clan Honored
+rejected  12968   Frostweaver Cape                   False  => dungeon Upper Blackrock Spire The Beast 17.04%    || drop:The Beast 17.04% [icyveins+wowhead]
+           ! [reject] School-specific spell damage (Frost) - Balance casts both Arcane and Nature
+rejected  226932  Sorcerer's Robes                   False  => upgrade Upper Blackrock Spire Magister's Robes -> hand in: Saving the Best for Last (Ironforge Shareable Reference) 9.83%   needs: Magister's Crown, Magister's Robes || quest:Saving the Best for Last (Ironforge); quest:Saving the Best for Last (Orgrimmar)
+           ! [reject] Class item for Mage - a druid cannot use it
+verified  13314   Alanna's Embrace                   True   => dungeon Scholomance Ras Frostwhisper 1.48%    || drop:Ras Frostwhisper 1.48% [icyveins+wowhead]
+rejected  254063  Netherfroth Cuffs                  False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Frost) - Balance casts both Arcane and Nature
+verified  254123  Runecloth Cuffs                    True   => craft  Crafted     || craft:
+rejected  14146   Gloves of Spell Mastery            False  => craft  Crafted     || craft:
+           ! [reject] Class item for Priest, Mage, Warlock - a druid cannot use it
+rejected  254097  Frothing Gloves                    False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Frost) - Balance casts both Arcane and Nature
+verified  287018  Compound Gloves                    True   => world  World drop (BoE / Auction House)     || drop:Slavering Hound 0.42% [icyveins]; drop:Alcaz Chaplain 0.13% [icyveins]; drop:Defias Mercenary 0.13% [icyveins]
+verified  21318   Earth Warder's Gloves              True   => quest  Winterfall Activity     || quest:Winterfall Activity
+rejected  272393  Magician's Cord                    False  => vendor  Sold by Pix Xizzix (Stranglethorn Vale)     || vendor:Pix Xizzix
+           ! [reject] Class item for Priest, Mage, Warlock - a druid cannot use it
+verified  20099   Highlander's Cloth Girdle          True   => rep  The League of Arathor - Honored  [Alliance]   || vendor:Samuel Hawke; rep:The League of Arathor Honored
+rejected  254083  Frothing Waistcord                 False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Frost) - Balance casts both Arcane and Nature
+verified  22752   Sentinel's Silk Leggings           True   => rep  Silverwing Sentinels - Exalted  [Alliance]   || vendor:Illiyana Moonblaze; rep:Silverwing Sentinels Exalted
+verified  14144   Ghostweave Pants                   True   => craft  Crafted     || craft:
+verified  275606  Venomspew Footpads                 True   => craft  Crafted     || craft:
+verified  18102   Dragonrider Boots                  True   => dungeon Upper Blackrock Spire Warchief Rend Blackhand 17.54%    || drop:Warchief Rend Blackhand 17.54% [icyveins+wowhead]
+verified  254129  Ghostweave Boots                   True   => craft  Crafted     || craft:
+verified  20037   Arcane Crystal Pendant             True   => quest  Destroy Morphaz  [Both Category: Mage]   || quest:Destroy Morphaz
+verified  13001   Maiden's Circle                    True   => world  World drop (BoE / Auction House)     || drop:The Razza 8.48% [icyveins]; drop:Skarr the Unbreakable 1.92% [icyveins]; drop:Eldreth Darter 1.22% [icyveins]
+verified  276073  Band of the Damned                 True   => dungeon Scholomance Vectus 3.36%    || drop:Vectus 3.36% [icyveins+wowhead]
+verified  13392   The Postmaster's Seal              True   => dungeon Stratholme Postmaster Malown 14.77%    || drop:Postmaster Malown 14.77% [icyveins+wowhead]
+verified  18314   Ring of Demonic Guile              True   => dungeon Dire Maul East Alzzin the Wildshaper 16.99%    || drop:Alzzin the Wildshaper 16.99% [icyveins+wowhead]
+verified  276744  Zarla's Snack Pouch                True   => dungeon Alcaz Prison Blazeroar 32.07%    || drop:Blazeroar 32.07% [icyveins+wowhead]
+verified  22268   Draconic Infused Emblem            True   => dungeon Upper Blackrock Spire General Drakkisath 22.94%    || drop:General Drakkisath 22.94% [icyveins+wowhead]
+rejected  18408   Inferno Gloves                     False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Fire) - Balance casts both Arcane and Nature
+rejected  227002  Coif of The Five Thunders          False  => other       || 
+           ! [reject] Class item for Shaman - a druid cannot use it
+           ! [warn] No source found in the databases (guide says: )
+rejected  227006  Gauntlets of The Five Thunders     False  => upgrade Upper Blackrock Spire Gauntlets of Elements -> hand in: Just Compensation (Ironforge) 18.06%   needs: Cord of Elements, Gauntlets of Elements || vendor:Mokvar; vendor:Deliana; container
+           ! [reject] Class item for Shaman - a druid cannot use it
+rejected  227008  Cord of The Five Thunders          False  => upgrade Lower Blackrock Spire Cord of Elements -> hand in: Just Compensation (Ironforge) 8.99%   needs: Cord of Elements, Gauntlets of Elements || vendor:Mokvar; vendor:Deliana; container
+           ! [reject] Class item for Shaman - a druid cannot use it
+rejected  227003  Pauldrons of The Five Thunders     False  => other       || 
+           ! [reject] Class item for Shaman - a druid cannot use it
+           ! [warn] No source found in the databases (guide says: )
+rejected  227007  Slippers of The Five Thunders      False  => other       || 
+           ! [reject] Class item for Shaman - a druid cannot use it
+           ! [warn] No source found in the databases (guide says: )
+rejected  227001  Bindings of The Five Thunders      False  => upgrade Stratholme Bindings of Elements -> hand in: An Earnest Proposition (Ironforge) 5.99%   needs: Bindings of Elements || quest:An Earnest Proposition (Orgrimmar); quest:An Earnest Proposition (Ironforge, Alliance); vendor:Deliana
+           ! [reject] Class item for Shaman - a druid cannot use it
+rejected  20133   Skyfury Gauntlets                  False  => quest  The Darkreaver Menace (Orgrimmar, Part 2)     || quest:The Darkreaver Menace (Orgrimmar, Part 2); quest:The Darkreaver Menace (Ironforge)
+           ! [reject] Class item for Shaman - a druid cannot use it
+rejected  18676   Sash of the Windreaver             False  => rare  The Windreaver (Silithus) 16.53%    || drop:The Windreaver 16.53% [wowhead]
+           ! [reject] Mail armour - a druid cannot wear it
+           ! [warn] Only Wowhead lists a drop source (The Windreaver); Icy Veins has no drop data
+rejected  22240   Greaves of Withering Despair       False  => dungeon Blackrock Depths High Interrogator Gerstahn 24.4%    || drop:High Interrogator Gerstahn 24.4% [icyveins+wowhead]
+           ! [reject] Mail armour - a druid cannot wear it
+rejected  13369   Fire Striders                      False  => dungeon Stratholme - Living Grand Crusader Dathrohan 17.79%    || drop:Grand Crusader Dathrohan 17.79% [icyveins]
+           ! [reject] School-specific spell damage (Fire) - Balance casts both Arcane and Nature
+rejected  254053  Netherflame Shoulders              False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Fire) - Balance casts both Arcane and Nature
+rejected  254051  Netherfroth Shoulders              False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Frost) - Balance casts both Arcane and Nature
+rejected  18307   Riptide Shoes                      False  => dungeon Dire Maul East Hydrospawn 19.88%    || drop:Hydrospawn 19.88% [icyveins+wowhead]
+           ! [reject] School-specific spell damage (Frost) - Balance casts both Arcane and Nature
+rejected  249469  Frozen Heart of the Mountain       False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Frost and Shadow) - Balance casts both Arcane and Nature
+rejected  226955  Virtuous Epaulets                  False  => vendor  Sold by Mokvar (Orgrimmar)     || vendor:Mokvar
+           ! [reject] Class item for Priest - a druid cannot use it
+verified  18330   Arcanum of Focus                   True   => upgrade  Pristine Black Diamond -> hand in: Libram of Focus (Dire Maul Shareable Reference)    needs: Large Brilliant Shard, Libram of Focus, Pristine Black Diamond, Skin of Shadow || quest:Libram of Focus
+verified  252487  Mystic Rugged Armor Kit            True   => craft  Crafted     || craft:
+verified  21563   Don Rodrigo's Band                 True   => rep  Stormpike Guard - Exalted  [Alliance]   || vendor:Jekyll Flandring; vendor:Thanthaldis Snowgleam; rep:Stormpike Guard Exalted
+rejected  254067  Netherpearl Cuffs                  False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+rejected  14111   Felcloth Hood                      False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+rejected  276877  Brewmancer Nightcap                False  => dungeon Blackrock Depths Plugger Spazzring 22.14%    || drop:Plugger Spazzring 22.14% [icyveins+wowhead]
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+rejected  272818  Premier Field Marshal's Voidcloth Headdress False  => other       || 
+           ! [reject] Class item for Priest - a druid cannot use it
+           ! [warn] No source found in the databases (guide says: )
+rejected  273922  Mantle of Conviction               False  => craft  Crafted     || craft:
+           ! [reject] Class item for Priest - a druid cannot use it
+verified  19059   Argent Shoulders                   True   => craft  Crafted     || craft:
+rejected  279269  Fel Cape                           False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+verified  18496   Heliotrope Cloak                   True   => dungeon Dire Maul North Guard Mol'dar 5.05%    || drop:Guard Mol'dar 5.05% [icyveins]; drop:Guard Slip'kik 4.68% [icyveins]
+verified  11623   Spritecaster Cape                  True   => dungeon Blackrock Depths Houndmaster Grebmar 26.49%    || drop:Houndmaster Grebmar 26.49% [icyveins+wowhead]
+rejected  14106   Felcloth Robe                      False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+rejected  272822  Premier Knight-Captain's Voidcloth Bracers False  => other       || 
+           ! [reject] Class item for Priest - a druid cannot use it
+           ! [warn] No source found in the databases (guide says: )
+rejected  273921  Gloves of Conviction               False  => craft  Crafted     || craft:
+           ! [reject] Class item for Priest - a druid cannot use it
+rejected  254087  Black Waistcord                    False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+verified  19094   Stormpike Cloth Girdle             True   => rep  Stormpike Guard - Honored  [Alliance]   || vendor:Thanthaldis Snowgleam; rep:Stormpike Guard Honored
+rejected  273920  Pants of Conviction                False  => craft  Crafted     || craft:
+           ! [reject] Class item for Priest - a druid cannot use it
+warning   10247   Master's Boots                            => world  World drop (BoE / Auction House)     || drop:Scarlet High Clerist 3.12% [icyveins]; drop:Snickerfang Matriarch 1.54% [icyveins]; drop:Ramstein the Gorger 0.8% [icyveins]
+           ! [warn] Random-suffix item and the guide names no suffix
+rejected  273923  Treads of Conviction               False  => craft  Crafted     || craft:
+           ! [reject] Class item for Priest - a druid cannot use it
+rejected  272823  Premier Knight-Champion's Voidcloth Sandals False  => other       || 
+           ! [reject] Class item for Priest - a druid cannot use it
+           ! [warn] No source found in the databases (guide says: )
+rejected  254113  Black Sandals                      False  => craft  Crafted     || craft:
+           ! [reject] School-specific spell damage (Shadow) - Balance casts both Arcane and Nature
+partial   275982  Warden's Signet of Brilliance      True   => other       || 
+           ! [warn] No source found in the databases (guide says: )
+partial   275977  Watcher's Signet of Brilliance     True   => other       || 
+           ! [warn] No source found in the databases (guide says: )
+warning   20682   Elemental Focus Band               True   => rare  Prince Skaldrenox (Silithus) 30.48%    || drop:Prince Skaldrenox 30.48% [wowhead]
+           ! [warn] Only Wowhead lists a drop source (Prince Skaldrenox); Icy Veins has no drop data
+verified  21566   Rune of Perfection                 True   => rep  Silverwing Sentinels - Friendly  [Alliance]   || vendor:Illiyana Moonblaze; vendor:Kelm Hargunth; rep:Silverwing Sentinels Friendly
+verified  227384  Astral Helm and Chestpiece Set     ?      => quest  Saving the Best for Last (Ironforge)  [Alliance]  needs: Wildheart Cowl, Wildheart Vest || quest:Saving the Best for Last (Ironforge); quest:Saving the Best for Last (Orgrimmar)
+verified  227338  Astral Gloves and Belt Set         ?      => quest  Just Compensation (Ironforge)  [Alliance]  needs: Wildheart Belt, Wildheart Gloves || quest:Just Compensation (Ironforge); quest:Just Compensation (Orgrimmar)
+verified  227360  Astral Boots, Legs, and Shoulders Set ?      => quest  Anthion's Parting Words (Ironforge, Part 1)  [Alliance]  needs: Wildheart Boots, Wildheart Kilt, Wildheart Spaulders || quest:Anthion's Parting Words (Ironforge, Part 1); quest:Anthion's Parting Words (Orgrimmar, Eastern Plaguelands)
+verified  227351  Eruption's Gloves and Belt Set     ?      => quest  Just Compensation (Ironforge)  [Alliance]  needs: Cord of Elements, Gauntlets of Elements || quest:Just Compensation (Orgrimmar); quest:Just Compensation (Ironforge)
+verified  18333   Libram of Focus                    ?      => world  World drop (BoE / Auction House)     || drop:Arcane Aberration 3.11% [icyveins]; drop:Eldreth Sorcerer 2.65% [icyveins]; drop:Eldreth Apparition 2.52% [icyveins]
+verified  18335   Pristine Black Diamond             ?      => world  World drop (BoE / Auction House)     || drop:Lieutenant Greywand 8% [icyveins]; drop:Commander Karl Philips 6.12% [icyveins]; drop:Lieutenant Largent 4.88% [icyveins]
+verified  14344   Large Brilliant Shard              ?      => other       || container; container; container
+verified  12753   Skin of Shadow                     ?      => dungeon Scholomance Risen Bonewarder 30.84%    || drop:Risen Bonewarder 30.84% [icyveins]; drop:Risen Construct 29.28% [icyveins]; drop:Lady Illucia Barov 17.68% [icyveins]
+verified  16683   Magister's Bindings                ?      => dungeon Lower Blackrock Spire Quartermaster Zigris 10.01%    || drop:Quartermaster Zigris 10.01% [icyveins]; drop:Rage Talon Fire Tongue 7.22% [icyveins]; drop:Firebrand Pyromancer 3.14% [icyveins]
+verified  16714   Wildheart Bracers                  ?      => world  World drop (BoE / Auction House)     || drop:Shrieking Banshee 4.18% [icyveins]; drop:Crimson Inquisitor 3.94% [icyveins]; drop:Wailing Banshee 3.41% [icyveins]
+verified  16671   Bindings of Elements               ?      => dungeon Stratholme Crimson Monk 5.99%    || drop:Crimson Monk 5.99% [icyveins]; drop:Crypt Beast 4.72% [icyveins]; drop:Crypt Crawler 4.42% [icyveins]
+verified  16686   Magister's Crown                   ?      => dungeon Scholomance Darkmaster Gandling 9.99%    || drop:Darkmaster Gandling 9.99% [icyveins+wowhead]
+verified  16688   Magister's Robes                   ?      => dungeon Upper Blackrock Spire General Drakkisath 9.83%    || drop:General Drakkisath 9.83% [icyveins+wowhead]
+verified  16685   Magister's Belt                    ?      => dungeon Stratholme Crimson Battle Mage 5.5%    || drop:Crimson Battle Mage 5.5% [icyveins]; drop:Smolderthorn Mystic 4.79% [icyveins]; drop:Scholomance Adept 3.96% [icyveins]
+verified  16684   Magister's Gloves                  ?      => dungeon Scholomance Doctor Theolen Krastinov 17.93%    || drop:Doctor Theolen Krastinov 17.93% [icyveins]
+verified  16682   Magister's Boots                   ?      => dungeon Stratholme - Living Hearthsinger Forresten 18.83%    || drop:Hearthsinger Forresten 18.83% [icyveins+wowhead]
+verified  16687   Magister's Leggings                ?      => dungeon Stratholme - Undead Baron Rivendare 8.94%    || drop:Baron Rivendare 8.94% [icyveins+wowhead]
+verified  16689   Magister's Mantle                  ?      => dungeon Scholomance Ras Frostwhisper 17.74%    || drop:Ras Frostwhisper 17.74% [icyveins+wowhead]
+verified  18360   Harnessing Shadows                 ?      => world  World drop (BoE / Auction House)     || drop:Guard Fengus 1.6% [icyveins]; drop:Hydrospawn 1.12% [icyveins]; drop:Magister Kalendris 1.07% [icyveins]
+verified  16673   Cord of Elements                   ?      => dungeon Lower Blackrock Spire Quartermaster Zigris 8.99%    || drop:Quartermaster Zigris 8.99% [icyveins]; drop:Rage Talon Flamescale 6.54% [icyveins]; drop:Firebrand Pyromancer 4.13% [icyveins]
+verified  16672   Gauntlets of Elements              ?      => dungeon Upper Blackrock Spire Pyroguard Emberseer 18.06%    || drop:Pyroguard Emberseer 18.06% [icyveins+wowhead]
+verified  16715   Wildheart Boots                    ?      => dungeon Lower Blackrock Spire Mother Smolderweb 15.5%    || drop:Mother Smolderweb 15.5% [icyveins+wowhead]
+verified  16719   Wildheart Kilt                     ?      => dungeon Stratholme - Undead Baron Rivendare 9.72%    || drop:Baron Rivendare 9.72% [icyveins+wowhead]
+verified  16718   Wildheart Spaulders                ?      => dungeon Lower Blackrock Spire Gizrul the Slavener 18.5%    || drop:Gizrul the Slavener 18.5% [icyveins+wowhead]
+verified  22047   Top Piece of Lord Valthalak's Amulet ?      => dungeon Blackrock Depths Theldren 100%    || drop:Theldren 100% [icyveins+wowhead]; craft:
+verified  16720   Wildheart Cowl                     ?      => dungeon Scholomance Darkmaster Gandling 9.42%    || drop:Darkmaster Gandling 9.42% [icyveins+wowhead]
+verified  16706   Wildheart Vest                     ?      => dungeon Upper Blackrock Spire General Drakkisath 10.3%    || drop:General Drakkisath 10.3% [icyveins+wowhead]
+verified  16716   Wildheart Belt                     ?      => dungeon Lower Blackrock Spire Quartermaster Zigris 8.89%    || drop:Quartermaster Zigris 8.89% [icyveins]; drop:The Ravenian 4.19% [icyveins]; drop:Scholomance Handler 3.44% [icyveins]
+verified  16717   Wildheart Gloves                   ?      => dungeon Stratholme - Living The Unforgiven 16.64%    || drop:The Unforgiven 16.64% [icyveins+wowhead]

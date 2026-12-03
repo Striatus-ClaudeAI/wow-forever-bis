@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever BiS</title>
+<script>const whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
+<script src="https://wow.zamimg.com/js/tooltips.js" async></script>
+<script src="../data/data.js"></script>
+<script src="config.js"></script>
+<script src="profiles.js"></script>
+<style>
+:root{
+  --bg:#0e1014; --panel:#161920; --panel2:#1d212b; --line:#272c38; --text:#d9dde6; --dim:#8a92a3; --faint:#5b6273;
+  --accent:#ffd36b; --ok:#6fdc8c; --warn:#f2b84b; --fix:#6cb6ff; --bad:#ff7b7b; --hl:#5ce1e6;
+  --q1:#ffffff; --q2:#1eff00; --q3:#3d8bff; --q4:#b55cf6; --q5:#ff8000;
+  --s-dungeon:#4fc3c9; --s-raid:#ff8a3d; --s-upgrade:#ff9ecf; --s-world:#9aa3b5; --s-quest:#f2d04b; --s-craft:#6ad36a;
+  --s-rep:#c37bff; --s-vendor:#e0a84e; --s-rare:#ff6f91; --s-other:#7c8496; --s-seasonal:#ff6b4a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.35 "Segoe UI",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:inherit}
+
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:16px;margin:0;font-weight:600}
+h1 small{color:var(--dim);font-weight:400;margin-left:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{background:none;border:0;padding:5px 12px;cursor:pointer;color:var(--dim)}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.status{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--dim);font-size:12px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:none;cursor:pointer;color:var(--dim);font-size:12px}
+.pill.hot{border-color:var(--accent);color:var(--accent)}
+.pill.ok{border-color:#2f5d3c;color:var(--ok)}
+.pill.err{border-color:#7a3434;color:var(--bad)}
+.seg.fac button{font-size:12px;padding:4px 10px}
+.seg.fac button.on[data-fac="Alliance"]{color:#9cc0ff;box-shadow:inset 0 -2px 0 #3f7fe0}
+.seg.fac button.on[data-fac="Horde"]{color:#ff9a8a;box-shadow:inset 0 -2px 0 #d0453a}
+h1 small{color:var(--accent)}
+/* fixed widths so the selectors do not move when the class / spec changes */
+h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;max-width:none}
+#clsSel{width:96px}
+#spec{width:214px}
+#focusSel{width:230px}
+
+/* profiles (top of the left panel) */
+.prof-box{margin-bottom:8px}
+.layout.collapsed .prof-box{display:none}
+#profSel{width:100%}
+#lockBtn{width:100%;border-radius:7px;padding:5px 8px;cursor:pointer;font-size:12px;white-space:nowrap;text-align:left}
+#lockBtn.locked{background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+#lockBtn.unlocked{background:#1d3324;border:1px solid #2f5d3c;color:var(--ok)}
+#lockBtn:hover{border-color:var(--accent)}
+.dlg-back{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1000}
+.dlg-back.open{display:flex}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;width:360px;max-width:92vw;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px}
+.dlg h3{margin:0;font-size:15px}
+.dlg p{margin:0;color:var(--dim);font-size:12px}
+.dlg label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--dim)}
+.dlg label.chk{flex-direction:row;align-items:flex-start;gap:7px;color:var(--text)}
+.dlg input:not([type=checkbox]),.dlg select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--text);font:inherit;font-size:13px}
+.dlg input:focus,.dlg select:focus{outline:none;border-color:var(--accent)}
+.dlg-err{color:var(--bad);font-size:12px;min-height:16px}
+.dlg-btns{display:flex;justify-content:flex-end;gap:8px}
+.dlg-btns button{border-radius:6px;padding:5px 14px;cursor:pointer;background:var(--panel2);border:1px solid var(--line)}
+.dlg-btns .go{background:var(--accent);border-color:var(--accent);color:#111;font-weight:700}
+.dlg-btns .go:disabled{opacity:.5;cursor:wait}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1100;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{border-color:#2f5d3c;color:var(--ok)}
+.toast.bad{border-color:#7a3434;color:var(--bad)}
+
+/* source filters */
+.filters{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--line);background:var(--panel);font-size:12px}
+.filters .lbl{color:var(--faint);font-size:11px;margin-right:3px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px 2px 7px;background:none;cursor:pointer;color:var(--dim);font-size:12px;user-select:none}
+.chip .dot{margin:0}
+.chip .st{font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.chip.hi{border-color:var(--hl);color:var(--text);box-shadow:0 0 0 1px var(--hl) inset}
+.chip.hi .st{color:var(--hl)}
+.chip.hide{opacity:.5;text-decoration:line-through}
+.chip.hide .st{color:var(--bad);text-decoration:none}
+.filters .reset{margin-left:4px;background:none;border:0;color:var(--faint);cursor:pointer;font-size:11px;text-decoration:underline}
+
+main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) minmax(400px,1fr);gap:10px;padding:10px 14px;max-width:1600px;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:5px;min-width:0}
+@media (max-width:1560px){ main{grid-template-columns:minmax(380px,1fr) 250px minmax(380px,1fr);gap:8px;padding:10px 8px} .tile,.colhead{grid-template-columns:50px minmax(0,1fr) minmax(0,1fr) 142px;gap:6px} .alts{gap:6px 5px} }
+/* saved filters sidebar */
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:start}
+.layout.collapsed{grid-template-columns:34px minmax(0,1fr)}
+#side{position:sticky;top:0;padding:10px 0 10px 10px;max-height:100vh;overflow:auto;min-width:0}
+.side-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.side-box h2{margin:0 0 2px}
+.side-tog{background:none;border:1px solid var(--line);border-radius:6px;color:var(--dim);cursor:pointer;font-size:11px;padding:0 6px;line-height:18px}
+.side-closed{writing-mode:vertical-rl;transform:rotate(180deg);background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--dim);cursor:pointer;font-size:11px;padding:10px 4px;letter-spacing:.5px}
+.preset{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 6px;align-items:start;padding:5px 6px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.preset:hover{background:var(--panel2)}
+.preset.on{border-color:var(--accent);background:var(--panel2)}
+.preset .key{font-size:10px;color:var(--faint);text-align:center;border:1px solid var(--line);border-radius:4px;line-height:14px}
+.preset .pn{font-size:12px;font-weight:600;min-width:0;overflow-wrap:break-word}
+.preset .ps{grid-column:2/4;font-size:10.5px;color:var(--dim);line-height:1.3;overflow-wrap:break-word}
+.preset .del{background:none;border:0;color:var(--faint);cursor:pointer;font-size:12px;padding:0 2px;line-height:14px}
+.preset .del:hover{color:var(--bad)}
+.side-new{display:flex;gap:4px;margin-top:4px}
+.side-new input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:12px;padding:3px 6px}
+.side-new button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--accent);cursor:pointer;font-size:12px;padding:2px 8px}
+.side-new button:disabled{opacity:.4;cursor:default}
+/* mid widths with the panel open: left rail = saved filters + where to farm, items get the rest */
+@media (min-width:1341px) and (max-width:1560px){
+  .layout:not(.collapsed){grid-template-columns:250px minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 8px;padding:0 8px 10px 0}
+  .layout:not(.collapsed) main{display:contents}
+  .layout:not(.collapsed) #side{grid-column:1;grid-row:1;position:static;max-height:none;padding:10px 0 0 8px}
+  .layout:not(.collapsed) #center{grid-column:1;grid-row:2;margin-left:8px;top:10px;max-height:calc(100vh - 20px)}
+  .layout:not(.collapsed) main>.col:first-child{grid-column:2;grid-row:1/span 2;padding-top:10px}
+  .layout:not(.collapsed) main>.col:last-child{grid-column:3;grid-row:1/span 2;padding-top:10px}
+}
+@media (max-width:1340px){ .layout.collapsed main{grid-template-columns:1fr 1fr} #center{grid-column:1/-1;order:-1;position:static!important;max-height:none!important} }
+/* narrower: the panel becomes a strip above the lists */
+@media (max-width:1340px){
+  .layout:not(.collapsed){grid-template-columns:minmax(0,1fr)}
+  .layout:not(.collapsed) #side{position:static;max-height:none;padding:8px 8px 0}
+  .layout:not(.collapsed) .side-box{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  .layout:not(.collapsed) .side-box h2{width:100%}
+  .layout:not(.collapsed) .preset{width:200px}
+  .layout:not(.collapsed) .side-new{width:240px;margin-top:0}
+  .layout:not(.collapsed) .side-box>.hint{width:100%}
+  .layout:not(.collapsed) .prof-box{flex-direction:row;align-items:center}
+  .layout:not(.collapsed) .prof-box h2{width:auto;margin:0 6px 0 0}
+  .layout:not(.collapsed) #profSel{width:180px}
+  .layout:not(.collapsed) #lockBtn{width:120px}
+  main{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){ main{grid-template-columns:1fr;padding:8px} .status{margin-left:0} .layout,.layout.collapsed{grid-template-columns:minmax(0,1fr)} #side{position:static;max-height:none;padding:8px 8px 0} .side-closed{writing-mode:horizontal-tb;transform:none;width:100%} }
+
+/* column headings */
+.colhead{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 158px;gap:8px;padding:0 8px;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint)}
+.colhead span:nth-child(2){color:var(--accent)}
+.colhead span:nth-child(3){color:var(--ok)}
+
+/* slot tile */
+.tile{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 158px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;transition:opacity .15s,border-color .15s}
+.slot-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--faint);line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.flag{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;line-height:1.15;cursor:help}
+.flag.hid{color:var(--bad)} .flag.seas{color:var(--s-seasonal)} .flag.oh{color:var(--accent)}
+.cellcol{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cell{display:flex;align-items:center;gap:9px;min-width:0;min-height:40px;padding:3px 0 3px 3px}
+.meta{min-width:0;flex:1}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:12.5px}
+.cell .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.src{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.alts{display:flex;gap:6px 7px;align-items:flex-start;flex-wrap:wrap;padding:3px 0 2px 3px;min-width:0}
+.more{align-self:center;font-size:11px;color:var(--dim);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;cursor:pointer}
+.empty{color:var(--faint);font-style:italic;font-size:12px}
+
+/* item icon */
+.it{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:1px;flex:none;cursor:pointer}
+.ic{position:relative;border-radius:6px;border:2px solid var(--q1);background:#000;overflow:hidden;display:block}
+.ic img{display:block;width:100%;height:100%}
+.it.big .ic{width:36px;height:36px}
+.it.sm .ic{width:30px;height:30px;border-width:1.5px;border-radius:5px}
+.it.sm .ench{display:none}
+.it.sm .sea{bottom:12px}
+.q1 .ic{border-color:var(--q1)} .q2 .ic{border-color:var(--q2)} .q3 .ic{border-color:var(--q3)} .q4 .ic{border-color:var(--q4)} .q5 .ic{border-color:var(--q5)}
+.nm.q2{color:var(--q2)} .nm.q3{color:var(--q3)} .nm.q4{color:var(--q4)} .nm.q5{color:var(--q5)}
+.tag{font-size:9px;line-height:11px;max-width:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);border-bottom:2px solid var(--c,transparent);padding:0 1px}
+.ench{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:4px;border:1px solid var(--q2);overflow:hidden;background:#000}
+.ench img{width:100%;height:100%;display:block}
+.badge{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:700;background:var(--accent);color:#000;border-radius:4px;padding:0 3px;line-height:12px;z-index:2}
+.vmark{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;font-size:9px;font-weight:800;line-height:12px;text-align:center;color:#000;z-index:2}
+.vmark.warn{background:var(--warn)} .vmark.fix{background:var(--fix)}
+.sea{position:absolute;bottom:-3px;left:-3px;font-size:8px;font-weight:800;border-radius:3px;padding:0 2px;line-height:11px;z-index:2;background:var(--s-seasonal);color:#000}
+.t05{position:absolute;bottom:-4px;right:-5px;font-size:7.5px;font-weight:800;border-radius:3px;padding:0 2px;line-height:11px;z-index:2;background:var(--s-upgrade);color:#000}
+.v2h{position:absolute;top:-3px;left:-3px;z-index:2;font-size:8px;font-weight:800;background:var(--panel2);color:var(--accent);border-radius:3px;padding:0 2px;line-height:11px}
+/* collected: dim only the picture, so the green check on top stays bright */
+.owned .ic img{filter:brightness(.55)}
+.owned .ic::after{content:"\2713";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:var(--ok);color:#06210f;display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1;box-shadow:0 0 0 2px #000,0 0 6px rgba(0,0,0,.8)}
+.it.sm.owned .ic::after{width:17px;height:17px;font-size:12px}
+.cell.own .nm::before{content:"\2713  ";color:var(--ok);font-weight:900}
+.it.hl .ic{box-shadow:0 0 0 2px var(--hl),0 0 10px 1px rgba(92,225,230,.45)}
+/* owned: everything ranked below what you already have fades */
+.it.worse .ic{opacity:.28;filter:grayscale(.75)}
+.it.worse .tag{opacity:.35}
+.cell.worse .meta{opacity:.35}
+.owned .ic{box-shadow:0 0 0 2px var(--ok)}
+.flag.own{color:var(--ok)}
+.filters .sep{width:1px;height:16px;background:var(--line);margin:0 6px}
+.bk textarea{width:100%;height:70px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font:11px monospace;margin-top:6px}
+.bk button{margin:6px 6px 0 0}
+.info a.wh{color:var(--fix)}
+.cell.hl .nm{text-decoration:underline;text-decoration-color:var(--hl);text-underline-offset:3px}
+.it.flash .ic{animation:flash 1s ease 2}
+@keyframes flash{50%{box-shadow:0 0 0 3px var(--accent)}}
+
+/* focus mode */
+body.focus .it:not(.hit) .ic{opacity:.2;filter:grayscale(.8)}
+body.focus .it:not(.hit) .tag{opacity:.3}
+body.focus .cell:not(:has(.hit)) .meta{opacity:.3}
+body.focus .it.hit .ic{box-shadow:0 0 0 2px var(--accent),0 0 14px 2px rgba(255,211,107,.45)}
+body.focus .tile.hasHit{border-color:var(--accent)}
+body.focus .tile:not(.hasHit){opacity:.5}
+
+/* centre */
+#center{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:start;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+#center>*{flex-shrink:0}
+.info{min-height:92px;background:var(--panel2);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--dim)}
+.info .l{margin-top:3px}
+.info b{color:var(--text);font-weight:600}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin:2px 0 4px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:5px 7px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.row:hover{background:var(--panel2)}
+.row .t{font-weight:500}
+.row .n{font-size:11px;color:var(--dim);text-align:right;white-space:nowrap}
+.row .n b{color:var(--accent);font-weight:600}
+.row .icons{grid-column:1/-1;display:flex;gap:3px;flex-wrap:wrap}
+.row .icons img{width:19px;height:19px;border-radius:4px;border:1px solid var(--line)}
+.row .icons img.isbis{border-color:var(--accent)}
+.row .icons img.isobt{border-color:var(--ok)}
+.boss{margin-top:6px}
+.boss-h{font-size:12px;font-weight:600;padding:2px 0 3px;border-bottom:1px solid var(--line);margin-bottom:3px}
+.loot{display:grid;grid-template-columns:24px 1fr auto;gap:7px;align-items:center;padding:3px 2px;border-radius:5px;cursor:pointer}
+.loot:hover{background:var(--panel2)}
+.loot img{width:24px;height:24px;border-radius:4px}
+.loot .nm{font-size:12px}
+.loot .sub{font-size:10.5px;color:var(--dim)}
+.loot .r{font-size:11px;color:var(--dim);text-align:right;white-space:nowrap}
+.loot.owned{opacity:.45;text-decoration:line-through}
+.k{display:inline-block;font-size:9.5px;font-weight:700;padding:0 4px;border-radius:3px;margin-right:4px;line-height:14px}
+.k.bis{background:var(--accent);color:#000}
+.k.obt{background:#2f5d3c;color:#d6ffe0}
+.k.alt{background:var(--panel);color:var(--dim);border:1px solid var(--line)}
+.refs{color:var(--faint);font-size:11px}
+.clear{background:var(--accent);border:1px solid var(--accent);border-radius:6px;color:#111;cursor:pointer;font-size:12px;font-weight:700;padding:3px 10px;box-shadow:0 0 0 0 var(--accent);animation:clearPulse 1.6s ease-out 2;flex-shrink:0}
+.clear:hover{filter:brightness(1.15);box-shadow:0 0 8px var(--accent)}
+@keyframes clearPulse{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 8px transparent}}
+.hint{font-size:11px;color:var(--faint)}
+.pop{position:absolute;right:16px;top:50px;z-index:50;width:min(520px,calc(100vw - 32px));max-height:75vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:none}
+.pop.open{display:block}
+.chg{padding:5px 0;border-bottom:1px solid var(--line);font-size:12px}
+.plus{color:var(--ok)} .minus{color:var(--bad);text-decoration:line-through}
+.msg{padding:30px;text-align:center;color:var(--dim);grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">WoW Forever BiS<small></small></h1>
+  <select id="clsSel" title="Class"></select>
+  <select id="spec" title="Specialization"></select>
+  <div class="seg" id="tiers"></div>
+  <div class="seg fac" id="fac" title="Items only the other faction can get are left out"></div>
+  <select id="focusSel" title="Highlight everything from one dungeon (Esc clears)"></select>
+  <div class="status" id="status"></div>
+</header>
+<div class="filters" id="filters"></div>
+<div class="pop" id="pop"></div>
+<div class="dlg-back" id="dlgBack"><form class="dlg" id="dlg" autocomplete="off"></form></div>
+<div class="toast" id="toast"></div>
+<div class="layout" id="layout"><aside id="side"><div class="side-box prof-box" id="profBox"><h2><span>Profile</span></h2><select id="profSel" title="Whose profile you are looking at"></select><button id="lockBtn" type="button"></button></div><div id="sideBody"></div></aside><main id="main"></main></div>
+
+<script>
+(async function(){
+"use strict";
+const D = window.BIS_DATA;
+const $ = s => document.querySelector(s);
+if(!D){ $('#main').innerHTML = '<div class="msg">No data yet. Start the app with <b>Start BiS.bat</b> so it can fetch the guides.</div>'; return; }
+
+const LEFT  = ['head','neck','shoulders','back','chest','wrist','mainhand','offhand'];
+const RIGHT = ['hands','waist','legs','feet','ring','trinket','relic'];
+const LABEL = {head:'Head',neck:'Neck',shoulders:'Shoulders',back:'Back',chest:'Chest',wrist:'Wrist',hands:'Hands',waist:'Waist',legs:'Legs',feet:'Feet',ring:'Rings',trinket:'Trinkets',mainhand:'Main Hand',offhand:'Off Hand',relic:'Idol'};
+const TYPE  = {dungeon:'Dungeon drop',raid:'Raid drop',upgrade:'T0.5 upgrade',world:'World drop',quest:'Quest',craft:'Crafted',rep:'Reputation',vendor:'Vendor',rare:'Rare / outdoor boss',other:'Other'};
+const PROF  = {Tailoring:'Tailor',Leatherworking:'LW',Blacksmithing:'BS',Engineering:'Eng',Alchemy:'Alch',Enchanting:'Ench'};
+const PER   = {ring:2, trinket:2};
+const MAX_ALTS = 4;
+/* filter categories (chips). cat() maps an item to one of them; seasonal is an extra flag */
+const CATS = [['dungeon','Dungeon / raid'],['upgrade','T0.5 upgrade'],['quest','Quest'],['vendor','Vendor'],['craft','Crafted'],['rep','Reputation'],['world','World drop'],['seasonal','Seasonal']];
+
+const INST = {}; (D.instances||[]).forEach(d => INST[d.name] = d);
+/* ---- profiles: everything a person sets lives in their profile (viewable by all, editable with their code);
+   device-only things (side panel open, last profile viewed) stay in this browser */
+const DB = window.BisProfiles;
+const PKEYS = ['spec','faction','ownedBy','tier','focus','filters','presets','specOf'];
+const dev = {
+  get(k,def){ try{ const v = localStorage.getItem('bis.'+k); return v==null?def:JSON.parse(v); }catch(e){ return def; } },
+  set(k,v){ try{ localStorage.setItem('bis.'+k, JSON.stringify(v)); }catch(e){} }
+};
+let P = {id: null, name: '', data: {}};       // the profile on screen
+let profiles = [];                            // [{id, name}]
+const pinOf = id => { try{ return sessionStorage.getItem('bis.pin.' + id); }catch(e){ return null; } };
+const setPin = (id, pin) => { try{ if(pin) sessionStorage.setItem('bis.pin.' + id, pin); else sessionStorage.removeItem('bis.pin.' + id); }catch(e){} };
+const canEdit = () => !!(P.id && pinOf(P.id));
+// profile keys: read from / written to the profile on screen. While it is locked, changes only last until you switch away.
+const store = {
+  get(k,def){ if(PKEYS.includes(k)){ const v = P.data[k]; return v === undefined || v === null ? def : JSON.parse(JSON.stringify(v)); } return dev.get(k,def); },
+  set(k,v){ if(PKEYS.includes(k)){ P.data[k] = v; if(canEdit()) queueSave(); return; } dev.set(k,v); }
+};
+const clsOf = k => (D.specs[k] && D.specs[k].cls) || '';
+let specKey, faction, ownedBy, owned, tierName, focus, filt, presets;
+let sideOpen = dev.get('sideOpen', true);
+let expanded = new Set();
+let newSet = new Set();
+function loadState(){
+  specKey = store.get('spec', 'balance-druid'); if(!D.specs[specKey]) specKey = D.specs['balance-druid'] ? 'balance-druid' : Object.keys(D.specs)[0];
+  faction = store.get('faction', 'Alliance'); if(faction !== 'Horde') faction = 'Alliance';
+  // collected items are kept per class (a druid's items count for Balance, Feral and Restoration)
+  ownedBy = store.get('ownedBy', {}) || {};
+  owned = new Set((ownedBy[clsOf(specKey)] || []).map(String));
+  tierName = store.get('tier', null);
+  focus = store.get('focus', null);            // instance name, or 'type:<type>'
+  filt = store.get('filters', {});             // cat -> 'hi' | 'hide'
+  presets = store.get('presets', []);          // saved filters: [{name, filt, focus}]
+  expanded = new Set();
+}
+function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
+
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HITEMS = {};   // Horde view: same item, Horde source where it differs
+const item = id => { const it = D.items[String(id)]; if(!it) return {name:'Item '+id, q:1, icon:'', src:null};
+  if(faction === 'Horde' && it.srcH) return HITEMS[id] || (HITEMS[id] = Object.assign({}, it, {src: it.srcH})); return it; };
+const SPECS = {};
+const spec = () => { const k = specKey + '|' + faction; if(!SPECS[k]){ const sp = D.specs[specKey]; SPECS[k] = Object.assign({}, sp, (sp.fac && sp.fac[faction]) || {}); } return SPECS[k]; };
+const color = s => 'var(--s-' + (s && s.type || 'other') + ')';
+const short = n => (INST[n] && INST[n].short) || n;
+const pct = c => c ? ' ' + (+c).toFixed(c < 10 ? 1 : 0) + '%' : '';
+function cat(id){
+  const s = item(id).src; if(!s) return 'world';
+  if(s.type === 'raid' || s.type === 'dungeon') return 'dungeon';
+  if(s.type === 'rare' || s.type === 'other') return 'world';
+  return s.type;
+}
+const seasonal = id => { const s = item(id).src; return !!(s && s.seasonal); };
+const repOf = id => item(id).rep || '';
+const hidden = id => filt[cat(id)] === 'hide' || (seasonal(id) && filt.seasonal === 'hide') || (repOf(id) && filt['rep:' + repOf(id)] === 'hide');
+const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
+
+function tier(){
+  const sp = spec();
+  let t = sp.tiers.find(x => x.name === tierName && x.bis.length);
+  if(!t){ t = sp.tiers.find(x => x.bis.length) || sp.tiers[0]; tierName = t && t.name; }
+  return t;
+}
+function tagText(s){
+  if(!s) return '';
+  if(s.instance) return short(s.instance);
+  switch(s.type){
+    case 'craft': return PROF[s.label] || 'Craft';
+    case 'upgrade': return 'T0.5';
+    case 'quest': return 'Quest';
+    case 'rep': return 'Rep';
+    case 'vendor': return 'Vendor';
+    case 'world': return 'World';
+    case 'rare': return 'Rare';
+    default: return '';
+  }
+}
+function srcLine(s){
+  if(!s) return '';
+  if(s.type === 'upgrade'){
+    // where the needed T0 piece comes from - the T0.5 badge on the icon already says what it is
+    if(s.instance && s.boss) return short(s.instance) + ' · ' + s.boss + pct(s.chance);
+    if(s.instance) return short(s.instance);
+    return s.via ? 'World drop' : (s.questZone || s.label || '');
+  }
+  if(s.instance && s.boss) return short(s.instance) + ' · ' + s.boss + pct(s.chance);
+  if(s.instance) return short(s.instance) + ' · ' + s.label;
+  return (s.label || TYPE[s.type] || '') + pct(s.chance);
+}
+/* does this item belong to the focused dungeon / source type? */
+function hits(id){
+  if(!focus) return false;
+  const s = item(id).src; if(!s) return false;
+  if(focus.startsWith('type:')) return !s.instance && s.type === focus.slice(5);
+  return s.instance === focus || (s.also||[]).some(a => a.instance === focus);
+}
+function newIds(){
+  const sp = spec(), set = new Set();
+  if(!sp.changeDate) return set;
+  if((Date.now() - new Date(sp.changeDate.replace(' ','T')).getTime()) / 864e5 > 14) return set;
+  (sp.changes||[]).forEach(c => (c.added||[]).forEach(id => set.add(String(id))));
+  return set;
+}
+
+/* slot model from the merged ranking:
+   BiS = best non-seasonal items still shown, 2nd best = the next ones, alternatives = the rest */
+function slotModel(T, slot){
+  const all = (T.ranked && T.ranked[slot]) || [];
+  const n = PER[slot] || 1;
+  const shown = all.filter(e => !hidden(e.id));
+  const pick = shown.filter(e => !seasonal(e.id));
+  const bis = pick.slice(0, n), obt = pick.slice(n, 2*n);
+  const used = new Set([...bis, ...obt].map(e => e.id));
+  const alts = shown.filter(e => !used.has(e.id));
+  const rows = []; for(let i = 0; i < Math.max(bis.length, obt.length, 1); i++) rows.push({bis: bis[i] || null, obt: obt[i] || null});
+  // what would be BiS without filters / what seasonal item ranks higher
+  const trueTop = all.filter(e => !seasonal(e.id)).slice(0, n).filter(e => !used.has(e.id) && hidden(e.id));
+  const top = bis[0] ? all.indexOf(bis[0]) : all.length;
+  const seaUp = all.slice(0, top).filter(e => seasonal(e.id) && !hidden(e.id));
+  // owned: with n slots (2 rings / trinkets) and n owned, everything ranked below your worst owned one is no upgrade
+  const ownIdx = all.map((e,i) => owned.has(String(e.id)) ? i : -1).filter(i => i >= 0);
+  const worse = new Set();
+  if(ownIdx.length >= n){ const cut = ownIdx[n-1]; all.forEach((e,i) => { if(i > cut && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
+  const better = ownIdx.length ? all.slice(0, ownIdx[Math.min(n, ownIdx.length) - 1]).filter(e => !owned.has(String(e.id)) && !hidden(e.id)).length : null;
+  return {rows, alts, trueTop, seaUp, all, worse, better, ownCount: ownIdx.length};
+}
+let WORSE = new Set();
+
+function icon(e, size, ctx){
+  const id = e.id, it = item(id), s = it.src, key = String(id);
+  const cls = ['it', size, 'q'+it.q];
+  if(hits(id)) cls.push('hit');
+  if(lit(id)) cls.push('hl');
+  if(owned.has(key)) cls.push('owned');
+  else if(WORSE.has(key)) cls.push('worse');
+  const tag = size === 'sm' ? `<span class="tag" style="--c:${color(s)}">${esc(tagText(s))}</span>` : '';
+  const ench = e.ench ? `<span class="ench"><img src="${esc(item(e.ench).icon)}" alt=""></span>` : '';
+  const badge = newSet.has(key) ? '<span class="badge">NEW</span>' : '';
+  let vm = '';
+  if(it.status === 'corrected') vm = '<span class="vmark fix" title="Guide info corrected">i</span>';
+  else if(it.status === 'warning' || it.status === 'partial') vm = '<span class="vmark warn" title="Not fully verified">!</span>';
+  const sea = s && s.seasonal ? `<span class="sea" title="${esc(s.seasonal)} (seasonal)">S</span>` : '';
+  const t05 = '';
+  const v2 = e.twoHand ? '<span class="v2h">2H</span>' : '';
+  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, score:e.score}, ctx);
+  return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
+         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}</a>`;
+}
+function cell(e, role, slot){
+  if(!e) return `<div class="cell"><span class="empty">–</span></div>`;
+  const it = item(e.id);
+  return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${owned.has(String(e.id)) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
+         `<div class="src"><i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div></div></div>`;
+}
+function tile(T, slot){
+  const m = slotModel(T, slot);
+  const open = expanded.has(slot);
+  const shown = open ? m.alts : m.alts.slice(0, MAX_ALTS);
+  const ids = [...m.rows.flatMap(r => [r.bis && r.bis.id, r.obt && r.obt.id]), ...shown.map(a => a.id)].filter(Boolean);
+  const hasHit = focus && ids.some(hits);
+  let flags = '';
+  if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
+  if(m.seaUp.length) flags += `<span class="flag seas" title="${esc(m.seaUp.map(e => item(e.id).name + ' (' + item(e.id).src.seasonal + ')').join(', '))} ranks higher but is seasonal - listed under alternatives">Seasonal ↑</span>`;
+  if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : `<span class="flag own" title="Items ranked above what you own (faded ones are worse)">` + (m.better || 0) + ' better</span>'; }
+  if(slot === 'offhand'){ const mh = slotModel(T, 'mainhand').rows[0].bis; if(mh && mh.twoHand) flags += `<span class="flag oh" title="The main-hand BiS is a two-hander; off hands only matter with a one-hand weapon">with 1H only</span>`; }
+  const alts = shown.map((a,i) => icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
+               (m.alts.length > MAX_ALTS ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - MAX_ALTS)}</button>` : '');
+  return `<div class="tile${hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${flags}</div>` +
+         `<div class="cellcol">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
+         `<div class="cellcol">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
+         `<div class="alts">${alts || '<span class="empty">none</span>'}</div></div>`;
+}
+
+/* everything on the current tier, with role */
+function collect(T){
+  const out = [];
+  [...LEFT, ...RIGHT].forEach(slot => {
+    const m = slotModel(T, slot);
+    m.rows.forEach(r => {
+      if(r.bis) out.push({id:String(r.bis.id), slot, role:'BiS', w:3});
+      if(r.obt) out.push({id:String(r.obt.id), slot, role:'2nd best', w:2});
+    });
+    m.alts.forEach((a,i) => out.push({id:String(a.id), slot, role:'Alt '+(i+1), w:1, variant:a.variant}));
+  });
+  return out.filter(x => !WORSE.has(x.id));
+}
+const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
+
+function centerHTML(T){
+  const all = collect(T);
+  let h = `<div class="info" id="info"><span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
+
+  if(focus){
+    const isType = focus.startsWith('type:');
+    const title = isType ? TYPE[focus.slice(5)] : focus;
+    h += `<div><h2><span>${esc(title)}</span><button class="clear" data-clear>Clear ✕</button></h2>`;
+    const groups = new Map();
+    const add = (k, row) => { if(!groups.has(k)) groups.set(k, []); groups.get(k).push(row); };
+    all.forEach(x => {
+      const s = item(x.id).src; if(!s) return;
+      if(isType){ if(hits(x.id)) add(s.label || TYPE[s.type], {x, chance:s.chance}); return; }
+      if(s.instance === focus) add(s.boss || (s.type === 'quest' ? 'Quests' : 'Other'), {x, chance:s.chance,
+        note: s.type === 'quest' ? 'Quest: ' + s.label : s.type === 'upgrade' ? 'Drops ' + s.via + ' (T0.5 upgrade)' : ''});
+      (s.also||[]).filter(a => a.instance === focus).forEach(a => add(a.kind === 'quest' ? 'Quests' : a.boss, {x, chance:a.chance,
+        note: a.kind === 'component' ? 'Drops ' + a.via + (s.type === 'upgrade' ? ' (also needed for the T0.5 quest)' : ' (needed for the quest)') : a.kind === 'quest' ? a.boss : 'Also drops here'}));
+    });
+    const need = all.filter(x => hits(x.id) && !owned.has(x.id));
+    h += `<div class="hint">Still needed here: ${need.filter(x=>x.role==='BiS').length} BiS · ${need.filter(x=>x.role==='2nd best').length} 2nd best · ${need.filter(x=>x.role.startsWith('Alt')).length} alternatives</div>`;
+    groups.forEach((rows, boss) => {
+      h += `<div class="boss"><div class="boss-h">${esc(boss)}</div>`;
+      rows.sort((a,b) => b.x.w - a.x.w).forEach(({x, chance, note}) => {
+        const it = item(x.id);
+        h += `<div class="loot${owned.has(x.id) ? ' owned' : ''}" data-jump="${x.id}"><img src="${esc(it.icon)}" alt="">` +
+             `<div><div class="nm q${it.q}">${esc(it.name)}</div><div class="sub"><span class="k ${kcls(x.role)}">${x.role}</span>${LABEL[x.slot]}${x.variant ? ' · ' + esc(x.variant) : ''}${note ? ' · ' + esc(note) : ''}</div></div>` +
+             `<div class="r">${chance ? (+chance).toFixed(1) + '%' : ''}</div></div>`;
+      });
+      h += `</div>`;
+    });
+    return h + `</div>`;
+  }
+
+  // Where to farm: each dungeon with what it gives
+  const by = new Map(), byType = new Map();
+  const put = (map, k, x) => { if(!map.has(k)) map.set(k, new Map()); map.get(k).set(x.id + x.slot, x); };
+  all.forEach(x => {
+    const s = item(x.id).src; if(!s) return;
+    if(s.instance) put(by, s.instance, x); else put(byType, 'type:' + s.type, x);
+    (s.also||[]).forEach(a => { if(a.instance) put(by, a.instance, x); });
+  });
+  const score = xs => xs.reduce((n,x) => n + (owned.has(x.id) ? 0 : x.w), 0);
+  const rows = map => [...map.entries()].map(([k, m]) => [k, [...m.values()]]).sort((a,b) => score(b[1]) - score(a[1])).map(([k, xs]) => {
+    const cnt = r => xs.filter(x => x.role === r && !owned.has(x.id)).length;
+    const nb = cnt('BiS'), no = cnt('2nd best'), na = xs.filter(x => x.role.startsWith('Alt') && !owned.has(x.id)).length;
+    const name = k.startsWith('type:') ? TYPE[k.slice(5)] : k;
+    const dot = k.startsWith('type:') ? `<i class="dot" style="background:var(--s-${k.slice(5)})"></i>` : '';
+    const icons = xs.slice().sort((a,b)=>b.w-a.w).map(x => `<img class="${x.role==='BiS'?'isbis':x.role==='2nd best'?'isobt':''}" src="${esc(item(x.id).icon)}" alt="" title="${esc(item(x.id).name)} (${x.role})">`).join('');
+    return `<div class="row" data-focus="${esc(k)}"><div class="t">${dot}${esc(name)}</div>` +
+           `<div class="n">${nb ? '<b>' + nb + ' BiS</b> ' : ''}${no ? no + ' 2nd ' : ''}${na ? na + ' alt' : ''}</div><div class="icons">${icons}</div></div>`;
+  }).join('');
+  h += `<div><h2>Where to farm</h2>${rows(by) || '<div class="hint">No dungeon items.</div>'}</div>`;
+  h += `<div><h2>Other sources</h2>${rows(byType)}</div>`;
+  return h;
+}
+
+const CATNAME = Object.fromEntries(CATS);
+const normF = f => JSON.stringify(Object.keys(f||{}).sort().map(k => [k, f[k]]));
+function filtSummary(f, fo){
+  const nm = k => k.startsWith('rep:') ? k.slice(4).replace(/^The /,'') : (CATNAME[k] || k);
+  const hide = Object.keys(f||{}).filter(k => f[k] === 'hide').map(nm), hi = Object.keys(f||{}).filter(k => f[k] === 'hi').map(nm);
+  const p = [];
+  if(hide.length) p.push('Hide: ' + hide.join(', '));
+  if(hi.length) p.push('Highlight: ' + hi.join(', '));
+  if(fo) p.push('Dungeon: ' + (fo.startsWith('type:') ? TYPE[fo.slice(5)] : short(fo)));
+  return p.join(' · ') || 'Everything shown';
+}
+function renderSide(){
+  const lay = $('#layout'); lay.classList.toggle('collapsed', !sideOpen);
+  if(!sideOpen){ $('#sideBody').innerHTML = `<button class="side-closed" data-side title="Show your profile and saved filters">${esc(P.name || 'Profile')} · Saved filters ▸</button>`; return; }
+  const cur = normF(filt), curFocus = focus || null;
+  const row = (i, p, key) => `<div class="preset${normF(p.filt) === cur && (p.focus || null) === curFocus ? ' on' : ''}" data-preset="${i}" title="${esc(filtSummary(p.filt, p.focus))}">` +
+    `<span class="key">${key}</span><span class="pn">${esc(p.name)}</span>${i >= 0 ? `<button class="del" data-preset-del="${i}" title="Delete this preset">✕</button>` : '<span></span>'}` +
+    `<span class="ps">${esc(filtSummary(p.filt, p.focus))}</span></div>`;
+  let h = `<div class="side-box"><h2><span>Saved filters</span><button class="side-tog" data-side title="Hide this panel">◂</button></h2>`;
+  h += row(-1, {name:'Show everything', filt:{}, focus:null}, '0');
+  presets.forEach((p, i) => h += row(i, p, i < 9 ? String(i + 1) : ''));
+  if(!presets.length) h += `<div class="hint" style="padding:2px 6px">Set the filters (and a dungeon) the way you like, give it a name and save it.</div>`;
+  const isNew = !presets.some(p => normF(p.filt) === cur && (p.focus || null) === curFocus);
+  h += `<div class="side-new"><input id="presetName" maxlength="40" placeholder="Name current filters" aria-label="Preset name"><button data-preset-save title="Save the current filters and highlighted dungeon">Save</button></div>`;
+  h += `<div class="hint" style="padding:0 2px">${isNew ? 'Current: ' + esc(filtSummary(filt, focus)) : 'Current filters are already saved.'}<br>Keys 0-9 apply a preset.</div></div>`;
+  $('#sideBody').innerHTML = h;
+}
+function applyPreset(i){
+  const p = i < 0 ? {filt:{}, focus:null} : presets[i]; if(!p) return;
+  filt = JSON.parse(JSON.stringify(p.filt || {})); focus = p.focus || null;
+  store.set('filters', filt); store.set('focus', focus); render();
+}
+function savePreset(){
+  const inp = $('#presetName'); const name = (inp && inp.value.trim()) || ('Preset ' + (presets.length + 1));
+  const i = presets.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+  const p = {name, filt: JSON.parse(JSON.stringify(filt)), focus: focus || null};
+  if(i >= 0){ if(!confirm(`Replace the saved filters "${presets[i].name}"?`)) return; presets[i] = p; } else presets.push(p);
+  store.set('presets', presets); render();
+}
+function renderFilters(){
+  const T = tier(), cnt = {};
+  Object.values(T.ranked||{}).forEach(l => l.forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; }));
+  const st = {hi:'highlight', hide:'hidden'}, reps = new Map();
+  Object.values(T.ranked||{}).forEach(l => l.forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
+  $('#filters').innerHTML = `<span class="lbl">Sources (click: highlight → hide → show)</span>` +
+    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${filt[k]||''}" data-chip="${k}" title="${cnt[k]} item(s)"><i class="dot" style="background:var(--s-${k === 'dungeon' ? 'dungeon' : k})"></i>${esc(name)}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`).join('') +
+    (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
+      return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
+    (Object.keys(filt).length ? `<button class="reset" data-reset>reset</button>` : '');
+}
+
+function renderHeader(){
+  const sp = spec(), T = tier();
+  $('#title').innerHTML = `WoW Forever BiS<small title="${esc(sp.title)}">${esc(sp.title)}</small>`;
+  LABEL.relic = sp.relic || 'Relic';
+  const keys = Object.keys(D.specs), classes = [...new Set(keys.map(clsOf))].sort();
+  $('#clsSel').innerHTML = classes.map(c => `<option value="${esc(c)}"${c===sp.cls?' selected':''}>${esc(c)}</option>`).join('');
+  $('#spec').innerHTML = keys.filter(k => clsOf(k) === sp.cls).map(k => `<option value="${k}"${k===specKey?' selected':''}>${esc(D.specs[k].spec || D.specs[k].title)}</option>`).join('');
+  $('#tiers').innerHTML = sp.tiers.map(t => `<button data-tier="${esc(t.name)}" class="${t.name===T.name?'on':''}" ${t.bis.length?'':'disabled title="Not published by the guides yet"'}>${esc(t.name)}</button>`).join('');
+  $('#fac').innerHTML = ['Alliance','Horde'].map(f => `<button data-fac="${f}"${f===faction?' class="on"':''}>${f}</button>`).join('');
+
+  const all = collect(T), cnt = {};
+  all.forEach(x => { const s = item(x.id).src; if(!s) return; const set = new Set([s.instance, ...(s.also||[]).map(a=>a.instance)].filter(Boolean)); set.forEach(i => cnt[i] = (cnt[i]||0) + 1); });
+  const grp = t => (D.instances||[]).filter(d => d.type === t && cnt[d.name]).sort((a,b) => cnt[b.name]-cnt[a.name]).map(d => `<option value="${esc(d.name)}">${esc(d.name)} (${cnt[d.name]})</option>`).join('');
+  const dg = grp('dungeon'), rd = grp('raid');
+  $('#focusSel').innerHTML = `<option value="">${focus ? '← Overview (all items)' : 'Highlight a dungeon…'}</option>` + (dg ? `<optgroup label="Dungeons">${dg}</optgroup>` : '') + (rd ? `<optgroup label="Raids">${rd}</optgroup>` : '');
+  $('#focusSel').value = focus && !focus.startsWith('type:') ? focus : '';
+
+  const ch = sp.changes || [], recent = newSet.size > 0, errs = D.errors || [];
+  const ids = new Set(all.map(x => x.id));
+  const flagged = [...ids].filter(id => ['corrected','warning','partial'].includes(item(id).status)).length;
+  const srcs = sp.sources || [sp.source];
+  $('#status').innerHTML =
+    `<span title="${esc(srcs.map(s => s.name + ' updated ' + (s.updated||'?')).join(' · '))}">Guides ${esc(srcs.map(s => s.updated || '?').join(' / '))}</span><span>Checked ${esc(D.fetchedAt)}</span>` +
+    (errs.length ? `<button class="pill err" data-pop="err">Offline – saved data</button>` : '') +
+    `<button class="pill${recent ? ' hot' : ''}" data-pop="chg">${sp.firstFetch ? 'First check' : recent ? ch.length + ' change' + (ch.length===1?'':'s') : 'No changes'}</button>` +
+    `<button class="pill${owned.size ? ' ok' : ''}" data-pop="own" title="Items you have collected on this class">Collected ${Object.values(T.ranked||{}).flat().filter(e => owned.has(String(e.id))).length} ✓</button>` +
+    `<button class="pill ok" data-pop="ver">✓ Verified${flagged || (sp.excluded||[]).length ? ' · ' + (flagged + (sp.excluded||[]).length) + ' notes' : ''}</button>` +
+    srcs.map(s => `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a>`).join('');
+}
+
+function popHTML(which){
+  const sp = spec();
+  if(which === 'own'){
+    const T = tier(); let h = `<h2>Your progress (${esc(clsOf(specKey))})</h2><div class="hint" style="margin-bottom:8px">Right-click an item in the lists to mark it as collected. It is saved in this browser and comes back next time you open the page. Items ranked below what you own fade out, since they would not be upgrades.</div>`;
+    [...LEFT, ...RIGHT].forEach(slot => { const m = slotModel(T, slot); const own = m.all.filter(e => owned.has(String(e.id)));
+      h += `<div class="chg"><b>${LABEL[slot]}</b>: ${own.length ? own.map(e => esc(item(e.id).name)).join(', ') + ` <span class="hint">(${m.better ? m.better + ' better left' : 'best owned'})</span>` : '<span class="hint">nothing owned yet</span>'}</div>`; });
+    h += `<div class="bk" style="margin-top:10px"><h2>Backup</h2><div class="hint">Browsers keep this per computer. To move it or keep a copy: copy the code (collected items for every class + saved filters), and paste it back with Restore.</div>` +
+         `<textarea id="bkText" placeholder="Backup code"></textarea><button class="clear" data-own-copy>Copy code</button><button class="clear" data-own-load>Restore from code</button><button class="clear" data-own-clear>Clear all</button><div class="hint" id="bkMsg"></div></div>`;
+    return h;
+  }
+  if(which === 'err') return `<h2>Fetch problems</h2>` + (D.errors||[]).map(e => `<div class="chg">${esc(e)}</div>`).join('');
+  if(which === 'ver'){
+    let h = `<h2>How the lists are made</h2><div class="hint" style="margin-bottom:8px">Two guides are merged: <b>Icy Veins</b> (BiS, affordable picks, other options) and <b>Method</b> (BiS table, alternatives). Each guide gives an item 1 point for a BiS pick, ½ for its first alternative, ⅓ for the second… and only its best placement counts. The highest total is BiS, the next is 2nd best (two of each for rings and trinkets). Seasonal items never take those spots but stay in the alternatives. Items only the Horde can get are left out.</div>`;
+    h += `<h2>How the data is checked</h2><div class="hint" style="margin-bottom:8px">Every item, boss and quest was cross-checked between Wowhead (Forever data), the Icy Veins Forever database and the Warcraft Wiki. The guides only decide <i>which</i> items are good; where they say something the databases contradict, the databases win. Library last verified ${esc(D.libraryChecked)}.</div>`;
+    if((sp.excluded||[]).length){ h += `<h2>Left out of the lists</h2>` + sp.excluded.map(x => `<div class="chg"><b>${esc(item(x.id).name)}</b><br><span class="hint">${esc(x.reason)}</span></div>`).join(''); }
+    const ids = [...new Set(collect(tier()).map(x => x.id))];
+    const fixed = ids.filter(id => item(id).status === 'corrected'), warn = ids.filter(id => ['warning','partial'].includes(item(id).status));
+    if(fixed.length) h += `<h2 style="margin-top:10px">Guide info corrected</h2>` + fixed.map(id => `<div class="chg"><b>${esc(item(id).name)}</b><br><span class="hint">${(item(id).notes||[]).map(esc).join('<br>')}</span></div>`).join('');
+    if(warn.length) h += `<h2 style="margin-top:10px">Not fully verified</h2>` + warn.map(id => `<div class="chg"><b>${esc(item(id).name)}</b><br><span class="hint">${(item(id).notes||[]).map(esc).join('<br>') || 'Only one source has data for this item.'}</span></div>`).join('');
+    return h;
+  }
+  let h = `<h2>Changes detected${sp.changeDate ? ' on ' + esc(sp.changeDate) : ''}</h2>`;
+  if(!(sp.changes||[]).length) h += `<div class="hint">${sp.firstFetch ? 'First check. Changes will show here when a guide updates its lists.' : 'Nothing changed in the item lists.'}</div>`;
+  (sp.changes||[]).forEach(c => {
+    h += `<div class="chg"><b>${esc(c.list)}</b> · ${LABEL[c.slot]||c.slot}<br>` +
+         (c.added||[]).map(id => `<span class="plus">+ ${esc(item(id).name)}</span>`).join('<br>') + ((c.added||[]).length && (c.removed||[]).length ? '<br>' : '') +
+         (c.removed||[]).map(id => `<span class="minus">${esc(item(id).name)}</span>`).join('<br>') + `</div>`;
+  });
+  const cl = sp.source.changelog || [];
+  if(cl.length) h += `<h2 style="margin-top:12px">Icy Veins changelog</h2>` + cl.map(c => `<div class="chg"><b>${esc(c.date)}</b> – ${esc(c.text)}</div>`).join('');
+  return h;
+}
+
+function render(){
+  newSet = newIds();
+  const T0 = tier(); WORSE = new Set(); if(T0) [...LEFT, ...RIGHT].forEach(s => slotModel(T0, s).worse.forEach(id => WORSE.add(id)));
+  renderHeader();
+  renderFilters();
+  renderSide();
+  const T = tier();
+  document.body.classList.toggle('focus', !!focus);
+  if(!T || !T.bis.length){ $('#main').innerHTML = '<div class="msg">The guides have no items yet.</div>'; return; }
+  const head = `<div class="colhead"><span></span><span>BiS</span><span>2nd best</span><span>Alternatives</span></div>`;
+  $('#main').innerHTML =
+    `<div class="col">${head}${LEFT.map(s => tile(T,s)).join('')}</div>` +
+    `<div id="center">${centerHTML(T)}</div>` +
+    `<div class="col">${head}${RIGHT.map(s => tile(T,s)).join('')}</div>`;
+  if(window.$WowheadPower && window.$WowheadPower.refreshLinks) try{ window.$WowheadPower.refreshLinks(); }catch(e){}
+}
+function setFocus(f){ focus = f || null; store.set('focus', focus); render(); }
+
+function showInfo(el){
+  const box = $('#info'); if(!box) return;
+  const id = el.dataset.id, it = item(id), s = it.src || {};
+  let ctx = {}; try{ ctx = JSON.parse(el.dataset.ctx || '{}'); }catch(e){}
+  const L = [];
+  L.push(`<b class="nm q${it.q}" style="display:inline">${esc(it.name)}</b> · ${esc(LABEL[ctx.slot]||'')} · <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''} · <a class="wh" href="https://www.wowhead.com/forever/item=${id}" target="_blank" rel="noopener">Wowhead ↗</a>`);
+  if(it.stats) L.push(`<div class="l">${esc(it.stats)}${it.bind ? ' · ' + it.bind : ''}</div>`);
+  let t = `<i class="dot" style="background:${color(s)}"></i>${esc(TYPE[s.type]||'')}`;
+  if(s.type === 'upgrade'){
+    t += s.via ? `: bring <b>${esc(s.via)}</b>` + (s.instance ? ` (${esc(s.instance)} – ${esc(s.boss)}${pct(s.chance)})` : ' (world drop)') : '';
+    if(s.quest) t += ` to <b>${esc(s.quest)}</b>${s.questZone ? ' in ' + esc(s.questZone) : ''}`;
+    if(s.box) t += ` → ${esc(s.box)}`;
+  }
+  else if(s.instance && s.boss) t += `: <b>${esc(s.instance)}</b> – ${esc(s.boss)}${pct(s.chance)}`;
+  else if(s.instance) t += `: <b>${esc(s.instance)}</b> – ${esc(s.label)}`;
+  else if(s.label) t += `: ${esc(s.label)}${pct(s.chance)}`;
+  L.push(`<div class="l">${t}</div>`);
+  if(s.type === 'upgrade' && (s.needs||[]).length > 1) L.push(`<div class="l">The quest wants: ${esc(s.needs.join(', '))}</div>`);
+  (s.also||[]).forEach(a => L.push(`<div class="l">↳ ${a.kind === 'component' ? 'Needs ' + esc(a.via) + ': ' : a.kind === 'quest' ? '' : 'Also: '}${a.instance ? esc(a.instance) + ' – ' : ''}${esc(a.boss)}${pct(a.chance)}</div>`));
+  if(it.rep) L.push(`<div class="l">Needs <b>${esc(it.rep)}</b> at ${esc(it.repStanding)}</div>`);
+  if(s.seasonal) L.push(`<div class="l" style="color:var(--s-seasonal)">Seasonal: ${esc(s.seasonal)} only – kept out of BiS / 2nd best</div>`);
+  if(ctx.variant) L.push(`<div class="l" style="color:var(--accent)">Take the “${esc(ctx.variant)}” version</div>`);
+  if(ctx.twoHand) L.push(`<div class="l" style="color:var(--accent)">Two-hander: replaces main hand + off hand</div>`);
+  if(ctx.ench) L.push(`<div class="l">Enchant: <span style="color:var(--q2)">${esc(item(ctx.ench).name)}</span></div>`);
+  if((ctx.refs||[]).length) L.push(`<div class="l refs">Ranked by: ${esc(ctx.refs.join(' · '))} (score ${ctx.score})</div>`);
+  const st = it.status === 'verified' ? '<span style="color:var(--ok)">✓ verified in 2+ sources</span>' : it.status === 'corrected' ? '<span style="color:var(--fix)">guide info corrected</span>' : '<span style="color:var(--warn)">not fully verified</span>';
+  L.push(`<div class="l">${st}${(it.notes||[]).length ? ': ' + it.notes.map(esc).join(' · ') : ''}${it.fit ? ' · ' + esc(it.fit) : ''}</div>`);
+  box.innerHTML = L.join('');
+}
+
+function toggleOwned(id){ owned.has(id) ? owned.delete(id) : owned.add(id); saveOwned(); render(); }
+document.addEventListener('click', e => {
+  // left click on an item = its link opens Wowhead; right click = collected on/off (contextmenu handler)
+  const pd = e.target.closest('[data-preset-del]');
+  if(pd){ const i = +pd.dataset.presetDel; needEdit(() => { if(presets[i] && confirm('Delete the saved filters "' + presets[i].name + '"?')){ presets.splice(i, 1); store.set('presets', presets); render(); } }); return; }
+  if(e.target.closest('[data-preset-save]')){ needEdit(savePreset); return; }
+  if(e.target.closest('[data-side]')){ sideOpen = !sideOpen; dev.set('sideOpen', sideOpen); renderSide(); return; }
+  const pr = e.target.closest('[data-preset]'); if(pr){ applyPreset(+pr.dataset.preset); return; }
+  if(e.target.closest('[data-own-clear]')){ needEdit(() => { if(confirm('Unmark all collected ' + clsOf(specKey) + ' items?')){ owned = new Set(); saveOwned(); render(); } }); return; }
+  if(e.target.closest('[data-own-copy]')){ const ta = $('#bkText'); ta.value = btoa(unescape(encodeURIComponent(JSON.stringify({ownedBy, presets})))); ta.select(); try{ document.execCommand('copy'); }catch(x){} $('#bkMsg').textContent = 'Copied - keep it somewhere safe.'; return; }
+  if(e.target.closest('[data-own-load]')){ if(!canEdit()){ needEdit(() => {}); return; } try{ const v = JSON.parse(decodeURIComponent(escape(atob($('#bkText').value.trim())))); if(!Array.isArray(v) && v.ownedBy && typeof v.ownedBy === 'object'){ ownedBy = v.ownedBy; } else { const o = Array.isArray(v) ? v : v.owned; if(!Array.isArray(o)) throw 0; ownedBy.Druid = o.map(String); }   // older codes were Balance Druid only
+      store.set('ownedBy', ownedBy); owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); if(!Array.isArray(v) && Array.isArray(v.presets)){ presets = v.presets; store.set('presets', presets); } render(); }catch(x){ $('#bkMsg').textContent = 'That is not a valid backup code.'; } return; }
+  const t = e.target.closest('[data-tier],[data-more],[data-focus],[data-clear],[data-jump],[data-pop],[data-chip],[data-reset]');
+  const pop = $('#pop');
+  if(!e.target.closest('#pop') && !(t && t.dataset.pop)) pop.classList.remove('open');
+  if(!t) return;
+  if(t.dataset.tier){ tierName = t.dataset.tier; store.set('tier', tierName); render(); }
+  else if(t.dataset.more){ const s = t.dataset.more; expanded.has(s) ? expanded.delete(s) : expanded.add(s); render(); }
+  else if(t.dataset.focus){ setFocus(t.dataset.focus); }
+  else if('clear' in t.dataset){ setFocus(null); }
+  else if(t.dataset.chip){ const k = t.dataset.chip; const nx = {undefined:'hi', hi:'hide', hide:undefined}[filt[k]]; if(nx) filt[k] = nx; else delete filt[k]; store.set('filters', filt); render(); }
+  else if('reset' in t.dataset){ filt = {}; store.set('filters', filt); render(); }
+  else if(t.dataset.jump){ document.querySelectorAll(`.tile .it[data-id="${t.dataset.jump}"]`).forEach(el => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); }); }
+  else if(t.dataset.pop){ pop.innerHTML = popHTML(t.dataset.pop); pop.classList.toggle('open'); }
+});
+document.addEventListener('contextmenu', e => {
+  const el = e.target.closest('.it[data-id], .loot[data-jump]'); if(!el) return;
+  e.preventDefault();
+  const id = el.dataset.id || el.dataset.jump;
+  needEdit(() => toggleOwned(id));
+});
+document.addEventListener('mouseover', e => { const el = e.target.closest('.it[data-id]'); if(el) showInfo(el); });
+document.addEventListener('keydown', e => {
+  const typing = e.target.closest && e.target.closest('input,textarea,select');
+  if(e.target.id === 'presetName' && e.key === 'Enter'){ e.preventDefault(); needEdit(savePreset); return; }
+  if(dlgOpen()) return;
+  if(!typing && !e.ctrlKey && !e.metaKey && !e.altKey && /^[0-9]$/.test(e.key)){ const n = +e.key; if(n === 0) applyPreset(-1); else if(presets[n-1]) applyPreset(n-1); }
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(dlgOpen()){ closeDlg(); return; } $('#pop').classList.remove('open'); if(focus) setFocus(null); } });
+$('#focusSel').addEventListener('change', e => setFocus(e.target.value || null));
+function setSpec(k){ specKey = k; store.set('spec', specKey); const so = store.get('specOf', {}); so[clsOf(k)] = k; store.set('specOf', so); tierName = null; owned = new Set((ownedBy[clsOf(k)] || []).map(String)); expanded = new Set(); render(); }
+$('#spec').addEventListener('change', e => setSpec(e.target.value));
+$('#fac').addEventListener('click', e => { const b = e.target.closest('[data-fac]'); if(!b || b.dataset.fac === faction) return; faction = b.dataset.fac; store.set('faction', faction); render(); });
+$('#clsSel').addEventListener('change', e => {
+  // keep the last spec used for that class
+  const last = store.get('specOf', {}), c = e.target.value, keys = Object.keys(D.specs).filter(k => clsOf(k) === c);
+  setSpec(keys.includes(last[c]) ? last[c] : keys[0]);
+});
+/* ================= profiles: picker, lock, dialogs, saving ================= */
+const MSG = {
+  wrong: 'Wrong code.', bad_pin: 'The code must be exactly 4 digits.', bad_group: 'That group code is not right.',
+  bad_admin: 'That admin code is not right.', name_taken: 'That name is already used.', bad_name: 'Use a name of 1-24 characters.',
+  not_found: 'That profile no longer exists.', too_big: 'This profile has too much saved data.'
+};
+const msgOf = r => { r = String(r || ''); if(r.startsWith('locked:')){ const m = Math.ceil(+r.slice(7) / 60); return `Too many wrong codes - this profile is locked for ${m} more minute${m === 1 ? '' : 's'}.`; } return MSG[r] || ('Something went wrong (' + r + ').'); };
+function toast(text, kind){ const el = $('#toast'); el.textContent = text; el.className = 'toast show' + (kind ? ' ' + kind : ''); clearTimeout(toast.t); toast.t = setTimeout(() => el.className = 'toast', 3200); }
+
+/* ---- saving (only while unlocked; a short pause after the last change) */
+let saveTimer = null;
+function queueSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, 700); }
+async function flushSave(){
+  clearTimeout(saveTimer); saveTimer = null;
+  if(!canEdit()) return;
+  const id = P.id, pin = pinOf(id), data = JSON.parse(JSON.stringify(P.data));
+  try{
+    const r = await DB.save(id, pin, data);
+    if(r === 'ok'){ P.updated = new Date().toISOString(); return; }
+    if(r === 'wrong' || String(r).startsWith('locked:') || r === 'not_found'){ setPin(id, null); renderProfileBar(); }
+    toast('Not saved: ' + msgOf(r), 'bad');
+  }catch(e){ toast('Not saved - no connection to the profile database. Your changes are kept on this page; they save with the next change.', 'bad'); }
+}
+window.addEventListener('pagehide', () => { if(saveTimer) flushSave(); });
+
+/* ---- something that changes the profile: needs it unlocked (or a profile at all) */
+function needEdit(fn){
+  if(canEdit()) return fn();
+  if(!P.id){ createDialog(); return; }
+  unlockDialog(fn);
+}
+
+/* ---- top bar */
+function renderProfileBar(){
+  const sel = $('#profSel');
+  sel.innerHTML = (P.id ? '' : `<option value="">No profile yet</option>`) +
+    profiles.map(p => `<option value="${esc(p.id)}"${p.id === P.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('') +
+    `<option disabled>──────────</option><option value="__new">＋ New profile…</option><option value="__admin">⚙ Manage profiles…</option>`;
+  sel.value = P.id || '';
+  const b = $('#lockBtn'), ed = canEdit();
+  b.className = ed ? 'unlocked' : 'locked';
+  b.textContent = ed ? '🔓 Editing' : '🔒 View only';
+  b.title = !P.id ? 'Create a profile to save your own items and filters'
+          : ed ? `You can change ${P.name}'s profile. Click to lock it again.` : `Looking at ${P.name}'s profile. Click and enter the 4-digit code to make changes.`;
+  document.body.classList.toggle('readonly', !ed);
+}
+async function refreshList(){ profiles = await DB.list(); }
+async function switchProfile(id){
+  if(saveTimer) await flushSave();
+  const p = id ? await DB.get(id) : null;
+  P = p || {id: null, name: '', data: {}};
+  dev.set('profile', P.id);
+  loadState(); renderProfileBar(); render();
+}
+$('#profSel').addEventListener('change', e => {
+  const v = e.target.value;
+  if(v === '__new'){ e.target.value = P.id || ''; createDialog(); return; }
+  if(v === '__admin'){ e.target.value = P.id || ''; adminDialog(); return; }
+  switchProfile(v).catch(err => toast('Could not load that profile: ' + err.message, 'bad'));
+});
+$('#lockBtn').addEventListener('click', async () => {
+  if(!P.id){ createDialog(); return; }
+  if(canEdit()){ if(saveTimer) await flushSave(); setPin(P.id, null); renderProfileBar(); toast(`${P.name}'s profile is locked.`); return; }
+  unlockDialog();
+});
+
+/* ---- dialogs */
+let dlgSubmit = null;
+const dlgOpen = () => $('#dlgBack').classList.contains('open');
+function closeDlg(){ $('#dlgBack').classList.remove('open'); $('#dlg').innerHTML = ''; dlgSubmit = null; }
+function openDlg(html, onSubmit){
+  const f = $('#dlg');
+  f.innerHTML = html + `<div class="dlg-err" id="dlgErr"></div><div class="dlg-btns"><button type="button" data-dlg-cancel>Cancel</button><button type="submit" class="go">${esc(f.dataset.go || 'OK')}</button></div>`;
+  dlgSubmit = onSubmit;
+  $('#dlgBack').classList.add('open');
+  const first = f.querySelector('input,select'); if(first) setTimeout(() => first.focus(), 30);
+}
+$('#dlg').addEventListener('submit', async e => {
+  e.preventDefault(); if(!dlgSubmit) return;
+  const f = $('#dlg'), go = f.querySelector('.go'), err = $('#dlgErr');
+  const val = n => { const el = f.querySelector(`[name="${n}"]`); return !el ? '' : el.type === 'checkbox' ? el.checked : el.value; };
+  go.disabled = true; err.textContent = '';
+  try{ const r = await dlgSubmit(val); if(r){ err.textContent = r; go.disabled = false; return; } closeDlg(); }
+  catch(x){ err.textContent = 'No connection to the profile database (' + x.message + ').'; go.disabled = false; }
+});
+$('#dlg').addEventListener('click', e => { if(e.target.closest('[data-dlg-cancel]')) closeDlg(); });
+$('#dlgBack').addEventListener('mousedown', e => { if(e.target.id === 'dlgBack') closeDlg(); });
+const pinInput = (name, label) => `<label>${label}<input name="${name}" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="••••" required></label>`;
+
+function unlockDialog(after){
+  $('#dlg').dataset.go = 'Unlock';
+  openDlg(`<h3>Unlock ${esc(P.name)}</h3><p>Enter ${esc(P.name)}'s 4-digit code to make changes. It stays unlocked until this tab is closed or you lock it.</p>` + pinInput('pin', 'Code'),
+    async v => {
+      const pin = String(v('pin')).trim(), r = await DB.check(P.id, pin);
+      if(r !== 'ok') return msgOf(r);
+      setPin(P.id, pin); renderProfileBar();
+      // keep what is on screen (class, spec, filters...) but take collected items and presets from the saved profile
+      const fresh = await DB.get(P.id);
+      if(fresh){ const view = {spec: specKey, faction, tier: tierName, focus, filters: filt, specOf: P.data.specOf}; P = fresh; Object.assign(P.data, view);
+        ownedBy = store.get('ownedBy', {}) || {}; owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); presets = store.get('presets', []); }
+      if(after) after();
+      render(); queueSave(); toast(`Editing ${P.name}'s profile.`, 'ok');
+      return null;
+    });
+}
+
+// what this browser saved before profiles existed (moved into the first profile made here)
+function legacyData(){
+  if(dev.get('migrated', false)) return null;
+  let ob = dev.get('ownedBy', null); if(!ob){ const o = dev.get('owned', []); if(o && o.length) ob = {Druid: o}; }
+  const d = {}; if(ob && Object.keys(ob).length) d.ownedBy = ob;
+  ['filters','presets','focus','spec','faction','tier','specOf'].forEach(k => { const v = dev.get(k, null); if(v !== null) d[k] = v; });
+  const items = Object.values(d.ownedBy || {}).reduce((n, l) => n + l.length, 0), pre = (d.presets || []).length;
+  return (items || pre || Object.keys(d.filters || {}).length) ? {data: d, items, pre} : null;
+}
+async function createDialog(){
+  const leg = legacyData();
+  $('#dlg').dataset.go = 'Create profile';
+  openDlg(`<h3>New profile</h3><p>One profile per player - it holds all your characters. Everyone can see it; only someone with its 4-digit code can change it.</p>` +
+    `<label>Group code<input name="group" placeholder="from whoever runs the site" required></label>` +
+    `<label>Name<input name="name" maxlength="24" placeholder="e.g. your character name" required></label>` +
+    pinInput('pin', 'Choose a 4-digit code') + pinInput('pin2', 'Repeat the code') +
+    (leg ? `<label class="chk"><input type="checkbox" name="move" checked> Bring over what this browser already saved (${leg.items} collected item${leg.items === 1 ? '' : 's'}, ${leg.pre} saved filter${leg.pre === 1 ? '' : 's'})</label>` : ''),
+    async v => {
+      const pin = String(v('pin')).trim();
+      if(pin !== String(v('pin2')).trim()) return 'The two codes are not the same.';
+      const data = leg && v('move') ? leg.data : {spec: specKey, faction};
+      const r = await DB.create(v('group'), v('name'), pin, data);
+      if(!r || r.status !== 'ok') return msgOf(r && r.status);
+      if(leg && v('move')) dev.set('migrated', true);
+      setPin(r.id, pin); await refreshList(); await switchProfile(r.id);
+      toast(`Profile "${String(v('name')).trim()}" created - you are editing it.`, 'ok');
+      return null;
+    });
+}
+async function adminDialog(){
+  if(!profiles.length){ toast('There are no profiles yet.'); return; }
+  $('#dlg').dataset.go = 'Apply';
+  openDlg(`<h3>Manage profiles</h3><p>For whoever runs the site: set a new code for someone who forgot theirs, or delete a profile.</p>` +
+    `<label>Profile<select name="pid">${profiles.map(p => `<option value="${esc(p.id)}"${p.id === P.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` +
+    `<label>Admin code<input name="admin" type="password" required></label>` +
+    `<label>Action<select name="act"><option value="reset">Set a new 4-digit code</option><option value="delete">Delete this profile</option></select></label>` +
+    `<label>New code (for "set a new code")<input name="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></label>`,
+    async v => {
+      const id = v('pid'), name = (profiles.find(p => p.id === id) || {}).name;
+      if(v('act') === 'delete'){
+        if(!confirm(`Delete ${name}'s profile with all its collected items and saved filters? This cannot be undone.`)) return 'Not deleted.';
+        const r = await DB.adminDelete(v('admin'), id); if(r !== 'ok') return msgOf(r);
+        setPin(id, null); await refreshList();
+        if(P.id === id) await switchProfile(profiles[0] ? profiles[0].id : null); else renderProfileBar();
+        toast(`${name}'s profile was deleted.`); return null;
+      }
+      const r = await DB.adminReset(v('admin'), id, String(v('pin')).trim()); if(r !== 'ok') return msgOf(r);
+      setPin(id, null); renderProfileBar(); toast(`${name} has a new code.`, 'ok'); return null;
+    });
+}
+// local stand-in only: choose the group code and admin code once (on Supabase, setup.sql does this)
+function setupDialog(){
+  return new Promise(resolve => {
+    $('#dlg').dataset.go = 'Save';
+    openDlg(`<h3>Set up profiles (test mode)</h3><p>No online database is connected yet, so profiles are stored in this browser only - for trying it out. Choose the two codes:</p>` +
+      `<label>Group code (friends need it to create a profile)<input name="group" required></label>` +
+      `<label>Admin code (only you; at least 8 characters)<input name="admin" type="password" minlength="8" required></label>`,
+      async v => { const r = await DB.setup(v('group'), v('admin')); if(r !== 'ok') return msgOf(r); resolve(); setTimeout(createDialog, 50); return null; });
+  });
+}
+
+/* ---- friends' changes show up when you come back to the page */
+document.addEventListener('visibilitychange', async () => {
+  if(document.visibilityState !== 'visible' || saveTimer || dlgOpen()) return;
+  try{
+    await refreshList();
+    if(P.id && !canEdit()){ const f = await DB.get(P.id); if(f && f.updated !== P.updated){ P = f; loadState(); render(); } }
+    renderProfileBar();
+  }catch(e){}
+});
+
+/* ---- start */
+loadState(); render();
+try{
+  await refreshList();
+  let id = dev.get('profile', null); if(!profiles.some(p => p.id === id)) id = profiles[0] ? profiles[0].id : null;
+  if(id){ const p = await DB.get(id); if(p) P = p; }
+  loadState(); renderProfileBar(); render();
+  if(DB.mode === 'local' && await DB.needsSetup()) setupDialog();
+  else if(!profiles.length) createDialog();
+}catch(e){
+  renderProfileBar();
+  toast('Could not reach the profile database - showing the lists without profiles.', 'bad');
+}
+
+})();
+</script>
+</body>
+</html>

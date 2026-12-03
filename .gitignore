@@ -1,0 +1,4 @@
+# downloaded guide pages (re-fetched on each run)
+data/cache/
+*.part
+app/_preview.html
