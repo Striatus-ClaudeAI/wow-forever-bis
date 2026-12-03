@@ -317,6 +317,7 @@ body.ttdock.ttR .wowhead-tooltip{left:auto!important;right:var(--ttr)!important}
 .gr b{font-weight:700}
 .gr.top{border-color:var(--accent);background:var(--accent);color:#000}
 .gr.mid{border-color:#3f8f5a;background:#2f5d3c;color:#d6ffe0}
+.spri{display:block;margin-top:8px}.spl{color:var(--accent)}
 .gr.none{border-style:dashed;border-color:var(--dim);background:none;color:var(--dim)}
 .clear{background:var(--accent);border:1px solid var(--accent);border-radius:6px;color:#111;cursor:pointer;font-size:12px;font-weight:700;padding:3px 10px;box-shadow:0 0 0 0 var(--accent);animation:clearPulse 1.6s ease-out 2;flex-shrink:0}
 .clear:hover{filter:brightness(1.15);box-shadow:0 0 8px var(--accent)}
@@ -535,7 +536,7 @@ document.addEventListener('toggle', e => { const d = e.target; if(d.classList &&
 /* the guides behind the current list (Method only covers the first tier), and which of them call an item BiS */
 function guidesHere(){ const sp = D.specs[specKey] || {}, T = tier() || {}, names = (sp.sources || []).map(x => x.name);
   return [['iv', 'Icy Veins', 'IV']].concat(names.includes('Method') && T.name === firstTierOf(specKey) ? [['method', 'Method', 'M']] : []); }
-function guideBis(e, slot){ const n = PER[slot] || 1; return e && e.g ? guidesHere().filter(([k]) => e.g[k] && e.g[k] <= n) : []; }
+function guideBis(e, slot){ return e && e.gl ? guidesHere().filter(([k]) => e.gl[k] === 'bis') : []; }
 function icon(e, size, ctx){
   const id = e.id, it = item(id), s = it.src, key = String(id);
   const cls = ['it', size, 'q'+it.q];
@@ -552,7 +553,7 @@ function icon(e, size, ctx){
   const sea = s && s.seasonal ? `<span class="sea" title="${esc(s.seasonal)} (seasonal)">S</span>` : '';
   const t05 = '';
   const v2 = e.twoHand ? '<span class="v2h">2H</span>' : '';
-  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, g:e.g, score:e.score, custom:e.custom}, ctx);
+  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, g:e.g, gl:e.gl, st:e.st, sr:e.sr, oh:e.oh, byGuide:e.byGuide, custom:e.custom}, ctx);
   const cx = customOn && editMode && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
          `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
@@ -607,7 +608,11 @@ function collect(T){
 const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
 
 function infoHTML(){
-  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover an item to see how each guide ranks it, where it comes from and what to pair it with.</span></div>`;
+  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover an item to see how each guide ranks it, where it comes from and what to pair it with.</span>${statHint()}</div>`;
+}
+function statHint(){
+  const sp = D.specs[specKey] || {};
+  return sp.statPri && !customOn ? `<div class="hint spri"><b>BiS</b> = the guides&#39; BiS picks. <b>2nd best and alternatives</b> are ordered by stats, using ${esc(sp.title || '')}&#39;s stat priority:<br><span class="spl">${esc(sp.statPri)}</span><br>Trinkets${sp.cls === 'Druid' || sp.cls === 'Paladin' || sp.cls === 'Shaman' ? ' and ' + esc(sp.relic || 'relics') + 's' : ''} keep the guides&#39; order (their value is in effects).</div>` : '';
 }
 function farmHTML(T){
   const all = collect(T);
@@ -823,13 +828,17 @@ function showInfo(el){
   const refs = ctx.refs || [], g = ctx.g || {};
   const names = (sp.sources || []).map(x => x.name);
   const guides = [['iv', 'Icy Veins', 'Icy Veins ']].concat(names.includes('Method') && T.name === firstTierOf(specKey) ? [['method', 'Method', 'Method ']] : []);
-  if(ctx.g){
+  /* stats row: place in this slot by the spec&#39;s stat priority (not for trinkets / idols, which are all effects) */
+  const fx = (it.fx || []).filter(x => !/^Use: /.test(x) || ctx.slot !== 'trinket');
+  const statRow = ctx.st != null && !ctx.byGuide ? `<div class="gtr" title="Stat priority: ${esc(sp.statPri || '')}"><span class="gtn">Stats</span><span class="gr${ctx.sr === 1 ? ' top' : ctx.sr <= 3 ? ' mid' : ''}">#${ctx.sr}</span><span class="gtw">${ctx.st} points${ctx.oh ? ' incl. the best off-hand (+' + ctx.oh + ')' : ''}${fx.length ? ' + effect not counted' : ''}</span></div>` : '';
+  const gl = ctx.gl || {};
+  if(Object.keys(gl).length){
     const rowsG = guides.map(([k, label, pre]) => {
-      const said = [...new Set(refs.filter(r => r.startsWith(pre)).map(r => r.slice(pre.length)))].join(', ');
-      const rk = g[k] ? `<span class="gr${g[k] === 1 ? ' top' : g[k] <= 3 ? ' mid' : ''}">#${g[k]}</span>` : '<span class="gr none">–</span>';
-      return `<div class="gtr"><span class="gtn">${label}</span>${rk}<span class="gtw">${g[k] ? esc(said) : 'not listed'}</span></div>`;
+      const said = [...new Set(refs.filter(r => r.startsWith(pre)).map(r => r.slice(pre.length)))].filter(x => x !== 'BiS').join(', ') || (gl[k] === 'bis' ? 'BiS table' : '');
+      const rk = !gl[k] ? '<span class="gr none">–</span>' : gl[k] === 'bis' ? '<span class="gr top">BiS</span>' : ctx.byGuide && g[k] ? `<span class="gr${g[k] <= 3 ? ' mid' : ''}">#${g[k]}</span>` : '<span class="gr mid">listed</span>';
+      return `<div class="gtr"><span class="gtn">${label}</span>${rk}<span class="gtw">${gl[k] ? esc(said) : 'not listed'}</span></div>`;
     }).join('');
-    L.push(`<div class="gtab" title="Place in each guide among the items still in this list (Horde-only and unusable picks removed). Score: ${ctx.score}">${rowsG}</div>`);
+    L.push(`<div class="gtab" title="${ctx.byGuide ? 'This slot is ordered by the guides (items here are mostly effects).' : 'BiS = in the guide&#39;s BiS table. Everything else is ordered by stats, because the guides do not rank their alternatives.'}">${rowsG}${statRow}</div>`);
     /* the guides that pick a different BiS for this slot */
     const slotList = ((T.ranked || {})[ctx.slot]) || [], mine = guideBis(ctx, ctx.slot).map(x => x[0]);
     const diff = guidesHere().filter(([k]) => !mine.includes(k)).map(([k, label]) => [label, slotList.filter(e => guideBis(e, ctx.slot).some(x => x[0] === k))]).filter(([l, es]) => es.length);
@@ -841,10 +850,11 @@ function showInfo(el){
     }
     else if(diff.length) L.push(`<div class="l gsplit">${diff.map(([label, es]) => `${label} BiS: ${es.map(e => `<b class="q${item(e.id).q}">${esc(item(e.id).name)}</b>`).join(', ')}`).join('<br>')}</div>`);
   } else if(refs.some(r => r.startsWith('Other guides'))){
-    L.push(`<div class="gtab"><div class="gtr"><span class="gtn">Guides</span><span class="gr none">–</span><span class="gtw">not in this spec&#39;s guides; suggested by ${esc(refs.find(r => r.startsWith('Other guides')).replace('Other guides: ', ''))}</span></div></div>`);
+    L.push(`<div class="gtab"><div class="gtr"><span class="gtn">Guides</span><span class="gr none">–</span><span class="gtw">not in this spec&#39;s guides; suggested by ${esc(refs.find(r => r.startsWith('Other guides')).replace('Other guides: ', ''))}</span></div>${statRow}</div>`);
   } else if(ctx.custom){
     L.push(`<div class="l hint">Added to your custom list.</div>`);
   }
+  if(fx.length && statRow) L.push(`<div class="l hint" title="${esc(fx.join('\n'))}">Not in the stat score: ${esc(fx.map(x => x.replace(/^(Equip|Use|Chance on hit): /, '')).join(' · ').slice(0, 110))}${fx.join(' · ').length > 110 ? '…' : ''}</div>`);
   if(ctx.variant) L.push(`<div class="l" style="color:var(--accent)">Take the “${esc(ctx.variant)}” version</div>`);
   if(ctx.twoHand) L.push(`<div class="l" style="color:var(--accent)">Two-hander: replaces main hand + off hand</div>`);
   if(ctx.ench) L.push(`<div class="l">Enchant: <span style="color:var(--q2)">${esc(item(ctx.ench).name)}</span></div>`);

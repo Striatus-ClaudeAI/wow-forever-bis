@@ -96,6 +96,52 @@ function Parse-WhSet([string]$json) {
     $bon = @([regex]::Matches($rest, '(?s)\((\d+)\) Set\s*:\s*(.*?)</span>') | ForEach-Object { [ordered]@{ n = [int]$_.Groups[1].Value; text = (Clean $_.Groups[2].Value) } })
     return [ordered]@{ id = [int]$m.Groups[1].Value; name = (Clean $m.Groups[2].Value); size = [int]$m.Groups[3].Value; pieces = $pieces; bonuses = $bon }
 }
+# Full stat vector of an item (WoW Forever: hit / crit / expertise / dodge ... are % in 0.1 steps and count
+# for spells and attacks alike). Set bonuses are cut off. fx = effects the stat score cannot value (procs, Use:).
+$StatsVersion = 2
+function Parse-WhStats([string]$json) {
+    try { $j = $json | ConvertFrom-Json } catch { return $null }
+    if (-not $j.tooltip) { return $null }
+    $tt = [string]$j.tooltip
+    $si = $tt.IndexOf('item-set='); if ($si -gt 0) { $tt = $tt.Substring(0, $si) }
+    $lines = @(($tt -replace '<!--[^>]*-->', '' -replace '<br\s*/?>', "`n" -replace '</(td|th|tr|div|table)>', "`n" -replace '</span>(?=\s*<span)', "`n" -replace '<[^>]+>', '') -split "`n" |
+               ForEach-Object { [Net.WebUtility]::HtmlDecode($_).Trim() -replace '\s+', ' ' } | Where-Object { $_ })
+    $s = [ordered]@{}; $fx = @()
+    $add = { param($k, $v) if ($s.Contains($k)) { $s[$k] += $v } else { $s[$k] = $v } }
+    foreach ($l in $lines) {
+        if ($l -match '^([+-]\d+) (Strength|Agility|Stamina|Intellect|Spirit)$') { & $add $Matches[2].Substring(0, 3) ([int]$Matches[1]); continue }
+        if ($l -match '^(\d+) Armor$') { & $add 'Armor' ([int]$Matches[1]); continue }
+        if ($l -match '^(\d+) Block$') { & $add 'BlockValue' ([int]$Matches[1]); continue }
+        if ($l -match '^\(([\d.]+) damage per second\)$') { $s['DPS'] = [double]$Matches[1]; continue }
+        if ($l -match '^Speed ([\d.]+)$') { $s['Speed'] = [double]$Matches[1]; continue }
+        if ($l -notmatch '^(Equip|Use|Chance on hit): ?(.*)$') { continue }
+        $kind = $Matches[1]; $e = $Matches[2].TrimEnd('.')
+        if ($kind -ne 'Equip') { $fx += "${kind}: $e"; continue }
+        $ok = $true
+        if     ($e -match '^Increases damage and healing done by magical spells and effects by up to (\d+)(\.|$)') { & $add 'SpellDmg' ([int]$Matches[1]); & $add 'Healing' ([int]$Matches[1]) }
+        elseif ($e -match '^Increases spell damage and healing by up to (\d+)') { & $add 'SpellDmg' ([int]$Matches[1]); & $add 'Healing' ([int]$Matches[1]) }
+        elseif ($e -match '^Increases healing done by up to (\d+) and damage done by up to (\d+)') { & $add 'Healing' ([int]$Matches[1]); & $add 'SpellDmg' ([int]$Matches[2]) }
+        elseif ($e -match '^Increases healing done by (spells and effects )?(by )?up to (\d+)$') { & $add 'Healing' ([int]$Matches[3]) }
+        elseif ($e -match '^Increases damage done by (Arcane|Nature|Fire|Frost|Shadow|Holy) spells and effects by up to (\d+)$') { & $add "$($Matches[1])Dmg" ([int]$Matches[2]) }
+        elseif ($e -match '^Improves your chance to get a critical strike( with spells)? by ([\d.]+)%$') { & $add 'Crit' ([double]$Matches[2]) }
+        elseif ($e -match '^Improves your chance to hit( with spells)? by ([\d.]+)%$') { & $add 'Hit' ([double]$Matches[2]) }
+        elseif ($e -match '^Your spells pierce (\d+) Magical Resistance') { & $add 'Pierce' ([int]$Matches[1]) }
+        elseif ($e -match '^Reduces chance to be Dodged or Parried by ([\d.]+)%$') { & $add 'Expertise' ([double]$Matches[1]) }
+        elseif ($e -match '^Increased Defense \+ ?(\d+)$') { & $add 'Defense' ([int]$Matches[1]) }
+        elseif ($e -match '^Increases your chance to Dodge an attack by ([\d.]+)%$') { & $add 'Dodge' ([double]$Matches[1]) }
+        elseif ($e -match '^Increases your chance to Parry an attack by ([\d.]+)%$') { & $add 'Parry' ([double]$Matches[1]) }
+        elseif ($e -match '^Increases your chance to Block attacks with a shield by ([\d.]+)%$') { & $add 'Block' ([double]$Matches[1]) }
+        elseif ($e -match '^Increases the block value of your shield by (\d+)$') { & $add 'BlockValue' ([int]$Matches[1]) }
+        elseif ($e -match '^\+ ?(\d+) Attack Power(\.|$)') { & $add 'AP' ([int]$Matches[1]) }
+        elseif ($e -match '^\+ ?(\d+) ranged Attack Power$') { & $add 'RAP' ([int]$Matches[1]) }
+        elseif ($e -match '^Restores (\d+) mana per 5 sec') { & $add 'MP5' ([int]$Matches[1]) }
+        elseif ($e -match '^Increased (Daggers|Swords|Axes|Maces|Fist Weapons|Bows|Guns|Crossbows|Two-handed \w+) \+ ?(\d+)$') { & $add 'WeaponSkill' ([int]$Matches[2]) }
+        elseif ($e -match '(?i)^Increases your (attack and casting|casting|attack) speed by ([\d.]+)%$') { & $add 'Haste' ([double]$Matches[2]) }
+        else { $ok = $false }
+        if (-not $ok) { $fx += "Equip: $e" }
+    }
+    return [ordered]@{ s = $s; fx = $fx }
+}
 function Parse-WhItem([string]$json) {
     if (-not $json) { return $null }
     try { $j = $json | ConvertFrom-Json } catch { return $null }
