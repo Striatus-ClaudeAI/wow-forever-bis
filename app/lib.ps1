@@ -1050,30 +1050,6 @@ function Parse-Method([string]$html) {
     return $res
 }
 
-# ======================================================================
-# ForeverDB.net best-in-slot page (third source; data GPL-3.0, credit "Data from ForeverDB.net").
-# The page's plain summary list (server-rendered) gives per slot the best item and the next two,
-# ranked by ForeverDB's own stat weights. Rings / trinkets come as two rows.
-# Returns @( @{ slot; id; name; rank (0 = its pick, 1-2 = next best); row } )
-# ======================================================================
-function Parse-ForeverDB([string]$html) {
-    $res = @()
-    if (-not $html) { return $res }
-    $ul = [regex]::Match($html, '(?s)<ul class="ssr-list">(.*?)</ul>'); if (-not $ul.Success) { return $res }
-    $row = @{}
-    foreach ($li in [regex]::Matches($ul.Groups[1].Value, '(?s)<li><b>([^<]+)</b>:(.*?)</li>')) {
-        $label = Clean $li.Groups[1].Value
-        $slot = if ($label -eq 'Finger') { 'ring' } elseif ($label -eq 'Trinket') { 'trinket' } else { Get-SlotKey $label }
-        if (-not $slot) { continue }
-        if (-not $row.ContainsKey($slot)) { $row[$slot] = 0 } else { $row[$slot]++ }
-        $r = 0
-        foreach ($l in [regex]::Matches($li.Groups[2].Value, 'href="/item/(\d+)-[^"]*">([^<]+)</a>')) {
-            $res += [ordered]@{ slot = $(if ($slot -eq 'twohand') { 'mainhand' } else { $slot }); id = [int]$l.Groups[1].Value; name = (Clean $l.Groups[2].Value); rank = $r; row = $row[$slot]; twoHand = ($slot -eq 'twohand') }
-            $r++
-        }
-    }
-    return $res
-}
 # Method entries -> verification requests (only items the Icy Veins guide does not have)
 function Get-MethodRequests($m, $have) {
     $out = [ordered]@{}

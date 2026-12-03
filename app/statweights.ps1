@@ -62,6 +62,7 @@ $StatPriority = @{
 
 # spec key -> @{ w = weights per stat point; pri = readable priority; schools }
 function Get-StatWeights([string]$key) {
+    $f = Get-FlbWeights $key; if ($f) { return $f }
     $p = $StatPriority[$key]; if (-not $p) { return $null }
     $w = @{}; $place = 0
     foreach ($grp in ($p.pri -split '>')) {
@@ -75,8 +76,9 @@ function Get-StatWeights([string]$key) {
 }
 
 # score of one item for one spec in one slot ($sv = stat vector from Parse-WhStats)
-function Get-StatScore($sv, $SW, [string]$slot) {
+function Get-StatScore($sv, $SW, [string]$slot, $it = $null, [string]$id = '') {
     if (-not $sv -or -not $SW) { return 0.0 }
+    if ($SW.flb) { return Get-FlbScore $sv $SW $slot $it $id }
     $w = $SW.w; $sc = 0.0
     foreach ($k in @($sv.Keys)) {
         $v = [double]$sv[$k]
@@ -93,5 +95,72 @@ function Get-StatScore($sv, $SW, [string]$slot) {
         if ($k -eq 'Speed') { continue }
         if ($w.ContainsKey($k)) { $sc += $v * $w[$k] }
     }
+    return $sc
+}
+
+# ---- Forever Leveling BiS weights (preferred) -----------------------------------------------------------------
+# flb-weights.json holds the level 60 stat weights and set bonus values of the "Forever Leveling BiS" addon by Thunder
+# (used with the author's permission; import-flb.ps1 reads them from the installed addon). Its weights come from
+# simulated level 60 boss fights, so they replace the priority-based weights above for every spec the addon has.
+# Specs the addon does not split out (Shockadin, Protection Warrior Threat / Survivability) keep the weights above.
+$FlbSpec = @{ 'balance-druid' = 'DRUID.balance'; 'feral-cat-druid' = 'DRUID.feral'; 'feral-bear-off-druid' = 'DRUID.bear'; 'feral-bear-def-druid' = 'DRUID.bear'
+    'restoration-druid' = 'DRUID.restoration'; 'beast-mastery-hunter' = 'HUNTER.beastmastery'; 'marksmanship-hunter' = 'HUNTER.marksmanship'
+    'survival-weave-hunter' = 'HUNTER.survival'; 'survival-melee-hunter' = 'HUNTER.survivalmelee'; 'arcane-mage' = 'MAGE.arcane'; 'fire-mage' = 'MAGE.fire'
+    'frost-mage' = 'MAGE.frost'; 'holy-paladin' = 'PALADIN.holy'; 'protection-paladin' = 'PALADIN.protection'; 'retribution-paladin' = 'PALADIN.retribution'
+    'discipline-priest' = 'PRIEST.discipline'; 'holy-priest' = 'PRIEST.holy'; 'shadow-priest' = 'PRIEST.shadow'; 'assassination-rogue' = 'ROGUE.assassination'
+    'combat-rogue' = 'ROGUE.combat'; 'subtlety-rogue' = 'ROGUE.subtlety'; 'elemental-shaman' = 'SHAMAN.elemental'; 'enhancement-shaman' = 'SHAMAN.enhancement'
+    'restoration-shaman' = 'SHAMAN.restoration'; 'affliction-warlock' = 'WARLOCK.affliction'; 'demonology-warlock' = 'WARLOCK.demonology'
+    'destruction-warlock' = 'WARLOCK.destruction'; 'arms-warrior' = 'WARRIOR.arms'; 'fury-warrior' = 'WARRIOR.fury'; 'protection-warrior' = 'WARRIOR.protection' }
+$Flb = $null; $FlbSetOf = @{}
+$flbFile = Join-Path $PSScriptRoot 'flb-weights.json'
+if (Test-Path $flbFile) {
+    $Flb = [IO.File]::ReadAllText($flbFile) | ConvertFrom-Json
+    foreach ($s in $Flb.sets) { foreach ($i in $s.items) { $FlbSetOf["$i"] = $s } }
+}
+# our stat keys -> the addon's (per point; hit, crit, expertise, dodge, parry, block per 1%)
+$FlbKey = @{ Str = 'str'; Agi = 'agi'; Sta = 'sta'; Int = 'int'; Spi = 'spi'; MP5 = 'manargn'; Hit = 'hitPct'; Crit = 'critPct'; Expertise = 'expPct'
+             Dodge = 'dodgePct'; Parry = 'parryPct'; Block = 'blockPct'; Defense = 'defrtng'; BlockValue = 'block'; Armor = 'armor'; AP = 'atkpwr'
+             RAP = 'rgdatkpwr'; Pierce = 'splpen'; ArcaneDmg = 'arcsplpwr'; NatureDmg = 'natsplpwr'; FireDmg = 'firsplpwr'; FrostDmg = 'frosplpwr'
+             ShadowDmg = 'shasplpwr'; HolyDmg = 'holsplpwr' }
+$FlbName = @{ hitPct = 'Hit (1%)'; critPct = 'Crit (1%)'; expPct = 'Expertise (1%)'; dodgePct = 'Dodge (1%)'; parryPct = 'Parry (1%)'; blockPct = 'Block (1%)'
+              splpwr = 'Spell power'; spldmg = 'Spell damage'; splheal = 'Healing'; splpen = 'Spell pierce'; int = 'Intellect'; spi = 'Spirit'; sta = 'Stamina'
+              str = 'Strength'; agi = 'Agility'; manargn = 'MP5'; atkpwr = 'Attack power'; rgdatkpwr = 'Ranged attack power'; defrtng = 'Defense'
+              block = 'Block value'; armor = 'Armor'; dps = 'Weapon DPS'; ohDps = 'Off-hand DPS'; rangedDps = 'Ranged DPS'
+              arcsplpwr = 'Arcane damage'; natsplpwr = 'Nature damage'; firsplpwr = 'Fire damage'; frosplpwr = 'Frost damage'; shasplpwr = 'Shadow damage'; holsplpwr = 'Holy damage' }
+
+function Get-FlbWeights([string]$key) {
+    if (-not $Flb -or -not $FlbSpec[$key]) { return $null }
+    $c, $s = $FlbSpec[$key] -split '\.'
+    $o = $Flb.specs.$c.$s; if (-not $o) { return $null }
+    $w = @{}; foreach ($p in $o.PSObject.Properties) { $w[$p.Name] = [double]$p.Value }
+    $shown = @($w.Keys | Where-Object { $FlbName[$_] -and $w[$_] -gt 0 } | Sort-Object @{ e = { $w[$_] }; Descending = $true } | ForEach-Object { "$($FlbName[$_]) $([Math]::Round($w[$_], 2))" })
+    return @{ flb = $w; cls = $c; spec = $s; pri = 'Stat weights per point: ' + ($shown -join ', ') + '. From Forever Leveling BiS (simulated level 60 fights).'; schools = @{} }
+}
+function Get-FlbVecScore($vec, $w) { $t = 0.0; foreach ($k in @($vec.Keys)) { if ($w.ContainsKey($k)) { $t += [double]$vec[$k] * $w[$k] } }; $t }
+# a set piece's share of its set bonus: the best "bonus / pieces needed" of the set's bonus steps for this spec
+function Get-FlbSetShare($id, $SW) {
+    $set = $FlbSetOf["$id"]; if (-not $set) { return 0.0 }
+    $v = $set.values.($SW.cls); if ($v) { $v = $v.($SW.spec) }; if (-not $v) { return 0.0 }
+    $best = 0.0
+    foreach ($t in $v.PSObject.Properties) { $vec = @{}; foreach ($p in $t.Value.PSObject.Properties) { $vec[$p.Name] = $p.Value }; $sh = (Get-FlbVecScore $vec $SW.flb) / [int]$t.Name; if ($sh -gt $best) { $best = $sh } }
+    return $best
+}
+function Get-FlbScore($sv, $SW, [string]$slot, $it, [string]$id) {
+    $w = $SW.flb; $vec = @{}
+    foreach ($k in @($sv.Keys)) { if ($FlbKey.ContainsKey($k)) { $vec[$FlbKey[$k]] = [double]$sv[$k] } }
+    # spell power: "damage and healing" = splpwr; damage only = spldmg; healing only = splheal
+    $sd = [double]$sv['SpellDmg']; $he = [double]$sv['Healing']
+    if ($sd -gt 0 -and $sd -eq $he) { $vec['splpwr'] = $sd } else { if ($sd) { $vec['spldmg'] = $sd }; if ($he) { $vec['splheal'] = $he } }
+    $sc = Get-FlbVecScore $vec $w
+    # weapons: DPS, speed (per 0.1 s from the speed the weight was measured at), daggers
+    $dps = [double]$sv['DPS']; $spd = [double]$sv['Speed']
+    if ($dps) {
+        $two = $it -and "$($it.slot)" -eq 'Two-Hand'; $dagger = $it -and "$($it.armor)" -eq 'Dagger'
+        if ($slot -eq 'relic') { $sc += $dps * $(if ($w.rangedDps) { $w.rangedDps } else { 0 }); $sk = 'rangedSpeed'; $ref = $(if ($w.rangedSpeedRef) { $w.rangedSpeedRef } else { 2.8 }) }
+        elseif ($slot -eq 'offhand') { $sc += $dps * $(if ($w.ContainsKey('ohDps')) { $w.ohDps } else { 0.5 * [double]$w.dps }); $sk = 'ohSpeed'; $ref = $(if ($w.ohSpeedRef) { $w.ohSpeedRef } else { 2.4 }); if ($dagger -and $w.ohDagger) { $sc += $w.ohDagger } }
+        else { $sc += $dps * [double]$w.dps; $sk = 'speed'; $ref = $(if ($w.speedRef) { $w.speedRef } elseif ($two) { 3.3 } else { 2.4 }); if ($dagger -and $w.dagger) { $sc += $w.dagger } }
+        if ($spd -and $w.ContainsKey($sk)) { $sc += ($spd - $ref) * 10 * $w[$sk] }
+    }
+    if ($id) { $sc += Get-FlbSetShare $id $SW }
     return $sc
 }

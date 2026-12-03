@@ -60,18 +60,6 @@ foreach ($sp in $Specs) {
     # guides of the same kind (caster / healer / physical / tank) can top up thin slots
     $sp.group = @{ caster = 'caster'; healer = 'healer'; melee = 'physical'; ranged = 'physical'; tank = 'tank' }[$sp.role]
 }
-# ForeverDB.net (the data behind the ForeverBiS addon): its own BiS list per spec. Data GPL-3.0, "Data from ForeverDB.net".
-# Specs ForeverDB has no list for (bear, shockadin, the other prot warrior sets) get none.
-$FdbSlug = @{ 'balance-druid' = 'druid/balance'; 'feral-cat-druid' = 'druid/feral'; 'restoration-druid' = 'druid/restoration'
-    'beast-mastery-hunter' = 'hunter/beast-mastery'; 'marksmanship-hunter' = 'hunter/marksmanship'; 'survival-weave-hunter' = 'hunter/survival'; 'survival-melee-hunter' = 'hunter/survival'
-    'arcane-mage' = 'mage/arcane'; 'fire-mage' = 'mage/fire'; 'frost-mage' = 'mage/frost'
-    'holy-paladin' = 'paladin/holy'; 'protection-paladin' = 'paladin/protection'; 'retribution-paladin' = 'paladin/retribution'
-    'discipline-priest' = 'priest/discipline'; 'holy-priest' = 'priest/holy'; 'shadow-priest' = 'priest/shadow'
-    'assassination-rogue' = 'rogue/assassination'; 'combat-rogue' = 'rogue/combat'; 'subtlety-rogue' = 'rogue/subtlety'
-    'elemental-shaman' = 'shaman/elemental'; 'enhancement-shaman' = 'shaman/enhancement'; 'restoration-shaman' = 'shaman/restoration'
-    'affliction-warlock' = 'warlock/affliction'; 'demonology-warlock' = 'warlock/demonology'; 'destruction-warlock' = 'warlock/destruction'
-    'arms-warrior' = 'warrior/arms'; 'fury-warrior' = 'warrior/fury'; 'protection-warrior' = 'warrior/protection' }
-foreach ($sp in $Specs) { $sp.fdb = $FdbSlug[$sp.key] }
 if ($Only) { $Specs = @($Specs | Where-Object { $_.key -like $Only }) }
 $RelicLabel = @{ Druid = 'Idol'; Paladin = 'Libram'; Shaman = 'Totem'; Mage = 'Wand'; Priest = 'Wand'; Warlock = 'Wand'; Hunter = 'Ranged'; Rogue = 'Ranged'; Warrior = 'Ranged' }
 $Factions = @('Alliance', 'Horde')
@@ -102,7 +90,7 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
     $k = "$id"
     if (-not $R[$slot].Contains($k)) { $R[$slot][$k] = [ordered]@{ id = [int]$id; score = 0.0; best = 99.0; refs = @(); variant = ''; twoHand = $false; ench = $null; per = @{} } }
     $e = $R[$slot][$k]
-    $guide = if ($ref -like 'Icy*') { 'iv' } elseif ($ref -like 'Other*') { 'extra' } elseif ($ref -like 'ForeverDB*') { 'fdb' } else { 'method' }
+    $guide = if ($ref -like 'Icy*') { 'iv' } elseif ($ref -like 'Other*') { 'extra' } else { 'method' }
     if (-not $e.per.ContainsKey($guide) -or $pos -lt $e.per[$guide]) { $e.per[$guide] = $pos }
     if ($pos -lt $e.best) { $e.best = $pos }
     $e.refs += $ref
@@ -115,8 +103,8 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 # "Other guides" top-ups keep their small fixed score.
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 5
-# RankVersion 5: ForeverDB (ForeverBiS addon) is a third source for the pre-raid list; its BiS picks join the BiS row.
+$RankVersion = 6
+# RankVersion 6: stat scores use Forever Leveling BiS's simulated level 60 weights and count set bonuses (ForeverDB, tried in 5, is gone).
 # RankVersion 4: faction copies (Mindfang -> Sageclaw) take the guide's place; shared AV / WSG rewards are no longer one-faction.
 # Since RankVersion 3 only the guides' BiS picks are taken from the guides' order (Icy Veins' "Best in Slot Gear"
 # table, Method's BiS table, first item per row). Everything else (Icy Veins' "Other Options by Slot", Method's
@@ -128,7 +116,7 @@ function Set-Scores($list, [int]$n) {
     foreach ($e in $list) {
         if ($e.per.ContainsKey('extra')) { continue }
         $e.score = 0.0; $e.g = [ordered]@{}
-        foreach ($gk in 'iv', 'method', 'fdb') {
+        foreach ($gk in 'iv', 'method') {
             if (-not $e.per.ContainsKey($gk)) { continue }
             $p = $e.per[$gk]
             $better = @($list | Where-Object { $_.per.ContainsKey($gk) -and $_.per[$gk] -lt $p }).Count
@@ -164,10 +152,7 @@ $ivFile = @{}; foreach ($s in $ivSlugs) { $ivFile[$s] = Join-Path $CacheDir "iv-
 $mFile  = @{}; foreach ($s in $mSlugs)  { $mFile[$s]  = Join-Path $CacheDir "method-$s.html" }
 Get-Pages @($ivSlugs | ForEach-Object { @{ url = "https://www.icy-veins.com/wow-forever/$_-pve-gear-best-in-slot"; file = "$($ivFile[$_]).part" } }) $UA
 Get-Pages @($mSlugs  | ForEach-Object { @{ url = "https://www.method.gg/wow-forever/class-guides/$_/bis-gear-and-stats"; file = "$($mFile[$_]).part" } }) $WikiUA
-$fSlugs = @($Specs | Where-Object { $_.fdb } | ForEach-Object { $_.fdb } | Sort-Object -Unique)
-$fFile  = @{}; foreach ($s in $fSlugs) { $fFile[$s] = Join-Path $CacheDir ("fdb-" + ($s -replace '/', '-') + ".html") }
-Get-Pages @($fSlugs | ForEach-Object { @{ url = "https://foreverdb.net/bis/$_"; file = "$($fFile[$_]).part" } }) $WikiUA
-foreach ($pair in @(@($ivFile, 'Icy Veins'), @($mFile, 'Method'), @($fFile, 'ForeverDB'))) {
+foreach ($pair in @(@($ivFile, 'Icy Veins'), @($mFile, 'Method'))) {
     foreach ($s in $pair[0].Keys) {
         $f = $pair[0][$s]; $part = "$f.part"
         if ((Test-Path $part) -and (Get-Item $part).Length -gt 20000) { Move-Item -Force $part $f }
@@ -181,7 +166,6 @@ foreach ($pair in @(@($ivFile, 'Icy Veins'), @($mFile, 'Method'), @($fFile, 'For
 # ---- 2. read the guides
 $ivHtml = @{}; foreach ($s in $ivSlugs) { $ivHtml[$s] = Read-Text $ivFile[$s] }
 $mParsed = @{}; foreach ($s in $mSlugs) { $mParsed[$s] = Parse-Method (Read-Text $mFile[$s]) }
-$fParsed = @{}; foreach ($s in $fSlugs) { $fParsed[$s] = @(Parse-ForeverDB (Read-Text $fFile[$s])) }
 $IvG = @{}
 foreach ($sp in $Specs) {
     if (-not $ivHtml[$sp.iv]) { continue }
@@ -198,7 +182,6 @@ foreach ($s in $mSlugs) {
     foreach ($r in @(Get-MethodRequests $mParsed[$s] $have)) { $have["$($r.id)"] = 1; $req += $r }
     foreach ($e in @($mParsed[$s].main) + @($mParsed[$s].alts)) { if ($e -and $e.text -and -not $methodText.ContainsKey("$($e.id)")) { $methodText["$($e.id)"] = $e.text } }
 }
-foreach ($s in $fSlugs) { foreach ($e in $fParsed[$s]) { $k = "$($e.id)"; if (-not $have.ContainsKey($k)) { $have[$k] = 1; $req += @{ id = $e.id; name = $e.name; text = '' } } } }
 $new = @($req | Where-Object { -not $lib.items.Contains("$($_.id)") })
 $libChanged = $false
 if ($new.Count) {
@@ -311,8 +294,6 @@ foreach ($sp in $Specs) {
     foreach ($T in $g.tabs) { foreach ($e in $T.items) { $ids["$($e.item.id)"] = '' } }
     foreach ($s in $g.alts.Keys) { foreach ($a in $g.alts[$s]) { $ids["$($a.item.id)"] = $a.variant } }
     if ($mg) { foreach ($e in @($mg.main) + @($mg.alts)) { if ($e) { $ids["$($e.id)"] = $e.variant } } }
-    $fg = if ($sp.fdb) { $fParsed[$sp.fdb] } else { $null }
-    foreach ($e in @($fg)) { if ($e -and -not $ids.ContainsKey("$($e.id)")) { $ids["$($e.id)"] = '' } }
     foreach ($k in $ids.Keys) {
         $it = $lib.items[$k]; if (-not $it) { continue }
         if ($it.random) { $excludedWhy[$k] = 'Random enchantment ("of ..." suffix) - you would have to farm for one specific suffix'; continue }
@@ -374,24 +355,6 @@ foreach ($sp in $Specs) {
                         foreach ($e in $mg.main) { $s2 = & $slotOf $e.id $e.slot; Add-Rank $R $s2[0] $e.id $e.rank $(if ($e.rank -eq 0) { 'Method BiS' } else { "Method BiS (option $($e.rank + 1))" }) @{ variant = $e.variant; twoHand = [bool]($e.twoHand -or $s2[1]) } }
                         foreach ($e in $mg.alts) { $s2 = & $slotOf $e.id $e.slot; Add-Rank $R $s2[0] $e.id $e.rank 'Method alternatives' @{ variant = $e.variant; twoHand = [bool]($e.twoHand -or $s2[1]) } }
                     }
-                    # ForeverDB: per row the best item and the next two. It also lists raid items: those are left out
-                    # (raids are not part of the pre-raid list), so its BiS is the first item of the row still usable.
-                    if ($fg) {
-                        foreach ($grp in @($fg | Group-Object { "$($_.slot)|$($_.row)" })) {
-                            $isBis = $true
-                            foreach ($e in @($grp.Group | Sort-Object { $_.rank })) {
-                                $k = "$($e.id)"; $it = $lib.items[$k]
-                                if (-not $it -or -not $it.slot -or -not @($it.sources).Count) { continue }   # no known source = not in the game yet (Naxxramas, AQ)
-                                $s = Get-Src $fac $k
-                                $raid = $s -and ($s.type -eq 'raid' -or ($s.instance -and $RaidZones -contains $s.instance) -or @($s.also | Where-Object { $_.kind -eq 'component' -and $RaidZones -contains $_.instance }).Count)
-                                if ($raid) { continue }
-                                $ok = -not $exWhy.Contains($k) -or (-not $excludedWhy.Contains($k) -and (Get-Twin $fac $k))
-                                $s2 = & $slotOf $e.id $e.slot
-                                Add-Rank $R $s2[0] $e.id $e.rank $(if ($isBis -and $ok) { 'ForeverDB BiS' } else { 'ForeverDB alternatives' }) @{ twoHand = [bool]($e.twoHand -or $s2[1]) }
-                                if ($ok) { $isBis = $false }
-                            }
-                        }
-                    }
                     # top up thin slots from the other guides of the same kind (always ranked below this spec's own picks)
                     foreach ($sl in $ArmorSlots) {
                         $n = if ($PerSlot.ContainsKey($sl)) { $PerSlot[$sl] } else { 1 }
@@ -412,7 +375,7 @@ foreach ($sp in $Specs) {
             $ranked = [ordered]@{}; $bis = @(); $obt = @()
             $usable = { param($sl) @(if ($R.Contains($sl)) { $R[$sl].Values | Where-Object { -not $exWhy.Contains("$($_.id)") -and $lib.items.Contains("$($_.id)") -and $lib.items["$($_.id)"].slot } }) }   # no gear slot = an enchant / armor kit a guide listed as a row
             # a one-hander is compared with two-handers together with the best off-hand in the list
-            $ohBest = 0.0; foreach ($e in (& $usable 'offhand')) { $v = Get-StatScore $lib.items["$($e.id)"].sv $SW 'offhand'; if ($v -gt $ohBest) { $ohBest = $v } }
+            $ohBest = 0.0; foreach ($e in (& $usable 'offhand')) { $v = Get-StatScore $lib.items["$($e.id)"].sv $SW 'offhand' $lib.items["$($e.id)"] "$($e.id)"; if ($v -gt $ohBest) { $ohBest = $v } }
             foreach ($sl in $SlotOrder) {
                 if (-not $R.Contains($sl)) { continue }
                 $n = if ($PerSlot.ContainsKey($sl)) { $PerSlot[$sl] } else { 1 }
@@ -421,10 +384,10 @@ foreach ($sp in $Specs) {
                 $byGuide = $GuideOrderSlots[$sl] -or ($sl -eq 'relic' -and $RelicByEffect[$sp.cls]) -or -not $SW
                 foreach ($e in $list) {
                     $it = $lib.items["$($e.id)"]
-                    $e.st = Get-StatScore $it.sv $SW $sl
+                    $e.st = Get-StatScore $it.sv $SW $sl $it "$($e.id)"
                     $e.oh = ($sl -eq 'mainhand' -and -not $e.twoHand -and "$($it.slot)" -ne 'Two-Hand' -and $ohBest -gt 0)
                     $e.key = $e.st + $(if ($e.oh) { $ohBest } else { 0 })
-                    $e.gb = @(@(if ($e.refs -contains 'Icy Veins BiS') { 'iv' }) + @(if ($e.refs -contains 'Method BiS') { 'method' }) + @(if ($e.refs -contains 'ForeverDB BiS') { 'fdb' }))
+                    $e.gb = @(@(if ($e.refs -contains 'Icy Veins BiS') { 'iv' }) + @(if ($e.refs -contains 'Method BiS') { 'method' }))
                 }
                 # stat place among all items of the slot (1 = best stats)
                 $i = 0; foreach ($e in @($list | Sort-Object @{ e = { $_.key }; Descending = $true })) { $i++; $e.sr = $i }
@@ -481,11 +444,10 @@ foreach ($sp in $Specs) {
     $ivUrl = "https://www.icy-veins.com/wow-forever/$($sp.iv)-pve-gear-best-in-slot"
     $sources = @([ordered]@{ name = 'Icy Veins'; url = $ivUrl; updated = $g.updated })
     if ($mg) { $sources += [ordered]@{ name = 'Method'; url = "https://www.method.gg/wow-forever/class-guides/$($sp.method)/bis-gear-and-stats"; updated = $mg.updated } }
-    if ($fg) { $sources += [ordered]@{ name = 'ForeverDB'; url = "https://foreverdb.net/bis/$($sp.fdb)"; updated = '' } }
     $out.specs[$sp.key] = [ordered]@{
         title = $sp.title; cls = $sp.cls; spec = $sp.spec; role = $sp.role; relic = $RelicLabel[$sp.cls]
         source = [ordered]@{ name = 'Icy Veins'; url = $ivUrl; updated = $g.updated; changelog = $g.changelog }
-        sources = $sources; fac = $facOut; statPri = $(if ($SW) { $SW.pri } else { '' })
+        sources = $sources; fac = $facOut; statPri = $(if ($SW) { $SW.pri } else { '' }); statSrc = $(if ($SW -and $SW.flb) { $Flb.source } else { '' })
     }
     $a = $facOut['Alliance']; $t0 = @($a.tiers | Where-Object { @($_.bis).Count }) | Select-Object -First 1
     Say ("  {0,-34} {1} BiS, {2} 2nd best, {3} ranked, {4} left out{5}" -f $sp.title, @($t0.bis).Count, @($t0.obt).Count, $(if ($t0) { ($t0.ranked.Values | ForEach-Object { @($_).Count } | Measure-Object -Sum).Sum } else { 0 }), @($a.excluded).Count,
