@@ -45,6 +45,27 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 #spec{width:214px}
 #focusSel{width:230px}
 
+/* custom lists */
+.seg button.cbtn{border-left:1px solid var(--line);color:var(--dim)}
+.seg button.cbtn.on{color:#111;background:var(--accent);box-shadow:none;font-weight:700}
+.cx{position:absolute;top:-6px;right:-6px;width:15px;height:15px;border-radius:50%;background:#3a1d1d;border:1px solid var(--bad);color:var(--bad);font-size:9px;line-height:13px;text-align:center;z-index:3;opacity:.85}
+.cx:hover{background:var(--bad);color:#111;opacity:1}
+.addbig{width:36px;height:36px;flex:none;border-radius:7px;border:1.5px dashed var(--accent);background:none;color:var(--accent);font-size:20px;line-height:1;cursor:pointer}
+.addbig:hover,.addsm:hover{background:var(--panel2);border-style:solid}
+.addsm{width:30px;height:30px;flex:none;border-radius:5px;border:1.5px dashed var(--accent);background:none;color:var(--accent);font-size:16px;line-height:1;cursor:pointer}
+.addsm.addend{border-color:var(--line);color:var(--dim)}
+.dropspot{background:none;border:0;padding:0;color:var(--faint);font-size:11px;cursor:pointer;text-decoration:underline}
+.dropspot:hover{color:var(--bad)}
+.flag.creset{cursor:pointer;background:none;border:1px solid var(--accent);color:var(--accent)}
+.cinfo{color:var(--accent)}
+.dlg.wide{width:460px}
+.srch{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.sr{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer}
+.sr:hover{background:var(--panel2)}
+.sr img{width:28px;height:28px;border-radius:5px;flex:none}
+.sr .nm{font-size:12.5px;font-weight:600}
+.sr .sub{font-size:11px;color:var(--dim)}
+.sr.inl{opacity:.6}
 /* profiles (top of the left panel) */
 .prof-box{margin-bottom:8px}
 .layout.collapsed .prof-box{display:none}
@@ -283,7 +304,7 @@ const INST = {}; (D.instances||[]).forEach(d => INST[d.name] = d);
 /* ---- profiles: everything a person sets lives in their profile (viewable by all, editable with their code);
    device-only things (side panel open, last profile viewed) stay in this browser */
 const DB = window.BisProfiles;
-const PKEYS = ['spec','faction','ownedBy','tier','focus','filters','presets','specOf'];
+const PKEYS = ['spec','faction','ownedBy','tier','focus','filters','presets','specOf','custom','customOn'];
 const dev = {
   get(k,def){ try{ const v = localStorage.getItem('bis.'+k); return v==null?def:JSON.parse(v); }catch(e){ return def; } },
   set(k,v){ try{ localStorage.setItem('bis.'+k, JSON.stringify(v)); }catch(e){} }
@@ -299,7 +320,7 @@ const store = {
   set(k,v){ if(PKEYS.includes(k)){ P.data[k] = v; if(canEdit()) queueSave(); return; } dev.set(k,v); }
 };
 const clsOf = k => (D.specs[k] && D.specs[k].cls) || '';
-let specKey, faction, ownedBy, owned, tierName, focus, filt, presets;
+let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn;
 let sideOpen = dev.get('sideOpen', true);
 let expanded = new Set();
 let newSet = new Set();
@@ -313,6 +334,8 @@ function loadState(){
   focus = store.get('focus', null);            // instance name, or 'type:<type>'
   filt = store.get('filters', {});             // cat -> 'hi' | 'hide'
   presets = store.get('presets', []);          // saved filters: [{name, filt, focus}]
+  custom = store.get('custom', {}) || {};       // own lists: custom[spec][tier][slot] = [itemId | null (empty spot)]
+  customOn = !!store.get('customOn', false);
   expanded = new Set();
 }
 function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
@@ -386,24 +409,33 @@ function newIds(){
 
 /* slot model from the merged ranking:
    BiS = best non-seasonal items still shown, 2nd best = the next ones, alternatives = the rest */
+const customList = (T, slot) => { const c = custom[specKey] && custom[specKey][T.name]; return c && Array.isArray(c[slot]) ? c[slot] : null; };
 function slotModel(T, slot){
-  const all = (T.ranked && T.ranked[slot]) || [];
+  let all = (T.ranked && T.ranked[slot]) || [];
+  if(customOn){
+    // your own list: the order you keep, removed items leave an empty spot (+) until you put something there
+    const c = customList(T, slot);
+    if(c){ const byId = {}; all.forEach(e => byId[String(e.id)] = e);
+      all = c.map((id, i) => id == null ? {plus: true, idx: i} : Object.assign({}, byId[String(id)] || {id: String(id), custom: true}, {idx: i})); }
+    else all = all.map((e, i) => Object.assign({}, e, {idx: i}));
+  }
   const n = PER[slot] || 1;
-  const shown = all.filter(e => !hidden(e.id));
-  const pick = shown.filter(e => !seasonal(e.id));
+  const shown = all.filter(e => e.plus || !hidden(e.id));
+  const pick = customOn ? shown : shown.filter(e => !seasonal(e.id));
   const bis = pick.slice(0, n), obt = pick.slice(n, 2*n);
-  const used = new Set([...bis, ...obt].map(e => e.id));
-  const alts = shown.filter(e => !used.has(e.id));
+  const used = new Set([...bis, ...obt]);
+  const alts = shown.filter(e => !used.has(e));
   const rows = []; for(let i = 0; i < Math.max(bis.length, obt.length, 1); i++) rows.push({bis: bis[i] || null, obt: obt[i] || null});
   // what would be BiS without filters / what seasonal item ranks higher
-  const trueTop = all.filter(e => !seasonal(e.id)).slice(0, n).filter(e => !used.has(e.id) && hidden(e.id));
+  const real = all.filter(e => !e.plus);
+  const trueTop = customOn ? real.slice(0, n).filter(e => hidden(e.id)) : real.filter(e => !seasonal(e.id)).slice(0, n).filter(e => !used.has(e) && hidden(e.id));
   const top = bis[0] ? all.indexOf(bis[0]) : all.length;
-  const seaUp = all.slice(0, top).filter(e => seasonal(e.id) && !hidden(e.id));
+  const seaUp = customOn ? [] : all.slice(0, top).filter(e => !e.plus && seasonal(e.id) && !hidden(e.id));
   // owned: with n slots (2 rings / trinkets) and n owned, everything ranked below your worst owned one is no upgrade
-  const ownIdx = all.map((e,i) => owned.has(String(e.id)) ? i : -1).filter(i => i >= 0);
+  const ownIdx = all.map((e,i) => !e.plus && owned.has(String(e.id)) ? i : -1).filter(i => i >= 0);
   const worse = new Set();
-  if(ownIdx.length >= n){ const cut = ownIdx[n-1]; all.forEach((e,i) => { if(i > cut && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
-  const better = ownIdx.length ? all.slice(0, ownIdx[Math.min(n, ownIdx.length) - 1]).filter(e => !owned.has(String(e.id)) && !hidden(e.id)).length : null;
+  if(ownIdx.length >= n){ const cut = ownIdx[n-1]; all.forEach((e,i) => { if(i > cut && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
+  const better = ownIdx.length ? all.slice(0, ownIdx[Math.min(n, ownIdx.length) - 1]).filter(e => !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length : null;
   return {rows, alts, trueTop, seaUp, all, worse, better, ownCount: ownIdx.length};
 }
 let WORSE = new Set();
@@ -424,12 +456,14 @@ function icon(e, size, ctx){
   const sea = s && s.seasonal ? `<span class="sea" title="${esc(s.seasonal)} (seasonal)">S</span>` : '';
   const t05 = '';
   const v2 = e.twoHand ? '<span class="v2h">2H</span>' : '';
-  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, score:e.score}, ctx);
+  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, score:e.score, custom:e.custom}, ctx);
+  const cx = customOn && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
-         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}</a>`;
+         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
 }
 function cell(e, role, slot){
   if(!e) return `<div class="cell"><span class="empty">–</span></div>`;
+  if(e.plus) return `<div class="cell addcell"><button class="addbig" data-add="${slot}|${e.idx}" title="Put an item here">+</button><div class="meta"><div class="hint">Empty spot - click + to add an item</div><button class="dropspot" data-cx="${slot}|${e.idx}" title="Remove this empty spot">remove spot</button></div></div>`;
   const it = item(e.id);
   return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${owned.has(String(e.id)) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
          `<div class="src"><i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div></div></div>`;
@@ -438,15 +472,17 @@ function tile(T, slot){
   const m = slotModel(T, slot);
   const open = expanded.has(slot);
   const shown = open ? m.alts : m.alts.slice(0, MAX_ALTS);
-  const ids = [...m.rows.flatMap(r => [r.bis && r.bis.id, r.obt && r.obt.id]), ...shown.map(a => a.id)].filter(Boolean);
-  const hasHit = focus && ids.some(hits);
   let flags = '';
+  const ids = [...m.rows.flatMap(r => [r.bis && r.bis.id, r.obt && r.obt.id]), ...shown.map(a => a.id)].filter(Boolean);
+  if(customOn && customList(T, slot)) flags += `<button class="flag creset" data-creset="${slot}" title="Go back to the guides' list for this slot">↺ guide list</button>`;
+  const hasHit = focus && ids.some(hits);
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
   if(m.seaUp.length) flags += `<span class="flag seas" title="${esc(m.seaUp.map(e => item(e.id).name + ' (' + item(e.id).src.seasonal + ')').join(', '))} ranks higher but is seasonal - listed under alternatives">Seasonal ↑</span>`;
   if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : `<span class="flag own" title="Items ranked above what you own (faded ones are worse)">` + (m.better || 0) + ' better</span>'; }
   if(slot === 'offhand'){ const mh = slotModel(T, 'mainhand').rows[0].bis; if(mh && mh.twoHand) flags += `<span class="flag oh" title="The main-hand BiS is a two-hander; off hands only matter with a one-hand weapon">with 1H only</span>`; }
-  const alts = shown.map((a,i) => icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
-               (m.alts.length > MAX_ALTS ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - MAX_ALTS)}</button>` : '');
+  const alts = shown.map((a,i) => a.plus ? `<button class="addsm" data-add="${slot}|${a.idx}" title="Empty spot - put an item here">+</button>` : icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
+               (m.alts.length > MAX_ALTS ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - MAX_ALTS)}</button>` : '') +
+               (customOn ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
   return `<div class="tile${hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${flags}</div>` +
          `<div class="cellcol">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
          `<div class="cellcol">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
@@ -459,10 +495,10 @@ function collect(T){
   [...LEFT, ...RIGHT].forEach(slot => {
     const m = slotModel(T, slot);
     m.rows.forEach(r => {
-      if(r.bis) out.push({id:String(r.bis.id), slot, role:'BiS', w:3});
-      if(r.obt) out.push({id:String(r.obt.id), slot, role:'2nd best', w:2});
+      if(r.bis && !r.bis.plus) out.push({id:String(r.bis.id), slot, role:'BiS', w:3});
+      if(r.obt && !r.obt.plus) out.push({id:String(r.obt.id), slot, role:'2nd best', w:2});
     });
-    m.alts.forEach((a,i) => out.push({id:String(a.id), slot, role:'Alt '+(i+1), w:1, variant:a.variant}));
+    m.alts.filter(a => !a.plus).forEach((a,i) => out.push({id:String(a.id), slot, role:'Alt '+(i+1), w:1, variant:a.variant}));
   });
   return out.filter(x => !WORSE.has(x.id));
 }
@@ -470,7 +506,7 @@ const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt
 
 function centerHTML(T){
   const all = collect(T);
-  let h = `<div class="info" id="info"><span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
+  let h = `<div class="info" id="info">${customOn ? '<span class="hint cinfo"><b>Custom list</b> for ' + esc(spec().title) + ': click <b>✕</b> on an item to remove it, <b>+</b> to add one (search by name). ↺ on a slot goes back to the guides. Filters still apply.</span><br>' : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
 
   if(focus){
     const isType = focus.startsWith('type:');
@@ -582,7 +618,8 @@ function renderHeader(){
   const keys = Object.keys(D.specs), classes = [...new Set(keys.map(clsOf))].sort();
   $('#clsSel').innerHTML = classes.map(c => `<option value="${esc(c)}"${c===sp.cls?' selected':''}>${esc(c)}</option>`).join('');
   $('#spec').innerHTML = keys.filter(k => clsOf(k) === sp.cls).map(k => `<option value="${k}"${k===specKey?' selected':''}>${esc(D.specs[k].spec || D.specs[k].title)}</option>`).join('');
-  $('#tiers').innerHTML = sp.tiers.map(t => `<button data-tier="${esc(t.name)}" class="${t.name===T.name?'on':''}" ${t.bis.length?'':'disabled title="Not published by the guides yet"'}>${esc(t.name)}</button>`).join('');
+  $('#tiers').innerHTML = sp.tiers.map(t => `<button data-tier="${esc(t.name)}" class="${t.name===T.name?'on':''}" ${t.bis.length?'':'disabled title="Not published by the guides yet"'}>${esc(t.name)}</button>`).join('') +
+    `<button data-custom class="cbtn${customOn ? ' on' : ''}" title="${customOn ? 'Showing your own list - click to see the guides\' list' : 'Make your own version of this list: remove items and add others'}">✎ Custom</button>`;
   $('#fac').innerHTML = ['Alliance','Horde'].map(f => `<button data-fac="${f}"${f===faction?' class="on"':''}>${f}</button>`).join('');
 
   const all = collect(T), cnt = {};
@@ -686,9 +723,64 @@ function showInfo(el){
   box.innerHTML = L.join('');
 }
 
+/* ---- custom lists (per spec and tier, saved in the profile) */
+function ensureCustom(slot){
+  const T = tier(); custom[specKey] = custom[specKey] || {};
+  const c = custom[specKey][T.name] = custom[specKey][T.name] || {};
+  if(!Array.isArray(c[slot])) c[slot] = ((T.ranked || {})[slot] || []).map(e => String(e.id));
+  return c[slot];
+}
+function saveCustom(){ store.set('custom', custom); render(); }
+function customRemove(slot, i){ const l = ensureCustom(slot); if(i < 0 || i >= l.length) return; if(l[i] == null) l.splice(i, 1); else l[i] = null; saveCustom(); }
+function customAdd(slot, at, id){
+  const l = ensureCustom(slot); id = String(id);
+  const j = l.indexOf(id); if(j >= 0 && j !== at) l[j] = null;          // moving an item leaves its old spot empty
+  if(at === 'end') l.push(id); else l[at] = id;
+  saveCustom();
+}
+function customReset(slot){
+  const T = tier(), s = custom[specKey];
+  if(s && s[T.name]){ delete s[T.name][slot]; if(!Object.keys(s[T.name]).length) delete s[T.name]; if(!Object.keys(s).length) delete custom[specKey]; }
+  saveCustom();
+}
+// which slots each known item can go in (from every spec's lists)
+let SLOTIDX = null;
+function slotIndex(){
+  if(SLOTIDX) return SLOTIDX; SLOTIDX = {};
+  Object.values(D.specs).forEach(sp => Object.values(sp.fac || {}).forEach(fo => (fo.tiers || []).forEach(t => Object.entries(t.ranked || {}).forEach(([slot, l]) => l.forEach(e => {
+    const id = String(e.id); const m = SLOTIDX[slot] = SLOTIDX[slot] || {}; (m[id] = m[id] || new Set()).add(sp.cls); })))));
+  return SLOTIDX;
+}
+function addDialog(slot, at){
+  const T = tier(), cls = clsOf(specKey), idx = slotIndex()[slot] || {};
+  const inList = new Set(slotModel(T, slot).all.filter(e => !e.plus).map(e => String(e.id)));
+  const guide = new Set(((T.ranked || {})[slot] || []).map(e => String(e.id)));
+  const ids = Object.keys(idx).filter(id => D.items[id]);
+  const rank = id => guide.has(id) ? 0 : idx[id].has(cls) ? 1 : 2;
+  $('#dlg').dataset.go = 'Add first match'; $('#dlg').classList.add('wide');
+  openDlg(`<h3>Add to ${esc(LABEL[slot])}</h3><p>Items from the guides' lists. Ones for ${esc(spec().title)} come first, then other ${esc(cls)} specs, then other classes.</p>` +
+    `<input name="q" id="srchQ" placeholder="Search by item name…" autocomplete="off"><div class="srch" id="srch"></div>`,
+    async () => { const f = $('#srch [data-pick]'); if(!f) return 'No item matches.'; customAdd(slot, at, f.dataset.pick); return null; });
+  dlgPick = id => customAdd(slot, at, id);
+  const draw = () => {
+    const q = $('#srchQ').value.trim().toLowerCase();
+    const res = ids.filter(id => !q || item(id).name.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b) || item(a).name.localeCompare(item(b).name)).slice(0, 80);
+    $('#srch').innerHTML = res.map(id => { const it = item(id);
+      return `<div class="sr${inList.has(id) ? ' inl' : ''}" data-pick="${id}"><img src="${esc(it.icon)}" alt=""><div><div class="nm q${it.q}">${esc(it.name)}</div>` +
+             `<div class="sub">${esc(srcLine(it.src))}${guide.has(id) ? ' · in the guides\' list' : idx[id].has(cls) ? ' · other ' + esc(cls) + ' spec' : ' · other class'}${inList.has(id) ? ' · <b>already in your list</b>' : ''}</div></div></div>`; }).join('') || '<div class="hint">No item matches.</div>';
+  };
+  $('#srchQ').addEventListener('input', draw); draw();
+}
 function toggleOwned(id){ owned.has(id) ? owned.delete(id) : owned.add(id); saveOwned(); render(); }
 document.addEventListener('click', e => {
   // left click on an item = its link opens Wowhead; right click = collected on/off (contextmenu handler)
+  const cxb = e.target.closest('[data-cx]');
+  if(cxb){ e.preventDefault(); e.stopPropagation(); const [slot, i] = cxb.dataset.cx.split('|'); needEdit(() => customRemove(slot, +i)); return; }
+  const ad = e.target.closest('[data-add]');
+  if(ad){ const [slot, i] = ad.dataset.add.split('|'); needEdit(() => setTimeout(() => addDialog(slot, i === 'end' ? 'end' : +i), 0)); return; }
+  const cr = e.target.closest('[data-creset]');
+  if(cr){ const slot = cr.dataset.creset; needEdit(() => { if(confirm(`Go back to the guides' list for ${LABEL[slot]}? Your changes to this slot are removed.`)) customReset(slot); }); return; }
+  if(e.target.closest('[data-custom]')){ customOn = !customOn; store.set('customOn', customOn); render(); return; }
   const pd = e.target.closest('[data-preset-del]');
   if(pd){ const i = +pd.dataset.presetDel; needEdit(() => { if(presets[i] && confirm('Delete the saved filters "' + presets[i].name + '"?')){ presets.splice(i, 1); store.set('presets', presets); render(); } }); return; }
   if(e.target.closest('[data-preset-save]')){ needEdit(savePreset); return; }
@@ -802,9 +894,9 @@ $('#lockBtn').addEventListener('click', async () => {
 });
 
 /* ---- dialogs */
-let dlgSubmit = null;
+let dlgSubmit = null, dlgPick = null;
 const dlgOpen = () => $('#dlgBack').classList.contains('open');
-function closeDlg(){ $('#dlgBack').classList.remove('open'); $('#dlg').innerHTML = ''; dlgSubmit = null; }
+function closeDlg(){ $('#dlgBack').classList.remove('open'); $('#dlg').innerHTML = ''; $('#dlg').classList.remove('wide'); dlgSubmit = null; dlgPick = null; }
 function openDlg(html, onSubmit){
   const f = $('#dlg');
   f.innerHTML = html + `<div class="dlg-err" id="dlgErr"></div><div class="dlg-btns"><button type="button" data-dlg-cancel>Cancel</button><button type="submit" class="go">${esc(f.dataset.go || 'OK')}</button></div>`;
@@ -820,7 +912,10 @@ $('#dlg').addEventListener('submit', async e => {
   try{ const r = await dlgSubmit(val); if(r){ err.textContent = r; go.disabled = false; return; } closeDlg(); }
   catch(x){ err.textContent = 'No connection to the profile database (' + x.message + ').'; go.disabled = false; }
 });
-$('#dlg').addEventListener('click', e => { if(e.target.closest('[data-dlg-cancel]')) closeDlg(); });
+$('#dlg').addEventListener('click', e => {
+  if(e.target.closest('[data-dlg-cancel]')){ closeDlg(); return; }
+  const pk = e.target.closest('[data-pick]'); if(pk && dlgPick){ const f = dlgPick; closeDlg(); f(pk.dataset.pick); }
+});
 $('#dlgBack').addEventListener('mousedown', e => { if(e.target.id === 'dlgBack') closeDlg(); });
 const pinInput = (name, label) => `<label>${label}<input name="${name}" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="••••" required></label>`;
 
@@ -833,8 +928,8 @@ function unlockDialog(after){
       setPin(P.id, pin); renderProfileBar();
       // keep what is on screen (class, spec, filters...) but take collected items and presets from the saved profile
       const fresh = await DB.get(P.id);
-      if(fresh){ const view = {spec: specKey, faction, tier: tierName, focus, filters: filt, specOf: P.data.specOf}; P = fresh; Object.assign(P.data, view);
-        ownedBy = store.get('ownedBy', {}) || {}; owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); presets = store.get('presets', []); }
+      if(fresh){ const view = {spec: specKey, faction, tier: tierName, focus, filters: filt, specOf: P.data.specOf, customOn}; P = fresh; Object.assign(P.data, view);
+        ownedBy = store.get('ownedBy', {}) || {}; owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); presets = store.get('presets', []); custom = store.get('custom', {}) || {}; }
       if(after) after();
       render(); queueSave(); toast(`Editing ${P.name}'s profile.`, 'ok');
       return null;
