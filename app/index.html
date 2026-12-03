@@ -64,6 +64,7 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 .srch{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:2px}
 .sr{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer}
 .sr:hover{background:var(--panel2)}
+.sr .sri{flex:none;display:flex}
 .sr img{width:28px;height:28px;border-radius:5px;flex:none}
 .sr .nm{font-size:12.5px;font-weight:600}
 .sr .sub{font-size:11px;color:var(--dim)}
@@ -508,7 +509,7 @@ const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt
 
 function centerHTML(T){
   const all = collect(T);
-  let h = `<div class="info" id="info">${customOn ? '<span class="hint cinfo"><b>Custom list</b> for ' + esc(spec().title) + ': click <b>✕</b> on an item to remove it, <b>+</b> to add one (search by name). ↺ on a slot goes back to the guides. Filters still apply.</span><br>' : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
+  let h = `<div class="info" id="info">${customOn ? '<span class="hint cinfo"><b>Custom BiS list</b>: click <b>✕</b> on an item to remove it, <b>+</b> to add one (search by name). ↺ on a slot goes back to the guides. Filters still apply.</span><br>' : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
 
   if(focus){
     const isType = focus.startsWith('type:');
@@ -585,7 +586,7 @@ function renderSide(){
   const cs = custom[specKey] && tierName && custom[specKey][tierName], nSlots = cs ? Object.keys(cs).length : 0;
   h += `<div class="preset custom-row${customOn ? ' on' : ''}" data-custom title="Your own version of the ${esc(spec().title)} list - remove items with ✕, add with +">` +
        `<span class="key nokey"></span><span class="pn">Custom list</span><span></span>` +
-       `<span class="ps">${nSlots ? nSlots + ' slot' + (nSlots === 1 ? '' : 's') + ' changed for ' + esc(spec().spec || spec().title) : 'Your own ' + esc(spec().spec || spec().title) + ' list - remove and add items'}</span></div>`;
+       `<span class="ps">${nSlots ? nSlots + ' slot' + (nSlots === 1 ? '' : 's') + ' changed in your BiS list' : 'Your own BiS list - remove and add items'}</span></div>`;
   presets.forEach((p, i) => h += row(i, p, i < 9 ? String(i + 1) : ''));
   if(!presets.length) h += `<div class="hint" style="padding:2px 6px">Set the filters (and a dungeon) the way you like, give it a name and save it.</div>`;
   const isNew = !presets.some(p => normF(p.filt) === cur && (p.focus || null) === curFocus);
@@ -771,8 +772,9 @@ function addDialog(slot, at){
     const q = $('#srchQ').value.trim().toLowerCase();
     const res = ids.filter(id => !q || item(id).name.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b) || item(a).name.localeCompare(item(b).name)).slice(0, 80);
     $('#srch').innerHTML = res.map(id => { const it = item(id);
-      return `<div class="sr${inList.has(id) ? ' inl' : ''}" data-pick="${id}"><img src="${esc(it.icon)}" alt=""><div><div class="nm q${it.q}">${esc(it.name)}</div>` +
+      return `<div class="sr${inList.has(id) ? ' inl' : ''}" data-pick="${id}"><a class="sri" href="https://www.wowhead.com/forever/item=${id}" target="_blank" rel="noopener"><img src="${esc(it.icon)}" alt=""></a><div><div class="nm q${it.q}">${esc(it.name)}</div>` +
              `<div class="sub">${esc(srcLine(it.src))}${guide.has(id) ? ' · in the guides\' list' : idx[id].has(cls) ? ' · other ' + esc(cls) + ' spec' : ' · other class'}${inList.has(id) ? ' · <b>already in your list</b>' : ''}</div></div></div>`; }).join('') || '<div class="hint">No item matches.</div>';
+    if(window.$WowheadPower && window.$WowheadPower.refreshLinks) try{ window.$WowheadPower.refreshLinks(); }catch(e){}
   };
   $('#srchQ').addEventListener('input', draw); draw();
 }
@@ -919,6 +921,7 @@ $('#dlg').addEventListener('submit', async e => {
 });
 $('#dlg').addEventListener('click', e => {
   if(e.target.closest('[data-dlg-cancel]')){ closeDlg(); return; }
+  if(e.target.closest('.sri')) e.preventDefault();           // the icon is a Wowhead link only for the tooltip
   const pk = e.target.closest('[data-pick]'); if(pk && dlgPick){ const f = dlgPick; closeDlg(); f(pk.dataset.pick); }
 });
 $('#dlgBack').addEventListener('mousedown', e => { if(e.target.id === 'dlgBack') closeDlg(); });
