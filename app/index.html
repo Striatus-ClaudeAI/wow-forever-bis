@@ -578,7 +578,8 @@ function renderSide(){
   const lay = $('#layout'); lay.classList.toggle('collapsed', !sideOpen);
   if(!sideOpen){ $('#sideBody').innerHTML = `<button class="side-closed" data-side title="Show your profile and saved filters">${esc(P.name || 'Profile')} · Saved filters ▸</button>`; return; }
   const cur = normF(filt), curFocus = focus || null;
-  const row = (i, p, key) => `<div class="preset${normF(p.filt) === cur && (p.focus || null) === curFocus ? ' on' : ''}" data-preset="${i}" title="${esc(filtSummary(p.filt, p.focus))}">` +
+  // the Custom list is a filter of its own: while it is selected, no other preset is
+  const row = (i, p, key) => `<div class="preset${!customOn && normF(p.filt) === cur && (p.focus || null) === curFocus ? ' on' : ''}" data-preset="${i}" title="${esc(filtSummary(p.filt, p.focus))}">` +
     `<span class="key${key ? '' : ' nokey'}">${key}</span><span class="pn">${esc(p.name)}</span>${i >= 0 ? `<button class="del" data-preset-del="${i}" title="Delete this preset">✕</button>` : '<span></span>'}` +
     `<span class="ps">${esc(filtSummary(p.filt, p.focus))}</span></div>`;
   let h = `<div class="side-box"><h2><span>Saved filters</span><button class="side-tog" data-side title="Hide this panel">◂</button></h2>`;
@@ -597,6 +598,7 @@ function renderSide(){
 function applyPreset(i){
   const p = i < 0 ? {filt:{}, focus:null} : presets[i]; if(!p) return;
   filt = JSON.parse(JSON.stringify(p.filt || {})); focus = p.focus || null;
+  if(customOn){ customOn = false; store.set('customOn', false); }   // picking another filter leaves the Custom list
   store.set('filters', filt); store.set('focus', focus); render();
 }
 function savePreset(){
