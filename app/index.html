@@ -264,6 +264,8 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 .loot:hover{background:var(--panel2)}
 .loot img{width:24px;height:24px;border-radius:4px}
 .loot .nm{font-size:12px}
+.loot a.lwh{display:block;line-height:0;text-decoration:none;cursor:pointer}
+.loot a.lwh.nm{line-height:normal}
 .loot .sub{font-size:10.5px;color:var(--dim)}
 .loot .r{font-size:11px;color:var(--dim);text-align:right;white-space:nowrap}
 .loot.owned{opacity:.45;text-decoration:line-through}
@@ -569,9 +571,9 @@ function centerHTML(T){
     groups.forEach((rows, boss) => {
       h += `<div class="boss"><div class="boss-h">${esc(boss)}</div>`;
       rows.sort((a,b) => b.x.w - a.x.w).forEach(({x, chance, note}) => {
-        const it = item(x.id);
-        h += `<div class="loot${owned.has(x.id) ? ' owned' : ''}" data-jump="${x.id}"><img src="${esc(it.icon)}" alt="">` +
-             `<div><div class="nm q${it.q}">${esc(it.name)}</div><div class="sub"><span class="k ${kcls(x.role)}">${x.role}</span>${LABEL[x.slot]}${x.variant ? ' · ' + esc(x.variant) : ''}${note ? ' · ' + esc(note) : ''}</div></div>` +
+        const it = item(x.id), wh = `https://www.wowhead.com/forever/item=${x.id}`;   /* links only for the Wowhead tooltip; clicking still jumps to the item */
+        h += `<div class="loot${owned.has(x.id) ? ' owned' : ''}" data-jump="${x.id}"><a class="lwh" href="${wh}" onclick="event.preventDefault()"><img src="${esc(it.icon)}" alt=""></a>` +
+             `<div><a class="lwh nm q${it.q}" href="${wh}" onclick="event.preventDefault()">${esc(it.name)}</a><div class="sub"><span class="k ${kcls(x.role)}">${x.role}</span>${LABEL[x.slot]}${x.variant ? ' · ' + esc(x.variant) : ''}${note ? ' · ' + esc(note) : ''}</div></div>` +
              `<div class="r">${chance ? (+chance).toFixed(1) + '%' : ''}</div></div>`;
       });
       h += `</div>`;
