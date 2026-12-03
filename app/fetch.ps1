@@ -98,6 +98,9 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 # so the 3rd ring is one step down). Gentle steps on purpose: an item both guides like beats one that is
 # BiS in one guide but 6th in the other (1 + 0.17 = 1.17 vs 2nd + 2nd = 0.7 + 0.7 = 1.4).
 # "Other guides" top-ups keep their small fixed score.
+# Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
+# as guide changes ("NEW" labels are only for real guide updates).
+$RankVersion = 2
 function Set-Scores($list, [int]$n) {
     foreach ($e in $list) {
         if ($e.per.ContainsKey('extra')) { continue }
@@ -127,7 +130,7 @@ $prev = $null
 $prevTxt = Read-Text $prevFile
 if ($prevTxt) { try { $prev = ($prevTxt -replace '^\s*window\.BIS_DATA\s*=\s*', '' -replace ';\s*$', '') | ConvertFrom-Json } catch { $prev = $null } }
 
-$script:out = [ordered]@{ fetchedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm'); libraryChecked = ''; faction = 'Alliance'; factions = $Factions; specs = [ordered]@{}; items = [ordered]@{}; sets = [ordered]@{}; instances = @(); errors = @() }
+$script:out = [ordered]@{ fetchedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm'); libraryChecked = ''; faction = 'Alliance'; factions = $Factions; rankVersion = $RankVersion; specs = [ordered]@{}; items = [ordered]@{}; sets = [ordered]@{}; instances = @(); errors = @() }
 $out = $script:out
 
 # ---- 1. download every guide page at once (on failure keep the saved copy)
@@ -325,7 +328,8 @@ foreach ($sp in $Specs) {
         $changes = @(); $changeDate = $null
         $pf = $null; if ($pspec -and $pspec.fac) { $pf = $pspec.fac.$fac }
         $comparable = $pf -and $pf.tiers -and @($pf.tiers | Where-Object { $_.ranked }).Count
-        if ($comparable) {
+        $sameRules = $prev -and ("$($prev.rankVersion)" -eq "$RankVersion")
+        if ($comparable -and $sameRules) {
             foreach ($t in $outTiers) {
                 $pt = @($pf.tiers | Where-Object { $_.name -eq $t.name }) | Select-Object -First 1
                 foreach ($role in 'bis', 'obt') {

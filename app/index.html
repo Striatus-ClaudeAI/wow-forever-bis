@@ -212,10 +212,11 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .vmark.warn{background:var(--warn)} .vmark.fix{background:var(--fix)}
 .sea{position:absolute;bottom:-3px;left:-3px;font-size:8px;font-weight:800;border-radius:3px;padding:0 2px;line-height:11px;z-index:2;background:var(--s-seasonal);color:#000}
 .t05{position:absolute;bottom:-4px;right:-5px;font-size:7.5px;font-weight:800;border-radius:3px;padding:0 2px;line-height:11px;z-index:2;background:var(--s-upgrade);color:#000}
-.gbis{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;font-size:8.5px;font-weight:800;white-space:nowrap;background:var(--accent);color:#000;border-radius:4px;padding:0 3px;line-height:12px;box-shadow:0 0 0 1px #000}
 .gsplit{margin-top:5px;font-size:11.5px;color:var(--accent);line-height:1.35}
 .gsplit b{font-weight:600}
-.gnote{font-size:10.5px;font-weight:700;color:var(--accent);margin-top:1px}
+.gsplit{border-left:2px solid var(--accent);padding-left:7px}
+.gsh{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.gsplit .hint{font-size:10.5px}
 .flag.split{border-color:var(--accent);color:var(--accent)}
 .v2h{position:absolute;top:-3px;left:-3px;z-index:2;font-size:8px;font-weight:800;background:var(--panel2);color:var(--accent);border-radius:3px;padding:0 2px;line-height:11px}
 /* collected: dim only the picture, so the green check on top stays bright */
@@ -506,7 +507,12 @@ function slotModel(T, slot){
   const n = PER[slot] || 1;
   const shown = all.filter(e => e.plus || !hidden(e.id));
   const pick = customOn ? shown : shown.filter(e => !seasonal(e.id));
-  const bis = pick.slice(0, n), obt = pick.slice(n, 2*n);
+  let bis = pick.slice(0, n);
+  /* the guides disagree on this slot: every guide's own BiS goes in the BiS row (ranked order), the rest follow */
+  const gTop = customOn ? [] : pick.filter(e => !e.plus && guideBis(e, slot).length);
+  const split = gTop.some(e => !bis.includes(e));
+  if(split){ bis = gTop.slice(0, 2*n); if(bis.length < n) bis = bis.concat(pick.filter(e => !bis.includes(e)).slice(0, n - bis.length)); }
+  const obt = pick.filter(e => !bis.includes(e)).slice(0, n);
   const used = new Set([...bis, ...obt]);
   const alts = shown.filter(e => !used.has(e));
   const rows = []; for(let i = 0; i < Math.max(bis.length, obt.length, 1); i++) rows.push({bis: bis[i] || null, obt: obt[i] || null});
@@ -520,7 +526,7 @@ function slotModel(T, slot){
   const worse = new Set();
   if(ownIdx.length >= n){ const cut = ownIdx[n-1]; all.forEach((e,i) => { if(i > cut && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
   const better = ownIdx.length ? all.slice(0, ownIdx[Math.min(n, ownIdx.length) - 1]).filter(e => !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length : null;
-  return {rows, alts, trueTop, seaUp, all, worse, better, ownCount: ownIdx.length};
+  return {rows, alts, trueTop, seaUp, all, worse, better, ownCount: ownIdx.length, split};
 }
 let WORSE = new Set();
 const altOpen = {};   // which 'Only alternatives' sections are unfolded
@@ -546,21 +552,18 @@ function icon(e, size, ctx){
   const sea = s && s.seasonal ? `<span class="sea" title="${esc(s.seasonal)} (seasonal)">S</span>` : '';
   const t05 = '';
   const v2 = e.twoHand ? '<span class="v2h">2H</span>' : '';
-  /* a guide calls this its BiS, but the merged ranking put it lower: say so on the icon */
-  const gb = ctx && ctx.role !== 'BiS' ? guideBis(e, ctx.slot) : [];
-  const gbm = gb.length ? `<span class="gbis" title="BiS in ${esc(gb.map(x => x[1]).join(' and '))}">★ ${gb.map(x => x[2]).join('+')}</span>` : '';
   const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, g:e.g, score:e.score, custom:e.custom}, ctx);
   const cx = customOn && editMode && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
-         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${gbm}${tag}${cx}</a>`;
+         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
 }
 function cell(e, role, slot){
   if(!e) return `<div class="cell"><span class="empty">–</span></div>`;
   if(e.plus && !editMode) return `<div class="cell"><span class="empty">empty spot</span></div>`;
   if(e.plus) return `<div class="cell addcell"><button class="addbig" data-add="${slot}|${e.idx}" title="Put an item here">+</button><div class="meta"><div class="hint">Empty spot - click + to add an item</div><button class="dropspot" data-cx="${slot}|${e.idx}" title="Remove this empty spot">remove spot</button></div></div>`;
-  const it = item(e.id), gb = role !== 'BiS' ? guideBis(e, slot) : [];
+  const it = item(e.id);
   return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${owned.has(String(e.id)) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
-         `<div class="src"><i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div>${gb.length ? `<div class="gnote">★ ${esc(gb.map(x => x[1]).join(' + '))} BiS</div>` : ''}</div></div>`;
+         `<div class="src"><i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div></div></div>`;
 }
 function tile(T, slot){
   const m = slotModel(T, slot);
@@ -571,9 +574,9 @@ function tile(T, slot){
   if(customOn && editMode && customList(T, slot)) flags += `<button class="flag creset" data-creset="${slot}" title="Go back to the guides' list for this slot">↺ guide list</button>`;
   const hasHit = focus && ids.some(hits);
   if(!customOn){
-    const shownBis = new Set(m.rows.map(r => r.bis && String(r.bis.id)).filter(Boolean));
-    const split = guidesHere().map(([k, label]) => [label, m.all.filter(e => !e.plus && guideBis(e, slot).some(x => x[0] === k))]).filter(([l, es]) => es.length && es.some(e => !shownBis.has(String(e.id)) && !seasonal(e.id) && !hidden(e.id)));   /* seasonal / filtered-out picks have their own flags */
-    if(split.length) flags += `<span class="flag split" title="${esc(guidesHere().map(([k, label]) => label + ' BiS: ' + (m.all.filter(e => !e.plus && guideBis(e, slot).some(x => x[0] === k)).map(e => item(e.id).name).join(', ') || 'none usable')).join(' · '))}">Guides disagree</span>`;
+    /* the BiS row then shows every guide's pick (see slotModel); the hover panel explains */
+    if(m.split) flags += `<span class="flag split" title="${esc(guidesHere().map(([k, label]) => label + ' BiS: ' + (m.all.filter(e => !e.plus && guideBis(e, slot).some(x => x[0] === k)).map(e => item(e.id).name).join(', ') || 'none usable')).join(' · '))}">Guides disagree</span>`;
+
   }
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
   if(m.seaUp.length) flags += `<span class="flag seas" title="${esc(m.seaUp.map(e => item(e.id).name + ' (' + item(e.id).src.seasonal + ')').join(', '))} ranks higher but is seasonal - listed under alternatives">Seasonal ↑</span>`;
@@ -830,7 +833,13 @@ function showInfo(el){
     /* the guides that pick a different BiS for this slot */
     const slotList = ((T.ranked || {})[ctx.slot]) || [], mine = guideBis(ctx, ctx.slot).map(x => x[0]);
     const diff = guidesHere().filter(([k]) => !mine.includes(k)).map(([k, label]) => [label, slotList.filter(e => guideBis(e, ctx.slot).some(x => x[0] === k))]).filter(([l, es]) => es.length);
-    if(diff.length) L.push(`<div class="l gsplit">${diff.map(([label, es]) => `${label} BiS: ${es.map(e => `<b class="q${item(e.id).q}">${esc(item(e.id).name)}</b>`).join(', ')}`).join('<br>')}</div>`);
+    const sm = ctx.slot ? slotModel(T, ctx.slot) : null;
+    if(sm && sm.split){
+      /* the guides pick different BiS items here: all of them are in the BiS row; show who picks what */
+      const pickOf = k => slotList.filter(e => guideBis(e, ctx.slot).some(x => x[0] === k));
+      L.push(`<div class="l gsplit"><div class="gsh">Guides disagree on this slot</div>${guidesHere().map(([k, label]) => `<div>${label} BiS: ${pickOf(k).map(e => `<b class="q${item(e.id).q}">${esc(item(e.id).name)}</b>${String(e.id) === String(id) ? ' (this one)' : ''}`).join(', ') || '<span class="hint">none usable</span>'}</div>`).join('')}<div class="hint">Each guide&#39;s pick is shown as BiS.</div></div>`);
+    }
+    else if(diff.length) L.push(`<div class="l gsplit">${diff.map(([label, es]) => `${label} BiS: ${es.map(e => `<b class="q${item(e.id).q}">${esc(item(e.id).name)}</b>`).join(', ')}`).join('<br>')}</div>`);
   } else if(refs.some(r => r.startsWith('Other guides'))){
     L.push(`<div class="gtab"><div class="gtr"><span class="gtn">Guides</span><span class="gr none">–</span><span class="gtw">not in this spec&#39;s guides; suggested by ${esc(refs.find(r => r.startsWith('Other guides')).replace('Other guides: ', ''))}</span></div></div>`);
   } else if(ctx.custom){
