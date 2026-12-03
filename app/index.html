@@ -483,7 +483,7 @@ function hits(id){
   if(!focus) return false;
   const s = item(id).src; if(!s) return false;
   if(focus.startsWith('type:')) return !s.instance && s.type === focus.slice(5);
-  return s.instance === focus || (s.also||[]).some(a => a.instance === focus);
+  return s.instance === focus || (s.also||[]).some(a => a.instance === focus && !farmSkip(a));
 }
 function newIds(){
   const sp = spec(), set = new Set();
@@ -523,11 +523,15 @@ function slotModel(T, slot){
   const top = bis[0] ? all.indexOf(bis[0]) : all.length;
   const seaUp = customOn ? [] : all.slice(0, top).filter(e => !e.plus && seasonal(e.id) && !hidden(e.id));
   // owned: with n slots (2 rings / trinkets) and n owned, everything ranked below your worst owned one is no upgrade
-  const ownIdx = all.map((e,i) => !e.plus && owned.has(String(e.id)) ? i : -1).filter(i => i >= 0);
+  // when the guides disagree, every guide's BiS counts as equally good (their stat order does not matter):
+  // owning any of them clears that BiS spot, the other guide's pick is no upgrade over it
+  const eq = new Set(split ? gTop : []);
+  const rk = e => eq.has(e) ? -1 : all.indexOf(e);
+  const ownedE = all.filter(e => !e.plus && owned.has(String(e.id))).sort((a, b) => rk(a) - rk(b));
   const worse = new Set();
-  if(ownIdx.length >= n){ const cut = ownIdx[n-1]; all.forEach((e,i) => { if(i > cut && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
-  const better = ownIdx.length ? all.slice(0, ownIdx[Math.min(n, ownIdx.length) - 1]).filter(e => !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length : null;
-  return {rows, alts, trueTop, seaUp, all, worse, better, ownCount: ownIdx.length, split};
+  if(ownedE.length >= n){ const cut = rk(ownedE[n-1]); all.forEach(e => { if((rk(e) > cut || (cut === -1 && eq.has(e))) && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
+  const better = ownedE.length ? (() => { const cut = rk(ownedE[Math.min(n, ownedE.length) - 1]); return all.filter(e => rk(e) < cut && !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length; })() : null;
+  return {rows, alts, trueTop, seaUp, all, worse, better, ownCount: ownedE.length, split};
 }
 let WORSE = new Set();
 const altOpen = {};   // which 'Only alternatives' sections are unfolded
@@ -614,6 +618,9 @@ function statHint(){
   const sp = D.specs[specKey] || {};
   return sp.statPri && !customOn ? `<div class="hint spri"><b>BiS</b> = the guides&#39; BiS picks. <b>2nd best and alternatives</b> are ordered by stats, using ${esc(sp.title || '')}&#39;s stat priority:<br><span class="spl">${esc(sp.statPri)}</span><br>Trinkets${sp.cls === 'Druid' || sp.cls === 'Paladin' || sp.cls === 'Shaman' ? ' and ' + esc(sp.relic || 'relics') + 's' : ''} keep the guides&#39; order (their value is in effects).</div>` : '';
 }
+/* a T0.5 quest that also wants another set piece (the helm + chest box wants both T0 pieces) does not make
+   that piece's dungeon a place to farm this item: the other piece is listed on its own */
+const farmSkip = a => a.kind === 'component' && a.gear;
 function farmHTML(T){
   const all = collect(T);
   let h = '';
@@ -628,7 +635,7 @@ function farmHTML(T){
       if(isType){ if(hits(x.id)) add(s.label || TYPE[s.type], {x, chance:s.chance}); return; }
       if(s.instance === focus) add(s.boss || (s.type === 'quest' ? 'Quests' : 'Other'), {x, chance:s.chance,
         note: s.type === 'quest' ? 'Quest: ' + s.label : s.type === 'upgrade' ? 'Drops ' + s.via + ' (T0.5 upgrade)' : ''});
-      (s.also||[]).filter(a => a.instance === focus).forEach(a => add(a.kind === 'quest' ? 'Quests' : a.boss, {x, chance:a.chance,
+      (s.also||[]).filter(a => a.instance === focus && !farmSkip(a)).forEach(a => add(a.kind === 'quest' ? 'Quests' : a.boss, {x, chance:a.chance,
         note: a.kind === 'component' ? 'Drops ' + a.via + (s.type === 'upgrade' ? ' (also needed for the T0.5 quest)' : ' (needed for the quest)') : a.kind === 'quest' ? a.boss : 'Also drops here'}));
     });
     const need = all.filter(x => hits(x.id) && !owned.has(x.id));
@@ -653,7 +660,7 @@ function farmHTML(T){
   all.forEach(x => {
     const s = item(x.id).src; if(!s) return;
     if(s.instance) put(by, s.instance, x); else put(byType, 'type:' + s.type, x);
-    (s.also||[]).forEach(a => { if(a.instance) put(by, a.instance, x); });
+    (s.also||[]).forEach(a => { if(a.instance && !farmSkip(a)) put(by, a.instance, x); });
   });
   const score = xs => xs.reduce((n,x) => n + (owned.has(x.id) ? 0 : x.w), 0);
   const isMain = xs => xs.some(x => x.role === 'BiS' || x.role === '2nd best');
@@ -744,7 +751,7 @@ function renderHeader(){
   $('#fac').innerHTML = ['Alliance','Horde'].map(f => `<button data-fac="${f}"${f===faction?' class="on"':''}>${f}</button>`).join('');
 
   const all = collect(T), cnt = {};
-  all.forEach(x => { const s = item(x.id).src; if(!s) return; const set = new Set([s.instance, ...(s.also||[]).map(a=>a.instance)].filter(Boolean)); set.forEach(i => cnt[i] = (cnt[i]||0) + 1); });
+  all.forEach(x => { const s = item(x.id).src; if(!s) return; const set = new Set([s.instance, ...(s.also||[]).filter(a => !farmSkip(a)).map(a=>a.instance)].filter(Boolean)); set.forEach(i => cnt[i] = (cnt[i]||0) + 1); });
   const grp = t => (D.instances||[]).filter(d => d.type === t && cnt[d.name]).sort((a,b) => cnt[b.name]-cnt[a.name]).map(d => `<option value="${esc(d.name)}">${esc(d.name)} (${cnt[d.name]})</option>`).join('');
   const dg = grp('dungeon'), rd = grp('raid');
   $('#focusSel').innerHTML = `<option value="">${focus ? '← Overview (all items)' : 'Highlight a dungeon…'}</option>` + (dg ? `<optgroup label="Dungeons">${dg}</optgroup>` : '') + (rd ? `<optgroup label="Raids">${rd}</optgroup>` : '');
@@ -895,7 +902,7 @@ function showInfo(el){
   else if(s.label) t += `: ${esc(s.label)}${pct(s.chance)}`;
   L.push(`<div class="l">${t}</div>`);
   if(s.type === 'upgrade' && (s.needs||[]).length > 1) L.push(`<div class="l">The quest wants: ${esc(s.needs.join(', '))}</div>`);
-  (s.also||[]).forEach(a => L.push(`<div class="l">↳ ${a.kind === 'component' ? 'Needs ' + esc(a.via) + ': ' : a.kind === 'quest' ? '' : 'Also: '}${a.instance ? esc(a.instance) + ' – ' : ''}${esc(a.boss)}${pct(a.chance)}</div>`));
+  (s.also||[]).forEach(a => L.push(`<div class="l">↳ ${a.kind === 'component' ? (a.gear ? 'The quest also wants ' : 'Needs ') + esc(a.via) + ': ' : a.kind === 'quest' ? '' : 'Also: '}${a.instance ? esc(a.instance) + ' – ' : ''}${esc(a.boss)}${pct(a.chance)}</div>`));
   if(it.rep) L.push(`<div class="l">Needs <b>${esc(it.rep)}</b> at ${esc(it.repStanding)}</div>`);
   if(s.seasonal) L.push(`<div class="l" style="color:var(--s-seasonal)">Seasonal: ${esc(s.seasonal)} only – kept out of BiS / 2nd best</div>`);
   if(it.status !== 'verified' || (it.notes||[]).length || it.fit){

@@ -910,7 +910,7 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
                     $src.instance = $cs.instance; $src.short = $cs.short; $src.boss = $cs.boss; $src.chance = $cs.chance; $src.via = $x.name; $src.viaId = $x.id
                     $src.label = "$($x.name) -> hand in: $($src.quest) ($($q.zone))"; if ($cs.status -notin 'verified', 'manual', 'corrected') { $src.status = 'partial' }
                 } else {
-                    $src.also += [ordered]@{ instance = $cs.instance; short = $cs.short; boss = $(if ($cs.boss) { $cs.boss } else { $cs.label }); chance = $cs.chance; kind = 'component'; via = $(if ($x.count -gt 1) { "$($x.count)x $($x.name)" } else { $x.name }); viaId = $x.id }
+                    $src.also += [ordered]@{ instance = $cs.instance; short = $cs.short; boss = $(if ($cs.boss) { $cs.boss } else { $cs.label }); chance = $cs.chance; kind = 'component'; via = $(if ($x.count -gt 1) { "$($x.count)x $($x.name)" } else { $x.name }); viaId = $x.id; gear = [bool]($lib.items.Contains("$($x.id)") -and $lib.items["$($x.id)"].slot) }
                 }
             }
         } else { $src.status = 'partial' }
