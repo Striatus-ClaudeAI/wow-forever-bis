@@ -253,6 +253,8 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 .row .n{font-size:11px;color:var(--dim);text-align:right;white-space:nowrap}
 .row .n b{color:var(--accent);font-weight:600}
 .row .icons{grid-column:1/-1;display:flex;gap:3px;flex-wrap:wrap}
+/* overview icons link to Wowhead (hover = tooltip, click = open) without highlighting the row */
+.row .icons a.ovi{display:flex;line-height:0}
 .row .icons img{width:19px;height:19px;border-radius:4px;border:1px solid var(--line)}
 .row .icons img.isbis{border-color:var(--accent)}
 .row .icons img.isobt{border-color:var(--ok)}
@@ -592,7 +594,7 @@ function centerHTML(T){
     const nb = cnt('BiS'), no = cnt('2nd best'), na = xs.filter(x => x.role.startsWith('Alt') && !owned.has(x.id)).length;
     const name = k.startsWith('type:') ? TYPE[k.slice(5)] : k;
     const dot = k.startsWith('type:') ? `<i class="dot" style="background:var(--s-${k.slice(5)})"></i>` : '';
-    const icons = xs.slice().sort((a,b)=>b.w-a.w).map(x => `<img class="${x.role==='BiS'?'isbis':x.role==='2nd best'?'isobt':''}" src="${esc(item(x.id).icon)}" alt="" title="${esc(item(x.id).name)} (${x.role})">`).join('');
+    const icons = xs.slice().sort((a,b)=>b.w-a.w).map(x => `<a class="ovi" href="https://www.wowhead.com/forever/item=${x.id}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img class="${x.role==='BiS'?'isbis':x.role==='2nd best'?'isobt':''}" src="${esc(item(x.id).icon)}" alt=""></a>`).join('');
     return `<div class="row" data-focus="${esc(k)}"><div class="t">${dot}${esc(name)}</div>` +
            `<div class="n">${nb ? '<b>' + nb + ' BiS</b> ' : ''}${no ? no + ' 2nd ' : ''}${na ? na + ' alt' : ''}</div><div class="icons">${icons}</div></div>`;
   }).join('');
