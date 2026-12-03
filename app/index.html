@@ -46,6 +46,10 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 #focusSel{width:230px}
 
 /* custom lists */
+.preset.custom-row .key{border-color:var(--accent);color:var(--accent)}
+.preset.custom-row .cst{font-size:10px;font-weight:700;color:var(--faint);align-self:center}
+.preset.custom-row.on{border-color:var(--accent);background:var(--panel2)}
+.preset.custom-row.on .cst{color:var(--accent)}
 .seg button.cbtn{border-left:1px solid var(--line);color:var(--dim)}
 .seg button.cbtn.on{color:#111;background:var(--accent);box-shadow:none;font-weight:700}
 .cx{position:absolute;top:-6px;right:-6px;width:15px;height:15px;border-radius:50%;background:#3a1d1d;border:1px solid var(--bad);color:var(--bad);font-size:9px;line-height:13px;text-align:center;z-index:3;opacity:.85}
@@ -580,6 +584,10 @@ function renderSide(){
     `<span class="ps">${esc(filtSummary(p.filt, p.focus))}</span></div>`;
   let h = `<div class="side-box"><h2><span>Saved filters</span><button class="side-tog" data-side title="Hide this panel">◂</button></h2>`;
   h += row(-1, {name:'Show everything', filt:{}, focus:null}, '0');
+  const cs = custom[specKey] && tierName && custom[specKey][tierName], nSlots = cs ? Object.keys(cs).length : 0;
+  h += `<div class="preset custom-row${customOn ? ' on' : ''}" data-custom title="Your own version of the ${esc(spec().title)} list - remove items with ✕, add with +">` +
+       `<span class="key">✎</span><span class="pn">Custom list</span><span class="cst">${customOn ? 'ON' : 'off'}</span>` +
+       `<span class="ps">${nSlots ? nSlots + ' slot' + (nSlots === 1 ? '' : 's') + ' changed for ' + esc(spec().spec || spec().title) : 'Your own ' + esc(spec().spec || spec().title) + ' list - remove and add items'}</span></div>`;
   presets.forEach((p, i) => h += row(i, p, i < 9 ? String(i + 1) : ''));
   if(!presets.length) h += `<div class="hint" style="padding:2px 6px">Set the filters (and a dungeon) the way you like, give it a name and save it.</div>`;
   const isNew = !presets.some(p => normF(p.filt) === cur && (p.focus || null) === curFocus);
