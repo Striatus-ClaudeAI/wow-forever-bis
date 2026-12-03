@@ -539,7 +539,8 @@ document.addEventListener('toggle', e => { const d = e.target; if(d.classList &&
 
 /* the guides behind the current list (Method only covers the first tier), and which of them call an item BiS */
 function guidesHere(){ const sp = D.specs[specKey] || {}, T = tier() || {}, names = (sp.sources || []).map(x => x.name);
-  return [['iv', 'Icy Veins', 'IV']].concat(names.includes('Method') && T.name === firstTierOf(specKey) ? [['method', 'Method', 'M']] : []); }
+  const pre = T.name === firstTierOf(specKey);
+  return [['iv', 'Icy Veins', 'IV']].concat(names.includes('Method') && pre ? [['method', 'Method', 'M']] : [], names.includes('ForeverDB') && pre ? [['fdb', 'ForeverDB', 'FDB']] : []); }
 function guideBis(e, slot){ return e && e.gl ? guidesHere().filter(([k]) => e.gl[k] === 'bis') : []; }
 function icon(e, size, ctx){
   const id = e.id, it = item(id), s = it.src, key = String(id);
@@ -760,14 +761,16 @@ function renderHeader(){
   const ch = sp.changes || [], recent = newSet.size > 0, errs = D.errors || [];
   const ids = new Set(all.map(x => x.id));
   const flagged = [...ids].filter(id => ['corrected','warning','partial'].includes(item(id).status)).length;
-  const srcs = sp.sources || [sp.source];
+  const srcs = sp.sources || [sp.source], dated = srcs.filter(s => s.name !== 'ForeverDB');
   $('#status').innerHTML =
-    `<span title="${esc(srcs.map(s => s.name + ' updated ' + (s.updated||'?')).join(' · '))}">Guides ${esc(srcs.map(s => s.updated || '?').join(' / '))}</span><span>Checked ${esc(D.fetchedAt)}</span>` +
+    `<span title="${esc(dated.map(s => s.name + ' updated ' + (s.updated||'?')).join(' · '))}">Guides ${esc(dated.map(s => s.updated || '?').join(' / '))}</span><span>Checked ${esc(D.fetchedAt)}</span>` +
     (errs.length ? `<button class="pill err" data-pop="err">Offline – saved data</button>` : '') +
     `<button class="pill${recent ? ' hot' : ''}" data-pop="chg">${sp.firstFetch ? 'First check' : recent ? ch.length + ' change' + (ch.length===1?'':'s') : 'No changes'}</button>` +
     `<button class="pill${owned.size ? ' ok' : ''}" data-pop="own" title="Items you have collected on this class">Collected ${Object.values(T.ranked||{}).flat().filter(e => owned.has(String(e.id))).length} ✓</button>` +
     `<button class="pill ok" data-pop="ver">✓ Verified${flagged || (sp.excluded||[]).length ? ' · ' + (flagged + (sp.excluded||[]).length) + ' notes' : ''}</button>` +
-    srcs.map(s => `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a>`).join('');
+    srcs.map(s => s.name === 'ForeverDB'
+      ? `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener" title="ForeverDB is the data behind the ForeverBiS addon. Used for the pre-raid list only; raid items are left out. Data from ForeverDB.net (GPL-3.0).">Data from ForeverDB.net ↗</a>`
+      : `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a>`).join('');
 }
 
 function popHTML(which){
@@ -834,7 +837,8 @@ function showInfo(el){
   /* how each guide ranks it: place among the items still in this slot's list, plus the guide's own wording */
   const refs = ctx.refs || [], g = ctx.g || {};
   const names = (sp.sources || []).map(x => x.name);
-  const guides = [['iv', 'Icy Veins', 'Icy Veins ']].concat(names.includes('Method') && T.name === firstTierOf(specKey) ? [['method', 'Method', 'Method ']] : []);
+  const pre1 = T.name === firstTierOf(specKey);
+  const guides = [['iv', 'Icy Veins', 'Icy Veins ']].concat(names.includes('Method') && pre1 ? [['method', 'Method', 'Method ']] : [], names.includes('ForeverDB') && pre1 ? [['fdb', 'ForeverDB', 'ForeverDB ']] : []);
   /* stats row: place in this slot by the spec&#39;s stat priority (not for trinkets / idols, which are all effects) */
   const fx = (it.fx || []).filter(x => !/^Use: /.test(x) || ctx.slot !== 'trinket');
   const statRow = ctx.st != null && !ctx.byGuide ? `<div class="gtr" title="Stat priority: ${esc(sp.statPri || '')}"><span class="gtn">Stats</span><span class="gr${ctx.sr === 1 ? ' top' : ctx.sr <= 3 ? ' mid' : ''}">#${ctx.sr}</span><span class="gtw">${ctx.st} points${ctx.oh ? ' incl. the best off-hand (+' + ctx.oh + ')' : ''}${fx.length ? ' + effect not counted' : ''}</span></div>` : '';

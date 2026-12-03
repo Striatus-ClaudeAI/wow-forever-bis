@@ -872,6 +872,8 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
         [ordered]@{ npc = $_.npc; chance = $_.chance; inst = $(if ($n) { $n.instance } else { '' }); itype = $(if ($n) { $n.type } else { '' }); short = $(if ($n) { $n.short } else { '' }); nstatus = $(if ($n) { $n.status } else { 'unverified' }) }
     } | Sort-Object { - [double]$_.chance })
     $inst = @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' -and ($_.chance -ge 1 -or $null -eq $_.chance) })   # no rate known = e.g. a tribute chest
+    # a soulbound item can only come from its boss, however rare (Blade of Eternal Darkness: Princess Theradras 0.2%)
+    if (-not $inst.Count -and $it.bind -eq 'BoP') { $inst = @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' }) }
     # world drop = tradeable (BoE) item that many mobs drop, or only at tiny rates
     # (a BoE boss drop at a decent rate, like Wildheart Belt from Quartermaster Zigris, still counts as a dungeon drop)
     $isWorld = ($drops.Count -gt 0) -and ($it.bind -ne 'BoP') -and (($null -ne $drops[0].chance -and $drops[0].chance -lt 5) -or ($drops.Count -ge 3 -and -not @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' -and $_.chance -ge 5 }).Count))
@@ -1048,6 +1050,30 @@ function Parse-Method([string]$html) {
     return $res
 }
 
+# ======================================================================
+# ForeverDB.net best-in-slot page (third source; data GPL-3.0, credit "Data from ForeverDB.net").
+# The page's plain summary list (server-rendered) gives per slot the best item and the next two,
+# ranked by ForeverDB's own stat weights. Rings / trinkets come as two rows.
+# Returns @( @{ slot; id; name; rank (0 = its pick, 1-2 = next best); row } )
+# ======================================================================
+function Parse-ForeverDB([string]$html) {
+    $res = @()
+    if (-not $html) { return $res }
+    $ul = [regex]::Match($html, '(?s)<ul class="ssr-list">(.*?)</ul>'); if (-not $ul.Success) { return $res }
+    $row = @{}
+    foreach ($li in [regex]::Matches($ul.Groups[1].Value, '(?s)<li><b>([^<]+)</b>:(.*?)</li>')) {
+        $label = Clean $li.Groups[1].Value
+        $slot = if ($label -eq 'Finger') { 'ring' } elseif ($label -eq 'Trinket') { 'trinket' } else { Get-SlotKey $label }
+        if (-not $slot) { continue }
+        if (-not $row.ContainsKey($slot)) { $row[$slot] = 0 } else { $row[$slot]++ }
+        $r = 0
+        foreach ($l in [regex]::Matches($li.Groups[2].Value, 'href="/item/(\d+)-[^"]*">([^<]+)</a>')) {
+            $res += [ordered]@{ slot = $(if ($slot -eq 'twohand') { 'mainhand' } else { $slot }); id = [int]$l.Groups[1].Value; name = (Clean $l.Groups[2].Value); rank = $r; row = $row[$slot]; twoHand = ($slot -eq 'twohand') }
+            $r++
+        }
+    }
+    return $res
+}
 # Method entries -> verification requests (only items the Icy Veins guide does not have)
 function Get-MethodRequests($m, $have) {
     $out = [ordered]@{}
