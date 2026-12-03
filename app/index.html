@@ -252,6 +252,12 @@ body.focus .tile:not(.hasHit){opacity:.5}
 #farm .bosses{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px 14px;align-items:start}
 #farm .boss{margin-top:0}
 #farm .altonly .rows{margin-top:6px}
+#farm .farm-split{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,1fr);gap:14px;align-items:start}
+#farm .farm-other{border:1px dashed var(--line);border-radius:8px;padding:8px 9px;background:var(--panel2)}
+#farm .farm-other .rows{grid-template-columns:1fr}
+#farm .farm-other .row{background:var(--panel)}
+#farm .farm-other h2 .hint{font-weight:400;text-transform:none;letter-spacing:0;margin-left:4px}
+@media (max-width:860px){ #farm .farm-split{grid-template-columns:1fr} }
 .info{min-height:92px;background:var(--panel2);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--dim)}
 .info .l{margin-top:3px}
 .info b{color:var(--text);font-weight:600}
@@ -638,8 +644,9 @@ function farmHTML(T){
   const altOnly = (map, key) => { const n = [...map.values()].filter(m => !isMain([...m.values()])).length; if(!n) return '';
     return `<details class="altonly" data-alt-key="${key}"${altOpen[key] ? ' open' : ''}><summary>Only alternatives (${n})</summary><div class="rows">${rows(map, false)}</div></details>`; };
   const main = rows(by, true);
-  h += `<div><h2>Where to farm</h2>${main ? '<div class="rows">' + main + '</div>' : '<div class="hint">No dungeon has BiS or 2nd best items here.</div>'}${altOnly(by, 'dungeon')}</div>`;
-  h += `<div><h2>Other sources</h2><div class="rows">${rows(byType, true)}</div>${altOnly(byType, 'other')}</div>`;
+  /* side by side: dungeons (wide) and the other sources (narrow, set apart with its own frame) */
+  h += `<div class="farm-split"><div class="farm-main"><h2>Where to farm</h2>${main ? '<div class="rows">' + main + '</div>' : '<div class="hint">No dungeon has BiS or 2nd best items here.</div>'}${altOnly(by, 'dungeon')}</div>`;
+  h += `<div class="farm-other"><h2>Other sources <span class="hint">vendors, quests, crafting…</span></h2><div class="rows">${rows(byType, true)}</div>${altOnly(byType, 'other')}</div></div>`;
   return h;
 }
 
