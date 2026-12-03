@@ -287,10 +287,10 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 .ih{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .ih .nm{font-size:13px}
 .ih .isl{margin-left:auto;color:var(--faint);font-size:11px}
-.gtab{margin-top:6px;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:3px 7px;align-items:center}
+.gtab{margin-top:6px;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
 .gtr{display:contents}
-.gtn{color:var(--text);font-size:12px}
-.gtw{color:var(--dim);font-size:11px;line-height:1.25}
+.gtn{color:var(--text);font-size:12px;font-weight:600}
+.gtw{color:var(--text);font-size:11px;line-height:1.25;opacity:.8}
 .setb{margin-top:7px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 .sett{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--accent)}
 .pw{display:inline-block;margin:1px 4px 1px 0;color:var(--text)}
@@ -300,11 +300,12 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 body.ttdock .wowhead-tooltip{position:fixed!important;top:var(--tty)!important;left:var(--ttx)!important;right:auto!important}
 body.ttdock.ttR .wowhead-tooltip{left:auto!important;right:var(--ttr)!important}
 .granks{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px}
-.gr{display:inline-block;text-align:center;min-width:26px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+/* every guide rank is a solid badge: gold #1, green #2-3, light grey #4+, dashed when the guide does not list it */
+.gr{display:inline-block;text-align:center;min-width:30px;padding:1px 7px;border-radius:10px;border:1px solid #8a93a3;background:#4a515e;color:#fff;font-weight:700;font-size:12px}
 .gr b{font-weight:700}
-.gr.top{border-color:var(--accent);color:var(--accent)}
-.gr.mid{border-color:var(--ok);color:var(--ok)}
-.gr.none{color:var(--faint)}
+.gr.top{border-color:var(--accent);background:var(--accent);color:#000}
+.gr.mid{border-color:#3f8f5a;background:#2f5d3c;color:#d6ffe0}
+.gr.none{border-style:dashed;border-color:var(--dim);background:none;color:var(--dim)}
 .clear{background:var(--accent);border:1px solid var(--accent);border-radius:6px;color:#111;cursor:pointer;font-size:12px;font-weight:700;padding:3px 10px;box-shadow:0 0 0 0 var(--accent);animation:clearPulse 1.6s ease-out 2;flex-shrink:0}
 .clear:hover{filter:brightness(1.15);box-shadow:0 0 8px var(--accent)}
 @keyframes clearPulse{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 8px transparent}}
