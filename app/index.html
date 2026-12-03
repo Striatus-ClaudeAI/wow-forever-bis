@@ -45,6 +45,9 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 #spec{width:214px}
 #focusSel{width:230px}
 
+.altonly{margin-top:4px}
+.altonly>summary{cursor:pointer;color:var(--dim);font-size:12px;padding:4px 2px;user-select:none}
+.altonly>summary:hover{color:var(--text)}
 /* custom lists */
 .preset .key.nokey{border:0}
 .cedit{align-self:center;background:var(--panel);border:1px solid var(--accent);color:var(--accent);border-radius:5px;font-size:11px;font-weight:700;padding:1px 7px;cursor:pointer;white-space:nowrap}
@@ -473,6 +476,8 @@ function slotModel(T, slot){
   return {rows, alts, trueTop, seaUp, all, worse, better, ownCount: ownIdx.length};
 }
 let WORSE = new Set();
+const altOpen = {};   // which 'Only alternatives' sections are unfolded
+document.addEventListener('toggle', e => { const d = e.target; if(d.classList && d.classList.contains('altonly')) altOpen[d.dataset.altKey] = d.open; }, true);
 
 function icon(e, size, ctx){
   const id = e.id, it = item(id), s = it.src, key = String(id);
@@ -572,27 +577,29 @@ function centerHTML(T){
     return h + `</div>`;
   }
 
-  // Where to farm: each dungeon with the BiS / 2nd best items it gives (alternatives are left out here)
+  // Where to farm: each dungeon with what it gives; places with only alternatives go in a fold-out section
   const by = new Map(), byType = new Map();
-  const main = all.filter(x => x.role === 'BiS' || x.role === '2nd best');
   const put = (map, k, x) => { if(!map.has(k)) map.set(k, new Map()); map.get(k).set(x.id + x.slot, x); };
-  main.forEach(x => {
+  all.forEach(x => {
     const s = item(x.id).src; if(!s) return;
     if(s.instance) put(by, s.instance, x); else put(byType, 'type:' + s.type, x);
     (s.also||[]).forEach(a => { if(a.instance) put(by, a.instance, x); });
   });
   const score = xs => xs.reduce((n,x) => n + (owned.has(x.id) ? 0 : x.w), 0);
-  const rows = map => [...map.entries()].map(([k, m]) => [k, [...m.values()]]).sort((a,b) => score(b[1]) - score(a[1])).map(([k, xs]) => {
+  const isMain = xs => xs.some(x => x.role === 'BiS' || x.role === '2nd best');
+  const rows = (map, want) => [...map.entries()].map(([k, m]) => [k, [...m.values()]]).filter(([k, xs]) => isMain(xs) === want).sort((a,b) => score(b[1]) - score(a[1])).map(([k, xs]) => {
     const cnt = r => xs.filter(x => x.role === r && !owned.has(x.id)).length;
-    const nb = cnt('BiS'), no = cnt('2nd best'), na = 0;
+    const nb = cnt('BiS'), no = cnt('2nd best'), na = xs.filter(x => x.role.startsWith('Alt') && !owned.has(x.id)).length;
     const name = k.startsWith('type:') ? TYPE[k.slice(5)] : k;
     const dot = k.startsWith('type:') ? `<i class="dot" style="background:var(--s-${k.slice(5)})"></i>` : '';
     const icons = xs.slice().sort((a,b)=>b.w-a.w).map(x => `<img class="${x.role==='BiS'?'isbis':x.role==='2nd best'?'isobt':''}" src="${esc(item(x.id).icon)}" alt="" title="${esc(item(x.id).name)} (${x.role})">`).join('');
     return `<div class="row" data-focus="${esc(k)}"><div class="t">${dot}${esc(name)}</div>` +
            `<div class="n">${nb ? '<b>' + nb + ' BiS</b> ' : ''}${no ? no + ' 2nd ' : ''}${na ? na + ' alt' : ''}</div><div class="icons">${icons}</div></div>`;
   }).join('');
-  h += `<div><h2>Where to farm</h2>${rows(by) || '<div class="hint">No dungeon items.</div>'}</div>`;
-  h += `<div><h2>Other sources</h2>${rows(byType)}</div>`;
+  const altOnly = (map, key) => { const n = [...map.values()].filter(m => !isMain([...m.values()])).length; if(!n) return '';
+    return `<details class="altonly" data-alt-key="${key}"${altOpen[key] ? ' open' : ''}><summary>Only alternatives (${n})</summary>${rows(map, false)}</details>`; };
+  h += `<div><h2>Where to farm</h2>${rows(by, true) || '<div class="hint">No dungeon has BiS or 2nd best items here.</div>'}${altOnly(by, 'dungeon')}</div>`;
+  h += `<div><h2>Other sources</h2>${rows(byType, true)}${altOnly(byType, 'other')}</div>`;
   return h;
 }
 
