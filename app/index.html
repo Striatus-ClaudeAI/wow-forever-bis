@@ -53,6 +53,8 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 #lockBtn.locked{background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
 #lockBtn.unlocked{background:#1d3324;border:1px solid #2f5d3c;color:var(--ok)}
 #lockBtn:hover{border-color:var(--accent)}
+#newProfBtn{width:100%;border-radius:7px;padding:5px 8px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;text-align:left;background:none;border:1px dashed var(--accent);color:var(--accent)}
+#newProfBtn:hover{background:var(--panel2);border-style:solid}
 .dlg-back{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1000}
 .dlg-back.open{display:flex}
 .dlg{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;width:360px;max-width:92vw;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px}
@@ -130,6 +132,7 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
   .layout:not(.collapsed) .prof-box h2{width:auto;margin:0 6px 0 0}
   .layout:not(.collapsed) #profSel{width:180px}
   .layout:not(.collapsed) #lockBtn{width:120px}
+  .layout:not(.collapsed) #newProfBtn{width:auto}
   main{grid-template-columns:1fr 1fr}
 }
 @media (max-width:860px){ main{grid-template-columns:1fr;padding:8px} .status{margin-left:0} .layout,.layout.collapsed{grid-template-columns:minmax(0,1fr)} #side{position:static;max-height:none;padding:8px 8px 0} .side-closed{writing-mode:horizontal-tb;transform:none;width:100%} }
@@ -257,7 +260,7 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 <div class="pop" id="pop"></div>
 <div class="dlg-back" id="dlgBack"><form class="dlg" id="dlg" autocomplete="off"></form></div>
 <div class="toast" id="toast"></div>
-<div class="layout" id="layout"><aside id="side"><div class="side-box prof-box" id="profBox"><h2><span>Profile</span></h2><select id="profSel" title="Whose profile you are looking at"></select><button id="lockBtn" type="button"></button></div><div id="sideBody"></div></aside><main id="main"></main></div>
+<div class="layout" id="layout"><aside id="side"><div class="side-box prof-box" id="profBox"><h2><span>Profile</span></h2><select id="profSel" title="Whose profile you are looking at"></select><button id="lockBtn" type="button"></button><button id="newProfBtn" type="button" title="Make a profile for yourself (needs the group code)">＋ New profile</button></div><div id="sideBody"></div></aside><main id="main"></main></div>
 
 <script>
 (async function(){
@@ -768,7 +771,7 @@ function renderProfileBar(){
   const sel = $('#profSel');
   sel.innerHTML = (P.id ? '' : `<option value="">No profile yet</option>`) +
     profiles.map(p => `<option value="${esc(p.id)}"${p.id === P.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('') +
-    `<option disabled>──────────</option><option value="__new">＋ New profile…</option><option value="__admin">⚙ Manage profiles…</option>`;
+    `<option disabled>──────────</option><option value="__admin">⚙ Manage profiles…</option>`;
   sel.value = P.id || '';
   const b = $('#lockBtn'), ed = canEdit();
   b.className = ed ? 'unlocked' : 'locked';
@@ -791,6 +794,7 @@ $('#profSel').addEventListener('change', e => {
   if(v === '__admin'){ e.target.value = P.id || ''; adminDialog(); return; }
   switchProfile(v).catch(err => toast('Could not load that profile: ' + err.message, 'bad'));
 });
+$('#newProfBtn').addEventListener('click', () => createDialog());
 $('#lockBtn').addEventListener('click', async () => {
   if(!P.id){ createDialog(); return; }
   if(canEdit()){ if(saveTimer) await flushSave(); setPin(P.id, null); renderProfileBar(); toast(`${P.name}'s profile is locked.`); return; }
