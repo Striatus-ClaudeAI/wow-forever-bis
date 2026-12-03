@@ -47,6 +47,13 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 
 /* custom lists */
 .preset .key.nokey{border:0}
+.cedit{align-self:center;background:var(--panel);border:1px solid var(--accent);color:var(--accent);border-radius:5px;font-size:11px;font-weight:700;padding:1px 7px;cursor:pointer;white-space:nowrap}
+.cedit:hover{background:var(--accent);color:#111}
+.cedit.on{background:var(--accent);color:#111}
+.cclear{margin:6px 6px 0 0;background:none;border:1px solid var(--bad);color:var(--bad);border-radius:6px;font-size:11.5px;font-weight:600;padding:2px 9px;cursor:pointer}
+.cclear:hover{background:var(--bad);color:#111}
+.cclear[data-cguide]{border-color:var(--line);color:var(--dim)}
+.cclear[data-cguide]:hover{background:var(--panel2);color:var(--text)}
 .preset.custom-row .cst{font-size:10px;font-weight:700;color:var(--faint);align-self:center}
 .preset.custom-row.on{border-color:var(--accent);background:var(--panel2)}
 .preset.custom-row.on .cst{color:var(--accent)}
@@ -334,6 +341,7 @@ const store = {
 };
 const clsOf = k => (D.specs[k] && D.specs[k].cls) || '';
 let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn;
+let editMode = false;    // Custom list: the ✕ / + controls only show while editing
 let sideOpen = dev.get('sideOpen', true);
 let expanded = new Set();
 let newSet = new Set();
@@ -351,7 +359,7 @@ function loadState(){
   customOn = !!store.get('customOn', false);
   expanded = new Set();
 }
-function loadSheet(){ tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); expanded = new Set(); }
+function loadSheet(){ editMode = false; tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); expanded = new Set(); }
 function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
 
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -471,12 +479,13 @@ function icon(e, size, ctx){
   const t05 = '';
   const v2 = e.twoHand ? '<span class="v2h">2H</span>' : '';
   const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, score:e.score, custom:e.custom}, ctx);
-  const cx = customOn && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
+  const cx = customOn && editMode && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
          `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
 }
 function cell(e, role, slot){
   if(!e) return `<div class="cell"><span class="empty">–</span></div>`;
+  if(e.plus && !editMode) return `<div class="cell"><span class="empty">empty spot</span></div>`;
   if(e.plus) return `<div class="cell addcell"><button class="addbig" data-add="${slot}|${e.idx}" title="Put an item here">+</button><div class="meta"><div class="hint">Empty spot - click + to add an item</div><button class="dropspot" data-cx="${slot}|${e.idx}" title="Remove this empty spot">remove spot</button></div></div>`;
   const it = item(e.id);
   return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${owned.has(String(e.id)) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
@@ -488,15 +497,15 @@ function tile(T, slot){
   const shown = open ? m.alts : m.alts.slice(0, MAX_ALTS);
   let flags = '';
   const ids = [...m.rows.flatMap(r => [r.bis && r.bis.id, r.obt && r.obt.id]), ...shown.map(a => a.id)].filter(Boolean);
-  if(customOn && customList(T, slot)) flags += `<button class="flag creset" data-creset="${slot}" title="Go back to the guides' list for this slot">↺ guide list</button>`;
+  if(customOn && editMode && customList(T, slot)) flags += `<button class="flag creset" data-creset="${slot}" title="Go back to the guides' list for this slot">↺ guide list</button>`;
   const hasHit = focus && ids.some(hits);
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
   if(m.seaUp.length) flags += `<span class="flag seas" title="${esc(m.seaUp.map(e => item(e.id).name + ' (' + item(e.id).src.seasonal + ')').join(', '))} ranks higher but is seasonal - listed under alternatives">Seasonal ↑</span>`;
   if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : `<span class="flag own" title="Items ranked above what you own (faded ones are worse)">` + (m.better || 0) + ' better</span>'; }
   if(slot === 'offhand'){ const mh = slotModel(T, 'mainhand').rows[0].bis; if(mh && mh.twoHand) flags += `<span class="flag oh" title="The main-hand BiS is a two-hander; off hands only matter with a one-hand weapon">with 1H only</span>`; }
-  const alts = shown.map((a,i) => a.plus ? `<button class="addsm" data-add="${slot}|${a.idx}" title="Empty spot - put an item here">+</button>` : icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
+  const alts = shown.filter(a => editMode || !a.plus).map((a,i) => a.plus ? `<button class="addsm" data-add="${slot}|${a.idx}" title="Empty spot - put an item here">+</button>` : icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
                (m.alts.length > MAX_ALTS ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - MAX_ALTS)}</button>` : '') +
-               (customOn ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
+               (customOn && editMode ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
   return `<div class="tile${hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${flags}</div>` +
          `<div class="cellcol">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
          `<div class="cellcol">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
@@ -520,7 +529,7 @@ const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt
 
 function centerHTML(T){
   const all = collect(T);
-  let h = `<div class="info" id="info">${customOn ? '<span class="hint cinfo"><b>Custom BiS list</b>: click <b>✕</b> on an item to remove it, <b>+</b> to add one (search by name). ↺ on a slot goes back to the guides. Filters still apply.</span><br>' : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
+  let h = `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.<br><button class="cclear" data-cclear>Clear everything</button><button class="cclear" data-cguide>↺ Back to the guides&#39; list</button></span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
 
   if(focus){
     const isType = focus.startsWith('type:');
@@ -597,7 +606,7 @@ function renderSide(){
   h += row(-1, {name:'Show everything', filt:{}, focus:null}, '');
   const cs = custom[specKey] && tierName && custom[specKey][tierName], nSlots = cs ? Object.keys(cs).length : 0;
   h += `<div class="preset custom-row${customOn ? ' on' : ''}" data-custom title="Your own version of the ${esc(spec().title)} list - remove items with ✕, add with +">` +
-       `<span class="key nokey"></span><span class="pn">Custom list</span><span></span>` +
+       `<span class="key nokey"></span><span class="pn">Custom list</span>${customOn ? `<button class="cedit${editMode ? ' on' : ''}" data-cedit title="${editMode ? 'Stop editing' : 'Remove and add items'}">${editMode ? '✓ Done' : '✎ Edit'}</button>` : '<span></span>'}` +
        `<span class="ps">${nSlots ? nSlots + ' slot' + (nSlots === 1 ? '' : 's') + ' changed in your BiS list' : 'Your own BiS list - remove and add items'}</span></div>`;
   presets.forEach((p, i) => h += row(i, p, i < 9 ? String(i + 1) : ''));
   if(!presets.length) h += `<div class="hint" style="padding:2px 6px">Set the filters (and a dungeon) the way you like, give it a name and save it.</div>`;
@@ -609,7 +618,7 @@ function renderSide(){
 function applyPreset(i){
   const p = i < 0 ? {filt:{}, focus:null} : presets[i]; if(!p) return;
   filt = JSON.parse(JSON.stringify(p.filt || {})); focus = p.focus || null;
-  if(customOn){ customOn = false; store.set('customOn', false); }   // picking another filter leaves the Custom list
+  if(customOn){ customOn = false; editMode = false; store.set('customOn', false); }   // picking another filter leaves the Custom list
   store.set('filters', filt); store.set('focus', focus); render();
 }
 function savePreset(){
@@ -757,6 +766,13 @@ function customAdd(slot, at, id){
   if(at === 'end') l.push(id); else l[at] = id;
   saveCustom();
 }
+// every slot becomes empty spots (BiS + 2nd best) to build the list from scratch
+function customClearAll(){
+  const T = tier(); custom[specKey] = custom[specKey] || {}; const c = custom[specKey][T.name] = {};
+  [...LEFT, ...RIGHT].forEach(slot => { c[slot] = Array(2 * (PER[slot] || 1)).fill(null); });
+  saveCustom();
+}
+function customResetAll(){ const T = tier(); if(custom[specKey]){ delete custom[specKey][T.name]; if(!Object.keys(custom[specKey]).length) delete custom[specKey]; } saveCustom(); }
 function customReset(slot){
   const T = tier(), s = custom[specKey];
   if(s && s[T.name]){ delete s[T.name][slot]; if(!Object.keys(s[T.name]).length) delete s[T.name]; if(!Object.keys(s).length) delete custom[specKey]; }
@@ -800,7 +816,10 @@ document.addEventListener('click', e => {
   if(ad){ const [slot, i] = ad.dataset.add.split('|'); needEdit(() => setTimeout(() => addDialog(slot, i === 'end' ? 'end' : +i), 0)); return; }
   const cr = e.target.closest('[data-creset]');
   if(cr){ const slot = cr.dataset.creset; needEdit(() => { if(confirm(`Go back to the guides' list for ${LABEL[slot]}? Your changes to this slot are removed.`)) customReset(slot); }); return; }
-  if(e.target.closest('[data-custom]')){ customOn = !customOn; store.set('customOn', customOn); render(); return; }
+  if(e.target.closest('[data-cclear]')){ needEdit(() => { if(confirm('Clear your whole Custom list for ' + spec().title + ' (' + tierName + ')? Every slot becomes empty so you can fill it with + . Collected items are not affected.')) customClearAll(); }); return; }
+  if(e.target.closest('[data-cguide]')){ needEdit(() => { if(confirm('Throw away all your changes and go back to the guides\' list for ' + spec().title + ' (' + tierName + ')?')) customResetAll(); }); return; }
+  if(e.target.closest('[data-cedit]')){ if(editMode){ editMode = false; render(); } else needEdit(() => { editMode = true; render(); }); return; }
+  if(e.target.closest('[data-custom]')){ editMode = false; customOn = !customOn; store.set('customOn', customOn); render(); return; }
   const pd = e.target.closest('[data-preset-del]');
   if(pd){ const i = +pd.dataset.presetDel; needEdit(() => { if(presets[i] && confirm('Delete the saved filters "' + presets[i].name + '"?')){ presets.splice(i, 1); store.set('presets', presets); render(); } }); return; }
   if(e.target.closest('[data-preset-save]')){ needEdit(savePreset); return; }
@@ -909,7 +928,7 @@ $('#profSel').addEventListener('change', e => {
 $('#newProfBtn').addEventListener('click', () => createDialog());
 $('#lockBtn').addEventListener('click', async () => {
   if(!P.id){ createDialog(); return; }
-  if(canEdit()){ if(saveTimer) await flushSave(); setPin(P.id, null); renderProfileBar(); toast(`${P.name}'s profile is locked.`); return; }
+  if(canEdit()){ if(saveTimer) await flushSave(); setPin(P.id, null); editMode = false; render(); renderProfileBar(); toast(`${P.name}'s profile is locked.`); return; }
   unlockDialog();
 });
 
