@@ -184,6 +184,11 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .flag{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;line-height:1.15;cursor:help}
 .flag.hid{color:var(--bad)} .flag.seas{color:var(--s-seasonal)} .flag.oh{color:var(--accent)}
 .cellcol{display:flex;flex-direction:column;gap:5px;min-width:0}
+/* soft separation: BiS | 2nd best | alternatives */
+.tile > .cellcol,.tile > .alts{align-self:stretch;border-radius:6px;padding-left:5px;padding-right:4px;justify-content:center}
+.tile > .cellcol.cb{background:rgba(255,211,107,.05);box-shadow:inset 2px 0 0 rgba(255,211,107,.35)}
+.tile > .cellcol.co{background:rgba(111,220,140,.035);box-shadow:inset 2px 0 0 rgba(111,220,140,.28)}
+.tile > .alts{background:rgba(255,255,255,.02);box-shadow:inset 2px 0 0 var(--line);align-content:center}
 .cell{display:flex;align-items:center;gap:9px;min-width:0;min-height:40px;padding:3px 0 3px 3px}
 .meta{min-width:0;flex:1}
 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:12.5px}
@@ -493,8 +498,8 @@ function newIds(){
   return set;
 }
 
-/* slot model from the merged ranking:
-   BiS = best non-seasonal items still shown, 2nd best = the next ones, alternatives = the rest */
+/* slot model: the list is already in order (Forever Leveling BiS score).
+   BiS = the first items still shown, 2nd best = the next ones, alternatives = the rest */
 const customList = (T, slot) => { const c = custom[specKey] && custom[specKey][T.name]; return c && Array.isArray(c[slot]) ? c[slot] : null; };
 function slotModel(T, slot){
   let all = (T.ranked && T.ranked[slot]) || [];
@@ -507,31 +512,19 @@ function slotModel(T, slot){
   }
   const n = PER[slot] || 1;
   const shown = all.filter(e => e.plus || !hidden(e.id));
-  const pick = customOn ? shown : shown.filter(e => !seasonal(e.id));
-  let bis = pick.slice(0, n);
-  /* the guides disagree on this slot: every guide's own BiS goes in the BiS row (ranked order), the rest follow */
-  const gTop = customOn ? [] : pick.filter(e => !e.plus && guideBis(e, slot).length);
-  const split = gTop.some(e => !bis.includes(e));
-  if(split){ bis = gTop.slice(0, 2*n); if(bis.length < n) bis = bis.concat(pick.filter(e => !bis.includes(e)).slice(0, n - bis.length)); }
-  const obt = pick.filter(e => !bis.includes(e)).slice(0, n);
-  const used = new Set([...bis, ...obt]);
-  const alts = shown.filter(e => !used.has(e));
+  const bis = shown.slice(0, n), obt = shown.slice(n, 2*n), alts = shown.slice(2*n);
   const rows = []; for(let i = 0; i < Math.max(bis.length, obt.length, 1); i++) rows.push({bis: bis[i] || null, obt: obt[i] || null});
-  // what would be BiS without filters / what seasonal item ranks higher
-  const real = all.filter(e => !e.plus);
-  const trueTop = customOn ? real.slice(0, n).filter(e => hidden(e.id)) : real.filter(e => !seasonal(e.id)).slice(0, n).filter(e => !used.has(e) && hidden(e.id));
-  const top = bis[0] ? all.indexOf(bis[0]) : all.length;
-  const seaUp = customOn ? [] : all.slice(0, top).filter(e => !e.plus && seasonal(e.id) && !hidden(e.id));
+  // what would be BiS without filters
+  const trueTop = all.filter(e => !e.plus).slice(0, n).filter(e => hidden(e.id));
+  // Icy Veins / Method pick a BiS that is not in this BiS row (their picks are only shown in the hover panel)
+  const split = !customOn && (T.disagree || []).includes(slot);
   // owned: with n slots (2 rings / trinkets) and n owned, everything ranked below your worst owned one is no upgrade
-  // when the guides disagree, every guide's BiS counts as equally good (their stat order does not matter):
-  // owning any of them clears that BiS spot, the other guide's pick is no upgrade over it
-  const eq = new Set(split ? gTop : []);
-  const rk = e => eq.has(e) ? -1 : all.indexOf(e);
+  const rk = e => all.indexOf(e);
   const ownedE = all.filter(e => !e.plus && owned.has(String(e.id))).sort((a, b) => rk(a) - rk(b));
   const worse = new Set();
-  if(ownedE.length >= n){ const cut = rk(ownedE[n-1]); all.forEach(e => { if((rk(e) > cut || (cut === -1 && eq.has(e))) && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
+  if(ownedE.length >= n){ const cut = rk(ownedE[n-1]); all.forEach(e => { if(rk(e) > cut && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
   const better = ownedE.length ? (() => { const cut = rk(ownedE[Math.min(n, ownedE.length) - 1]); return all.filter(e => rk(e) < cut && !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length; })() : null;
-  return {rows, alts, trueTop, seaUp, all, worse, better, ownCount: ownedE.length, split};
+  return {rows, alts, trueTop, all, worse, better, ownCount: ownedE.length, split};
 }
 let WORSE = new Set();
 const altOpen = {};   // which 'Only alternatives' sections are unfolded
@@ -541,7 +534,7 @@ document.addEventListener('toggle', e => { const d = e.target; if(d.classList &&
 function guidesHere(){ const sp = D.specs[specKey] || {}, T = tier() || {}, names = (sp.sources || []).map(x => x.name);
   const pre = T.name === firstTierOf(specKey);
   return [['iv', 'Icy Veins', 'IV']].concat(names.includes('Method') && pre ? [['method', 'Method', 'M']] : []); }
-function guideBis(e, slot){ return e && e.gl ? guidesHere().filter(([k]) => e.gl[k] === 'bis') : []; }
+function guidePicks(T, slot){ const g = ((T || {}).guides || {})[slot] || {}; return guidesHere().map(([k, label]) => [label, (g[k] || []).map(String)]); }
 function icon(e, size, ctx){
   const id = e.id, it = item(id), s = it.src, key = String(id);
   const cls = ['it', size, 'q'+it.q];
@@ -558,7 +551,7 @@ function icon(e, size, ctx){
   const sea = s && s.seasonal ? `<span class="sea" title="${esc(s.seasonal)} (seasonal)">S</span>` : '';
   const t05 = '';
   const v2 = e.twoHand ? '<span class="v2h">2H</span>' : '';
-  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, g:e.g, gl:e.gl, st:e.st, sr:e.sr, oh:e.oh, byGuide:e.byGuide, swapOf:e.swapOf, custom:e.custom}, ctx);
+  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, st:e.st, sr:e.sr, oh:e.oh, swapOf:e.swapOf, custom:e.custom}, ctx);
   const cx = customOn && editMode && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
          `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
@@ -581,19 +574,18 @@ function tile(T, slot){
   const hasHit = focus && ids.some(hits);
   if(!customOn){
     /* the BiS row then shows every guide's pick (see slotModel); the hover panel explains */
-    if(m.split) flags += `<span class="flag split" title="${esc(guidesHere().map(([k, label]) => label + ' BiS: ' + (m.all.filter(e => !e.plus && guideBis(e, slot).some(x => x[0] === k)).map(e => item(e.id).name).join(', ') || 'none usable')).join(' · '))}">Guides disagree</span>`;
+    if(m.split) flags += `<span class="flag split" title="${esc(guidesHere().map(([k, label]) => label + ' BiS: ' + ((((T.guides || {})[slot] || {})[k] || []).map(x => item(x).name).join(', ') || 'none usable')).join(' · ') + ' - hover an item for details')}">Guides disagree</span>`;
 
   }
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
-  if(m.seaUp.length) flags += `<span class="flag seas" title="${esc(m.seaUp.map(e => item(e.id).name + ' (' + item(e.id).src.seasonal + ')').join(', '))} ranks higher but is seasonal - listed under alternatives">Seasonal ↑</span>`;
   if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : `<span class="flag own" title="Items ranked above what you own (faded ones are worse)">` + (m.better || 0) + ' better</span>'; }
   if(slot === 'offhand'){ const mh = slotModel(T, 'mainhand').rows[0].bis; if(mh && mh.twoHand) flags += `<span class="flag oh" title="The main-hand BiS is a two-hander; off hands only matter with a one-hand weapon">with 1H only</span>`; }
   const alts = shown.filter(a => editMode || !a.plus).map((a,i) => a.plus ? `<button class="addsm" data-add="${slot}|${a.idx}" title="Empty spot - put an item here">+</button>` : icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
                (m.alts.length > MAX_ALTS ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - MAX_ALTS)}</button>` : '') +
                (customOn && editMode ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
   return `<div class="tile${hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${flags}</div>` +
-         `<div class="cellcol">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
-         `<div class="cellcol">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
+         `<div class="cellcol cb">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
+         `<div class="cellcol co">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
          `<div class="alts">${alts || '<span class="empty">none</span>'}</div></div>`;
 }
 
@@ -617,8 +609,10 @@ function infoHTML(){
 }
 function statHint(){
   const sp = D.specs[specKey] || {}, h = (tier() || {}).hit;
-  const hitTxt = h ? `<br>Hit with the guides&#39; BiS gear: <b>${h.total}%</b> of the ${h.cap}% cap (${h.talents}% from talents)${h.total >= h.cap ? ' – capped, so more hit counts for little' : ''}.` : '';
-  return sp.statPri && !customOn ? `<div class="hint spri"><b>BiS</b> = the guides&#39; BiS picks. <b>2nd best and alternatives</b> are ordered by stats${sp.statSrc ? ' (set bonuses included)' : ''}, using ${esc(sp.title || '')}&#39;s ${sp.statSrc ? 'stat weights from Forever Leveling BiS' : 'stat priority'}:<br><span class="spl">${esc(sp.statPri)}</span>${hitTxt}<br>Trinkets${sp.cls === 'Druid' || sp.cls === 'Paladin' || sp.cls === 'Shaman' ? ' and ' + esc(sp.relic || 'relics') + 's' : ''} keep the guides&#39; order (their value is in effects).</div>` : '';
+  const hitTxt = h ? `<br>Hit with this BiS gear:<b>${h.total}%</b> of the ${h.cap}% cap (${h.talents}% from talents)${h.total >= h.cap ? ' – capped, so more hit counts for little' : ''}.` : '';
+  return sp.statPri && !customOn ? (sp.statSrc
+    ? `<div class="hint spri"><b>BiS, 2nd best and alternatives</b> are Forever Leveling BiS&#39;s ranking for ${esc(sp.title || '')} (its level 60 stat weights, set bonuses and item effects; PvP rewards left out, like the addon). <b>Guides disagree</b> marks slots where Icy Veins or Method pick another BiS - hover an item there to see their pick.<br><span class="spl">${esc(sp.statPri)}</span>${hitTxt}</div>`
+    : `<div class="hint spri">Forever Leveling BiS has no model for ${esc(sp.title || '')}: the guides&#39; items are ordered by its stat priority:<br><span class="spl">${esc(sp.statPri)}</span>${hitTxt}</div>`) : '';
 }
 /* a T0.5 quest that also wants another set piece (the helm + chest box wants both T0 pieces) does not make
    that piece's dungeon a place to farm this item: the other piece is listed on its own */
@@ -833,38 +827,22 @@ function showInfo(el){
   /* item stats are left to the Wowhead tooltip; this panel is about rankings, source and pairing */
   L.push(`<div class="ih"><b class="nm q${it.q}">${esc(it.name)}</b> <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''}<span class="isl">${esc(LABEL[ctx.slot]||'')}</span></div>`);
 
-  /* how each guide ranks it: place among the items still in this slot's list, plus the guide's own wording */
-  const refs = ctx.refs || [], g = ctx.g || {};
-  const names = (sp.sources || []).map(x => x.name);
-  const pre1 = T.name === firstTierOf(specKey);
-  const guides = [['iv', 'Icy Veins', 'Icy Veins ']].concat(names.includes('Method') && pre1 ? [['method', 'Method', 'Method ']] : []);
-  /* stats row: place in this slot by the spec&#39;s stat priority (not for trinkets / idols, which are all effects) */
+  /* place in this slot by Forever Leveling BiS's score, and what Icy Veins / Method pick as BiS here */
   const fx = (it.fx || []).filter(x => !/^Use: /.test(x) || ctx.slot !== 'trinket');
-  const statRow = ctx.st != null && !ctx.byGuide ? `<div class="gtr" title="${esc(sp.statPri || '')}"><span class="gtn">Stats</span><span class="gr${ctx.sr === 1 ? ' top' : ctx.sr <= 3 ? ' mid' : ''}">#${ctx.sr}</span><span class="gtw">${ctx.st} points${ctx.oh ? ' incl. the best off-hand (+' + ctx.oh + ')' : ''}${fx.length ? ' + effect not counted' : ''}</span></div>` : '';
-  const gl = ctx.gl || {};
-  if(Object.keys(gl).length){
-    const rowsG = guides.map(([k, label, pre]) => {
-      const said = [...new Set(refs.filter(r => r.startsWith(pre)).map(r => r.slice(pre.length)))].filter(x => x !== 'BiS').join(', ') || (gl[k] === 'bis' ? 'BiS table' : '');
-      const rk = !gl[k] ? '<span class="gr none">–</span>' : gl[k] === 'bis' ? '<span class="gr top">BiS</span>' : ctx.byGuide && g[k] ? `<span class="gr${g[k] <= 3 ? ' mid' : ''}">#${g[k]}</span>` : '<span class="gr mid">listed</span>';
-      return `<div class="gtr"><span class="gtn">${label}</span>${rk}<span class="gtw">${gl[k] ? esc(said) : 'not listed'}</span></div>`;
-    }).join('');
-    L.push(`<div class="gtab" title="${ctx.byGuide ? 'This slot is ordered by the guides (items here are mostly effects).' : 'BiS = in the guide&#39;s BiS table. Everything else is ordered by stats, because the guides do not rank their alternatives.'}">${rowsG}${statRow}</div>`);
-    /* the guides that pick a different BiS for this slot */
-    const slotList = ((T.ranked || {})[ctx.slot]) || [], mine = guideBis(ctx, ctx.slot).map(x => x[0]);
-    const diff = guidesHere().filter(([k]) => !mine.includes(k)).map(([k, label]) => [label, slotList.filter(e => guideBis(e, ctx.slot).some(x => x[0] === k))]).filter(([l, es]) => es.length);
-    const sm = ctx.slot ? slotModel(T, ctx.slot) : null;
-    if(sm && sm.split){
-      /* the guides pick different BiS items here: all of them are in the BiS row; show who picks what */
-      const pickOf = k => slotList.filter(e => guideBis(e, ctx.slot).some(x => x[0] === k));
-      L.push(`<div class="l gsplit"><div class="gsh">Guides disagree on this slot</div>${guidesHere().map(([k, label]) => `<div>${label} BiS: ${pickOf(k).map(e => `<b class="q${item(e.id).q}">${esc(item(e.id).name)}</b>${String(e.id) === String(id) ? ' (this one)' : ''}`).join(', ') || '<span class="hint">none usable</span>'}</div>`).join('')}<div class="hint">Each guide&#39;s pick is shown as BiS.</div></div>`);
-    }
-    else if(diff.length) L.push(`<div class="l gsplit">${diff.map(([label, es]) => `${label} BiS: ${es.map(e => `<b class="q${item(e.id).q}">${esc(item(e.id).name)}</b>`).join(', ')}`).join('<br>')}</div>`);
-  } else if(refs.some(r => r.startsWith('Other guides'))){
-    L.push(`<div class="gtab"><div class="gtr"><span class="gtn">Guides</span><span class="gr none">–</span><span class="gtw">not in this spec&#39;s guides; suggested by ${esc(refs.find(r => r.startsWith('Other guides')).replace('Other guides: ', ''))}</span></div>${statRow}</div>`);
+  const flb = !!sp.statSrc;
+  const statRow = ctx.st != null ? `<div class="gtr" title="${esc(sp.statPri || '')}"><span class="gtn">${flb ? 'Score' : 'Stats'}</span><span class="gr${ctx.sr === 1 ? ' top' : ctx.sr <= 3 ? ' mid' : ''}">#${ctx.sr}</span><span class="gtw">${ctx.st} points${ctx.oh ? ' incl. the best off-hand (+' + ctx.oh + ')' : ''}${fx.length && !flb ? ' + effect not counted' : ''}</span></div>` : '';
+  const gp = ctx.slot ? guidePicks(T, ctx.slot) : [];
+  const nameOf = x => `<b class="q${item(x).q}">${esc(item(x).name || '#' + x)}</b>${String(x) === String(id) ? ' (this one)' : ''}`;
+  if(statRow) L.push(`<div class="gtab">${statRow}</div>`);
+  const sm = ctx.slot && !customOn ? slotModel(T, ctx.slot) : null;
+  if(sm && sm.split){
+    L.push(`<div class="l gsplit"><div class="gsh">Guides disagree on this slot</div>${gp.map(([label, ids]) => `<div>${label} BiS: ${ids.map(nameOf).join(', ') || '<span class="hint">none usable</span>'}</div>`).join('')}<div class="hint">The list follows Forever Leveling BiS; the guides&#39; picks are only shown here.</div></div>`);
+  } else if(gp.some(([l, ids]) => ids.length) && ctx.role === 'BiS'){
+    L.push(`<div class="l hint">${gp.filter(([l, ids]) => ids.length).map(([l]) => l).join(' and ')} agree${gp.filter(([l, ids]) => ids.length).length > 1 ? '' : 's'} with this BiS.</div>`);
   } else if(ctx.custom){
     L.push(`<div class="l hint">Added to your custom list.</div>`);
   }
-  if(fx.length && statRow) L.push(`<div class="l hint" title="${esc(fx.join('\n'))}">Not in the stat score: ${esc(fx.map(x => x.replace(/^(Equip|Use|Chance on hit): /, '')).join(' · ').slice(0, 110))}${fx.join(' · ').length > 110 ? '…' : ''}</div>`);
+  if(fx.length && statRow && !flb) L.push(`<div class="l hint" title="${esc(fx.join('\n'))}">Not in the stat score: ${esc(fx.map(x => x.replace(/^(Equip|Use|Chance on hit): /, '')).join(' · ').slice(0, 110))}${fx.join(' · ').length > 110 ? '…' : ''}</div>`);
   if(ctx.swapOf) L.push(`<div class="l" style="color:var(--accent)">The guide lists <b>${esc(item(ctx.swapOf).name || '#' + ctx.swapOf)}</b>, the ${faction === 'Horde' ? 'Alliance' : 'Horde'} copy. This is the ${esc(faction)} copy with the same stats.</div>`);
   if(ctx.variant) L.push(`<div class="l" style="color:var(--accent)">Take the “${esc(ctx.variant)}” version</div>`);
   if(ctx.twoHand) L.push(`<div class="l" style="color:var(--accent)">Two-hander: replaces main hand + off hand</div>`);

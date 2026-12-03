@@ -1,14 +1,15 @@
 # Runs every time the app starts:
 #  1. downloads the guides (Icy Veins + Method) for every class / spec and reads their lists,
 #  2. verifies any item it has not seen before (Wowhead + Icy Veins DB + Warcraft Wiki) into data\library.json,
-#  3. per spec: drops items the spec cannot use (Test-Fit), merges both guides into one ranking per slot
-#     (BiS, 2nd best, alternatives) - once for Alliance and once for Horde,
+#  3. per spec and faction: the lists are Forever Leveling BiS's ranking (flb-rank.ps1); the guides' BiS picks
+#     only flag slots where they disagree,
 #  4. compares with the previous fetch and writes data\data.js for the viewer.
 # Keep this file ASCII-only (PowerShell 5.1).
 param([switch]$Quiet, [string]$Only = '')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib.ps1')
 . (Join-Path $PSScriptRoot 'statweights.ps1')
+. (Join-Path $PSScriptRoot 'flb-rank.ps1')
 
 # ---------------------------------------------------------------------------
 # Specs. iv = Icy Veins gear page slug, set = which gear set on pages with several,
@@ -67,7 +68,6 @@ $Factions = @('Alliance', 'Horde')
 function Say($m) { if (-not $Quiet) { Write-Host $m } }
 $SlotOrder = 'head','neck','shoulders','back','chest','wrist','hands','waist','legs','feet','ring','trinket','mainhand','offhand','relic'
 $PerSlot = @{ ring = 2; trinket = 2 }
-$ArmorSlots = 'head','neck','shoulders','back','chest','wrist','hands','waist','legs','feet','ring','trinket'
 # Wowhead slot name -> our slot key
 $WhSlot = @{ Head = 'head'; Neck = 'neck'; Shoulder = 'shoulders'; Back = 'back'; Chest = 'chest'; Robe = 'chest'; Wrist = 'wrist'; Hands = 'hands'
              Waist = 'waist'; Legs = 'legs'; Feet = 'feet'; Finger = 'ring'; Trinket = 'trinket'
@@ -81,51 +81,25 @@ function Get-StatLine($s) {
                        Stamina = '{0} Sta'; Hit = '{0}% hit'; SpellHit = '{0}% spell hit'; Crit = '{0}% crit'; SpellCrit = '{0}% spell crit'; MP5 = '{0} mp5'; Defense = '{0} def' }
     return (@($map.Keys | Where-Object { $s.Contains($_) } | ForEach-Object { $map[$_] -f $s[$_] }) -join ' / ')
 }
-# ranking: each guide counts once per item, at its best placement (kept in per[guide]); the points are given
-# later by Set-Scores, once the items this faction / spec cannot use are gone
+# collects guide items per slot (used for specs Forever Leveling BiS has no model for); refs = where the guides list it
 function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
     if (-not $R.Contains($slot)) { $R[$slot] = [ordered]@{} }
     # the guide lists the other faction's copy: rank this faction's copy (same stats) in its place
-    if ($script:CurFac -and $ref -notlike 'Other*' -and -not $script:CurFitEx.Contains("$id")) { $tw = Get-Twin $script:CurFac "$id"; if ($tw) { $extra = $(if ($extra) { $extra.Clone() } else { @{} }); $extra.swapOf = [int]$id; $id = $tw } }
+    if ($script:CurFac -and -not $script:CurFitEx.Contains("$id")) { $tw = Get-Twin $script:CurFac "$id"; if ($tw) { $extra = $(if ($extra) { $extra.Clone() } else { @{} }); $extra.swapOf = [int]$id; $id = $tw } }
     $k = "$id"
-    if (-not $R[$slot].Contains($k)) { $R[$slot][$k] = [ordered]@{ id = [int]$id; score = 0.0; best = 99.0; refs = @(); variant = ''; twoHand = $false; ench = $null; per = @{} } }
+    if (-not $R[$slot].Contains($k)) { $R[$slot][$k] = [ordered]@{ id = [int]$id; refs = @(); variant = ''; twoHand = $false } }
     $e = $R[$slot][$k]
-    $guide = if ($ref -like 'Icy*') { 'iv' } elseif ($ref -like 'Other*') { 'extra' } else { 'method' }
-    if (-not $e.per.ContainsKey($guide) -or $pos -lt $e.per[$guide]) { $e.per[$guide] = $pos }
-    if ($pos -lt $e.best) { $e.best = $pos }
     $e.refs += $ref
     if ($extra) { foreach ($f in $extra.Keys) { if ($extra[$f] -and -not $e[$f]) { $e[$f] = $extra[$f] } } }
 }
-# Score one slot. Each guide ranks only the items still in the list (an excluded pick moves the rest up):
-# rank = 1 + items that guide puts higher. Points = 0.7 ^ steps down (steps = higher items / items per slot,
-# so the 3rd ring is one step down). Gentle steps on purpose: an item both guides like beats one that is
-# BiS in one guide but 6th in the other (1 + 0.17 = 1.17 vs 2nd + 2nd = 0.7 + 0.7 = 1.4).
-# "Other guides" top-ups keep their small fixed score.
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 7
+$RankVersion = 8
+# RankVersion 8: the lists are Forever Leveling BiS's own ranking (its score over all items in its data, PvP sources off,
+#   like the addon); BiS / 2nd best / 4 alternatives per slot. Icy Veins and Method only flag "Guides disagree".
 # RankVersion 7: hit counts only up to the hit cap (Forever Leveling BiS caps, talent hit + the guides' BiS gear in the other slots).
 # RankVersion 6: stat scores use Forever Leveling BiS's simulated level 60 weights and count set bonuses (ForeverDB, tried in 5, is gone).
 # RankVersion 4: faction copies (Mindfang -> Sageclaw) take the guide's place; shared AV / WSG rewards are no longer one-faction.
-# Since RankVersion 3 only the guides' BiS picks are taken from the guides' order (Icy Veins' "Best in Slot Gear"
-# table, Method's BiS table, first item per row). Everything else (Icy Veins' "Other Options by Slot", Method's
-# alternatives, budget picks, top-ups) is ordered by stat score for the spec (statweights.ps1), because the guides
-# do not order their alternatives. Trinkets and idols / librams / totems stay in guide order: they are all effects.
-$GuideOrderSlots = @{ trinket = $true }
-$RelicByEffect = @{ Druid = $true; Paladin = $true; Shaman = $true }
-function Set-Scores($list, [int]$n) {
-    foreach ($e in $list) {
-        if ($e.per.ContainsKey('extra')) { continue }
-        $e.score = 0.0; $e.g = [ordered]@{}
-        foreach ($gk in 'iv', 'method') {
-            if (-not $e.per.ContainsKey($gk)) { continue }
-            $p = $e.per[$gk]
-            $better = @($list | Where-Object { $_.per.ContainsKey($gk) -and $_.per[$gk] -lt $p }).Count
-            $e.g[$gk] = 1 + $better
-            $e.score += [Math]::Pow(0.7, $better / $n)
-        }
-    }
-}
 # the slot an item really goes in: weapons / ranged from the item itself, a wrong armour slot from Wowhead
 function Get-ItemSlot($lib, $id, [string]$guideSlot) {
     $it = $lib.items["$id"]; if (-not $it -or -not $it.slot) { return @($guideSlot, ($guideSlot -eq 'twohand')) }
@@ -173,6 +147,16 @@ foreach ($sp in $Specs) {
     $IvG[$sp.key] = Parse-IcyVeins $ivHtml[$sp.iv] $sp.set $sp.skip
 }
 
+# ---- 2b. the lists themselves: Forever Leveling BiS's score over every item in its data (flb-rank.ps1),
+# per spec and faction. Its items are verified below like guide items (sources, icons).
+$FlbRes = @{}
+foreach ($sp in $Specs) {
+    if (-not $IvG[$sp.key]) { continue }
+    # BiS + 2nd best + 10 more: 4 alternatives stay visible even when filters hide some items; lower items are not looked up
+    foreach ($fac in $Factions) { $r = Get-FlbRanking $sp.key $fac 10; if ($r) { $FlbRes["$($sp.key)|$fac"] = $r } }
+}
+Say "  Forever Leveling BiS lists: $($FlbRes.Count) spec/faction views"
+
 # ---- 3. verify every item not seen before (one pass for all specs)
 $guideText = @{}; $methodText = @{}; $have = @{}; $req = @()
 foreach ($sp in $Specs) {
@@ -183,6 +167,9 @@ foreach ($s in $mSlugs) {
     foreach ($r in @(Get-MethodRequests $mParsed[$s] $have)) { $have["$($r.id)"] = 1; $req += $r }
     foreach ($e in @($mParsed[$s].main) + @($mParsed[$s].alts)) { if ($e -and $e.text -and -not $methodText.ContainsKey("$($e.id)")) { $methodText["$($e.id)"] = $e.text } }
 }
+$flbHave = @{}
+foreach ($r in $FlbRes.Values) { foreach ($sl in $r.slots.Keys) { foreach ($e in $r.slots[$sl]) { $k = "$($e.id)"
+    if (-not $have.ContainsKey($k) -and -not $flbHave.ContainsKey($k)) { $flbHave[$k] = 1; $req += @{ id = [int]$e.id; name = $e.name; boss = ''; place = ''; text = ''; variant = '' } } } } }
 $new = @($req | Where-Object { -not $lib.items.Contains("$($_.id)") })
 $libChanged = $false
 if ($new.Count) {
@@ -289,7 +276,10 @@ foreach ($sp in $Specs) {
     $fitCache = @{}
     $fit = { param($id, $variant) $k = "$id"; if (-not $fitCache.ContainsKey($k)) { $it = $lib.items[$k]; $fitCache[$k] = $(if ($it) { Test-Fit $it $sp $variant } else { @{ ok = $null; why = '' } }) }; $fitCache[$k] }
 
-    # items the spec cannot use (both factions)
+    # guide items this spec cannot use (both factions). With Forever Leveling BiS lists the guides only name
+    # their BiS picks (for the "Guides disagree" flag), so only random-suffix items are left out there;
+    # the specs it has no model for (Shockadin, Prot Warrior Threat / Survivability) still rank guide items.
+    $useFlb = $FlbRes.ContainsKey("$($sp.key)|Alliance")
     $excludedWhy = [ordered]@{}
     $ids = @{}
     foreach ($T in $g.tabs) { foreach ($e in $T.items) { $ids["$($e.item.id)"] = '' } }
@@ -298,33 +288,11 @@ foreach ($sp in $Specs) {
     foreach ($k in $ids.Keys) {
         $it = $lib.items[$k]; if (-not $it) { continue }
         if ($it.random) { $excludedWhy[$k] = 'Random enchantment ("of ..." suffix) - you would have to farm for one specific suffix'; continue }
+        if ($useFlb) { continue }
         $f = & $fit $k $ids[$k]
         if ($f.ok -eq $false) { $excludedWhy[$k] = "Not $($sp.title) gear: $($f.why)" }
     }
     $methodFac = @{}; if ($mg) { foreach ($e in @($mg.main) + @($mg.alts)) { if ($e -and $e.faction) { $methodFac["$($e.id)"] = $e.faction } } }
-
-    # other guides of the same kind -> extra candidates for thin armour / jewellery slots
-    $extraCand = @{}
-    foreach ($xs in $Specs) {
-        if ($xs.key -eq $sp.key -or $xs.group -ne $sp.group -or $xs.iv -eq $sp.iv -or -not $IvG[$xs.key]) { continue }
-        $xg = $IvG[$xs.key]; $who = $xs.title
-        $add = { param($slot, $link, $w)
-            if ($ArmorSlots -notcontains $slot -or $link.kind -ne 'item') { return }
-            $k = "$($link.id)"
-            if (-not $extraCand.ContainsKey($k)) { $extraCand[$k] = @{ id = $link.id; slot = $slot; per = @{}; who = @() } }
-            $c = $extraCand[$k]
-            if (-not $c.per.ContainsKey($xs.cls) -or $w -gt $c.per[$xs.cls]) { $c.per[$xs.cls] = $w }     # one opinion per class
-            if ($c.who -notcontains $who) { $c.who += $who } }
-        foreach ($T in $xg.tabs) { if ($T.name -match '(?i)raid' -and $T.name -notmatch '(?i)pre') { continue }
-            $w = if ($T.name -match '(?i)affordable|budget') { 0.6 } else { 1.0 }
-            foreach ($e in $T.items) { & $add $e.slot $e.item $w } }
-        foreach ($s in $xg.alts.Keys) { foreach ($a in $xg.alts[$s]) { & $add $s $a.item 0.3 } }
-    }
-    foreach ($k in @($extraCand.Keys)) {
-        $it = $lib.items[$k]
-        $ok = $it -and -not $it.random -and -not $ids.ContainsKey($k) -and ($WhSlot["$($it.slot)"] -eq $extraCand[$k].slot) -and ((& $fit $k '').ok -eq $true)
-        if (-not $ok) { $extraCand.Remove($k) }
-    }
 
     # tiers from Icy Veins tabs; "Affordable"-style tabs belong to the tier before them
     $tiers = @()
@@ -341,89 +309,73 @@ foreach ($sp in $Specs) {
         $exWhy = [ordered]@{}; foreach ($k in $excludedWhy.Keys) { $exWhy[$k] = $excludedWhy[$k] }
         foreach ($k in $ids.Keys) { if (-not $exWhy.Contains($k) -and $lib.items.Contains($k)) { $why = Test-OtherFaction $fac $k $methodFac
             if ($why) { $tw = Get-Twin $fac $k; $exWhy[$k] = $(if ($tw) { "$why - the $fac copy $($lib.items["$tw"].name) (same stats) is ranked in its place" } else { $why }) } } }
-        $extraOk = @($extraCand.Values | Where-Object { -not (Test-OtherFaction $fac "$($_.id)" @{}) -and (Get-Src $fac "$($_.id)").type -ne 'other' })
         $outTiers = @(); $first = $true
+        $flbR = $FlbRes["$($sp.key)|$fac"]
         foreach ($t in $tiers) {
-            $R = [ordered]@{}
-            $slotOf = { param($id, $gs) Get-ItemSlot $lib $id $gs }
-            if (@($t.items).Count) {
-                foreach ($e in $t.items) { $s2 = & $slotOf $e.item.id $e.slot; Add-Rank $R $s2[0] $e.item.id 0 'Icy Veins BiS' @{ ench = $(if ($e.enchant) { $e.enchant.id } else { $null }); twoHand = [bool]$s2[1] } }
-                foreach ($e in $t.afford) { $s2 = & $slotOf $e.item.id $e.slot; Add-Rank $R $s2[0] $e.item.id 1 'Icy Veins affordable pick' @{ ench = $(if ($e.enchant) { $e.enchant.id } else { $null }); twoHand = [bool]$s2[1] } }
+            $ranked = [ordered]@{}; $bis = @(); $obt = @(); $hit = $null
+            # the guides' BiS picks per slot (this faction's copy; items it cannot get are left out)
+            $gb = [ordered]@{}; $ench = @{}
+            $addG = { param($sl, $id, $guide) $id = "$id"
+                if ($exWhy.Contains($id)) { $tw = Get-Twin $fac $id; if (-not $tw) { return }; $id = "$tw" }
+                if (-not $lib.items.Contains($id) -or -not $lib.items[$id].slot) { return }
+                if (-not $gb.Contains($sl)) { $gb[$sl] = [ordered]@{ iv = @(); method = @() } }
+                if ($gb[$sl][$guide] -notcontains [int]$id) { $gb[$sl][$guide] += [int]$id } }
+            foreach ($e in $t.items) { $s2 = Get-ItemSlot $lib $e.item.id $e.slot; & $addG $s2[0] $e.item.id 'iv'; if ($e.enchant) { $ench["$($e.item.id)"] = $e.enchant.id } }
+            if ($first -and $mg) { foreach ($e in $mg.main) { if ($e.rank -eq 0) { $s2 = Get-ItemSlot $lib $e.id $e.slot; & $addG $s2[0] $e.id 'method' } } }
+
+            if ($first -and $flbR) {
+                # Forever Leveling BiS: its score decides everything (BiS, 2nd best, the 4 best alternatives)
+                foreach ($sl in $SlotOrder) {
+                    $i = 0
+                    $lst = @(@($flbR.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++
+                        $x = [ordered]@{ id = [int]$_.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$_.twoHand; ench = $ench["$($_.id)"]; st = [Math]::Round($_.key); sr = $i }
+                        if ($_.oh) { $x.oh = [Math]::Round($flbR.ohBest) }; $x })
+                    if ($lst.Count) { $ranked[$sl] = $lst }
+                }
+                $hit = $flbR.hit
+            }
+            elseif (@($t.items).Count) {
+                # no Forever Leveling BiS model for this spec (or a later tier): the guides' items, ordered by stat score
+                $R = [ordered]@{}
+                $put = { param($id, $gs, $ref, $tw2) $s2 = Get-ItemSlot $lib $id $gs; Add-Rank $R $s2[0] $id 0 $ref @{ twoHand = [bool]($tw2 -or $s2[1]) } }
+                foreach ($e in $t.items) { & $put $e.item.id $e.slot 'Icy Veins BiS' $false }
+                foreach ($e in $t.afford) { & $put $e.item.id $e.slot 'Icy Veins affordable pick' $false }
                 if ($first) {
-                    # "Other options" and Method's lists are pre-raid lists: they go with the first tier
-                    foreach ($s in $g.alts.Keys) { $i = 0; foreach ($a in $g.alts[$s]) { $i++; $s2 = & $slotOf $a.item.id $s; Add-Rank $R $s2[0] $a.item.id $i 'Icy Veins other options' @{ variant = $a.variant; twoHand = [bool]($a.twoHand -or $s2[1]) } } }
-                    if ($mg) {
-                        foreach ($e in $mg.main) { $s2 = & $slotOf $e.id $e.slot; Add-Rank $R $s2[0] $e.id $e.rank $(if ($e.rank -eq 0) { 'Method BiS' } else { "Method BiS (option $($e.rank + 1))" }) @{ variant = $e.variant; twoHand = [bool]($e.twoHand -or $s2[1]) } }
-                        foreach ($e in $mg.alts) { $s2 = & $slotOf $e.id $e.slot; Add-Rank $R $s2[0] $e.id $e.rank 'Method alternatives' @{ variant = $e.variant; twoHand = [bool]($e.twoHand -or $s2[1]) } }
-                    }
-                    # top up thin slots from the other guides of the same kind (always ranked below this spec's own picks)
-                    foreach ($sl in $ArmorSlots) {
-                        $n = if ($PerSlot.ContainsKey($sl)) { $PerSlot[$sl] } else { 1 }
-                        $want = 2 * $n + 3        # BiS + 2nd best + at least 3 alternatives
-                        $have2 = @(if ($R.Contains($sl)) { $R[$sl].Values | Where-Object { -not $exWhy.Contains("$($_.id)") -and $lib.items.Contains("$($_.id)") } }).Count
-                        if ($have2 -ge $want) { continue }
-                        $pool = @($extraOk | Where-Object { $_.slot -eq $sl -and -not ($R.Contains($sl) -and $R[$sl].Contains("$($_.id)")) } |
-                                  ForEach-Object { $p = 0.0; foreach ($v in $_.per.Values) { $p += $v }; $_.pts = $p; $_ } | Sort-Object @{ e = { $_.pts }; Descending = $true })
-                        foreach ($c in ($pool | Select-Object -First ($want - $have2))) {
-                            $sc = [Math]::Min(0.24, 0.04 + 0.05 * $c.pts)
-                            Add-Rank $R $sl $c.id 0 ("Other guides: " + ($c.who -join ', ')) $null
-                            $R[$sl]["$($c.id)"].score = $sc; $R[$sl]["$($c.id)"].per = @{ extra = $sc }; $R[$sl]["$($c.id)"].best = 50
-                        }
-                    }
+                    foreach ($s in $g.alts.Keys) { foreach ($a in $g.alts[$s]) { & $put $a.item.id $s 'Icy Veins other options' $a.twoHand } }
+                    if ($mg) { foreach ($e in @($mg.main) + @($mg.alts)) { if ($e) { & $put $e.id $e.slot $(if ($e.rank -eq 0) { 'Method BiS' } else { 'Method alternatives' }) $e.twoHand } } }
                 }
-                $first = $false
-            }
-            $ranked = [ordered]@{}; $bis = @(); $obt = @()
-            $usable = { param($sl) @(if ($R.Contains($sl)) { $R[$sl].Values | Where-Object { -not $exWhy.Contains("$($_.id)") -and $lib.items.Contains("$($_.id)") -and $lib.items["$($_.id)"].slot } }) }   # no gear slot = an enchant / armor kit a guide listed as a row
-            # hit from the guides' BiS gear per slot (for the hit cap): a slot's first n BiS picks, most guides first
-            $bisHit = @{}; $gearHit = 0.0
-            if ($SW -and $SW.caps -and $SW.caps.Count) {
-                foreach ($sl2 in $SlotOrder) {
-                    $n2 = if ($PerSlot.ContainsKey($sl2)) { $PerSlot[$sl2] } else { 1 }
-                    $picks = @(& $usable $sl2 | Where-Object { $_.refs -contains 'Icy Veins BiS' -or $_.refs -contains 'Method BiS' } |
-                               Sort-Object @{ e = { @($_.refs | Where-Object { $_ -in 'Icy Veins BiS', 'Method BiS' } | Sort-Object -Unique).Count }; Descending = $true } | Select-Object -First $n2)
-                    $hs = @($picks | ForEach-Object { [double]$lib.items["$($_.id)"].sv['Hit'] })
-                    if ($sl2 -eq 'offhand' -and @(& $usable 'mainhand' | Where-Object { ($_.refs -contains 'Icy Veins BiS' -or $_.refs -contains 'Method BiS') -and "$($lib.items["$($_.id)"].slot)" -eq 'Two-Hand' }).Count) { $hs = @() }
-                    $bisHit[$sl2] = $(if ($hs.Count -ge $n2) { ($hs | Measure-Object -Minimum).Minimum } else { 0.0 })   # an item replaces the pick with the least hit
-                    foreach ($x in $hs) { $gearHit += $x }
+                $usable = { param($sl) @(if ($R.Contains($sl)) { $R[$sl].Values | Where-Object { -not $exWhy.Contains("$($_.id)") -and $lib.items.Contains("$($_.id)") -and $lib.items["$($_.id)"].slot } }) }
+                if ($SW -and $SW.caps -and $SW.caps.Count) { $SW.hitRest = $SW.baseHit }
+                $ohBest = 0.0; foreach ($e in (& $usable 'offhand')) { $v = Get-StatScore $lib.items["$($e.id)"].sv $SW 'offhand' $lib.items["$($e.id)"] "$($e.id)"; if ($v -gt $ohBest) { $ohBest = $v } }
+                foreach ($sl in $SlotOrder) {
+                    $n = if ($PerSlot.ContainsKey($sl)) { $PerSlot[$sl] } else { 1 }
+                    $list = & $usable $sl; if (-not $list.Count) { continue }
+                    foreach ($e in $list) {
+                        $it = $lib.items["$($e.id)"]
+                        $e.st = Get-StatScore $it.sv $SW $sl $it "$($e.id)"
+                        $e.oh = ($sl -eq 'mainhand' -and -not $e.twoHand -and "$($it.slot)" -ne 'Two-Hand' -and $ohBest -gt 0)
+                        $e.key = $e.st + $(if ($e.oh) { $ohBest } else { 0 })
+                    }
+                    $i = 0
+                    $ranked[$sl] = @($list | Sort-Object @{ e = { $_.key }; Descending = $true } | Select-Object -First (2 * $n + 10) | ForEach-Object { $i++
+                        $x = [ordered]@{ id = [int]$_.id; refs = @($_.refs | Sort-Object -Unique); twoHand = [bool]$_.twoHand; ench = $ench["$($_.id)"]; st = [Math]::Round($_.key); sr = $i }
+                        if ($_.oh) { $x.oh = [Math]::Round($ohBest) }
+                        $f = & $fit $x.id $_.variant; if ($f.why) { $x.fit = $f.why }; $x })
                 }
             }
-            # a one-hander is compared with two-handers together with the best off-hand in the list
-            if ($SW -and $SW.caps -and $SW.caps.Count) { $SW.hitRest = $SW.baseHit + $gearHit - [double]$bisHit['offhand'] }
-            $ohBest = 0.0; foreach ($e in (& $usable 'offhand')) { $v = Get-StatScore $lib.items["$($e.id)"].sv $SW 'offhand' $lib.items["$($e.id)"] "$($e.id)"; if ($v -gt $ohBest) { $ohBest = $v } }
+            # BiS = the first n, 2nd best = the next n; a slot where a guide's BiS is not in the BiS row is flagged
+            $disagree = @()
             foreach ($sl in $SlotOrder) {
-                if (-not $R.Contains($sl)) { continue }
-                if ($SW -and $SW.caps -and $SW.caps.Count) { $SW.hitRest = $SW.baseHit + $gearHit - [double]$bisHit[$sl] }
+                if (-not $ranked.Contains($sl)) { continue }
                 $n = if ($PerSlot.ContainsKey($sl)) { $PerSlot[$sl] } else { 1 }
-                $list = & $usable $sl
-                Set-Scores $list $n
-                $byGuide = $GuideOrderSlots[$sl] -or ($sl -eq 'relic' -and $RelicByEffect[$sp.cls]) -or -not $SW
-                foreach ($e in $list) {
-                    $it = $lib.items["$($e.id)"]
-                    $e.st = Get-StatScore $it.sv $SW $sl $it "$($e.id)"
-                    $e.oh = ($sl -eq 'mainhand' -and -not $e.twoHand -and "$($it.slot)" -ne 'Two-Hand' -and $ohBest -gt 0)
-                    $e.key = $e.st + $(if ($e.oh) { $ohBest } else { 0 })
-                    $e.gb = @(@(if ($e.refs -contains 'Icy Veins BiS') { 'iv' }) + @(if ($e.refs -contains 'Method BiS') { 'method' }))
-                }
-                # stat place among all items of the slot (1 = best stats)
-                $i = 0; foreach ($e in @($list | Sort-Object @{ e = { $_.key }; Descending = $true })) { $i++; $e.sr = $i }
-                $top = @($list | Where-Object { $_.gb.Count } | Sort-Object @{ e = { $_.gb.Count }; Descending = $true }, @{ e = { $_.key }; Descending = $true })
-                $rest = @($list | Where-Object { -not $_.gb.Count })
-                $rest = if ($byGuide) { @($rest | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { $_.best } }) }
-                        else { @($rest | Sort-Object @{ e = { $_.key }; Descending = $true }, @{ e = { $_.score }; Descending = $true }) }
-                $list = @($top) + @($rest)
-                $list = @($list | ForEach-Object { $x = [ordered]@{}; foreach ($kk in $_.Keys) { if ($kk -notin 'best', 'per', 'key', 'gb') { $x[$kk] = $_[$kk] } }
-                                                   $x.score = [Math]::Round($x.score, 3); $x.st = [Math]::Round($_.key); if ($x.oh) { $x.oh = [Math]::Round($ohBest) } else { $x.Remove('oh') }
-                                                   $x.gl = [ordered]@{}; if ($_.g) { foreach ($gk in @($_.g.Keys)) { $x.gl[$gk] = $(if ($_.gb -contains $gk) { 'bis' } else { 'alt' }) } }
-                                                   if ($byGuide) { $x.byGuide = 1 }
-                                                   $f = & $fit $x.id $x.variant; if ($f.why) { $x.fit = $f.why }; $x })
-                $ranked[$sl] = $list
-                # default picks (no filters): seasonal items never take a BiS / 2nd-best spot
-                $ok = @($list | Where-Object { -not (Get-Src $fac "$($_.id)").seasonal })
-                $bis += @($ok | Select-Object -First $n | ForEach-Object { [ordered]@{ slot = $sl; id = $_.id; ench = $_.ench } })
-                $obt += @($ok | Select-Object -Skip $n -First $n | ForEach-Object { [ordered]@{ slot = $sl; id = $_.id; ench = $_.ench } })
+                $top = @($ranked[$sl] | Select-Object -First $n)
+                $bis += @($top | ForEach-Object { [ordered]@{ slot = $sl; id = $_.id; ench = $_.ench } })
+                $obt += @($ranked[$sl] | Select-Object -Skip $n -First $n | ForEach-Object { [ordered]@{ slot = $sl; id = $_.id; ench = $_.ench } })
+                $topIds = @($top | ForEach-Object { $_.id })
+                if ($gb.Contains($sl) -and @(@($gb[$sl].iv) + @($gb[$sl].method) | Where-Object { $topIds -notcontains $_ }).Count) { $disagree += $sl }
             }
-            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $(if ($SW -and $SW.caps -and $SW.caps.Count) { [ordered]@{ total = [Math]::Round($SW.baseHit + $gearHit, 1); talents = $SW.baseHit; cap = $SW.caps[0] } } else { $null }) }
+            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $hit; guides = $gb; disagree = $disagree }
+            if (@($t.items).Count) { $first = $false }
         }
         $excluded = @($exWhy.Keys | ForEach-Object { [ordered]@{ id = [int]$_; reason = $exWhy[$_] } })
 
@@ -477,11 +429,18 @@ foreach ($k in $out.specs.Keys) { foreach ($fac in $Factions) {
     foreach ($t in $fo.tiers) { foreach ($sl in $t.ranked.Keys) { foreach ($e in $t.ranked[$sl]) { $ids["$($e.id)"] = 1 } } }
     foreach ($x in $fo.excluded) { $ids["$($x.id)"] = 1 }
     foreach ($c in $fo.changes) { foreach ($r in @($c.removed) + @($c.added)) { if ($r) { $ids["$r"] = 1 } } }
+    foreach ($t in $fo.tiers) { foreach ($sl in $t.guides.Keys) { foreach ($r in @($t.guides[$sl].iv) + @($t.guides[$sl].method)) { if ($r) { $ids["$r"] = 1 } } } }
 } }
+# keep every item listed before: profiles' custom lists and collected items point at item ids
+if ($prev -and $prev.items) { foreach ($p in $prev.items.PSObject.Properties) { if (-not $p.Value.enchant) { $ids[$p.Name] = 1 } } }
 $used = @{}
 foreach ($id in @($ids.Keys)) {
     $it = $lib.items[$id]
-    if (-not $it) { if ($prev -and $prev.items -and $prev.items.$id) { $out.items[$id] = $prev.items.$id }; continue }
+    if (-not $it) {
+        if ($prev -and $prev.items -and $prev.items.$id) { $out.items[$id] = $prev.items.$id }
+        elseif ($FlbI -and $FlbI.items.$id) { $out.items[$id] = [ordered]@{ name = $FlbI.items.$id.name; q = $FlbI.items.$id.q; notes = @(); src = $null } }
+        continue
+    }
     $s = Get-Src 'Alliance' $id; $sh = Get-Src 'Horde' $id
     $notes = @(@($it.checks) | Where-Object { $_ } | ForEach-Object { $_.t })
     $o = [ordered]@{ name = $it.name; q = $it.q; icon = $it.icon; bind = $it.bind; stats = (Get-StatLine $it.stats); status = $it.status; notes = $notes; src = $s

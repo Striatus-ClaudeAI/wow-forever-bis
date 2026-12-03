@@ -138,7 +138,7 @@ function Get-FlbWeights([string]$key) {
     # baseHit = the hit a level 60 build of the spec has from talents, before gear.
     $kinds = @($Flb.hitCaps.$c.$s); $caps = @($kinds | Where-Object { $_ } | ForEach-Object { [double]$Flb.capValues.$_ })
     $base = 0.0; if ($kinds.Count -and $Flb.baseHit.$c.$s) { $base = [double]$Flb.baseHit.$c.$s.($kinds[0]) }
-    $capTxt = if ($caps.Count) { " Hit counts up to the $($kinds[0]) hit cap of $($caps[0])% (talents give $base%), using the hit of the guides' BiS gear in the other slots." } else { '' }
+    $capTxt = if ($caps.Count) { " Hit counts up to the $($kinds[0]) hit cap of $($caps[0])% (talents give $base%), using the hit of the BiS gear in the other slots." } else { '' }
     return @{ flb = $w; cls = $c; spec = $s; caps = $caps; baseHit = $base; hitRest = $base
               pri = 'Stat weights per point: ' + ($shown -join ', ') + '. From Forever Leveling BiS (simulated level 60 fights).' + $capTxt; schools = @{} }
 }

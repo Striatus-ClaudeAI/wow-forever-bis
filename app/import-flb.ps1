@@ -70,3 +70,68 @@ $doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder (curseforg
                    imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; hitCaps = $caps; capValues = $capVal; baseHit = $baseHit; sets = $sets }
 [IO.File]::WriteAllText($out, ($doc | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
 Write-Host "Saved $n specs and $($sets.Count) sets from Forever Leveling BiS $version to $out"
+
+# 4. the items the BiS lists are picked from (gear a level 60 can use: level 40+ or item level 45+, green or better),
+#    with the manual fixes of Data/Overrides.lua, plus what item effects are worth per spec (Data/ItemEffects.lua)
+#    and the class weapon / armor rules (Data/Tables.lua). Raid gear is not in the addon's data.
+$outItems = Join-Path $PSScriptRoot 'flb-items.json'
+function Read-Stats([string]$s) { $h = [ordered]@{}; foreach ($m in [regex]::Matches($s, '(\w+)\s*=\s*(-?[\d.]+)')) { $h[$m.Groups[1].Value] = [double]$m.Groups[2].Value }; $h }
+$ovStats = @{}; $notTank = @{}; $hide = @{}
+foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Overrides.lua'))) {
+    if ($line -match '^\s*\[(\d+)\]\s*=\s*false') { $hide[$Matches[1]] = 1 }
+    elseif ($line -match '^\s*\[(\d+)\]\s*=\s*\{.*stats\s*=\s*\{([^}]*)\}') { $ovStats[$Matches[1]] = Read-Stats $Matches[2] }
+    if ($line -match '^\s*\[(\d+)\]\s*=\s*\{.*notTank\s*=\s*true') { $notTank[$Matches[1]] = 1 }
+}
+$items = [ordered]@{}
+foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) {
+    if ($line -notmatch '^\[(\d+)\]=\{name="((?:[^"\\]|\\.)*)"') { continue }
+    $id = $Matches[1]; $name = $Matches[2] -replace '\\"', '"'
+    if ($hide[$id]) { continue }
+    $num = { param($k) $m = [regex]::Match($line, "[{,]$k=(-?\d+)"); if ($m.Success) { [long]$m.Groups[1].Value } else { $null } }
+    $q = & $num 'quality'; $slot = & $num 'slot'; $cls = & $num 'class'; $req = & $num 'reqLevel'; $ilvl = & $num 'itemLevel'
+    if ($cls -notin 2, 4 -or $slot -in $null, 0, 4, 18, 19 -or $q -lt 2) { continue }
+    if ($req -lt 40 -and $ilvl -lt 45) { continue }
+    $it = [ordered]@{ name = $name; q = $q; slot = $slot; cls = $cls; sub = (& $num 'subclass'); req = $req }
+    $cm = & $num 'classMask'; if ($null -ne $cm) { $it.cmask = $cm }
+    $st = [regex]::Match($line, 'stats=\{([^}]*)\}'); $it.stats = $(if ($ovStats[$id]) { $ovStats[$id] } elseif ($st.Success) { Read-Stats $st.Groups[1].Value } else { [ordered]@{} })
+    $wp = [regex]::Match($line, 'weapon=\{([^}]*)\}'); if ($wp.Success) { $w = Read-Stats $wp.Groups[1].Value; $it.dps = $w.dps; $it.speed = $w.speed }
+    if ($line -match '[{,]unique=true') { $it.unique = 1 }
+    if ($notTank[$id]) { $it.notTank = 1 }
+    # sources: type, side (1 Alliance, 2 Horde), PvP (honor cost, battleground reputation or Alterac Valley quartermaster)
+    $srcs = @()
+    $sp = [regex]::Match($line, 'sources=\{(.*)\}\},?\s*$')
+    if ($sp.Success) {
+        foreach ($chunk in ($sp.Groups[1].Value -split '\{type="' | Select-Object -Skip 1)) {
+            $t = ($chunk -split '"')[0]; $s = [ordered]@{ t = $t }
+            if ($chunk -match '[{,]side=(\d)') { $s.side = [int]$Matches[1] }
+            $rep = $(if ($chunk -match '[{,]repFaction=(\d+)') { [int]$Matches[1] } else { 0 }); if ($rep) { $s.rep = $rep }
+            $npc = $(if ($chunk -match '[{,]npcId=(\d+)') { [int]$Matches[1] } else { 0 })
+            if ($t -eq 'vendor' -and ($rep -in 509, 510, 729, 730, 889, 890 -or $npc -in 13216, 13217, 13218, 13219 -or $chunk -match 'currency=1792\b')) { $s.t = 'pvp' }
+            if ($chunk -match '[{,]dungeon=true') { $s.dungeon = 1 }
+            $srcs += $s
+        }
+    }
+    $it.src = $srcs
+    $items[$id] = $it
+}
+# item effects: per class / spec the stats an effect is worth (offHand: its worth in the off hand)
+$effects = [ordered]@{}; $cur = $null
+foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ItemEffects.lua'))) {
+    if ($line -match '^    \[(\d+)\] = \{') { $cur = [ordered]@{}; $effects[$Matches[1]] = $cur; continue }
+    if (-not $cur -or $line -notmatch '^\s+([A-Z]+) = \{(.*)\},?\s*$') { continue }
+    $c = $Matches[1]; $cur[$c] = [ordered]@{}
+    foreach ($sm in [regex]::Matches($Matches[2], '(\w+) = \{((?:[^{}]|\{[^{}]*\})*)\}')) {
+        $body = $sm.Groups[2].Value; $off = [regex]::Match($body, 'offHand = \{([^}]*)\}')
+        $e = [ordered]@{ s = (Read-Stats ($body -replace 'offHand = \{[^}]*\},?', '')) }
+        if ($off.Success) { $e.oh = Read-Stats $off.Groups[1].Value }
+        $cur[$c][$sm.Groups[1].Value] = $e
+    }
+}
+$tables = [IO.File]::ReadAllText((Join-Path $AddOn 'Data\Tables.lua'))
+$weaponProf = [ordered]@{}; foreach ($m in [regex]::Matches([regex]::Match($tables, 'ns\.WeaponProficiencies = \{(.*)').Groups[1].Value, '\[(\d+)\]=\{([\d,]*)\}')) { $weaponProf[$m.Groups[1].Value] = @($m.Groups[2].Value -split ',' | Where-Object { $_ } | ForEach-Object { [int]$_ }) }
+$armorProf = Read-Pairs ([regex]::Match($tables, 'ns\.ArmorProficiencies = \{([^}]*)\}').Groups[1].Value -replace '\[(\d+)\]', 'c$1')
+if ($items.Count -lt 1000 -or $effects.Count -lt 50 -or $weaponProf.Count -lt 9) { throw "Read only $($items.Count) items / $($effects.Count) effects / $($weaponProf.Count) classes - not saving." }
+$doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder, used with permission"; imported = (Get-Date).ToString('yyyy-MM-dd')
+                   items = $items; effects = $effects; weaponProf = $weaponProf; armorProf = $armorProf }
+[IO.File]::WriteAllText($outItems, ($doc | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
+Write-Host "Saved $($items.Count) items and $($effects.Count) item effects to $outItems"
