@@ -98,7 +98,7 @@ function Parse-WhSet([string]$json) {
 }
 # Full stat vector of an item (WoW Forever: hit / crit / expertise / dodge ... are % in 0.1 steps and count
 # for spells and attacks alike). Set bonuses are cut off. fx = effects the stat score cannot value (procs, Use:).
-$StatsVersion = 2
+$StatsVersion = 3
 function Parse-WhStats([string]$json) {
     try { $j = $json | ConvertFrom-Json } catch { return $null }
     if (-not $j.tooltip) { return $null }
@@ -140,7 +140,9 @@ function Parse-WhStats([string]$json) {
         else { $ok = $false }
         if (-not $ok) { $fx += "Equip: $e" }
     }
-    return [ordered]@{ s = $s; fx = $fx }
+    # every reputation the item asks for (shared PvP rewards list both factions' reputations)
+    $reps = @([regex]::Matches($tt, 'Requires ((?:The )?[A-Z][^<]*?) - (Neutral|Friendly|Honored|Revered|Exalted)') | ForEach-Object { "$($_.Groups[1].Value) - $($_.Groups[2].Value)" } | Select-Object -Unique)
+    return [ordered]@{ s = $s; fx = $fx; reps = $reps }
 }
 function Parse-WhItem([string]$json) {
     if (-not $json) { return $null }
@@ -852,6 +854,13 @@ $HordeReps    = 'The Defilers|Frostwolf Clan|Warsong Outriders|Orgrimmar|Thunder
 $AllianceReps = 'League of Arathor|Stormpike Guard|Silverwing Sentinels|Stormwind|Ironforge|Darnassus|Gnomeregan Exiles'
 # The user only plays Alliance. Items that need the other faction are left out.
 $PlayerFaction = 'Alliance'
+# which faction an item's reputation requirements lock it to ('' = none or both, e.g. AV rewards ask for Stormpike Guard OR Frostwolf Clan)
+function Get-RepSide($reps) {
+    $h = @($reps | Where-Object { "$_" -match $HordeReps }).Count; $a = @($reps | Where-Object { "$_" -match $AllianceReps }).Count
+    if ($h -and -not $a) { return 'Horde' }; if ($a -and -not $h) { return 'Alliance' }; return ''
+}
+# stat vector -> comparable text (faction twins have identical stats)
+function Get-SvKey($sv) { if (-not $sv) { return '' }; return (@($sv.Keys | Sort-Object | ForEach-Object { "$_=$($sv[$_])" }) -join ';') }
 $OtherFaction  = 'Horde'
 
 function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
@@ -872,6 +881,8 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     $vendor = @($it.sources | Where-Object { $_.type -eq 'vendor' })
     $craft  = @($it.sources | Where-Object { $_.type -eq 'craft' })
     $rep    = @($it.sources | Where-Object { $_.type -eq 'rep' })
+    $repAll = @(if (@($it.reps).Count) { $it.reps } else { $rep | ForEach-Object { "$($_.faction) - $($_.standing)" } })
+    $repSide = Get-RepSide $repAll
     $cont   = @($it.sources | Where-Object { $_.type -eq 'container' -and $_.name -match '\bSet$' })   # T0.5 set boxes (not lockboxes)
 
     # T0.5: the piece comes from a set box (or directly) as the reward of a city quest that
@@ -918,8 +929,10 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     } elseif ($craft.Count) {
         $src.type = 'craft'; $src.label = $(if ($craft[0].profession) { $craft[0].profession } else { 'Crafted' })
     } elseif ($rep.Count) {
-        $src.type = 'rep'; $src.label = "$($rep[0].faction) - $($rep[0].standing)"
-        if ("$guideText" -notmatch ' or |/') { if ($rep[0].faction -match $HordeReps) { $src.faction = 'Horde' } elseif ($rep[0].faction -match $AllianceReps) { $src.faction = 'Alliance' } }
+        # label: the reputation of the faction being viewed when the item takes either
+        $own = @($repAll | Where-Object { "$_" -notmatch $(if ($OtherFaction -eq 'Horde') { $HordeReps } else { $AllianceReps }) })
+        $src.type = 'rep'; $src.label = $(if ($own.Count) { $own[0] } else { $repAll[0] }) -replace '^The ', ''
+        $src.faction = $repSide
     } elseif ($vendor.Count) {
         $v = $vendor[0]; $n = $lib.npcs["$($v.npcId)"]
         $src.type = 'vendor'; $src.label = "Sold by $($v.npc)" + $(if ($n -and $n.zone) { " ($($n.zone))" } else { '' })
@@ -934,7 +947,7 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     } elseif ($allQ.Count) {
         $src.type = 'quest'; $src.label = $allQ[0].name; $src.faction = $OtherFaction   # only an other-faction quest
     }
-    if ($rep.Count -and $src.type -eq 'rep' -and $rep[0].faction -match $(if ($OtherFaction -eq 'Horde') { $HordeReps } else { $AllianceReps })) { $src.faction = $OtherFaction }
+    if ($src.type -eq 'rep' -and $repSide -eq $OtherFaction) { $src.faction = $OtherFaction }
     # seasonal: every NPC source is a world-event NPC (or the guide says Darkmoon)
     $npcSrc = @($it.sources | Where-Object { $_.npcId -and ($_.type -eq 'vendor' -or ($_.type -eq 'drop' -and $_.chance -ge 1)) } | ForEach-Object { $lib.npcs["$($_.npcId)"] })
     $evs = @($npcSrc | Where-Object { $_ -and $_.event } | ForEach-Object { $_.event })

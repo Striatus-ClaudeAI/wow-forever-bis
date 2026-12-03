@@ -429,7 +429,7 @@ function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy',
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const HITEMS = {};   // Horde view: same item, Horde source where it differs
 const item = id => { const it = D.items[String(id)]; if(!it) return {name:'Item '+id, q:1, icon:'', src:null};
-  if(faction === 'Horde' && it.srcH) return HITEMS[id] || (HITEMS[id] = Object.assign({}, it, {src: it.srcH})); return it; };
+  if(faction === 'Horde' && (it.srcH || it.repH)) return HITEMS[id] || (HITEMS[id] = Object.assign({}, it, it.srcH ? {src: it.srcH} : {}, it.repH ? {rep: it.repH, repStanding: it.repStandingH} : {})); return it; };
 const SPECS = {};
 const spec = () => { const k = specKey + '|' + faction; if(!SPECS[k]){ const sp = D.specs[specKey]; SPECS[k] = Object.assign({}, sp, (sp.fac && sp.fac[faction]) || {}); } return SPECS[k]; };
 const color = s => 'var(--s-' + (s && s.type || 'other') + ')';
@@ -553,7 +553,7 @@ function icon(e, size, ctx){
   const sea = s && s.seasonal ? `<span class="sea" title="${esc(s.seasonal)} (seasonal)">S</span>` : '';
   const t05 = '';
   const v2 = e.twoHand ? '<span class="v2h">2H</span>' : '';
-  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, g:e.g, gl:e.gl, st:e.st, sr:e.sr, oh:e.oh, byGuide:e.byGuide, custom:e.custom}, ctx);
+  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, g:e.g, gl:e.gl, st:e.st, sr:e.sr, oh:e.oh, byGuide:e.byGuide, swapOf:e.swapOf, custom:e.custom}, ctx);
   const cx = customOn && editMode && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
          `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
@@ -855,6 +855,7 @@ function showInfo(el){
     L.push(`<div class="l hint">Added to your custom list.</div>`);
   }
   if(fx.length && statRow) L.push(`<div class="l hint" title="${esc(fx.join('\n'))}">Not in the stat score: ${esc(fx.map(x => x.replace(/^(Equip|Use|Chance on hit): /, '')).join(' · ').slice(0, 110))}${fx.join(' · ').length > 110 ? '…' : ''}</div>`);
+  if(ctx.swapOf) L.push(`<div class="l" style="color:var(--accent)">The guide lists <b>${esc(item(ctx.swapOf).name || '#' + ctx.swapOf)}</b>, the ${faction === 'Horde' ? 'Alliance' : 'Horde'} copy. This is the ${esc(faction)} copy with the same stats.</div>`);
   if(ctx.variant) L.push(`<div class="l" style="color:var(--accent)">Take the “${esc(ctx.variant)}” version</div>`);
   if(ctx.twoHand) L.push(`<div class="l" style="color:var(--accent)">Two-hander: replaces main hand + off hand</div>`);
   if(ctx.ench) L.push(`<div class="l">Enchant: <span style="color:var(--q2)">${esc(item(ctx.ench).name)}</span></div>`);

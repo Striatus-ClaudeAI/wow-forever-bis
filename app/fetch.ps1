@@ -85,6 +85,8 @@ function Get-StatLine($s) {
 # later by Set-Scores, once the items this faction / spec cannot use are gone
 function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
     if (-not $R.Contains($slot)) { $R[$slot] = [ordered]@{} }
+    # the guide lists the other faction's copy: rank this faction's copy (same stats) in its place
+    if ($script:CurFac -and $ref -notlike 'Other*' -and -not $script:CurFitEx.Contains("$id")) { $tw = Get-Twin $script:CurFac "$id"; if ($tw) { $extra = $(if ($extra) { $extra.Clone() } else { @{} }); $extra.swapOf = [int]$id; $id = $tw } }
     $k = "$id"
     if (-not $R[$slot].Contains($k)) { $R[$slot][$k] = [ordered]@{ id = [int]$id; score = 0.0; best = 99.0; refs = @(); variant = ''; twoHand = $false; ench = $null; per = @{} } }
     $e = $R[$slot][$k]
@@ -101,7 +103,8 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 # "Other guides" top-ups keep their small fixed score.
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 3
+$RankVersion = 4
+# RankVersion 4: faction copies (Mindfang -> Sageclaw) take the guide's place; shared AV / WSG rewards are no longer one-faction.
 # Since RankVersion 3 only the guides' BiS picks are taken from the guides' order (Icy Veins' "Best in Slot Gear"
 # table, Method's BiS table, first item per row). Everything else (Icy Veins' "Other Options by Slot", Method's
 # alternatives, budget picks, top-ups) is ordered by stat score for the spec (statweights.ps1), because the guides
@@ -187,7 +190,9 @@ if ($new.Count) {
 }
 Apply-Overrides $lib
 foreach ($s in $mSlugs) { Apply-MethodHints $lib $mParsed[$s] }
-# item sets and full stats, from the Wowhead tooltip (once per item; a failed download is tried again next run)
+# item sets, full stats and every reputation requirement, from the Wowhead tooltip
+# (once per item; a failed download is tried again next run)
+function Update-Tooltips {
 $needSet = @($lib.items.Keys | Where-Object { -not $lib.items[$_].Contains('setCk') -or "$($lib.items[$_].svVer)" -ne "$StatsVersion" })
 if ($needSet.Count) {
     Say "  reading stats / item sets of $($needSet.Count) item(s)..."
@@ -199,11 +204,13 @@ if ($needSet.Count) {
         $lib.items[$k].setCk = 1
         if ($st) { $lib.items[$k].set = $st.id; $lib.sets["$($st.id)"] = [ordered]@{ name = $st.name; size = $st.size; pieces = $st.pieces; bonuses = $st.bonuses } }
         $sv = Parse-WhStats $pages[$k]
-        if ($sv) { $lib.items[$k].sv = $sv.s; $lib.items[$k].fx = @($sv.fx); $lib.items[$k].svVer = $StatsVersion }
-        $libChanged = $true
+        if ($sv) { $lib.items[$k].sv = $sv.s; $lib.items[$k].fx = @($sv.fx); $lib.items[$k].reps = @($sv.reps); $lib.items[$k].svVer = $StatsVersion }
+        $script:libChanged = $true
     }
-    if ($libChanged) { Save-Json $LibFile $lib -Pretty }
+    if ($script:libChanged) { Save-Json $LibFile $lib -Pretty }
 }
+}
+Update-Tooltips
 
 # ---- source per faction (cached)
 $srcCache = @{}
@@ -224,6 +231,52 @@ function Test-OtherFaction([string]$fac, [string]$id, $methodFac) {
     if ($s -and $s.faction -eq $other) { return "$other only ($($s.label))" }
     if ($methodFac["$id"] -eq $other) { return "$other only (Method's guide: $($methodText["$id"]))" }
     return $null
+}
+
+# ---- faction twins: a guide item only one faction can get (Arathi Basin / Warsong Gulch rewards, city quests)
+# often has a copy for the other faction with its own item id and identical stats (Mindfang = Sageclaw).
+# Look once near the item id for an item with the same quality, slot, item type (dagger / sword ...) and stats that the other faction can get;
+# that copy is then ranked in its place for the other faction. Result kept in the library (twin / twinCk).
+$methodFacAll = @{}; foreach ($s in $mSlugs) { foreach ($e in @($mParsed[$s].main) + @($mParsed[$s].alts)) { if ($e -and $e.faction) { $methodFacAll["$($e.id)"] = $e.faction } } }
+$locked = @{}   # item id -> faction that cannot get it
+foreach ($k in @($have.Keys)) { if (-not $lib.items.Contains($k)) { continue }; foreach ($fac in $Factions) { if (Test-OtherFaction $fac $k $methodFacAll) { $locked[$k] = $fac } } }
+$todo = @($locked.Keys | Where-Object { -not $lib.items[$_].Contains('twinCk') -and $lib.items[$_].sv })
+if ($todo.Count) {
+    $range = @{}; foreach ($k in $todo) { for ($i = [int]$k - 200; $i -le [int]$k + 200; $i++) { if ($i -gt 0 -and "$i" -ne $k) { $range["$i"] = 1 } } }
+    $u = @{}; foreach ($i in $range.Keys) { if (-not ($lib.items.Contains($i) -and $lib.items[$i].sv)) { $u[$i] = "https://nether.wowhead.com/forever/tooltip/item/$i" } }
+    Say "  looking for the other faction's copy of $($todo.Count) item(s) ($($u.Count) tooltips)..."
+    $pages = Get-Texts $u
+    $cand = @{}
+    foreach ($i in $range.Keys) {
+        if ($lib.items.Contains($i) -and $lib.items[$i].sv) { $x = $lib.items[$i]; $cand[$i] = @{ name = $x.name; q = $x.q; slot = "$($x.slot)"; armor = "$($x.armor)"; sv = (Get-SvKey $x.sv); reps = @($x.reps) }; continue }
+        $p = $pages[$i]; if (-not $p -or $p -notmatch '"tooltip"') { continue }
+        $wi = Parse-WhItem $p; $ws = Parse-WhStats $p; if (-not $wi -or -not $ws) { continue }
+        $cand[$i] = @{ name = $wi.name; q = $wi.q; slot = "$($wi.slot)"; armor = "$($wi.armor)"; sv = (Get-SvKey $ws.s); reps = @($ws.reps) }
+    }
+    $found = @{}
+    foreach ($k in $todo) {
+        $it = $lib.items[$k]; $need = $locked[$k]; $key = Get-SvKey $it.sv; $side = Get-RepSide @($it.reps)
+        $hits = @($cand.Keys | Where-Object { $c = $cand[$_]; $_ -ne $k -and $c.q -eq $it.q -and $c.slot -eq "$($it.slot)" -and $c.armor -eq "$($it.armor)" -and $c.sv -eq $key -and $key -and
+                                             $(if ($side) { (Get-RepSide $c.reps) -eq $need } else { (Get-RepSide $c.reps) -ne $(if ($need -eq 'Horde') { 'Alliance' } else { 'Horde' }) }) } |
+                  Sort-Object { [Math]::Abs([int]$_ - [int]$k) })
+        if ($hits.Count) { $found[$k] = $hits[0] } else { $lib.items[$k].twinCk = 1; $lib.items[$k].twin = 0; $libChanged = $true }
+    }
+    # verify the copies like any guide item, then check the other faction really can get them
+    $newT = @($found.Values | Sort-Object -Unique | Where-Object { -not $lib.items.Contains($_) } | ForEach-Object { @{ id = [int]$_; name = $cand[$_].name; text = '' } })
+    if ($newT.Count) { if ((Update-Library $lib $newT -Log { param($m) Say $m }) -gt 0) { $libChanged = $true }; Apply-Overrides $lib; Update-Tooltips }
+    foreach ($k in $found.Keys) {
+        $c = $found[$k]; $ok = $lib.items.Contains($c) -and -not (Test-OtherFaction $locked[$k] $c $methodFacAll)
+        $lib.items[$k].twinCk = 1; $lib.items[$k].twin = $(if ($ok) { [int]$c } else { 0 }); $libChanged = $true
+        if ($ok) { $lib.items[$c].twin = [int]$k; $lib.items[$c].twinCk = 1; Say "    $($lib.items[$k].name) ($k) -> $($lib.items[$c].name) ($c) for $($locked[$k])" }
+    }
+    Save-Json $LibFile $lib -Pretty
+}
+# the twin to rank instead of $id for faction $fac (or $null)
+function Get-Twin([string]$fac, [string]$id) {
+    $it = $lib.items[$id]; if (-not $it -or -not $it.twin) { return $null }
+    if ($locked[$id] -ne $fac) { return $null }
+    if (Test-OtherFaction $fac "$($it.twin)" $methodFacAll) { return $null }
+    return [int]$it.twin
 }
 
 # ---- 4. per spec
@@ -282,8 +335,10 @@ foreach ($sp in $Specs) {
     $facOut = [ordered]@{}
     $pspec = $null; if ($prev -and $prev.specs) { $pspec = $prev.specs.($sp.key) }
     foreach ($fac in $Factions) {
+        $script:CurFac = $fac; $script:CurFitEx = $excludedWhy
         $exWhy = [ordered]@{}; foreach ($k in $excludedWhy.Keys) { $exWhy[$k] = $excludedWhy[$k] }
-        foreach ($k in $ids.Keys) { if (-not $exWhy.Contains($k) -and $lib.items.Contains($k)) { $why = Test-OtherFaction $fac $k $methodFac; if ($why) { $exWhy[$k] = $why } } }
+        foreach ($k in $ids.Keys) { if (-not $exWhy.Contains($k) -and $lib.items.Contains($k)) { $why = Test-OtherFaction $fac $k $methodFac
+            if ($why) { $tw = Get-Twin $fac $k; $exWhy[$k] = $(if ($tw) { "$why - the $fac copy $($lib.items["$tw"].name) (same stats) is ranked in its place" } else { $why }) } } }
         $extraOk = @($extraCand.Values | Where-Object { -not (Test-OtherFaction $fac "$($_.id)" @{}) -and (Get-Src $fac "$($_.id)").type -ne 'other' })
         $outTiers = @(); $first = $true
         foreach ($t in $tiers) {
@@ -413,7 +468,12 @@ foreach ($id in @($ids.Keys)) {
     $s = Get-Src 'Alliance' $id; $sh = Get-Src 'Horde' $id
     $notes = @(@($it.checks) | Where-Object { $_ } | ForEach-Object { $_.t })
     $o = [ordered]@{ name = $it.name; q = $it.q; icon = $it.icon; bind = $it.bind; stats = (Get-StatLine $it.stats); status = $it.status; notes = $notes; src = $s
-                     rep = $(if ($it.req) { ($it.req -split ' - ')[0] } else { '' }); repStanding = $(if ($it.req) { ($it.req -split ' - ')[1] } else { '' }) }
+                     rep = ''; repStanding = '' }
+    # the reputation to earn, per faction (AV / WSG rewards take either side's reputation)
+    $repA = if ($s -and $s.type -eq 'rep') { $s.label } elseif ($it.req) { $it.req -replace '^The ', '' } else { '' }
+    $repHo = if ($sh -and $sh.type -eq 'rep') { $sh.label } else { $repA }
+    if ($repA) { $o.rep = ($repA -split ' - ')[0]; $o.repStanding = ($repA -split ' - ')[1] }
+    if ($repHo -ne $repA) { $o.repH = ($repHo -split ' - ')[0]; $o.repStandingH = ($repHo -split ' - ')[1] }
     if (($sh | ConvertTo-Json -Depth 8 -Compress) -ne ($s | ConvertTo-Json -Depth 8 -Compress)) { $o.srcH = $sh }
     if (@($it.fx).Count) { $o.fx = @($it.fx) }
     if ($it.set -and $lib.sets.Contains("$($it.set)")) { $o.set = $it.set; $out.sets["$($it.set)"] = $lib.sets["$($it.set)"] }
