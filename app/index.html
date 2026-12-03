@@ -274,6 +274,12 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 .k.obt{background:#2f5d3c;color:#d6ffe0}
 .k.alt{background:var(--panel);color:var(--dim);border:1px solid var(--line)}
 .refs{color:var(--faint);font-size:11px}
+.granks{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px}
+.gr{display:inline-block;padding:1px 7px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.gr b{font-weight:700}
+.gr.top{border-color:var(--accent);color:var(--accent)}
+.gr.mid{border-color:var(--ok);color:var(--ok)}
+.gr.none{color:var(--faint)}
 .clear{background:var(--accent);border:1px solid var(--accent);border-radius:6px;color:#111;cursor:pointer;font-size:12px;font-weight:700;padding:3px 10px;box-shadow:0 0 0 0 var(--accent);animation:clearPulse 1.6s ease-out 2;flex-shrink:0}
 .clear:hover{filter:brightness(1.15);box-shadow:0 0 8px var(--accent)}
 @keyframes clearPulse{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 8px transparent}}
@@ -499,7 +505,7 @@ function icon(e, size, ctx){
   const sea = s && s.seasonal ? `<span class="sea" title="${esc(s.seasonal)} (seasonal)">S</span>` : '';
   const t05 = '';
   const v2 = e.twoHand ? '<span class="v2h">2H</span>' : '';
-  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, score:e.score, custom:e.custom}, ctx);
+  const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, g:e.g, score:e.score, custom:e.custom}, ctx);
   const cx = customOn && editMode && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
          `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
@@ -770,7 +776,15 @@ function showInfo(el){
   if(ctx.variant) L.push(`<div class="l" style="color:var(--accent)">Take the “${esc(ctx.variant)}” version</div>`);
   if(ctx.twoHand) L.push(`<div class="l" style="color:var(--accent)">Two-hander: replaces main hand + off hand</div>`);
   if(ctx.ench) L.push(`<div class="l">Enchant: <span style="color:var(--q2)">${esc(item(ctx.ench).name)}</span></div>`);
-  if((ctx.refs||[]).length) L.push(`<div class="l refs">Ranked by: ${esc(ctx.refs.join(' · '))} (score ${ctx.score})</div>`);
+  if(ctx.g || (ctx.refs||[]).length){
+    /* where each guide puts this item, among the items still in the list for this slot */
+    const sp = D.specs[specKey] || {}, names = (sp.sources || []).map(x => x.name), T = tier() || {}, g = ctx.g || {};
+    const guides = [['iv', 'Icy Veins']].concat(names.includes('Method') && T.name === firstTierOf(specKey) ? [['method', 'Method']] : []);
+    const chip = ([k, label]) => g[k] ? `<span class="gr${g[k] === 1 ? ' top' : g[k] <= 3 ? ' mid' : ''}">${label} <b>#${g[k]}</b></span>` : `<span class="gr none">${label} <b>not listed</b></span>`;
+    if(ctx.g) L.push(`<div class="l granks" title="Place in each guide among the items still in this list (Horde-only and unusable picks removed)">Guide ranks: ${guides.map(chip).join('')}</div>`);
+    else if((ctx.refs||[]).some(r => r.startsWith('Other guides'))) L.push(`<div class="l granks"><span class="gr none">Not in this spec&#39;s guides</span> suggested by similar specs&#39; guides</div>`);
+    if((ctx.refs||[]).length) L.push(`<div class="l refs">As written in the guides: ${esc(ctx.refs.join(' · '))} · score ${ctx.score}</div>`);
+  }
   const st = it.status === 'verified' ? '<span style="color:var(--ok)">✓ verified in 2+ sources</span>' : it.status === 'corrected' ? '<span style="color:var(--fix)">guide info corrected</span>' : '<span style="color:var(--warn)">not fully verified</span>';
   L.push(`<div class="l">${st}${(it.notes||[]).length ? ': ' + it.notes.map(esc).join(' · ') : ''}${it.fit ? ' · ' + esc(it.fit) : ''}</div>`);
   box.innerHTML = L.join('');

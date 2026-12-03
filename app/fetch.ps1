@@ -80,19 +80,36 @@ function Get-StatLine($s) {
                        Stamina = '{0} Sta'; Hit = '{0}% hit'; SpellHit = '{0}% spell hit'; Crit = '{0}% crit'; SpellCrit = '{0}% spell crit'; MP5 = '{0} mp5'; Defense = '{0} def' }
     return (@($map.Keys | Where-Object { $s.Contains($_) } | ForEach-Object { $map[$_] -f $s[$_] }) -join ' / ')
 }
-# ranking: each guide counts once per item, with its best placement: 1/(1+position)
+# ranking: each guide counts once per item, at its best placement (kept in per[guide]); the points are given
+# later by Set-Scores, once the items this faction / spec cannot use are gone
 function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
     if (-not $R.Contains($slot)) { $R[$slot] = [ordered]@{} }
     $k = "$id"
     if (-not $R[$slot].Contains($k)) { $R[$slot][$k] = [ordered]@{ id = [int]$id; score = 0.0; best = 99.0; refs = @(); variant = ''; twoHand = $false; ench = $null; per = @{} } }
     $e = $R[$slot][$k]
     $guide = if ($ref -like 'Icy*') { 'iv' } elseif ($ref -like 'Other*') { 'extra' } else { 'method' }
-    $w = 1.0 / (1.0 + $pos)
-    if (-not $e.per.ContainsKey($guide) -or $w -gt $e.per[$guide]) { $e.per[$guide] = $w }
-    $e.score = 0.0; foreach ($v in $e.per.Values) { $e.score += $v }
+    if (-not $e.per.ContainsKey($guide) -or $pos -lt $e.per[$guide]) { $e.per[$guide] = $pos }
     if ($pos -lt $e.best) { $e.best = $pos }
     $e.refs += $ref
     if ($extra) { foreach ($f in $extra.Keys) { if ($extra[$f] -and -not $e[$f]) { $e[$f] = $extra[$f] } } }
+}
+# Score one slot. Each guide ranks only the items still in the list (an excluded pick moves the rest up):
+# rank = 1 + items that guide puts higher. Points = 0.7 ^ steps down (steps = higher items / items per slot,
+# so the 3rd ring is one step down). Gentle steps on purpose: an item both guides like beats one that is
+# BiS in one guide but 6th in the other (1 + 0.17 = 1.17 vs 2nd + 2nd = 0.7 + 0.7 = 1.4).
+# "Other guides" top-ups keep their small fixed score.
+function Set-Scores($list, [int]$n) {
+    foreach ($e in $list) {
+        if ($e.per.ContainsKey('extra')) { continue }
+        $e.score = 0.0; $e.g = [ordered]@{}
+        foreach ($gk in 'iv', 'method') {
+            if (-not $e.per.ContainsKey($gk)) { continue }
+            $p = $e.per[$gk]
+            $better = @($list | Where-Object { $_.per.ContainsKey($gk) -and $_.per[$gk] -lt $p }).Count
+            $e.g[$gk] = 1 + $better
+            $e.score += [Math]::Pow(0.7, $better / $n)
+        }
+    }
 }
 # the slot an item really goes in: weapons / ranged from the item itself, a wrong armour slot from Wowhead
 function Get-ItemSlot($lib, $id, [string]$guideSlot) {
@@ -274,13 +291,14 @@ foreach ($sp in $Specs) {
             $ranked = [ordered]@{}; $bis = @(); $obt = @()
             foreach ($sl in $SlotOrder) {
                 if (-not $R.Contains($sl)) { continue }
-                $list = @($R[$sl].Values | Where-Object { -not $exWhy.Contains("$($_.id)") -and $lib.items.Contains("$($_.id)") } |
-                          Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { $_.best } }, @{ e = { if ($_.refs -contains 'Icy Veins BiS') { 0 } else { 1 } } })
+                $n = if ($PerSlot.ContainsKey($sl)) { $PerSlot[$sl] } else { 1 }
+                $list = @($R[$sl].Values | Where-Object { -not $exWhy.Contains("$($_.id)") -and $lib.items.Contains("$($_.id)") -and $lib.items["$($_.id)"].slot })   # no gear slot = an enchant / armor kit a guide listed as a row
+                Set-Scores $list $n
+                $list = @($list | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { $_.best } }, @{ e = { if ($_.refs -contains 'Icy Veins BiS') { 0 } else { 1 } } })
                 $list = @($list | ForEach-Object { $x = [ordered]@{}; foreach ($kk in $_.Keys) { if ($kk -notin 'best', 'per') { $x[$kk] = $_[$kk] } }; $x.score = [Math]::Round($x.score, 3)
                                                    $f = & $fit $x.id $x.variant; if ($f.why) { $x.fit = $f.why }; $x })
                 $ranked[$sl] = $list
                 # default picks (no filters): seasonal items never take a BiS / 2nd-best spot
-                $n = if ($PerSlot.ContainsKey($sl)) { $PerSlot[$sl] } else { 1 }
                 $ok = @($list | Where-Object { -not (Get-Src $fac "$($_.id)").seasonal })
                 $bis += @($ok | Select-Object -First $n | ForEach-Object { [ordered]@{ slot = $sl; id = $_.id; ench = $_.ench } })
                 $obt += @($ok | Select-Object -Skip $n -First $n | ForEach-Object { [ordered]@{ slot = $sl; id = $_.id; ench = $_.ench } })
