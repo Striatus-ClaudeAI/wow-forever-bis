@@ -14,9 +14,9 @@ function Read-Pairs([string]$s) {
 }
 
 # 1. the model's level 60 row per spec (default weapon setup)
-$specs = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false
+$specs = [ordered]@{}; $caps = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.lua'))) {
-    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; continue }
+    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; continue }
     if ($line -match '^        (\w+) = \{ source') { $spec = $Matches[1]; $inSetups = $false; continue }
     if ($line -match 'setups = \{') { $inSetups = $true; continue }
     if ($inSetups -or -not $spec -or $line -notmatch 'upTo = 60\b') { continue }
@@ -25,6 +25,7 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.l
     $ref = Read-Pairs ([regex]::Match($line, 'speedRef = \{([^}]*)\}').Groups[1].Value)
     foreach ($k in @($ref.Keys)) { $w[$k + 'Ref'] = $ref[$k] }
     $specs[$cls][$spec] = $w
+    $hc = [regex]::Match($line, 'hitCaps = \{([^}]*)\}'); if ($hc.Success) { $caps[$cls][$spec] = @([regex]::Matches($hc.Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) }
 }
 
 # 2. +1% crit / hit when the model row has none (the addon's level 60 defaults)
@@ -35,6 +36,16 @@ foreach ($key in 'critPct', 'hitPct') {
         $c = $m.Groups[1].Value; $d = Read-Pairs $m.Groups[2].Value
         foreach ($s in $d.Keys) { if ($specs[$c] -and $specs[$c][$s] -and -not $specs[$c][$s].Contains($key)) { $specs[$c][$s][$key] = $d[$s] } }
     }
+}
+
+# 2b. hit caps (total hit per kind) and a level 60 build's hit from talents before gear (Hit.lua)
+$hit = [IO.File]::ReadAllText((Join-Path $AddOn 'Hit.lua'))
+$capVal = Read-Pairs ([regex]::Match($hit, 'ns\.HIT_CAPS = \{([^}]*)\}').Groups[1].Value)
+$baseHit = [ordered]@{}
+$tb = [regex]::Match($hit, '(?s)local TEMPLATE_HIT = \{(.*?)\n\}').Groups[1].Value
+foreach ($m in [regex]::Matches($tb, '(?s)([A-Z]+) = \{(.*?)\},\s*(?=[A-Z]+ = |--|$)')) {
+    $baseHit[$m.Groups[1].Value] = [ordered]@{}
+    foreach ($sm in [regex]::Matches($m.Groups[2].Value, '(\w+) = \{([^}]*)\}')) { $baseHit[$m.Groups[1].Value][$sm.Groups[1].Value] = Read-Pairs $sm.Groups[2].Value }
 }
 
 # 3. set bonuses: per set its items and, per class / spec, the stats each piece count gives
@@ -56,6 +67,6 @@ foreach ($m in [regex]::Matches($sb, '(?s)\["([^"]+)"\] = \{ id = (\d+), size = 
 $n = 0; foreach ($c in $specs.Keys) { $n += $specs[$c].Count }
 if ($n -lt 27 -or $sets.Count -lt 20) { throw "Read only $n specs and $($sets.Count) sets - the addon's files changed; not saving." }
 $doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder (curseforge.com/wow/addons/forever-leveling-bis), used with permission"
-                   imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; sets = $sets }
+                   imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; hitCaps = $caps; capValues = $capVal; baseHit = $baseHit; sets = $sets }
 [IO.File]::WriteAllText($out, ($doc | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
 Write-Host "Saved $n specs and $($sets.Count) sets from Forever Leveling BiS $version to $out"

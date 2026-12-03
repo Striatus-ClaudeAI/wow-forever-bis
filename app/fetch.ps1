@@ -103,7 +103,8 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 # "Other guides" top-ups keep their small fixed score.
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 6
+$RankVersion = 7
+# RankVersion 7: hit counts only up to the hit cap (Forever Leveling BiS caps, talent hit + the guides' BiS gear in the other slots).
 # RankVersion 6: stat scores use Forever Leveling BiS's simulated level 60 weights and count set bonuses (ForeverDB, tried in 5, is gone).
 # RankVersion 4: faction copies (Mindfang -> Sageclaw) take the guide's place; shared AV / WSG rewards are no longer one-faction.
 # Since RankVersion 3 only the guides' BiS picks are taken from the guides' order (Icy Veins' "Best in Slot Gear"
@@ -374,10 +375,25 @@ foreach ($sp in $Specs) {
             }
             $ranked = [ordered]@{}; $bis = @(); $obt = @()
             $usable = { param($sl) @(if ($R.Contains($sl)) { $R[$sl].Values | Where-Object { -not $exWhy.Contains("$($_.id)") -and $lib.items.Contains("$($_.id)") -and $lib.items["$($_.id)"].slot } }) }   # no gear slot = an enchant / armor kit a guide listed as a row
+            # hit from the guides' BiS gear per slot (for the hit cap): a slot's first n BiS picks, most guides first
+            $bisHit = @{}; $gearHit = 0.0
+            if ($SW -and $SW.caps -and $SW.caps.Count) {
+                foreach ($sl2 in $SlotOrder) {
+                    $n2 = if ($PerSlot.ContainsKey($sl2)) { $PerSlot[$sl2] } else { 1 }
+                    $picks = @(& $usable $sl2 | Where-Object { $_.refs -contains 'Icy Veins BiS' -or $_.refs -contains 'Method BiS' } |
+                               Sort-Object @{ e = { @($_.refs | Where-Object { $_ -in 'Icy Veins BiS', 'Method BiS' } | Sort-Object -Unique).Count }; Descending = $true } | Select-Object -First $n2)
+                    $hs = @($picks | ForEach-Object { [double]$lib.items["$($_.id)"].sv['Hit'] })
+                    if ($sl2 -eq 'offhand' -and @(& $usable 'mainhand' | Where-Object { ($_.refs -contains 'Icy Veins BiS' -or $_.refs -contains 'Method BiS') -and "$($lib.items["$($_.id)"].slot)" -eq 'Two-Hand' }).Count) { $hs = @() }
+                    $bisHit[$sl2] = $(if ($hs.Count -ge $n2) { ($hs | Measure-Object -Minimum).Minimum } else { 0.0 })   # an item replaces the pick with the least hit
+                    foreach ($x in $hs) { $gearHit += $x }
+                }
+            }
             # a one-hander is compared with two-handers together with the best off-hand in the list
+            if ($SW -and $SW.caps -and $SW.caps.Count) { $SW.hitRest = $SW.baseHit + $gearHit - [double]$bisHit['offhand'] }
             $ohBest = 0.0; foreach ($e in (& $usable 'offhand')) { $v = Get-StatScore $lib.items["$($e.id)"].sv $SW 'offhand' $lib.items["$($e.id)"] "$($e.id)"; if ($v -gt $ohBest) { $ohBest = $v } }
             foreach ($sl in $SlotOrder) {
                 if (-not $R.Contains($sl)) { continue }
+                if ($SW -and $SW.caps -and $SW.caps.Count) { $SW.hitRest = $SW.baseHit + $gearHit - [double]$bisHit[$sl] }
                 $n = if ($PerSlot.ContainsKey($sl)) { $PerSlot[$sl] } else { 1 }
                 $list = & $usable $sl
                 Set-Scores $list $n
@@ -407,7 +423,7 @@ foreach ($sp in $Specs) {
                 $bis += @($ok | Select-Object -First $n | ForEach-Object { [ordered]@{ slot = $sl; id = $_.id; ench = $_.ench } })
                 $obt += @($ok | Select-Object -Skip $n -First $n | ForEach-Object { [ordered]@{ slot = $sl; id = $_.id; ench = $_.ench } })
             }
-            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked }
+            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $(if ($SW -and $SW.caps -and $SW.caps.Count) { [ordered]@{ total = [Math]::Round($SW.baseHit + $gearHit, 1); talents = $SW.baseHit; cap = $SW.caps[0] } } else { $null }) }
         }
         $excluded = @($exWhy.Keys | ForEach-Object { [ordered]@{ id = [int]$_; reason = $exWhy[$_] } })
 

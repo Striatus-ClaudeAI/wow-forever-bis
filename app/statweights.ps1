@@ -134,7 +134,21 @@ function Get-FlbWeights([string]$key) {
     $o = $Flb.specs.$c.$s; if (-not $o) { return $null }
     $w = @{}; foreach ($p in $o.PSObject.Properties) { $w[$p.Name] = [double]$p.Value }
     $shown = @($w.Keys | Where-Object { $FlbName[$_] -and $w[$_] -gt 0 } | Sort-Object @{ e = { $w[$_] }; Descending = $true } | ForEach-Object { "$($FlbName[$_]) $([Math]::Round($w[$_], 2))" })
-    return @{ flb = $w; cls = $c; spec = $s; pri = 'Stat weights per point: ' + ($shown -join ', ') + '. From Forever Leveling BiS (simulated level 60 fights).'; schools = @{} }
+    # hit caps: +1% hit is worth hitPct up to the first cap, hitPctOver up to the second, nothing past it.
+    # baseHit = the hit a level 60 build of the spec has from talents, before gear.
+    $kinds = @($Flb.hitCaps.$c.$s); $caps = @($kinds | Where-Object { $_ } | ForEach-Object { [double]$Flb.capValues.$_ })
+    $base = 0.0; if ($kinds.Count -and $Flb.baseHit.$c.$s) { $base = [double]$Flb.baseHit.$c.$s.($kinds[0]) }
+    $capTxt = if ($caps.Count) { " Hit counts up to the $($kinds[0]) hit cap of $($caps[0])% (talents give $base%), using the hit of the guides' BiS gear in the other slots." } else { '' }
+    return @{ flb = $w; cls = $c; spec = $s; caps = $caps; baseHit = $base; hitRest = $base
+              pri = 'Stat weights per point: ' + ($shown -join ', ') + '. From Forever Leveling BiS (simulated level 60 fights).' + $capTxt; schools = @{} }
+}
+# the worth of an item's +$h% hit on top of $rest% hit from talents and the other gear
+function Get-FlbHitValue([double]$rest, [double]$h, $SW) {
+    $w = $SW.flb; $c1 = $SW.caps[0]; $c2 = $(if ($SW.caps.Count -gt 1) { $SW.caps[1] } else { [double]::MaxValue })
+    $over = $(if ($w.ContainsKey('hitPctOver')) { $w.hitPctOver } else { 0.0 })
+    $a = [Math]::Max(0, [Math]::Min($rest + $h, $c1) - $rest)                                   # below the first cap
+    $b = [Math]::Max(0, [Math]::Min($rest + $h, $c2) - [Math]::Max($rest, $c1))                 # between the caps
+    return $a * [double]$w.hitPct + $b * $over
 }
 function Get-FlbVecScore($vec, $w) { $t = 0.0; foreach ($k in @($vec.Keys)) { if ($w.ContainsKey($k)) { $t += [double]$vec[$k] * $w[$k] } }; $t }
 # a set piece's share of its set bonus: the best "bonus / pieces needed" of the set's bonus steps for this spec
@@ -151,7 +165,8 @@ function Get-FlbScore($sv, $SW, [string]$slot, $it, [string]$id) {
     # spell power: "damage and healing" = splpwr; damage only = spldmg; healing only = splheal
     $sd = [double]$sv['SpellDmg']; $he = [double]$sv['Healing']
     if ($sd -gt 0 -and $sd -eq $he) { $vec['splpwr'] = $sd } else { if ($sd) { $vec['spldmg'] = $sd }; if ($he) { $vec['splheal'] = $he } }
-    $sc = Get-FlbVecScore $vec $w
+    if ($SW.caps.Count -and $vec.Contains('hitPct')) { $h = $vec['hitPct']; $vec.Remove('hitPct'); $sc = (Get-FlbVecScore $vec $w) + (Get-FlbHitValue $SW.hitRest $h $SW) }
+    else { $sc = Get-FlbVecScore $vec $w }
     # weapons: DPS, speed (per 0.1 s from the speed the weight was measured at), daggers
     $dps = [double]$sv['DPS']; $spd = [double]$sv['Speed']
     if ($dps) {
