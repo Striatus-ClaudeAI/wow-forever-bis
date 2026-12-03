@@ -50,7 +50,8 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 .cedit{align-self:center;background:var(--panel);border:1px solid var(--accent);color:var(--accent);border-radius:5px;font-size:11px;font-weight:700;padding:1px 7px;cursor:pointer;white-space:nowrap}
 .cedit:hover{background:var(--accent);color:#111}
 .cedit.on{background:var(--accent);color:#111}
-.cclear{margin:6px 6px 0 0;background:none;border:1px solid var(--bad);color:var(--bad);border-radius:6px;font-size:11.5px;font-weight:600;padding:2px 9px;cursor:pointer}
+.edit-tools{display:flex;flex-wrap:wrap;gap:5px;padding:2px 6px 6px}
+.cclear{margin:0;background:none;border:1px solid var(--bad);color:var(--bad);border-radius:6px;font-size:11.5px;font-weight:600;padding:2px 9px;cursor:pointer}
 .cclear:hover{background:var(--bad);color:#111}
 .cclear[data-cguide]{border-color:var(--line);color:var(--dim)}
 .cclear[data-cguide]:hover{background:var(--panel2);color:var(--text)}
@@ -529,7 +530,7 @@ const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt
 
 function centerHTML(T){
   const all = collect(T);
-  let h = `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.<br><button class="cclear" data-cclear>Clear everything</button><button class="cclear" data-cguide>↺ Back to the guides&#39; list</button></span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
+  let h = `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover for stats, source and which guides rank it.</span></div>`;
 
   if(focus){
     const isType = focus.startsWith('type:');
@@ -608,6 +609,7 @@ function renderSide(){
   h += `<div class="preset custom-row${customOn ? ' on' : ''}" data-custom title="Your own version of the ${esc(spec().title)} list - remove items with ✕, add with +">` +
        `<span class="key nokey"></span><span class="pn">Custom list</span>${customOn ? `<button class="cedit${editMode ? ' on' : ''}" data-cedit title="${editMode ? 'Stop editing' : 'Remove and add items'}">${editMode ? '✓ Done' : '✎ Edit'}</button>` : '<span></span>'}` +
        `<span class="ps">${nSlots ? nSlots + ' slot' + (nSlots === 1 ? '' : 's') + ' changed in your BiS list' : 'Your own BiS list - remove and add items'}</span></div>`;
+  if(customOn && editMode) h += `<div class="edit-tools"><button class="cclear" data-cclear title="Empty every slot of this Custom list">Clear everything</button><button class="cclear" data-cguide title="Undo all your changes">↺ Guides' list</button></div>`;
   presets.forEach((p, i) => h += row(i, p, i < 9 ? String(i + 1) : ''));
   if(!presets.length) h += `<div class="hint" style="padding:2px 6px">Set the filters (and a dungeon) the way you like, give it a name and save it.</div>`;
   const isNew = !presets.some(p => normF(p.filt) === cur && (p.focus || null) === curFocus);
