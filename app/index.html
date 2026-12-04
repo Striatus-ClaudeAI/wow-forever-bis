@@ -199,6 +199,8 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .src{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .alts{display:flex;gap:6px 6px;align-items:flex-start;flex-wrap:wrap;padding:3px 0 2px 3px;min-width:0}
+.alts.two{flex-direction:column;flex-wrap:nowrap;gap:5px} .altl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-height:40px}
+.src .pts{color:var(--accent);opacity:.75;font-weight:600;margin-right:5px} .flag.pts{color:var(--dim)} .flag.pts.best{color:var(--ok)}
 .more{align-self:center;font-size:11px;color:var(--dim);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;cursor:pointer}
 .empty{color:var(--faint);font-style:italic;font-size:12px}
 
@@ -374,9 +376,11 @@ const D = window.BIS_DATA;
 const $ = s => document.querySelector(s);
 if(!D){ $('#main').innerHTML = '<div class="msg">No data yet. Start the app with <b>Start BiS.bat</b> so it can fetch the guides.</div>'; return; }
 
-const LEFT  = ['head','neck','shoulders','back','chest','wrist','mainhand','offhand'];
+/* LEFT / RIGHT: the tiles; 'weapons' is one double tile (main hand row + off hand row, like rings). SLOTS: the real slots */
+const LEFT  = ['head','neck','shoulders','back','chest','wrist','twohand','weapons'];
+const SLOTS = ['head','neck','shoulders','back','chest','wrist','twohand','mainhand','offhand','hands','waist','legs','feet','ring','trinket','relic'];
 const RIGHT = ['hands','waist','legs','feet','ring','trinket','relic'];
-const LABEL = {head:'Head',neck:'Neck',shoulders:'Shoulders',back:'Back',chest:'Chest',wrist:'Wrist',hands:'Hands',waist:'Waist',legs:'Legs',feet:'Feet',ring:'Rings',trinket:'Trinkets',mainhand:'Main Hand',offhand:'Off Hand',relic:'Idol'};
+const LABEL = {head:'Head',neck:'Neck',shoulders:'Shoulders',back:'Back',chest:'Chest',wrist:'Wrist',hands:'Hands',waist:'Waist',legs:'Legs',feet:'Feet',ring:'Rings',trinket:'Trinkets',twohand:'Two-Hand',mainhand:'Main Hand',offhand:'Off Hand',weapons:'Main Hand + Off Hand',relic:'Idol'};
 const TYPE  = {dungeon:'Dungeon drop',raid:'Raid drop',upgrade:'T0.5 upgrade',world:'World drop',quest:'Quest',craft:'Crafted',rep:'Reputation',vendor:'Vendor',rare:'Rare / outdoor boss',other:'Other'};
 const PROF  = {Tailoring:'Tailor',Leatherworking:'LW',Blacksmithing:'BS',Engineering:'Eng',Alchemy:'Alch',Enchanting:'Ench'};
 const PER   = {ring:2, trinket:2};
@@ -525,8 +529,12 @@ function newIds(){
 /* slot model: the list is already in order (Forever Leveling BiS score).
    BiS = the first items still shown, 2nd best = the next ones, alternatives = the rest */
 const customList = (T, slot) => { const c = custom[specKey] && custom[specKey][T.name]; return c && Array.isArray(c[slot]) ? c[slot] : null; };
+/* the whole-set plan in use: with battleground rewards hidden, Forever Leveling BiS's own plan without them */
+const planOf = T => !customOn && fv('bg') === 'hide' && T && T.noBg ? T.noBg : (T || {});
 function slotModel(T, slot){
   let all = (T.ranked && T.ranked[slot]) || [];
+  // a whole-set plan: without battleground rewards other slots can change too (set bonuses), so its picks go first
+  const P = planOf(T); if(P !== T && P.slots){ const p = P.slots[slot] || [], pid = p.map(e => String(e.id)); all = p.concat(all.filter(e => !pid.includes(String(e.id)))); }
   if(customOn){
     // your own list: the order you keep, removed items leave an empty spot (+) until you put something there
     const c = customList(T, slot);
@@ -613,9 +621,9 @@ function cell(e, role, slot){
   if(e.plus) return `<div class="cell addcell"><button class="addbig" data-add="${slot}|${e.idx}" title="Put an item here">+</button><div class="meta"><div class="hint">Empty spot - click + to add an item</div><button class="dropspot" data-cx="${slot}|${e.idx}" title="Remove this empty spot">remove spot</button></div></div>`;
   const it = item(e.id);
   return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${owned.has(String(e.id)) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
-         `<div class="src"><i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div></div></div>`;
+         `<div class="src">${e.st != null && !e.custom ? `<span class="pts" title="Forever Leveling BiS points">${e.st}</span>` : ''}<i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div></div></div>`;
 }
-function tile(T, slot){
+function tileParts(T, slot){
   const m = slotModel(T, slot);
   const open = expanded.has(slot);
   const shown = open && customOn ? m.alts : m.alts.slice(0, MAX_ALTS);
@@ -636,21 +644,48 @@ function tile(T, slot){
   }
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
   if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : `<span class="flag own" title="Items ranked above what you own (faded ones are worse)">` + (m.better || 0) + ' better</span>'; }
-  if(slot === 'offhand'){ const mh = slotModel(T, 'mainhand').rows[0].bis; if(mh && mh.twoHand) flags += `<span class="flag oh" title="The main-hand BiS is a two-hander; off hands only matter with a one-hand weapon">with 1H only</span>`; }
   const alts = shown.filter(a => editMode || !a.plus).map((a,i) => a.plus ? `<button class="addsm" data-add="${slot}|${a.idx}" title="Empty spot - put an item here">+</button>` : icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
                (customOn && m.alts.length > MAX_ALTS ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - MAX_ALTS)}</button>` : '') +
                (customOn && editMode ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
-  return `<div class="tile${hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${flags}</div>` +
+  return {m, flags, hasHit, alts: alts || '<span class="empty">none</span>'};
+}
+function tile(T, slot){
+  const p = tileParts(T, slot), m = p.m;
+  return `<div class="tile${p.hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${setupFlag(T, slot)}${p.flags}</div>` +
          `<div class="cellcol cb">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
          `<div class="cellcol co">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
-         `<div class="alts">${alts || '<span class="empty">none</span>'}</div></div>`;
+         `<div class="alts">${p.alts}</div></div>`;
+}
+/* one-hander + off hand as one double tile like rings: row 1 main hand, row 2 off hand */
+function weaponTile(T){
+  const a = tileParts(T, 'mainhand'), b = tileParts(T, 'offhand'), ra = a.m.rows[0], rb = b.m.rows[0];
+  return `<div class="tile${a.hasHit || b.hasHit ? ' hasHit' : ''}"><div class="slot-lbl">Main Hand<br>+ Off Hand${setupFlag(T, 'weapons')}${a.flags}${b.flags}</div>` +
+         `<div class="cellcol cb">${cell(ra.bis, 'BiS', 'mainhand')}${cell(rb.bis, 'BiS', 'offhand')}</div>` +
+         `<div class="cellcol co">${cell(ra.obt, '2nd best', 'mainhand')}${cell(rb.obt, '2nd best', 'offhand')}</div>` +
+         `<div class="alts two"><div class="altl">${a.alts}</div><div class="altl">${b.alts}</div></div></div>`;
+}
+/* the left column: a weapon tile only where the spec has items for it; custom lists keep one tile per slot */
+function leftTiles(T){
+  const has = s => customOn || ((T.ranked || {})[s] || []).length;
+  return LEFT.map(s => s === 'twohand' ? (has(s) ? tile(T, s) : '') :
+    s !== 'weapons' ? tile(T, s) : customOn ? tile(T, 'mainhand') + tile(T, 'offhand') :
+    has('mainhand') || has('offhand') ? weaponTile(T) : '').join('');
+}
+/* which weapon setup gives the higher Forever Leveling BiS total (the whole best set with it) */
+function setupFlag(T, slot){
+  const S = planOf(T).setups || []; if(customOn || S.length < 2 || !['twohand', 'weapons'].includes(slot)) return '';
+  const me = S.find(s => slot === 'twohand' ? s.key === 'twohand' : s.key !== 'twohand'); if(!me) return '';
+  const best = S.reduce((x, y) => y.total > x.total ? y : x);
+  const tip = 'Forever Leveling BiS points of the best whole set with each weapon setup: ' + S.map(s => s.label + ' ' + s.total).join(' Â· ') + '. These weapons alone: ' + me.weapons + ' points.';
+  return me === best ? `<span class="flag pts best" title="${esc(tip)}">&#9733; best ${me.total}</span>`
+                     : `<span class="flag pts" title="${esc(tip)}">${me.total} (${(me.total - best.total).toFixed(1)})</span>`;
 }
 
 /* what is worth farming on the current tier, with role: BiS, 2nd best and the 2 best alternatives (not the rest) */
 const FARM_ALTS = 2;
 function collect(T){
   const out = [];
-  [...LEFT, ...RIGHT].forEach(slot => {
+  SLOTS.forEach(slot => {
     const m = slotModel(T, slot);
     m.rows.forEach(r => {
       if(r.bis && !r.bis.plus) out.push({id:String(r.bis.id), slot, role:'BiS', w:3});
@@ -667,7 +702,7 @@ function infoHTML(){
 }
 /* only what matters: where the order comes from, and the hit cap */
 function statHint(){
-  const sp = D.specs[specKey] || {}, h = (tier() || {}).hit;
+  const sp = D.specs[specKey] || {}, h = planOf(tier()).hit;
   if(customOn || !sp.statPri) return '';
   const src = sp.statSrc ? 'Ranked by Forever Leveling BiS' : 'No Forever Leveling BiS model for this spec: the guides&#39; items, ordered by stats';
   const hitTxt = h ? ` · Hit <b>${h.total}%</b> of ${h.cap}%${h.total >= h.cap ? ' (capped)' : ''}` : '';
@@ -829,7 +864,7 @@ function popHTML(which){
   const sp = spec();
   if(which === 'own'){
     const T = tier(); let h = `<h2>Your progress (${esc(clsOf(specKey))})</h2><div class="hint" style="margin-bottom:8px">Right-click an item in the lists to mark it as collected. It is saved in this browser and comes back next time you open the page. Items ranked below what you own fade out, since they would not be upgrades.</div>`;
-    [...LEFT, ...RIGHT].forEach(slot => { const m = slotModel(T, slot); const own = m.all.filter(e => owned.has(String(e.id)));
+    SLOTS.forEach(slot => { const m = slotModel(T, slot); const own = m.all.filter(e => owned.has(String(e.id)));
       h += `<div class="chg"><b>${LABEL[slot]}</b>: ${own.length ? own.map(e => esc(item(e.id).name)).join(', ') + ` <span class="hint">(${m.better ? m.better + ' better left' : 'best owned'})</span>` : '<span class="hint">nothing owned yet</span>'}</div>`; });
     h += `<div class="bk" style="margin-top:10px"><h2>Backup</h2><div class="hint">Browsers keep this per computer. To move it or keep a copy: copy the code (collected items for every class + saved filters), and paste it back with Restore.</div>` +
          `<textarea id="bkText" placeholder="Backup code"></textarea><button class="clear" data-own-copy>Copy code</button><button class="clear" data-own-load>Restore from code</button><button class="clear" data-own-clear>Clear all</button><div class="hint" id="bkMsg"></div></div>`;
@@ -860,7 +895,7 @@ function popHTML(which){
 
 function render(){
   newSet = newIds();
-  const T0 = tier(); WORSE = new Set(); FARM = null; if(T0) [...LEFT, ...RIGHT].forEach(s => slotModel(T0, s).worse.forEach(id => WORSE.add(id)));
+  const T0 = tier(); WORSE = new Set(); FARM = null; if(T0) SLOTS.forEach(s => slotModel(T0, s).worse.forEach(id => WORSE.add(id)));
   if(T0) FARM = new Set(collect(T0).map(x => x.id));
   renderHeader();
   renderFilters();
@@ -870,7 +905,7 @@ function render(){
   if(!T || !T.bis.length){ $('#main').innerHTML = '<div class="msg">The guides have no items yet.</div>'; return; }
   const head = `<div class="colhead"><span></span><span>BiS</span><span>2nd best</span><span>Alternatives</span></div>`;
   $('#main').innerHTML =
-    `<div class="col">${head}${LEFT.map(s => tile(T,s)).join('')}</div>` +
+    `<div class="col">${head}${leftTiles(T)}</div>` +
     `<div id="center">${infoHTML()}</div>` +
     `<div class="col">${head}${RIGHT.map(s => tile(T,s)).join('')}</div>` +
     `<section id="farm">${farmHTML(T)}</section>`;
@@ -1045,7 +1080,7 @@ function customAdd(slot, at, id){
 // every slot becomes empty spots (BiS + 2nd best) to build the list from scratch
 function customClearAll(){
   const T = tier(); custom[specKey] = custom[specKey] || {}; const c = custom[specKey][T.name] = {};
-  [...LEFT, ...RIGHT].forEach(slot => { c[slot] = Array(2 * (PER[slot] || 1)).fill(null); });
+  SLOTS.forEach(slot => { c[slot] = Array(2 * (PER[slot] || 1)).fill(null); });
   saveCustom();
 }
 function customResetAll(){ const T = tier(); if(custom[specKey]){ delete custom[specKey][T.name]; if(!Object.keys(custom[specKey]).length) delete custom[specKey]; } saveCustom(); }

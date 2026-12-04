@@ -13,19 +13,22 @@ function Read-Pairs([string]$s) {
     return $h
 }
 
-# 1. the model's level 60 row per spec (default weapon setup)
-$specs = [ordered]@{}; $caps = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false
+# 1. the model's level 60 row per spec (default weapon setup), and per weapon setup where the spec has its own
+#    ("enhancement@shield": Enhancement with a one-hander and shield)
+$specs = [ordered]@{}; $caps = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false; $setup = ''
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.lua'))) {
     if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; continue }
-    if ($line -match '^        (\w+) = \{ source') { $spec = $Matches[1]; $inSetups = $false; continue }
+    if ($line -match '^        (\w+) = \{ source') { $spec = $Matches[1]; $inSetups = $false; $setup = ''; continue }
     if ($line -match 'setups = \{') { $inSetups = $true; continue }
-    if ($inSetups -or -not $spec -or $line -notmatch 'upTo = 60\b') { continue }
-    if ($specs[$cls].Contains($spec)) { continue }
+    if ($inSetups -and $line -match '^\s+(\w+) = \{ brackets') { $setup = $Matches[1]; continue }
+    if (-not $spec -or $line -notmatch 'upTo = 60\b' -or ($inSetups -and -not $setup)) { continue }
+    $key = $(if ($inSetups) { "$spec@$setup" } else { $spec })
+    if ($specs[$cls].Contains($key)) { continue }
     $w = Read-Pairs ([regex]::Match($line, 'stats = \{([^}]*)\}').Groups[1].Value)
     $ref = Read-Pairs ([regex]::Match($line, 'speedRef = \{([^}]*)\}').Groups[1].Value)
     foreach ($k in @($ref.Keys)) { $w[$k + 'Ref'] = $ref[$k] }
-    $specs[$cls][$spec] = $w
-    $hc = [regex]::Match($line, 'hitCaps = \{([^}]*)\}'); if ($hc.Success) { $caps[$cls][$spec] = @([regex]::Matches($hc.Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) }
+    $specs[$cls][$key] = $w
+    $hc = [regex]::Match($line, 'hitCaps = \{([^}]*)\}'); if ($hc.Success) { $caps[$cls][$key] = @([regex]::Matches($hc.Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) }
 }
 
 # 2. +1% crit / hit when the model row has none (the addon's level 60 defaults)
@@ -34,7 +37,8 @@ foreach ($key in 'critPct', 'hitPct') {
     $tbl = [regex]::Match($wt, '(?s)local ' + $(if ($key -eq 'critPct') { 'CRIT_PCT' } else { 'HIT_PCT' }) + ' = \{(.*?)\n\}').Groups[1].Value
     foreach ($m in [regex]::Matches($tbl, '([A-Z]+)\s*=\s*\{([^}]*)\}')) {
         $c = $m.Groups[1].Value; $d = Read-Pairs $m.Groups[2].Value
-        foreach ($s in $d.Keys) { if ($specs[$c] -and $specs[$c][$s] -and -not $specs[$c][$s].Contains($key)) { $specs[$c][$s][$key] = $d[$s] } }
+        foreach ($s in $d.Keys) { if (-not $specs[$c]) { continue }
+            foreach ($k2 in @($specs[$c].Keys | Where-Object { $_ -eq $s -or $_ -like "$s@*" })) { if (-not $specs[$c][$k2].Contains($key)) { $specs[$c][$k2][$key] = $d[$s] } } }
     }
 }
 
@@ -64,7 +68,7 @@ foreach ($m in [regex]::Matches($sb, '(?s)\["([^"]+)"\] = \{ id = (\d+), size = 
     $sets += [ordered]@{ name = $m.Groups[1].Value; items = @([regex]::Matches($m.Groups[4].Value, '\d+') | ForEach-Object { [int]$_.Value }); values = $vals }
 }
 
-$n = 0; foreach ($c in $specs.Keys) { $n += $specs[$c].Count }
+$n = 0; foreach ($c in $specs.Keys) { $n += @($specs[$c].Keys | Where-Object { $_ -notlike '*@*' }).Count }
 if ($n -lt 27 -or $sets.Count -lt 20) { throw "Read only $n specs and $($sets.Count) sets - the addon's files changed; not saving." }
 $doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder (curseforge.com/wow/addons/forever-leveling-bis), used with permission"
                    imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; hitCaps = $caps; capValues = $capVal; baseHit = $baseHit; sets = $sets }
@@ -91,7 +95,10 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
     $q = & $num 'quality'; $slot = & $num 'slot'; $cls = & $num 'class'; $req = & $num 'reqLevel'; $ilvl = & $num 'itemLevel'
     if ($cls -notin 2, 4 -or $slot -in $null, 0, 4, 18, 19 -or $q -lt 2) { continue }
     if ($req -lt 40 -and $ilvl -lt 45) { continue }
-    $it = [ordered]@{ name = $name; q = $q; slot = $slot; cls = $cls; sub = (& $num 'subclass'); req = $req }
+    $it = [ordered]@{ name = $name; q = $q; slot = $slot; cls = $cls; sub = (& $num 'subclass'); req = $req; ilvl = $ilvl }
+    $lim = & $num 'limit'; if ($null -ne $lim) { $it.limit = $lim }
+    if ($line -match '[{,]rand=') { $it.rand = 1 }                         # random suffix ("of the Owl")
+    if ($line -match '[{,]reqSkill=') { $it.reqSkill = 1 }                 # needs a profession to wear (engineering goggles)
     $cm = & $num 'classMask'; if ($null -ne $cm) { $it.cmask = $cm }
     $st = [regex]::Match($line, 'stats=\{([^}]*)\}'); $it.stats = $(if ($ovStats[$id]) { $ovStats[$id] } elseif ($st.Success) { Read-Stats $st.Groups[1].Value } else { [ordered]@{} })
     $wp = [regex]::Match($line, 'weapon=\{([^}]*)\}'); if ($wp.Success) { $w = Read-Stats $wp.Groups[1].Value; $it.dps = $w.dps; $it.speed = $w.speed }
@@ -111,6 +118,11 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
             if ($t -eq 'vendor' -and $chunk -match 'currency=1792\b') { $s.t = 'pvp' }
             elseif ($t -eq 'vendor' -and ($rep -in 509, 510, 729, 730, 889, 890 -or $npc -in 13216, 13217, 13218, 13219)) { $s.t = 'bgrep'; if ($npc) { $s.npc = $npc } }
             if ($chunk -match '[{,]dungeon=true') { $s.dungeon = 1 }
+            if ($chunk -match '[{,]bop=true') { $s.bop = 1 }                # a bind-on-pickup craft: only for its crafter
+            if ($chunk -match '[{,]reqClass=(\d+)') { $s.rc = [int]$Matches[1] }
+            if ($chunk -match '[{,]reqRace=(\d+)') { $s.rr = [long]$Matches[1] }
+            # a dungeon in one faction's land (Hall of Thanes, the Stockade: Alliance; Ragefire Chasm: Horde)
+            if ($t -eq 'drop' -and $chunk -match '[{,]zoneId=(\d+)') { $z = [int]$Matches[1]; if ($z -in 16919, 717) { $s.side = 1 } elseif ($z -eq 2437) { $s.side = 2 } }
             $srcs += $s
         }
     }
@@ -128,6 +140,18 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ItemEffects.lu
         $e = [ordered]@{ s = (Read-Stats ($body -replace 'offHand = \{[^}]*\},?', '')) }
         if ($off.Success) { $e.oh = Read-Stats $off.Groups[1].Value }
         $cur[$c][$sm.Groups[1].Value] = $e
+    }
+}
+# effects the addon's own model prices (Data/ModelEffects.lua), added to the ones above (Core.lua does the same)
+$cur = $null
+foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelEffects.lua'))) {
+    if ($line -match '^    \[(\d+)\] = \{') { $id = $Matches[1]; if (-not $effects.Contains($id)) { $effects[$id] = [ordered]@{} }; $cur = $effects[$id]; continue }
+    if (-not $cur -or $line -notmatch '^\s+([A-Z]+) = \{(.*)\},?\s*$') { continue }
+    $c = $Matches[1]; if (-not $cur.Contains($c)) { $cur[$c] = [ordered]@{} }
+    foreach ($sm in [regex]::Matches($Matches[2], '(\w+) = \{([^{}]*)\}')) {
+        $sp2 = $sm.Groups[1].Value; $add = Read-Stats $sm.Groups[2].Value
+        if (-not $cur[$c].Contains($sp2)) { $cur[$c][$sp2] = [ordered]@{ s = [ordered]@{} } }
+        foreach ($k in $add.Keys) { $cur[$c][$sp2].s[$k] = [double]$cur[$c][$sp2].s[$k] + $add[$k] }
     }
 }
 $tables = [IO.File]::ReadAllText((Join-Path $AddOn 'Data\Tables.lua'))

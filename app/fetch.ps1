@@ -1,4 +1,4 @@
-# Runs every time the app starts:
+﻿# Runs every time the app starts:
 #  1. downloads the guides (Icy Veins + Method) for every class / spec and reads their lists,
 #  2. verifies any item it has not seen before (Wowhead + Icy Veins DB + Warcraft Wiki) into data\library.json,
 #  3. per spec and faction: the lists are Forever Leveling BiS's ranking (flb-rank.ps1); the guides' BiS picks
@@ -66,12 +66,12 @@ $RelicLabel = @{ Druid = 'Idol'; Paladin = 'Libram'; Shaman = 'Totem'; Mage = 'W
 $Factions = @('Alliance', 'Horde')
 
 function Say($m) { if (-not $Quiet) { Write-Host $m } }
-$SlotOrder = 'head','neck','shoulders','back','chest','wrist','hands','waist','legs','feet','ring','trinket','mainhand','offhand','relic'
+$SlotOrder = 'head','neck','shoulders','back','chest','wrist','hands','waist','legs','feet','ring','trinket','twohand','mainhand','offhand','relic'
 $PerSlot = @{ ring = 2; trinket = 2 }
 # Wowhead slot name -> our slot key
 $WhSlot = @{ Head = 'head'; Neck = 'neck'; Shoulder = 'shoulders'; Back = 'back'; Chest = 'chest'; Robe = 'chest'; Wrist = 'wrist'; Hands = 'hands'
              Waist = 'waist'; Legs = 'legs'; Feet = 'feet'; Finger = 'ring'; Trinket = 'trinket'
-             'Main Hand' = 'mainhand'; 'Two-Hand' = 'mainhand'; 'Off Hand' = 'offhand'; 'Held In Off-hand' = 'offhand'; Shield = 'offhand'
+             'Main Hand' = 'mainhand'; 'Two-Hand' = 'twohand'; 'Off Hand' = 'offhand'; 'Held In Off-hand' = 'offhand'; Shield = 'offhand'
              Ranged = 'relic'; Thrown = 'relic'; Relic = 'relic'; Wand = 'relic' }
 
 function Get-StatLine($s) {
@@ -94,7 +94,9 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 }
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 9
+$RankVersion = 10
+# RankVersion 10: the addon's whole-set plan (WholeSet.lua: set bonuses and hit cap over the whole set, no per-piece share) picks BiS;
+#   points with one decimal like the addon; weapons as a Two-Hand row and a Main Hand + Off Hand row, each setup's total shown.
 # RankVersion 9: battleground reputation rewards (AB / WSG / AV) are ranked again (the addon counts them as PvP); honor gear stays out.
 # RankVersion 8: the lists are Forever Leveling BiS's own ranking (its score over all items in its data, PvP sources off,
 #   like the addon); BiS / 2nd best / 4 alternatives per slot. Icy Veins and Method only flag "Guides disagree".
@@ -105,10 +107,10 @@ $RankVersion = 9
 function Get-ItemSlot($lib, $id, [string]$guideSlot) {
     $it = $lib.items["$id"]; if (-not $it -or -not $it.slot) { return @($guideSlot, ($guideSlot -eq 'twohand')) }
     $ws = "$($it.slot)"; if ($it.armor -eq 'Shield') { $ws = 'Shield' }; if ($it.armor -eq 'Wand') { $ws = 'Wand' }
-    if ($ws -eq 'Two-Hand') { return @('mainhand', $true) }
+    if ($ws -eq 'Two-Hand') { return @('twohand', $true) }
     if ($ws -eq 'One-Hand') { return @($(if ($guideSlot -eq 'offhand') { 'offhand' } else { 'mainhand' }), $false) }
     if ($WhSlot.ContainsKey($ws)) { return @($WhSlot[$ws], $false) }
-    return @($(if ($guideSlot -eq 'twohand') { 'mainhand' } else { $guideSlot }), ($guideSlot -eq 'twohand'))
+    return @($guideSlot, ($guideSlot -eq 'twohand'))
 }
 
 $lib = Get-Library
@@ -154,7 +156,7 @@ $FlbRes = @{}
 foreach ($sp in $Specs) {
     if (-not $IvG[$sp.key]) { continue }
     # BiS + 2nd best + 10 more: 4 alternatives stay visible even when filters hide some items; lower items are not looked up
-    foreach ($fac in $Factions) { $r = Get-FlbRanking $sp.key $fac 10; if ($r) { $FlbRes["$($sp.key)|$fac"] = $r } }
+    foreach ($fac in $Factions) { $r = Get-FlbRanking $sp.key $fac 10; if ($r) { $r.noBg = Get-FlbRanking $sp.key $fac 0 -NoBg; $FlbRes["$($sp.key)|$fac"] = $r } }
 }
 Say "  Forever Leveling BiS lists: $($FlbRes.Count) spec/faction views"
 
@@ -169,7 +171,7 @@ foreach ($s in $mSlugs) {
     foreach ($e in @($mParsed[$s].main) + @($mParsed[$s].alts)) { if ($e -and $e.text -and -not $methodText.ContainsKey("$($e.id)")) { $methodText["$($e.id)"] = $e.text } }
 }
 $flbHave = @{}
-foreach ($r in $FlbRes.Values) { foreach ($sl in $r.slots.Keys) { foreach ($e in $r.slots[$sl]) { $k = "$($e.id)"
+foreach ($r in @($FlbRes.Values) + @($FlbRes.Values | ForEach-Object { $_.noBg } | Where-Object { $_ })) { foreach ($sl in $r.slots.Keys) { foreach ($e in $r.slots[$sl]) { $k = "$($e.id)"
     if (-not $have.ContainsKey($k) -and -not $flbHave.ContainsKey($k)) { $flbHave[$k] = 1; $req += @{ id = [int]$e.id; name = $e.name; boss = ''; place = ''; text = ''; variant = '' } } } } }
 $new = @($req | Where-Object { -not $lib.items.Contains("$($_.id)") })
 $libChanged = $false
@@ -313,7 +315,7 @@ foreach ($sp in $Specs) {
         $outTiers = @(); $first = $true
         $flbR = $FlbRes["$($sp.key)|$fac"]
         foreach ($t in $tiers) {
-            $ranked = [ordered]@{}; $bis = @(); $obt = @(); $hit = $null
+            $ranked = [ordered]@{}; $bis = @(); $obt = @(); $hit = $null; $setups = $null; $noBg = $null
             # the guides' BiS picks per slot (this faction's copy; items it cannot get are left out)
             $gb = [ordered]@{}; $ench = @{}
             $addG = { param($sl, $id, $guide) $id = "$id"
@@ -330,11 +332,14 @@ foreach ($sp in $Specs) {
                 foreach ($sl in $SlotOrder) {
                     $i = 0
                     $lst = @(@($flbR.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++
-                        $x = [ordered]@{ id = [int]$_.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$_.twoHand; ench = $ench["$($_.id)"]; st = [Math]::Round($_.key); sr = $i }
-                        if ($_.oh) { $x.oh = [Math]::Round($flbR.ohBest) }; $x })
+                        $x = [ordered]@{ id = [int]$_.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$_.twoHand; ench = $ench["$($_.id)"]; st = $_.st; sr = $i }
+                        if ($_.plan) { $x.plan = 1 }; $x })
                     if ($lst.Count) { $ranked[$sl] = $lst }
                 }
-                $hit = $flbR.hit
+                $hit = $flbR.hit; $setups = $flbR.setups
+                # the plan without battleground rewards: what the Battlegrounds filter's "hidden" state shows (the addon's own list)
+                if ($flbR.noBg) { $noBg = [ordered]@{ setups = $flbR.noBg.setups; hit = $flbR.noBg.hit; slots = [ordered]@{} }
+                    foreach ($sl in $flbR.noBg.slots.Keys) { $noBg.slots[$sl] = @(@($flbR.noBg.slots[$sl]) | Where-Object { $_.plan } | ForEach-Object { [ordered]@{ id = [int]$_.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$_.twoHand; st = $_.st; plan = 1 } }) } }
             }
             elseif (@($t.items).Count) {
                 # no Forever Leveling BiS model for this spec (or a later tier): the guides' items, ordered by stat score
@@ -376,7 +381,7 @@ foreach ($sp in $Specs) {
                 $topIds = @($top | ForEach-Object { $_.id })
                 if ($gb.Contains($sl) -and @(@($gb[$sl].iv) + @($gb[$sl].method) | Where-Object { $topIds -notcontains $_ }).Count) { $disagree += $sl }
             }
-            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $hit; guides = $gb; disagree = $disagree }
+            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $hit; setups = $setups; noBg = $noBg; guides = $gb; disagree = $disagree }
             if (@($t.items).Count) { $first = $false }
         }
         $excluded = @($exWhy.Keys | ForEach-Object { [ordered]@{ id = [int]$_; reason = $exWhy[$_] } })
@@ -428,7 +433,8 @@ foreach ($sp in $Specs) {
 $ids = @{}
 foreach ($k in $out.specs.Keys) { foreach ($fac in $Factions) {
     $fo = $out.specs[$k].fac[$fac]
-    foreach ($t in $fo.tiers) { foreach ($sl in $t.ranked.Keys) { foreach ($e in $t.ranked[$sl]) { $ids["$($e.id)"] = 1 } } }
+    foreach ($t in $fo.tiers) { foreach ($sl in $t.ranked.Keys) { foreach ($e in $t.ranked[$sl]) { $ids["$($e.id)"] = 1 } }
+        if ($t.noBg) { foreach ($sl in $t.noBg.slots.Keys) { foreach ($e in $t.noBg.slots[$sl]) { $ids["$($e.id)"] = 1 } } } }
     foreach ($x in $fo.excluded) { $ids["$($x.id)"] = 1 }
     foreach ($c in $fo.changes) { foreach ($r in @($c.removed) + @($c.added)) { if ($r) { $ids["$r"] = 1 } } }
     foreach ($t in $fo.tiers) { foreach ($sl in $t.guides.Keys) { foreach ($r in @($t.guides[$sl].iv) + @($t.guides[$sl].method)) { if ($r) { $ids["$r"] = 1 } } } }

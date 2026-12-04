@@ -1,37 +1,110 @@
-# The BiS lists, picked and ordered the way the "Forever Leveling BiS" addon (by Thunder, used with permission) does
-# at level 60: its items (app/flb-items.json), its level 60 stat weights, item effect values, set bonus values and hit
-# caps (app/flb-weights.json, statweights.ps1). Both files come from the installed addon (import-flb.ps1).
-# Dot-source after statweights.ps1. Keep it ASCII-only.
-#
-# Per spec and faction, every item the class can equip at 60 and the faction can get is scored; per slot the best
-# ones are kept (BiS, 2nd best, 4 alternatives). Like the addon's defaults: PvP sources (honor gear, battleground
-# reputation vendors) are left out, and raid gear is not in its data. Hit is priced against the hit cap with the
-# hit of the BiS picks in the other slots, worked out in a few rounds.
+# The BiS lists exactly as the "Forever Leveling BiS" addon (by Thunder, used with permission) makes them at level 60:
+#   * every item gets its points the addon's way (Scoring.lua ScoreParts): its stats times the spec's weights, what its
+#     effect is worth (Data/ItemEffects.lua + ModelEffects.lua), weapon DPS and speed, and its hit priced against the
+#     hit cap on top of the hit the spec has from talents (Hit.lua). These are the numbers the addon's lists show.
+#   * the Best in slot picks are made as ONE set (WholeSet.lua): the items' points without hit, the set bonuses
+#     (Data/SetBonuses.lua) and the whole set's hit priced once against the caps - so a set piece can beat a better
+#     single item, and hit past the cap is worth nothing.
+#   * each weapon setup the spec can use (two-hander, one-hander + off hand / shield, dual wield) is planned on its own,
+#     with its own weights where the addon has them; its total says which setup is best.
+# Data: app/flb-weights.json, app/flb-items.json (import-flb.ps1). Dot-source after statweights.ps1. ASCII only.
+# Differences from the addon on purpose (user's wishes): battleground reputation rewards count (the addon's PvP
+# filter is off by default), random-suffix items ("of the Owl") are left out, and so are items that need a
+# profession to wear or a bind-on-pickup craft (the site has no character to know your professions from).
 
 $FlbI = $null
 $flbItemsFile = Join-Path $PSScriptRoot 'flb-items.json'
 if (Test-Path $flbItemsFile) { $FlbI = [IO.File]::ReadAllText($flbItemsFile) | ConvertFrom-Json }
 
 $FlbClassId = @{ WARRIOR = 1; PALADIN = 2; HUNTER = 3; ROGUE = 4; PRIEST = 5; SHAMAN = 7; MAGE = 8; WARLOCK = 9; DRUID = 11 }
-$FlbSetups = @{
+# the setups each spec may use, default first (Scoring.lua SPEC_SETUPS)
+$FlbSpecSetups = @{
     'WARRIOR.arms' = @('twohand'); 'WARRIOR.fury' = @('dualwield'); 'WARRIOR.protection' = @('shield')
     'PALADIN.holy' = @('held', 'twohand'); 'PALADIN.protection' = @('shield'); 'PALADIN.retribution' = @('twohand')
     'HUNTER.beastmastery' = @('twohand', 'dualwield'); 'HUNTER.marksmanship' = @('twohand', 'dualwield'); 'HUNTER.survival' = @('twohand', 'dualwield'); 'HUNTER.survivalmelee' = @('twohand', 'dualwield')
     'ROGUE.assassination' = @('dualwield'); 'ROGUE.combat' = @('dualwield'); 'ROGUE.subtlety' = @('dualwield')
     'SHAMAN.elemental' = @('held', 'twohand'); 'SHAMAN.enhancement' = @('twohand', 'shield'); 'SHAMAN.restoration' = @('held', 'twohand')
 }
+$FlbSetupLabel = @{ twohand = 'Two-hander'; dualwield = 'Dual wield'; shield = 'One-hander + shield'; held = 'One-hander + off hand' }
 $FlbOneHand = @(15, 7, 4, 13, 0); $FlbTwoHand = @(8, 5, 1, 6, 10)
 $FlbRepSide = @{ 2798 = 2; 2799 = 1; 509 = 1; 510 = 2; 729 = 2; 730 = 1; 889 = 2; 890 = 1 }
-$FlbArmorSlot = @{ 1 = 'head'; 2 = 'neck'; 3 = 'shoulders'; 5 = 'chest'; 20 = 'chest'; 6 = 'waist'; 7 = 'legs'; 8 = 'feet'; 9 = 'wrist'; 10 = 'hands'; 11 = 'ring'; 12 = 'trinket'; 16 = 'back' }
+$FlbFactionRaces = @{ 1 = 77; 2 = 178 }     # race masks: Human, Dwarf, Night Elf, Gnome / Orc, Undead, Tauren, Troll
+$FlbArmorSlot = @{ 1 = 'head'; 2 = 'neck'; 3 = 'shoulders'; 5 = 'chest'; 20 = 'chest'; 6 = 'waist'; 7 = 'legs'; 8 = 'feet'; 9 = 'wrist'; 10 = 'hands'; 11 = 'ring'; 12 = 'trinket'; 16 = 'back'; 15 = 'relic'; 25 = 'relic'; 26 = 'relic'; 28 = 'relic' }
+$FlbGroupOrder = 'head', 'neck', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'waist', 'legs', 'feet', 'ring', 'trinket', 'relic'
+$FlbFormSpeed = @{ 'DRUID.feral' = 1.0; 'DRUID.bear' = 2.5 }
 
-# can a class equip it at 60 (the addon's EquipProblem, at level 60)
-function Test-FlbEquip($it, [int]$cid, [string]$specKey) {
+# the whole-set search (WholeSet.lua's problem, solved exactly): per slot group one option; maximise the options'
+# points without hit + the set bonuses + all the hit priced once against the caps
+if (-not ('FlbSearch' -as [type])) {
+Add-Type -Language CSharp -TypeDefinition @'
+using System; using System.Collections.Generic;
+public static class FlbSearch {
+    class St { public double V; public int Prev; public int Opt; public long Key; }
+    // optNonhit[g][o], optHit[g][o] (tenths), optSets[g][o] = tracked set indexes it adds a piece to
+    public static int[] Run(double[][] optNonhit, int[][] optHit, int[][][] optSets, int[] maxCount, double[][] setScore,
+                            double[][] setHit, int room, double[] caps, double[] floors, double below, double over, out double total) {
+        int nSets = maxCount.Length; long[] radix = new long[nSets]; long place = room + 1;
+        for (int i = 0; i < nSets; i++) { radix[i] = place; place *= (maxCount[i] + 1); }
+        var layers = new List<List<St>>(); var cur = new List<St>(); cur.Add(new St { V = 0, Prev = -1, Opt = -1, Key = 0 });
+        for (int g = 0; g < optNonhit.Length; g++) {
+            var map = new Dictionary<long, int>(); var next = new List<St>();
+            for (int si = 0; si < cur.Count; si++) {
+                St s = cur[si]; long h = s.Key % (room + 1);
+                for (int o = 0; o < optNonhit[g].Length; o++) {
+                    long k = s.Key - h + Math.Min(room, h + optHit[g][o]);
+                    foreach (int i in optSets[g][o]) { long c = (k / radix[i]) % (maxCount[i] + 1); if (c < maxCount[i]) k += radix[i]; }
+                    double v = s.V + optNonhit[g][o]; int at;
+                    if (map.TryGetValue(k, out at)) { if (v > next[at].V + 1e-9) { next[at].V = v; next[at].Prev = si; next[at].Opt = o; } }
+                    else { map[k] = next.Count; next.Add(new St { V = v, Prev = si, Opt = o, Key = k }); }
+                }
+            }
+            if (optNonhit[g].Length == 0) { foreach (St s in cur) next.Add(new St { V = s.V, Prev = cur.IndexOf(s), Opt = -1, Key = s.Key }); }
+            layers.Add(next); cur = next;
+        }
+        int best = -1; double bestT = double.MinValue;
+        for (int si = 0; si < cur.Count; si++) {
+            St s = cur[si]; double t = s.V; double hit = (s.Key % (room + 1)) / 10.0;
+            for (int i = 0; i < nSets; i++) { int c = (int)((s.Key / radix[i]) % (maxCount[i] + 1)); t += setScore[i][c]; hit += setHit[i][c]; }
+            if (caps.Length > 0) t += HitWorth(hit, caps, floors, below, over);
+            if (t > bestT + 1e-9) { bestT = t; best = si; }
+        }
+        total = bestT; int[] pick = new int[optNonhit.Length];
+        for (int g = optNonhit.Length - 1; g >= 0; g--) { St s = layers[g][best]; pick[g] = s.Opt; best = s.Prev; }
+        return pick;
+    }
+    // Hit.lua HitAmountScore: h % of hit on top of the floor, priced below the first cap and between the caps
+    public static double HitWorth(double h, double[] caps, double[] floors, double below, double over) {
+        if (h <= 0 || caps.Length == 0) return 0;
+        double seg1 = Math.Max(0, Math.Min(h, caps[0] - floors[0])), seg2;
+        if (caps.Length > 1) seg2 = Math.Max(0, Math.Min(h, caps[1] - floors[1]) - seg1); else seg2 = h - seg1;
+        return seg1 * below + seg2 * over;
+    }
+    // Hit.lua HitScore: an item's hit (h1 of the first kind, h2 of the second) on top of the floor
+    public static double HitScore(double h1, double h2, double[] caps, double[] floors, double below, double over) {
+        if (h1 <= 0 || caps.Length == 0) return 0;
+        double seg1 = Math.Max(0, Math.Min(h1, caps[0] - floors[0])), seg2;
+        if (caps.Length > 1) seg2 = Math.Max(0, Math.Min(h2, caps[1] - floors[1]) - seg1); else seg2 = h1 - seg1;
+        return seg1 * below + seg2 * over;
+    }
+}
+'@
+}
+
+function ConvertTo-FlbHash($o) { $h = @{}; if ($o) { foreach ($p in $o.PSObject.Properties) { $h[$p.Name] = [double]$p.Value } }; $h }
+
+# can the class wear it at 60 (Scoring.lua EquipProblem), and does the spec want it (SpecOff)
+function Test-FlbEquip($it, [int]$cid, [string]$fk) {
     if ($null -ne $it.cmask -and -not ([long]$it.cmask -band [long][Math]::Pow(2, $cid - 1))) { return $false }
-    if ($it.notTank -and $specKey -in 'WARRIOR.protection', 'PALADIN.protection', 'DRUID.bear') { return $false }
+    if ($it.reqSkill -or $it.rand) { return $false }
+    if ($it.notTank -and $fk -in 'WARRIOR.protection', 'PALADIN.protection', 'DRUID.bear') { return $false }
     if ($it.cls -eq 2) {
         if ($it.sub -eq 14) { return $true }
         if ($it.sub -eq 20) { return $false }
-        return (@($FlbI.weaponProf."$cid") -contains [int]$it.sub)
+        if ($it.slot -eq 22 -and $cid -notin 1, 3, 4) { return $false }
+        if (-not (@($FlbI.weaponProf."$cid") -contains [int]$it.sub)) { return $false }
+        # a hunter's ranged slot takes no thrown weapons (WeaponTypes.lua RANGED_DEFAULT)
+        if ($cid -eq 3 -and $it.slot -in 15, 25, 26 -and $it.sub -eq 16) { return $false }
+        return $true
     }
     $sc = [int]$it.sub
     if ($it.slot -eq 16 -or $sc -le 0) { return $true }
@@ -40,126 +113,262 @@ function Test-FlbEquip($it, [int]$cid, [string]$specKey) {
     if ($sc -ge 1 -and $sc -le 4) { return $sc -le [int]$FlbI.armorProf."c$cid" }
     return $false
 }
-# can this faction get it from a source the addon counts by default (no PvP sources)
-function Test-FlbSource($it, [int]$side) {
+# can this faction (side 1 / 2) and class get it from a source (OpenSources + the default Sources filters)
+function Test-FlbSource($it, [int]$side, [int]$cid, [bool]$noBg = $false) {
     foreach ($s in @($it.src)) {
-        if (-not $s -or $s.t -eq 'pvp') { continue }
+        if (-not $s -or $s.t -eq 'pvp' -or ($noBg -and $s.t -eq 'bgrep')) { continue }
         if ($s.side -and $s.side -ne 3 -and $s.side -ne $side) { continue }
         if ($s.rep -and $FlbRepSide[[int]$s.rep] -and $FlbRepSide[[int]$s.rep] -ne $side) { continue }
+        if ($s.bop) { continue }
+        if ($s.rc -and -not ([long]$s.rc -band [long][Math]::Pow(2, $cid - 1))) { continue }
+        if ($s.rr -and -not ([long]$s.rr -band [long]$FlbFactionRaces[$side])) { continue }
         return $true
     }
     return $false
 }
-# the stats an item scores with (its own, plus its effect's worth to the spec); $off = in the off hand
-function Get-FlbItemVec($it, [string]$id, $SW, [bool]$off) {
-    $v = @{}; foreach ($p in $it.stats.PSObject.Properties) { $v[$p.Name] = [double]$p.Value }
-    $ef = $FlbI.effects.$id; if ($ef) { $ef = $ef.($SW.cls) }; if ($ef) { $ef = $ef.($SW.spec) }
-    if ($ef) {
-        $src = if ($off -and $ef.oh) { $ef.oh } else { $ef.s }
-        foreach ($p in $src.PSObject.Properties) { $v[$p.Name] = [double]$v[$p.Name] + [double]$p.Value }
-    }
-    return $v
-}
-# score without hit (hit is priced on its own against the cap); returns @(score, hit)
-function Get-FlbItemScore($it, [string]$id, $SW, [string]$hand) {
-    $w = $SW.flb; $vec = Get-FlbItemVec $it $id $SW ($hand -eq 'off')
-    $hit = [double]$vec['hitPct']; $vec.Remove('hitPct'); $vec.Remove('rhitPct')
-    $sc = 0.0; foreach ($k in $vec.Keys) { if ($w.ContainsKey($k)) { $sc += $vec[$k] * $w[$k] } }
-    if (-not $SW.caps.Count) { $sc += $hit * [double]$w['hitPct']; $hit = 0.0 }
-    if ($it.dps) {
-        $ranged = $it.slot -in 15, 25, 26
-        if ($ranged) { $dw = [double]$w['rangedDps']; $sk = 'rangedSpeed'; $ref = $(if ($w.rangedSpeedRef) { $w.rangedSpeedRef } else { 2.8 }) }
-        elseif ($hand -eq 'off') { $dw = $(if ($w.ContainsKey('ohDps')) { $w.ohDps } else { 0.5 * [double]$w['dps'] }); $sk = 'ohSpeed'; $ref = $(if ($w.ohSpeedRef) { $w.ohSpeedRef } else { 2.4 }) }
-        else { $dw = [double]$w['dps']; $sk = 'speed'; $ref = $(if ($w.speedRef) { $w.speedRef } elseif ($it.slot -eq 17) { 3.3 } else { 2.4 }) }
-        $ws = [double]$it.dps * $dw
-        if ($it.speed -and $w.ContainsKey($sk)) { $ws += ([double]$it.speed - $ref) * 10 * $w[$sk] }
-        if ($it.cls -eq 2 -and $it.sub -eq 15 -and -not $ranged) { $dk = $(if ($hand -eq 'off') { 'ohDagger' } else { 'dagger' }); if ($w.ContainsKey($dk)) { $ws += $w[$dk] } }
-        $sc += [Math]::Max(0, $ws)
-    }
-    $sc += Get-FlbSetShare $id $SW
-    return @($sc, $hit)
+# a second copy can be worn beside the first (Scoring.lua TwoCopies): not unique, and not only from quests
+function Test-FlbTwoCopies($it) {
+    if ($it.unique) { return $false }
+    foreach ($s in @($it.src)) { if ($s -and $s.t -ne 'quest') { return $true } }
+    return $false
 }
 
-# per slot the best items for one spec and faction: @{ slot = @( @{ id; st; twoHand; oh } ... ) }, plus the hit total
-function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 4) {
-    $SW = Get-StatWeights $specKey
-    if (-not $SW -or -not $SW.flb -or -not $FlbI) { return $null }
-    $fk = "$($SW.cls).$($SW.spec)"; $cid = $FlbClassId[$SW.cls]; $side = $(if ($fac -eq 'Alliance') { 1 } else { 2 })
-    $setups = $(if ($FlbSetups[$fk]) { $FlbSetups[$fk] } else { @('twohand', 'held') })
+# one spec's scoring context for weapon setup $setup: weights, percent weights, hit kinds and floor
+function Get-FlbContext([string]$cls, [string]$spec, [string]$setup) {
+    $W = $Flb.specs.$cls."$spec@$setup"; $ck = "$spec@$setup"
+    if (-not $W) { $W = $Flb.specs.$cls.$spec; $ck = $spec }
+    if (-not $W) { return $null }
+    $w = ConvertTo-FlbHash $W
+    $kinds = @($Flb.hitCaps.$cls.$ck | Where-Object { $_ })
+    if (-not $kinds.Count -and $ck -ne $spec) { $kinds = @($Flb.hitCaps.$cls.$spec | Where-Object { $_ }) }
+    # Weights.lua SetupCaps: a dual wielder's white-hit cap counts only while dual wielding
+    $dropped = $false
+    if ($kinds -contains 'melee' -and (($setup -eq 'dualwield') -ne ($kinds -contains 'white'))) {
+        $o = @(); foreach ($k in $kinds) { if ($k -ne 'white') { $o += $k }; if ($setup -eq 'dualwield' -and $k -eq 'melee') { $o += 'white' } }
+        $dropped = $setup -ne 'dualwield'; $kinds = $o
+    }
+    $t = $Flb.baseHit.$cls.$spec
+    $floors = @(foreach ($k in $kinds) { $v = $null; if ($t) { foreach ($n in @($k, 'melee', 'spell', 'ranged')) { if ($null -ne $t.$n) { $v = [double]$t.$n; break } } }; if ($null -eq $v) { 0.0 } else { $v } })
+    $caps = @(foreach ($k in $kinds) { [double]$Flb.capValues.$k })
+    $fk = "$cls.$spec"
+    $form = $FlbFormSpeed[$fk]
+    $wd = [double]$w['dps'] / $(if ($form) { $form } elseif ($w.speedRef) { $w.speedRef } else { 2.4 })
+    if ($w.ContainsKey('ohDps')) { $wd += $w.ohDps / $(if ($w.ohSpeedRef) { $w.ohSpeedRef } else { 2.4 }) }
+    if ($w.ContainsKey('rangedDps') -and $cls -notin 'PRIEST', 'MAGE', 'WARLOCK') { $wd += $w.rangedDps / $(if ($w.rangedSpeedRef) { $w.rangedSpeedRef } else { 2.8 }) }
+    $pct = @{ critPct = [double]$w['critPct']; hitPct = [double]$w['hitPct']; wpndmg = $wd }
+    return @{ w = $w; pct = $pct; kinds = $kinds; caps = [double[]]$caps; floors = [double[]]$floors; below = [double]$w['hitPct']
+              over = $(if ($dropped) { 0.0 } else { [double]$w['hitPctOver'] }); cls = $cls; spec = $spec; setup = $setup }
+}
+function Get-FlbW($X, [string]$k) { if ($X.pct.ContainsKey($k)) { return $X.pct[$k] }; return [double]$X.w[$k] }
+function Get-FlbSpeedScore($it, $X, [string]$key) {
+    $w = [double]$X.w[$key]; if (-not $w -or -not $it.speed) { return 0.0 }
+    $ref = $X.w["${key}Ref"]
+    if (-not $ref) { $ref = $(if ($it.slot -eq 17) { 3.3 } elseif ($it.slot -in 15, 25, 26) { 2.8 } else { 2.4 }) }
+    return ([double]$it.speed - $ref) * 10 * $w
+}
+function Get-FlbWeaponScore($it, $X, [double]$dpsW, [string]$key) {
+    $dg = 0.0; if ($it.cls -eq 2 -and $it.sub -eq 15) { $dk = @{ speed = 'dagger'; ohSpeed = 'ohDagger' }[$key]; if ($dk) { $dg = [double]$X.w[$dk] } }
+    return [Math]::Max(0, [double]$it.dps * $dpsW + (Get-FlbSpeedScore $it $X $key) + $dg)
+}
+# Scoring.lua ScoreParts (no race): @{ stats (incl. the effect); dps (main hand / ranged); off (off-hand weapon); h1; h2 }
+function Get-FlbParts($it, [string]$id, $X) {
+    $capped = $X.caps.Length -gt 0; $st = 0.0
+    foreach ($p in $it.stats.PSObject.Properties) {
+        if ($capped -and $p.Name -in 'hitPct', 'rhitPct') { continue }
+        $st += [double]$p.Value * (Get-FlbW $X $p.Name)
+    }
+    $ef = $FlbI.effects.$id; if ($ef) { $ef = $ef.($X.cls) }; if ($ef) { $ef = $ef.($X.spec) }
+    $es = 0.0; if ($ef -and $ef.s) { foreach ($p in $ef.s.PSObject.Properties) { $es += [double]$p.Value * (Get-FlbW $X $p.Name) } }
+    $st += $es
+    $dps = 0.0; $off = 0.0
+    if ($it.dps) {
+        $ranged = $it.slot -in 15, 25, 26
+        $dps = Get-FlbWeaponScore $it $X $(if ($ranged) { [double]$X.w['rangedDps'] } else { [double]$X.w['dps'] }) $(if ($ranged) { 'rangedSpeed' } else { 'speed' })
+        if ($it.cls -eq 2 -and -not $ranged) {
+            $ohw = $(if ($X.w.ContainsKey('ohDps')) { [double]$X.w.ohDps } else { 0.5 * [double]$X.w['dps'] })
+            $off = Get-FlbWeaponScore $it $X $ohw 'ohSpeed'
+            if ($ef -and $ef.oh) { $eo = 0.0; foreach ($p in $ef.oh.PSObject.Properties) { $eo += [double]$p.Value * (Get-FlbW $X $p.Name) }; $off += $eo - $es }
+        }
+    }
+    $h1 = 0.0; $h2 = 0.0
+    if ($capped) {
+        $hp = [double]$it.stats.hitPct; $rh = [double]$it.stats.rhitPct
+        $h1 = $hp + $(if ($X.kinds[0] -eq 'ranged') { $rh } else { 0 })
+        if ($X.kinds.Count -gt 1) { $h2 = $hp + $(if ($X.kinds[1] -eq 'ranged') { $rh } else { 0 }) }
+    }
+    return @{ stats = $st; dps = $dps; off = $off; h1 = $h1; h2 = $h2 }
+}
+# a candidate: points the addon's lists show (score), without hit (nonhit), its hit for the whole set (h)
+function New-FlbCand([string]$id, $it, $parts, $X, [bool]$offHand) {
+    $nonhit = $parts.stats + $(if ($offHand) { $parts.off } else { $parts.dps })
+    $hs = [FlbSearch]::HitScore($parts.h1, $parts.h2, $X.caps, $X.floors, $X.below, $X.over)
+    return @{ id = $id; it = $it; nonhit = $nonhit; h = $parts.h1; score = $nonhit + $hs; set = $FlbSetOf[$id] }
+}
+function Sort-FlbCands($list) { @($list | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
+
+# WholeSet.lua: the best whole set for one weapon setup. $groups: ordered key -> @{ n; cands } or @{ hands; main; off }
+function Get-FlbPlan($groups, $X) {
+    $capped = $X.caps.Length -gt 0; $below = $X.below
+    # set values: per set the counts that pay and what they are worth (SetScore: points, and hit when capped)
+    $setVal = @{}
+    $valOf = { param($set, [int]$count)
+        $key = "$($set.name)|$count"
+        if (-not $setVal.ContainsKey($key)) {
+            $by = $set.values.($X.cls).($X.spec); $at = 0; $v = $null
+            if ($by) { foreach ($p in $by.PSObject.Properties) { $k = [int]$p.Name; if ($k -le $count -and $k -gt $at) { $at = $k; $v = $p.Value } } }
+            $sc = 0.0; $hit = 0.0
+            if ($v) { foreach ($p in $v.PSObject.Properties) {
+                if ($capped -and $p.Name -in 'hitPct', 'rhitPct') { if ($p.Name -eq 'hitPct') { $hit += [double]$p.Value }; continue }
+                $sc += [double]$p.Value * (Get-FlbW $X $p.Name) } }
+            $setVal[$key] = @($sc, $hit)
+        }
+        $setVal[$key] }
+    # the sets worth tracking (TrackedSets): one whose bonus can make up for what its pieces lose
+    $lists = @(); foreach ($g in $groups.Values) { if ($g.cands) { $lists += , @{ n = $g.n; l = $g.cands; gk = $g } } else { $lists += , @{ n = 1; l = $g.main; gk = $g }; if ($g.off) { $lists += , @{ n = 1; l = $g.off; gk = $g } } } }
+    $bySet = @{}
+    foreach ($L in $lists) {
+        $best = 0.0; foreach ($c in $L.l) { if ($c.nonhit -gt $best) { $best = $c.nonhit } }
+        foreach ($c in $L.l) { if (-not $c.set) { continue }
+            $sn = $c.set.name; if (-not $bySet[$sn]) { $bySet[$sn] = @{ set = $c.set; g = @{} } }
+            $gid = [Runtime.CompilerServices.RuntimeHelpers]::GetHashCode($L.gk)
+            if (-not $bySet[$sn].g[$gid]) { $bySet[$sn].g[$gid] = @{ n = $L.n; l = [Collections.ArrayList]@() } }
+            [void]$bySet[$sn].g[$gid].l.Add(@{ id = $c.id; loss = [Math]::Max(0, $best - ($c.nonhit + $c.h * $below)) }) }
+    }
+    $tracked = [ordered]@{}
+    foreach ($sn in ($bySet.Keys | Sort-Object)) {
+        $losses = @()
+        foreach ($gg in $bySet[$sn].g.Values) { $seen = @{}; $k = 0
+            foreach ($lx in @($gg.l | Sort-Object { $_.loss })) { if ($k -lt $gg.n -and -not $seen[$lx.id]) { $seen[$lx.id] = 1; $k++; $losses += $lx.loss } } }
+        $losses = @($losses | Sort-Object)
+        $by = $bySet[$sn].set.values.($X.cls).($X.spec); if (-not $by) { continue }
+        $keep = $false; $top = 0
+        foreach ($cnt in @($by.PSObject.Properties | ForEach-Object { [int]$_.Name } | Sort-Object)) {
+            if ($cnt -le $losses.Count) { $sv = & $valOf $bySet[$sn].set $cnt; $lost = 0.0; for ($i = 0; $i -lt $cnt; $i++) { $lost += $losses[$i] }
+                if ($sv[0] + $sv[1] * $below -gt $lost) { $keep = $true }; $top = $cnt } }
+        if ($keep) { $tracked[$sn] = @{ i = $tracked.Count; max = $top; set = $bySet[$sn].set } }
+    }
+    $tidx = { param($c) if ($c.set -and $tracked.Contains($c.set.name)) { $tracked[$c.set.name].i } else { -1 } }
+    $tenths = { param($h) [int][Math]::Floor($h * 10 + 0.5) }
+    # Thin: the best `keep` of each hit and tracked set, one per limit category
+    $thin = { param($cands, [int]$keep)
+        $by = @{}
+        foreach ($c in $cands) { $k = "$(& $tenths $c.h):$(& $tidx $c)"; if (-not $by[$k]) { $by[$k] = [Collections.ArrayList]@() }; [void]$by[$k].Add($c) }
+        $out = @()
+        foreach ($l in $by.Values) { $kept = 0; $lim = @{}
+            foreach ($c in @($l | Sort-Object @{ e = { $_.nonhit }; Descending = $true })) { if ($kept -ge $keep) { break }
+                if ($c.it.limit -and $lim[[string]$c.it.limit]) { continue }; if ($c.it.limit) { $lim[[string]$c.it.limit] = 1 }; $out += $c; $kept++ } }
+        @($out | Sort-Object @{ e = { $_.nonhit }; Descending = $true }) }
+    $same = { param($a, $b, [bool]$isSelf) if ($a.id -ne $b.id) { return -not ($a.it.limit -and $a.it.limit -eq $b.it.limit) }; return $isSelf -and (Test-FlbTwoCopies $a.it) }
+    $gKeys = @($groups.Keys); $opts = @()
+    foreach ($gk in $gKeys) {
+        $g = $groups[$gk]; $o = [Collections.ArrayList]@()
+        if ($g.main) {
+            $mains = & $thin $g.main $(if ($g.off) { 2 } else { 1 })
+            if ($g.off) { $offs = & $thin $g.off 2; foreach ($m in $mains) { foreach ($f in $offs) { if (& $same $m $f $false) { [void]$o.Add(@($m, $f)) } } } }
+            else { foreach ($m in $mains) { [void]$o.Add(@($m)) } }
+        } elseif ($g.n -eq 2) {
+            $l = & $thin $g.cands 2
+            for ($i = 0; $i -lt $l.Count; $i++) { for ($j = $i; $j -lt $l.Count; $j++) { if (& $same $l[$i] $l[$j] ($i -eq $j)) { [void]$o.Add(@($l[$i], $l[$j])) } } }
+            if (-not $o.Count -and $l.Count) { [void]$o.Add(@($l[0])) }
+        } else { foreach ($c in (& $thin $g.cands 1)) { [void]$o.Add(@($c)) } }
+        # one option per hit and set count (Dedupe)
+        $best = @{}
+        foreach ($picks in $o) { $nh = 0.0; $h = 0.0; $sets = @(); $seen = @{}
+            foreach ($c in $picks) { $nh += $c.nonhit; $h += $c.h; $ti = & $tidx $c; if ($ti -ge 0 -and -not $seen[$c.id]) { $seen[$c.id] = 1; $sets += $ti } }
+            $k = "$(& $tenths $h):$((@($sets | Sort-Object)) -join ',')"
+            if (-not $best[$k] -or $nh -gt $best[$k].nh) { $best[$k] = @{ picks = $picks; nh = $nh; h = $h; sets = [int[]]$sets } } }
+        $opts += , @($best.Values | Sort-Object @{ e = { $_.nh }; Descending = $true })
+    }
+    # the hit room (HitRoom): how much more hit is still worth something
+    $room = 0
+    if ($capped) { $r = $(if ($X.caps.Length -gt 1) { $X.caps[1] - $X.floors[1] } elseif ($X.over -gt 0) { $X.caps[0] - $X.floors[0] + 30 } else { $X.caps[0] - $X.floors[0] }); $room = [int][Math]::Max(0, [Math]::Ceiling($r * 10)) }
+    $nS = $tracked.Count; $maxC = [int[]]@(0) * $nS; $sScore = New-Object 'double[][]' $nS; $sHit = New-Object 'double[][]' $nS
+    foreach ($t in $tracked.Values) { $maxC[$t.i] = $t.max; $sScore[$t.i] = [double[]]@(0.0) * ($t.max + 1); $sHit[$t.i] = [double[]]@(0.0) * ($t.max + 1)
+        for ($c = 1; $c -le $t.max; $c++) { $v = & $valOf $t.set $c; $sScore[$t.i][$c] = $v[0]; $sHit[$t.i][$c] = $v[1] } }
+    $oN = New-Object 'double[][]' $opts.Count; $oH = New-Object 'int[][]' $opts.Count; $oS = New-Object 'int[][][]' $opts.Count
+    for ($g = 0; $g -lt $opts.Count; $g++) {
+        $oN[$g] = [double[]]@($opts[$g] | ForEach-Object { $_.nh }); $oH[$g] = [int[]]@($opts[$g] | ForEach-Object { & $tenths $_.h })
+        $oS[$g] = New-Object 'int[][]' $opts[$g].Count; for ($i = 0; $i -lt $opts[$g].Count; $i++) { $oS[$g][$i] = [int[]]$opts[$g][$i].sets }
+    }
+    $total = 0.0
+    $pick = [FlbSearch]::Run($oN, $oH, $oS, $maxC, $sScore, $sHit, $room, $X.caps, $X.floors, $X.below, $X.over, [ref]$total)
+    $out = [ordered]@{}; $gearHit = 0.0; $counts = @{}
+    for ($g = 0; $g -lt $gKeys.Count; $g++) { if ($pick[$g] -lt 0) { continue }
+        $ps = @($opts[$g][$pick[$g]].picks | Sort-Object @{ e = { $_.score }; Descending = $true }); $out[$gKeys[$g]] = $ps
+        foreach ($c in $ps) { $gearHit += $c.h; if ($c.set) { $counts[$c.set.name] = 1 + [int]$counts[$c.set.name] } } }
+    $setHit = 0.0; foreach ($sn in $counts.Keys) { $s = @($Flb.sets | Where-Object { $_.name -eq $sn })[0]; if ($s) { $setHit += (& $valOf $s $counts[$sn])[1] } }
+    return @{ picks = $out; total = $total; hit = $gearHit + $setHit; sets = $counts }
+}
+
+# per slot the ranked lists for one spec and faction, the Best in slot picks first:
+# @{ slots = @{ slot = @( @{ id; name; st (points); twoHand; plan } ... ) }; hit; setups = @( @{ key; label; total; weapons } ); best }
+# -NoBg: battleground reputation rewards left out too (the addon's own default sources)
+function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch]$NoBg) {
+    if (-not $Flb -or -not $FlbI -or -not $FlbSpec[$specKey]) { return $null }
+    $cls, $spec = $FlbSpec[$specKey] -split '\.'; $fk = "$cls.$spec"
+    $cid = $FlbClassId[$cls]; $side = $(if ($fac -eq 'Alliance') { 1 } else { 2 })
+    $setups = $(if ($FlbSpecSetups[$fk]) { $FlbSpecSetups[$fk] } else { @('twohand', 'held') })
     $dagger = @{ 'ROGUE.assassination' = 'both'; 'ROGUE.subtlety' = 'main' }[$fk]
-    $relicOnly = $cid -in 2, 7, 11; $wands = $cid -in 5, 8, 9
-    $mainTypes = @{}; $offKinds = @{}
-    foreach ($s in $setups) {
-        switch ($s) {
-            'twohand'   { $mainTypes['2h'] = 1 }
-            'dualwield' { $mainTypes['1h'] = 1; $offKinds['weapon'] = 1 }
-            'shield'    { $mainTypes['1h'] = 1; $offKinds['shield'] = 1; if ($fk -notin 'WARRIOR.protection', 'PALADIN.protection') { $offKinds['held'] = 1 } }
-            'held'      { $mainTypes['1h'] = 1; $offKinds['held'] = 1; if ($cid -in 1, 2, 7) { $offKinds['shield'] = 1 } }
+    # the items this spec and faction can have
+    $usable = [Collections.ArrayList]@()
+    foreach ($p in $FlbI.items.PSObject.Properties) { $it = $p.Value
+        if ([int]$it.req -gt 60 -or -not (Test-FlbEquip $it $cid $fk) -or -not (Test-FlbSource $it $side $cid $NoBg.IsPresent)) { continue }
+        [void]$usable.Add(@($p.Name, $it)) }
+    $plans = @(); $lists = @{}
+    foreach ($su in $setups) {
+        $X = Get-FlbContext $cls $spec $su; if (-not $X) { continue }
+        $groups = [ordered]@{}; foreach ($gk in $FlbGroupOrder) { $groups[$gk] = @{ n = $(if ($gk -in 'ring', 'trinket') { 2 } else { 1 }); cands = [Collections.ArrayList]@() } }
+        $main = [Collections.ArrayList]@(); $off = [Collections.ArrayList]@()
+        foreach ($u in $usable) { $id = $u[0]; $it = $u[1]; $is = [int]$it.slot
+            $parts = $null
+            if ($FlbArmorSlot.ContainsKey($is) -and -not ($it.cls -eq 2 -and $is -in 13, 17, 21, 22)) {
+                $parts = Get-FlbParts $it $id $X; $c = New-FlbCand $id $it $parts $X $false
+                if ($c.score -gt 0 -or $is -eq 28) { [void]$groups[$FlbArmorSlot[$is]].cands.Add($c) }
+            }
+            # the hands (SetupFits): inventory type and the weapon types each hand takes
+            $sub = [int]$it.sub; $okMain = $false; $okOff = $false
+            if ($su -eq 'twohand') { $okMain = $is -eq 17 -and ($FlbTwoHand -contains $sub -or $sub -eq 14) }
+            else {
+                $oneT = $it.cls -eq 2 -and ($FlbOneHand -contains $sub -or $sub -eq 14)
+                $okMain = $is -in 13, 21 -and $oneT -and -not ($dagger -and $sub -ne 15 -and $sub -ne 14)
+                if ($su -eq 'dualwield') { $okOff = $is -in 13, 22 -and $oneT -and -not ($dagger -eq 'both' -and $sub -ne 15 -and $sub -ne 14) }
+                else { $okOff = $is -eq 23 -or ($is -eq 14 -and $cid -in 1, 2, 7 -and -not ($su -eq 'shield' -and $false)) }
+                if ($su -eq 'shield' -and $fk -in 'WARRIOR.protection', 'PALADIN.protection') { $okOff = $is -eq 14 }
+            }
+            if ($okMain -or $okOff) { if (-not $parts) { $parts = Get-FlbParts $it $id $X }
+                if ($okMain) { $c = New-FlbCand $id $it $parts $X $false; if ($c.score -gt 0) { [void]$main.Add($c) } }
+                if ($okOff) { $c = New-FlbCand $id $it $parts $X $true; if ($c.score -gt 0) { [void]$off.Add($c) } } }
         }
+        foreach ($gk in @($groups.Keys)) { if (-not $groups[$gk].cands.Count) { $groups.Remove($gk) } }
+        $hasOff = $su -ne 'twohand'
+        if ($main.Count) { $groups['weapons'] = @{ main = $main; off = $(if ($hasOff -and $off.Count) { $off } else { $null }) } }
+        $plan = Get-FlbPlan $groups $X
+        $plans += @{ key = $su; X = $X; plan = $plan; groups = $groups; main = $main; off = $off }
     }
-    # candidates per slot: @{ id; it; slot; hand; score; hit }
-    $cand = @{}
-    $add = { param($slot, $id, $it, $hand) $r = Get-FlbItemScore $it $id $SW $hand
-             if (-not $cand.ContainsKey($slot)) { $cand[$slot] = [Collections.ArrayList]@() }
-             [void]$cand[$slot].Add(@{ id = $id; it = $it; score = $r[0]; hit = $r[1]; twoHand = ($it.slot -eq 17) }) }
-    foreach ($p in $FlbI.items.PSObject.Properties) {
-        $id = $p.Name; $it = $p.Value
-        if ([int]$it.req -gt 60 -or -not (Test-FlbEquip $it $cid $fk) -or -not (Test-FlbSource $it $side)) { continue }
-        $is = [int]$it.slot
-        if ($FlbArmorSlot.ContainsKey($is)) { & $add $FlbArmorSlot[$is] $id $it 'main'; continue }
-        if ($it.cls -eq 2 -and $is -in 13, 17, 21, 22) {
-            $sub = [int]$it.sub
-            if ($is -eq 17) { if ($mainTypes['2h'] -and $FlbTwoHand -contains $sub) { & $add 'mainhand' $id $it 'main' }; continue }
-            $oneType = ($FlbOneHand -contains $sub) -or $sub -eq 14
-            if ($is -in 13, 21 -and $mainTypes['1h'] -and $oneType -and -not ($dagger -and $sub -ne 15)) { & $add 'mainhand' $id $it 'main' }
-            if ($is -in 13, 22 -and $offKinds['weapon'] -and $oneType -and -not ($dagger -eq 'both' -and $sub -ne 15)) { & $add 'offhand' $id $it 'off' }
-            continue
+    if (-not $plans.Count) { return $null }
+    $bestP = @($plans | Sort-Object @{ e = { $_.plan.total }; Descending = $true })[0]
+    $out = [ordered]@{}
+    $mk = { param($c, [bool]$plan) [ordered]@{ id = [int]$c.id; name = $c.it.name; st = [Math]::Round($c.score, 1); twoHand = ([int]$c.it.slot -eq 17); plan = $plan } }
+    $list = { param($cands, $picks, [int]$n)
+        $ps = @($picks); $ids = @($ps | ForEach-Object { $_.id })
+        $rest = @(Sort-FlbCands $cands | Where-Object { $ids -notcontains $_.id })
+        $seen = @{}; foreach ($c in $ps) { $seen[$c.it.name] = 1 }
+        $rest = @($rest | Where-Object { if ($seen[$_.it.name]) { $false } else { $seen[$_.it.name] = 1; $true } })
+        @(@($ps | ForEach-Object { & $mk $_ $true }) + @($rest | Select-Object -First (2 * $n + $keep - $ps.Count) | ForEach-Object { & $mk $_ $false })) }
+    foreach ($gk in $FlbGroupOrder) { if ($bestP.groups.Contains($gk)) { $out[$gk] = & $list $bestP.groups[$gk].cands $bestP.plan.picks[$gk] $bestP.groups[$gk].n } }
+    # the weapons: a two-hand row from the two-hander's plan, main hand + off hand rows from the one-hand setup's
+    $sOut = @()
+    foreach ($p in $plans) {
+        $wp = @($p.plan.picks['weapons'])
+        if ($p.key -eq 'twohand') { $out['twohand'] = & $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1 }
+        else {
+            $out['mainhand'] = & $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1
+            if ($p.off.Count) { $out['offhand'] = & $list $p.off $(if ($wp.Count -gt 1) { @($wp[1]) } else { @() }) 1 }
         }
-        if ($is -eq 14 -and $offKinds['shield']) { & $add 'offhand' $id $it 'off'; continue }
-        if ($is -eq 23 -and $offKinds['held']) { & $add 'offhand' $id $it 'off'; continue }
-        if ($is -eq 28) { & $add 'relic' $id $it 'main'; continue }
-        if ($is -in 15, 25, 26 -and -not $relicOnly) {
-            $sub = [int]$it.sub
-            if ($wands) { if ($sub -eq 19) { & $add 'relic' $id $it 'main' } }
-            elseif ($sub -ne 19 -and -not ($cid -eq 3 -and $sub -eq 16)) { & $add 'relic' $id $it 'main' }
-        }
+        $sOut += [ordered]@{ key = $p.key; label = $FlbSetupLabel[$p.key]; total = [Math]::Round($p.plan.total, 1)
+                             weapons = [Math]::Round((@($wp | ForEach-Object { $_.score }) | Measure-Object -Sum).Sum, 1) }
     }
-    # rank, pricing hit against the cap with the hit of the BiS picks in the other slots (a few rounds)
-    $capped = $SW.caps.Count -gt 0
-    $bisHit = @{}; $gear = 0.0; $out = $null
-    for ($round = 0; $round -lt $(if ($capped) { 3 } else { 1 }); $round++) {
-        $val = { param($c, $slot) $c.score + $(if ($capped) { Get-FlbHitValue ($SW.baseHit + $gear - [double]$bisHit[$slot]) $c.hit $SW } else { 0 }) }
-        $ohBest = 0.0; $ohBestHit = 0.0
-        foreach ($c in @($cand['offhand'])) { if (-not $c) { continue }; $v = & $val $c 'offhand'; if ($v -gt $ohBest) { $ohBest = $v; $ohBestHit = $c.hit } }
-        $out = [ordered]@{}; $newHit = @{}
-        foreach ($slot in $SlotOrder) {
-            if (-not $cand.ContainsKey($slot)) { continue }
-            $n = if ($PerSlot.ContainsKey($slot)) { $PerSlot[$slot] } else { 1 }
-            $rows = @(foreach ($c in $cand[$slot]) {
-                $v = & $val $c $slot; $oh = ($slot -eq 'mainhand' -and -not $c.twoHand -and $offKinds.Count -gt 0)
-                @{ id = $c.id; name = $c.it.name; key = $v + $(if ($oh) { $ohBest } else { 0 }); st = $v; oh = $oh; twoHand = $c.twoHand; hit = $c.hit + $(if ($oh) { $ohBestHit } else { 0 }) } })
-            $rows = @($rows | Sort-Object @{ e = { $_.key }; Descending = $true }, @{ e = { [int]$_.id } })
-            # one of each name (an item with several versions, e.g. by reputation level, keeps its best)
-            $seen = @{}; $rows = @($rows | Where-Object { if ($seen.ContainsKey($_.name)) { $false } else { $seen[$_.name] = 1; $true } })
-            $out[$slot] = @($rows | Select-Object -First (2 * $n + $keep))
-            $picks = @($rows | Select-Object -First $n)
-            $hs = @($picks | ForEach-Object { [double]$_.hit })
-            $newHit[$slot] = $(if ($hs.Count -ge $n) { ($hs | Measure-Object -Minimum).Minimum } else { 0.0 })
-        }
-        # the BiS weapons: a two-hander, or a one-hander with the best off hand (its hit then counts in the main hand)
-        if ($out.Contains('mainhand') -and $out['mainhand'].Count) {
-            $mh = $out['mainhand'][0]
-            $newHit['offhand'] = 0.0
-            if ($mh.twoHand) { $newHit['mainhand'] = [double]$mh.hit } else { $newHit['mainhand'] = [double]$mh.hit }
-        }
-        $g2 = 0.0; foreach ($slot in $SlotOrder) {
-            if (-not $out.Contains($slot)) { continue }
-            $n = if ($PerSlot.ContainsKey($slot)) { $PerSlot[$slot] } else { 1 }
-            if ($slot -eq 'offhand') { continue }
-            if ($slot -eq 'mainhand') { $g2 += $newHit['mainhand']; continue }
-            foreach ($x in @($out[$slot] | Select-Object -First $n)) { $g2 += [double]$x.hit }
-        }
-        $bisHit = $newHit; $gear = $g2
-    }
-    return @{ slots = $out; hit = $(if ($capped) { [ordered]@{ total = [Math]::Round($SW.baseHit + $gear, 1); talents = $SW.baseHit; cap = $SW.caps[0] } } else { $null }); ohBest = $ohBest }
+    $X = $bestP.X
+    $hit = $(if ($X.caps.Length) { [ordered]@{ total = [Math]::Round($X.floors[0] + $bestP.plan.hit, 1); talents = $X.floors[0]; cap = $X.caps[0] } } else { $null })
+    return @{ slots = $out; hit = $hit; setups = $sOut; best = $bestP.key }
 }
