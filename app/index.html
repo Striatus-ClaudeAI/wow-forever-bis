@@ -465,8 +465,11 @@ function cat(id){
 const seasonal = id => { const s = item(id).src; return !!(s && s.seasonal); };
 const repOf = id => item(id).rep || '';
 const bgOf = id => BG_REPS.has(repOf(id));
-const hidden = id => filt[cat(id)] === 'hide' || (seasonal(id) && filt.seasonal === 'hide') || (bgOf(id) && filt.bg === 'hide') || (repOf(id) && filt['rep:' + repOf(id)] === 'hide');
-const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (bgOf(id) && filt.bg === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
+/* a filter's state; battlegrounds are hidden unless you choose otherwise (stored as 'show' / 'hi') */
+const fv = k => k === 'bg' ? (filt.bg === 'show' ? undefined : (filt.bg || 'hide')) : filt[k];
+function setFv(k, v){ if(k === 'bg'){ if(v === 'hide') delete filt.bg; else filt.bg = v || 'show'; } else if(v) filt[k] = v; else delete filt[k]; }
+const hidden = id => filt[cat(id)] === 'hide' || (seasonal(id) && filt.seasonal === 'hide') || (bgOf(id) && fv('bg') === 'hide') || (repOf(id) && filt['rep:' + repOf(id)] === 'hide');
+const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (bgOf(id) && fv('bg') === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
 
 function tier(){
   const sp = spec();
@@ -547,7 +550,7 @@ function slotModel(T, slot){
   const bis = shown.slice(0, n), obt = shown.slice(n, 2*n), alts = shown.slice(2*n);
   const rows = []; for(let i = 0; i < Math.max(bis.length, obt.length, 1); i++) rows.push({bis: bis[i] || null, obt: obt[i] || null});
   // what would be BiS without filters (hidden battleground rewards just give Forever Leveling BiS's own list: no warning)
-  const bgOff = e => bgOf(e.id) && filt.bg === 'hide';
+  const bgOff = e => bgOf(e.id) && fv('bg') === 'hide';
   const trueTop = all.filter(e => !e.plus && !bgOff(e)).slice(0, n).filter(e => hidden(e.id));
   // Icy Veins / Method pick a BiS that is not in this BiS row (their picks are only shown in the hover panel).
   // Not when your filters hide the real BiS, and guide picks your filters hide do not count either.
@@ -657,7 +660,7 @@ function collect(T){
 const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
 
 function infoHTML(){
-  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>Guides disagree ⇄</b>: click to use the guide&#39;s BiS, click again to undo</div><div class="hint hl">-&nbsp;<b>Battlegrounds</b> hidden = the addon&#39;s own list</div>${statHint()}</div>`;
+  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>Guides disagree ⇄</b>: click to use the guide&#39;s BiS, click again to undo</div><div class="hint hl">-&nbsp;<b>Battlegrounds</b> (Sources) are hidden, like in the addon: click to show</div>${statHint()}</div>`;
 }
 /* only what matters: where the order comes from, and the hit cap */
 function statHint(){
@@ -783,7 +786,7 @@ function renderFilters(){
   const st = {hi:'highlight', hide:'hidden'}, reps = new Map();
   Object.values(T.ranked||{}).forEach(l => l.forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
   $('#filters').innerHTML = `<span class="lbl" title="Click a source: highlight → hide → show">Sources</span>` +
-    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${filt[k]||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'bg' ? ' - Warsong Gulch, Arathi Basin and Alterac Valley reputation rewards. Forever Leveling BiS leaves these out: hide them to see its list.' : ''}"><i class="dot" style="background:var(--s-${k === 'bg' ? 'rep' : k})"></i>${esc(name)}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`).join('') +
+    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'bg' ? ' - Warsong Gulch, Arathi Basin and Alterac Valley reputation rewards. Forever Leveling BiS leaves these out, so they are hidden unless you show them.' : ''}"><i class="dot" style="background:var(--s-${k === 'bg' ? 'rep' : k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
     (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
       return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
     (Object.keys(filt).length ? `<button class="reset" data-reset>reset</button>` : '');
@@ -1082,7 +1085,7 @@ document.addEventListener('click', e => {
   else if(t.dataset.more){ const s = t.dataset.more; expanded.has(s) ? expanded.delete(s) : expanded.add(s); render(); }
   else if(t.dataset.focus){ setFocus(t.dataset.focus); }
   else if('clear' in t.dataset){ setFocus(null); }
-  else if(t.dataset.chip){ const k = t.dataset.chip; const nx = {undefined:'hi', hi:'hide', hide:undefined}[filt[k]]; if(nx) filt[k] = nx; else delete filt[k]; store.set('filters', filt); render(); }
+  else if(t.dataset.chip){ const k = t.dataset.chip; setFv(k, {undefined:'hi', hi:'hide', hide:undefined}[fv(k)]); store.set('filters', filt); render(); }
   else if('reset' in t.dataset){ filt = {}; store.set('filters', filt); render(); }
   else if(t.dataset.jump){ document.querySelectorAll(`.tile .it[data-id="${t.dataset.jump}"]`).forEach(el => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); }); }
   else if(t.dataset.pop){ pop.innerHTML = popHTML(t.dataset.pop); pop.classList.toggle('open'); }
