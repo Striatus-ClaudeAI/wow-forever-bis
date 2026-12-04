@@ -349,6 +349,7 @@ body.ttR #cmpTips{left:auto;right:var(--ttr)}
 /* hovering "Guides disagree": the item shown now sits in the middle panel's place (#cmpMain), the guides' picks beside it */
 #cmpMain{position:fixed;z-index:100000;top:var(--tty);left:var(--ttc);display:flex;flex-direction:column;gap:6px;max-width:320px;max-height:calc(100vh - var(--tty) - 8px);overflow:hidden;pointer-events:none}
 #cmpMain[hidden],#cmpTips[hidden]{display:none}
+#cmpTips:not(.row) .chead{flex-basis:auto;max-width:320px;box-sizing:border-box}
 #cmpMain .chead{background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:4px 9px;font:11px/1.4 system-ui,sans-serif;color:#cfd3e0}
 #cmpTips .chead{flex-basis:100%;background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:4px 9px;font:11px/1.4 system-ui,sans-serif;color:#cfd3e0}
 .ctip{background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:6px 9px;max-width:320px;font:12px/1.45 Verdana,Arial,sans-serif;color:#fff}
@@ -1128,13 +1129,15 @@ function flagTips(fl){
   // wide screens: the item shown now in the middle panel's place, the other picks beside it over the other item column
   dockTip(fl);
   if(document.body.classList.contains('ttdock')){
-    const main = cmpMainBox(), cur = ids.filter(x => shownIds.includes(x)), oth = ids.filter(x => !shownIds.includes(x));
+    // Forever Leveling BiS's pick always in the middle (like hovering that item), the guides' picks beside it
+    const isFlb = x => picks[x].includes('Forever Leveling');
+    const main = cmpMainBox(), cur = ids.filter(isFlb), oth = ids.filter(x => !isFlb(x));
     box.classList.remove('row'); box.style.top = box.style.bottom = box.style.left = box.style.right = box.style.maxHeight = box.style.maxWidth = '';
     Promise.all(ids.map(tipData)).then(ds => {
       if(cmpFor !== key) return;
       const d = x => ds[ids.indexOf(x)];
-      main.innerHTML = `<div class="chead">${esc(fl.dataset.ftip || '')}</div>` + cur.map(x => tipHTML(x, d(x))).join('');
-      box.innerHTML = oth.map(x => tipHTML(x, d(x))).join('');
+      main.innerHTML = cur.map(x => tipHTML(x, d(x))).join('');
+      box.innerHTML = `<div class="chead">${esc(fl.dataset.ftip || '')}</div>` + oth.map(x => tipHTML(x, d(x))).join('');
       main.hidden = false; box.hidden = !box.innerHTML;
     });
     return;
