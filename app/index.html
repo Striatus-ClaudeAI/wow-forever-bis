@@ -157,7 +157,11 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .side-new{display:flex;gap:4px;margin-top:4px}
 .addon-box .ab-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .addon-box .ab-row a,.addon-box .ab-row button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--accent);cursor:pointer;font-size:12px;padding:3px 8px}
-.addon-box textarea{width:100%;height:38px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font:11px monospace;resize:vertical}
+.addon-box .ab-in{margin-top:6px}
+.addon-box .ab-lbl{display:block;font-size:11px;color:var(--dim);margin-bottom:2px}
+.addon-box .ab-inrow{display:flex;gap:4px}
+.addon-box .ab-inrow input{min-width:0;flex:1;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;padding:3px 6px}
+.addon-box .ab-inrow button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--accent);cursor:pointer;font-size:12px;padding:2px 10px}
 .addon-box .ab-msg{font-size:12px;color:var(--ok);white-space:pre-line}
 .addon-box .ab-msg.bad{color:var(--bad)}
 .addon-box .ab-ver{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.5}
@@ -495,7 +499,7 @@ const ok_clip = () => !!(navigator.clipboard && navigator.clipboard.writeText &&
 const encCode = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const decCode = s => JSON.parse(decodeURIComponent(escape(atob(String(s).replace(/\s+/g, '')))));
 const verText = () => `Lists ${D.fetchedAt} · rank r${D.rankVersion || 0} · code format ${CODE_FMT}`;
-/* "Copy for addon": the profile's view for the addon - per spec + tier the source filters, PvP Rank Items,
+/* "Copy to addon": the profile's view for the addon - per spec + tier the source filters, PvP Rank Items,
    Custom list on/off, guide picks, and the Custom lists (collected items come from the game, not from here) */
 function addonCode(){
   const sheets = {};
@@ -543,13 +547,13 @@ function applyAddonCode(v){
   const n = dataNotice(v); if(n) lines.push(n);
   return {ok: true, msg: lines.join('\n')};
 }
-/* the paste box of the In-game addon box: applies as soon as a code is pasted (needs the profile code, like any change) */
+/* "Insert from addon" + OK in the In-game addon box (needs the profile code, like any change) */
 function pasteAddonText(text){
   text = String(text || '').trim(); if(!text) return;
   let v = null; try{ v = decCode(text); }catch(x){}
   // (applying redraws the side panel: the message goes into the boxes there now)
   const show = (r, bad) => { document.querySelectorAll('.addon-box .ab-msg').forEach(m => { m.textContent = r; m.classList.toggle('bad', !!bad); }); toast(r.split('\n')[0], bad ? 'bad' : ''); };
-  if(v && v.from === 'site'){ const m = 'This is the site\u2019s own code (Copy for addon): paste it in game with Paste from website.'; show(m, true); alert(m); return; }
+  if(v && v.from === 'site'){ const m = 'This is the site\u2019s own code (Copy to addon): paste it in game with Paste from website.'; show(m, true); alert(m); return; }
   const r = applyAddonCode(v);
   if(!r.ok){ show(r.msg, true); alert(r.msg); return; }
   show(r.msg, false);
@@ -557,9 +561,9 @@ function pasteAddonText(text){
 function addonBoxHTML(){
   return `<div class="side-box addon-box"><h2><span>In-game addon</span></h2>` +
     `<div class="ab-row"><a href="../addon/WowForeverBiS.zip" download title="Extract the zip into World of Warcraft\\_forever_\\Interface\\AddOns and restart the game. In game: /wfbis or the minimap button.">⬇ Download addon</a>` +
-    `<button type="button" data-addon-copy title="Copies your filters, Custom lists, guide picks and PvP Rank Items for the addon (no profile code needed). In game: /wfbis > Paste from website, Ctrl+V.">Copy for addon</button>` +
-    `<button type="button" data-addon-paste title="Paste the code from the addon (in game: Copy for website). Marks the items that character has and unmarks the ones it no longer has. Needs the profile code.">Paste code from addon</button></div>` +
-    `<textarea class="addon-paste" hidden placeholder="Press Ctrl+V here" spellcheck="false"></textarea>` +
+    `<button type="button" data-addon-copy title="Copies your filters, Custom lists, guide picks and PvP Rank Items for the addon (no profile code needed). In game: /wfbis > Paste from website, Ctrl+V.">Copy to addon</button></div>` +
+    `<div class="ab-in" title="The code from the addon (in game: Copy for website). OK marks the items that character has and unmarks the ones it no longer has. Needs the profile code."><span class="ab-lbl">Insert from addon</span>` +
+    `<div class="ab-inrow"><input class="addon-paste" placeholder="Insert here" spellcheck="false" autocomplete="off"><button type="button" data-addon-ok>OK</button></div></div>` +
     `<div class="ab-msg"></div>` +
     `<div class="ab-ver"><div title="The date and rank version of the BiS lists on this page; the addon you download has the same">Lists: <b>${esc(D.fetchedAt || '')}</b> (r${D.rankVersion || 0})</div><div title="The format of the copy codes; codes work between site and addon while this matches">Code format: <b>${CODE_FMT}</b></div></div></div>`;
 }
@@ -1342,22 +1346,18 @@ document.addEventListener('click', e => {
   const pr = e.target.closest('[data-preset]'); if(pr){ needProfileEdit(() => applyPreset(+pr.dataset.preset)); return; }
   if(e.target.closest('[data-own-clear]')){ needEdit(() => { if(confirm('Unmark all collected ' + clsOf(specKey) + ' items?')){ owned = new Set(); saveOwned(); render(); } }); return; }
   const ac = e.target.closest('[data-addon-copy]');
-  if(ac){ const box = ac.closest('.addon-box'), code = addonCode(), msg = box && box.querySelector('.ab-msg'), ta = box && box.querySelector('.addon-paste');
-    const done = ok => { if(msg){ msg.classList.remove('bad'); msg.textContent = ok ? 'Copied.' : 'Press Ctrl+C to copy.'; } toast(ok ? 'Code for the addon copied.' : 'Press Ctrl+C to copy the code.'); };
-    const showTa = () => { if(ta){ ta.hidden = false; ta.value = code; ta.select(); } };
-    if(!ok_clip()) { showTa(); let ok = false; try{ ok = document.execCommand('copy'); }catch(x){} if(ok && ta){ ta.value = ''; ta.hidden = true; } done(ok); }
-    else navigator.clipboard.writeText(code).then(() => done(true), () => { showTa(); done(false); });
+  if(ac){ const box = ac.closest('.addon-box'), code = addonCode(), msg = box && box.querySelector('.ab-msg');
+    const done = ok => { if(msg){ msg.classList.remove('bad'); msg.textContent = ok ? 'Copied.' : 'Could not copy - try again.'; } toast(ok ? 'Code for the addon copied.' : 'Could not copy the code.', ok ? '' : 'bad'); };
+    // older browsers: copy through a hidden text field
+    const legacy = () => { const t = document.createElement('textarea'); t.value = code; t.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(t); t.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(x){} t.remove(); done(ok); };
+    if(!ok_clip()) legacy(); else navigator.clipboard.writeText(code).then(() => done(true), legacy);
     return; }
-  const ap = e.target.closest('[data-addon-paste]');
-  if(ap){ const box = ap.closest('.addon-box'), ta = box && box.querySelector('.addon-paste');
-    // read the clipboard straight away where the browser allows it; otherwise a box to press Ctrl+V in
-    const manual = () => { if(ta){ ta.hidden = false; ta.value = ''; ta.focus(); } };
-    if(navigator.clipboard && navigator.clipboard.readText && window.isSecureContext)
-      navigator.clipboard.readText().then(t => { t = String(t || '').trim(); if(t) needEdit(() => pasteAddonText(t)); else manual(); }, manual);
-    else manual();
-    return; }
+  const aok = e.target.closest('[data-addon-ok]');
+  if(aok){ const box = aok.closest('.addon-box'), inp = box && box.querySelector('.addon-paste'), t = String(inp && inp.value || '').trim();
+    if(!t){ if(inp) inp.focus(); return; }
+    needEdit(() => pasteAddonText(t)); return; }
   if(e.target.closest('[data-own-copy]')){ const ta = $('#bkText'); ta.value = btoa(unescape(encodeURIComponent(JSON.stringify({ownedBy, presets})))); ta.select(); try{ document.execCommand('copy'); }catch(x){} $('#bkMsg').textContent = 'Copied - keep it somewhere safe.'; return; }
-  if(e.target.closest('[data-own-load]')){ if(!canEdit()){ needEdit(() => {}); return; } try{ const v = JSON.parse(decodeURIComponent(escape(atob($('#bkText').value.trim())))); if(!Array.isArray(v) && v.from === 'site'){ $('#bkMsg').textContent = 'This is the code for the in-game addon (Copy for addon): paste it in game with Paste from website.'; return; } if(!Array.isArray(v) && v.from === 'addon' && v.ownedBy && typeof v.ownedBy === 'object'){ const r = applyAddonCode(v); $('#bkMsg').textContent = r.msg; if(!r.ok) alert(r.msg); else toast(r.msg.split('\n')[0]); return; } if(!Array.isArray(v) && v.ownedBy && typeof v.ownedBy === 'object'){ ownedBy = v.ownedBy; } else { const o = Array.isArray(v) ? v : v.owned; if(!Array.isArray(o)) throw 0; ownedBy.Druid = o.map(String); }   // older codes were Balance Druid only
+  if(e.target.closest('[data-own-load]')){ if(!canEdit()){ needEdit(() => {}); return; } try{ const v = JSON.parse(decodeURIComponent(escape(atob($('#bkText').value.trim())))); if(!Array.isArray(v) && v.from === 'site'){ $('#bkMsg').textContent = 'This is the code for the in-game addon (Copy to addon): paste it in game with Paste from website.'; return; } if(!Array.isArray(v) && v.from === 'addon' && v.ownedBy && typeof v.ownedBy === 'object'){ const r = applyAddonCode(v); $('#bkMsg').textContent = r.msg; if(!r.ok) alert(r.msg); else toast(r.msg.split('\n')[0]); return; } if(!Array.isArray(v) && v.ownedBy && typeof v.ownedBy === 'object'){ ownedBy = v.ownedBy; } else { const o = Array.isArray(v) ? v : v.owned; if(!Array.isArray(o)) throw 0; ownedBy.Druid = o.map(String); }   // older codes were Balance Druid only
       store.set('ownedBy', ownedBy); owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); if(!Array.isArray(v) && Array.isArray(v.presets)){ presets = v.presets; store.set('presets', presets); } render(); }catch(x){ $('#bkMsg').textContent = 'That is not a valid backup code.'; } return; }
   const t = e.target.closest('[data-tier],[data-more],[data-focus],[data-clear],[data-jump],[data-pop],[data-chip],[data-reset]');
   const pop = $('#pop');
@@ -1392,10 +1392,9 @@ document.addEventListener('keydown', e => {
   if(dlgOpen()) return;
   if(!typing && !e.ctrlKey && !e.metaKey && !e.altKey && /^[0-9]$/.test(e.key)){ const n = +e.key; if(n === 0) needProfileEdit(() => applyPreset(-1)); else if(presets[n-1]) needProfileEdit(() => applyPreset(n-1)); }
 });
-/* the In-game addon box: a pasted addon code applies by itself (needs the profile code, like any change) */
-document.addEventListener('paste', e => { const ta = e.target.closest && e.target.closest('.addon-paste'); if(!ta) return;
-  const text = (e.clipboardData || window.clipboardData).getData('text'); if(!text) return; e.preventDefault(); ta.value = text;
-  needEdit(() => pasteAddonText(text)); });
+/* the In-game addon box: Enter in the "Insert here" field is the same as OK */
+document.addEventListener('keydown', e => { if(e.key !== 'Enter' || !(e.target.closest && e.target.closest('.addon-paste'))) return;
+  e.preventDefault(); const b = e.target.closest('.addon-box').querySelector('[data-addon-ok]'); if(b) b.click(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(dlgOpen()){ closeDlg(); return; } $('#pop').classList.remove('open'); if(focus) setFocus(null); } });
 $('#focusSel').addEventListener('change', e => setFocus(e.target.value || null));
 function setSpec(k){ specKey = k; store.set('spec', specKey); const so = store.get('specOf', {}); so[clsOf(k)] = k; store.set('specOf', so); tier(); loadSheet();   /* every spec has its own sheets; stay on the same tier if this spec has it */ owned = new Set((ownedBy[clsOf(k)] || []).map(String)); expanded = new Set(); render(); }
