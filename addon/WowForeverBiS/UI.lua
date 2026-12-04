@@ -396,7 +396,7 @@ local function RefreshTop()
     frame.pvp:SetText(ns.PvPOn(T) and "|cffff5555PvP Rank Items: on|r" or "|cff999999PvP Rank Items: off|r")
     local own, n = ns.Progress(T)
     frame.progress:SetText("BiS collected: " .. own .. " / " .. n .. "   (" .. (ns.playerClass or "?") .. ", this character)")
-    frame.age:SetText("v" .. ns.VERSION .. "  -  lists " .. ns.DataAge() .. ", r" .. (ns.Data.rv or 0) .. "  -  code format " .. ns.FMT)
+    frame.age:SetText("Version: " .. (ns.SHOWN_VERSION or ns.VERSION))
     -- the website's view of this list
     local summary = ns.ViewSummary(T)
     if not ns.db.siteAt then

@@ -7,6 +7,7 @@
 <script>const whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
 <script src="https://wow.zamimg.com/js/tooltips.js" async></script>
 <script src="../data/data.js"></script>
+<script src="../data/addon-version.js"></script>
 <script src="config.js"></script>
 <script src="profiles.js"></script>
 <style>
@@ -565,7 +566,7 @@ function addonBoxHTML(){
     `<div class="ab-in" title="The code from the addon (in game: Copy for website). OK marks the items that character has and unmarks the ones it no longer has. Needs the profile code."><span class="ab-lbl">Insert from addon</span>` +
     `<div class="ab-inrow"><input class="addon-paste" placeholder="Insert here" spellcheck="false" autocomplete="off"><button type="button" data-addon-ok>OK</button></div></div>` +
     `<div class="ab-msg"></div>` +
-    `<div class="ab-ver"><div title="The date and rank version of the BiS lists on this page; the addon you download has the same">Lists: <b>${esc(D.fetchedAt || '')}</b> (r${D.rankVersion || 0})</div><div title="The format of the copy codes; codes work between site and addon while this matches">Code format: <b>${CODE_FMT}</b></div></div></div>`;
+    (window.BIS_ADDON_VERSION ? `<div class="ab-ver" title="The addon you download is this version; the addon shows its version in its window">Version: <b>${esc(window.BIS_ADDON_VERSION)}</b></div>` : '') + `</div>`;
 }
 function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
 

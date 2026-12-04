@@ -1,0 +1,1 @@
+window.BIS_ADDON_VERSION = "1.01";

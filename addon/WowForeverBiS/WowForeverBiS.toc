@@ -2,12 +2,13 @@
 ## Title: WoW Forever BiS
 ## Notes: The WoW Forever BiS site's best-in-slot lists in game (the Forever Leveling BiS ranking by Thunder), with your collected items. /wfbis
 ## Author: Striatus (lists: Forever Leveling BiS by Thunder)
-## Version: 0.2.0 (lists 2026-12-04 13:35 r17)
+## Version: 1.01
 ## SavedVariables: WowForeverBiSDB
 ## SavedVariablesPerCharacter: WowForeverBiSChar
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 ## AddonCompartmentFunc: WowForeverBiS_OnAddonCompartmentClick
 
+Version.lua
 Data.lua
 Core.lua
 UI.lua
