@@ -656,7 +656,7 @@ function statHint(){
   const sp = D.specs[specKey] || {}, h = (tier() || {}).hit;
   const hitTxt = h ? `<br>Hit with this BiS gear:<b>${h.total}%</b> of the ${h.cap}% cap (${h.talents}% from talents)${h.total >= h.cap ? ' – capped, so more hit counts for little' : ''}.` : '';
   return sp.statPri && !customOn ? (sp.statSrc
-    ? `<div class="hint spri"><b>BiS, 2nd best and alternatives</b> are Forever Leveling BiS&#39;s ranking for ${esc(sp.title || '')} (its level 60 stat weights, set bonuses and item effects; PvP rewards left out, like the addon). <b>Guides disagree</b> marks slots where Icy Veins or Method pick another BiS - hover an item there to see their pick.<br><span class="spl">${esc(sp.statPri)}</span>${hitTxt}</div>`
+    ? `<div class="hint spri"><b>BiS, 2nd best and alternatives</b> are Forever Leveling BiS&#39;s ranking for ${esc(sp.title || '')} (its level 60 stat weights, set bonuses and item effects; honor gear left out; battleground reputation rewards included). <b>Guides disagree</b> marks slots where Icy Veins or Method pick another BiS - hover an item there to see their pick.<br><span class="spl">${esc(sp.statPri)}</span>${hitTxt}</div>`
     : `<div class="hint spri">Forever Leveling BiS has no model for ${esc(sp.title || '')}: the guides&#39; items are ordered by its stat priority:<br><span class="spl">${esc(sp.statPri)}</span>${hitTxt}</div>`) : '';
 }
 /* a T0.5 quest that also wants another set piece (the helm + chest box wants both T0 pieces) does not make

@@ -97,7 +97,7 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
     $wp = [regex]::Match($line, 'weapon=\{([^}]*)\}'); if ($wp.Success) { $w = Read-Stats $wp.Groups[1].Value; $it.dps = $w.dps; $it.speed = $w.speed }
     if ($line -match '[{,]unique=true') { $it.unique = 1 }
     if ($notTank[$id]) { $it.notTank = 1 }
-    # sources: type, side (1 Alliance, 2 Horde), PvP (honor cost, battleground reputation or Alterac Valley quartermaster)
+    # sources: type, side (1 Alliance, 2 Horde), pvp = honor gear, bgrep = battleground reputation reward
     $srcs = @()
     $sp = [regex]::Match($line, 'sources=\{(.*)\}\},?\s*$')
     if ($sp.Success) {
@@ -106,7 +106,10 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
             if ($chunk -match '[{,]side=(\d)') { $s.side = [int]$Matches[1] }
             $rep = $(if ($chunk -match '[{,]repFaction=(\d+)') { [int]$Matches[1] } else { 0 }); if ($rep) { $s.rep = $rep }
             $npc = $(if ($chunk -match '[{,]npcId=(\d+)') { [int]$Matches[1] } else { 0 })
-            if ($t -eq 'vendor' -and ($rep -in 509, 510, 729, 730, 889, 890 -or $npc -in 13216, 13217, 13218, 13219 -or $chunk -match 'currency=1792\b')) { $s.t = 'pvp' }
+            # the addon calls all of these PvP; we keep honor gear out ('pvp') but rank battleground reputation
+            # rewards ('bgrep': Arathi Basin / Warsong Gulch reputation, Alterac Valley quartermasters) - user's wish
+            if ($t -eq 'vendor' -and $chunk -match 'currency=1792\b') { $s.t = 'pvp' }
+            elseif ($t -eq 'vendor' -and ($rep -in 509, 510, 729, 730, 889, 890 -or $npc -in 13216, 13217, 13218, 13219)) { $s.t = 'bgrep'; if ($npc) { $s.npc = $npc } }
             if ($chunk -match '[{,]dungeon=true') { $s.dungeon = 1 }
             $srcs += $s
         }

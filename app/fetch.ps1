@@ -94,7 +94,8 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 }
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 8
+$RankVersion = 9
+# RankVersion 9: battleground reputation rewards (AB / WSG / AV) are ranked again (the addon counts them as PvP); honor gear stays out.
 # RankVersion 8: the lists are Forever Leveling BiS's own ranking (its score over all items in its data, PvP sources off,
 #   like the addon); BiS / 2nd best / 4 alternatives per slot. Icy Veins and Method only flag "Guides disagree".
 # RankVersion 7: hit counts only up to the hit cap (Forever Leveling BiS caps, talent hit + the guides' BiS gear in the other slots).

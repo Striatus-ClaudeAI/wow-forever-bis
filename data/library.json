@@ -115802,7 +115802,2087 @@
 
                                           ],
                                  "svVer":  3
-                             }
+                             },
+                  "19097":  {
+                                "name":  "Stormpike Soldier\u0027s Pendant",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_necklace_15.jpg",
+                                "slot":  "Neck",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Stormpike Guard - Honored",
+                                "stats":  {
+                                              "Stamina":  15,
+                                              "AttackPower":  18
+                                          },
+                                "effects":  [
+                                                "Equip: + 18 Attack Power."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  13217,
+                                                    "npc":  "Thanthaldis Snowgleam",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Stormpike Guard",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Sta":  15,
+                                           "AP":  18
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Stormpike Guard - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20061":  {
+                                "name":  "Highlander\u0027s Epaulets",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_24.jpg",
+                                "slot":  "Shoulder",
+                                "armor":  "Cloth",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The League of Arathor - Exalted",
+                                "stats":  {
+                                              "Stamina":  18,
+                                              "Intellect":  17,
+                                              "SpellPower":  12
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 12"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15127,
+                                                    "npc":  "Samuel Hawke",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The League of Arathor",
+                                                    "standing":  "Exalted",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  473,
+                                "sv":  {
+                                           "Armor":  75,
+                                           "Sta":  18,
+                                           "Int":  17,
+                                           "SpellDmg":  12,
+                                           "Healing":  12
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "The League of Arathor - Exalted"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20053":  {
+                                "name":  "Highlander\u0027s Lizardhide Boots",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_cloth_04.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The League of Arathor - Revered",
+                                "stats":  {
+                                              "Agility":  8,
+                                              "Stamina":  16,
+                                              "Intellect":  8,
+                                              "AttackPower":  16
+                                          },
+                                "effects":  [
+                                                "Equip: + 16 Attack Power.",
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15127,
+                                                    "npc":  "Samuel Hawke",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The League of Arathor",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  472,
+                                "sv":  {
+                                           "Armor":  121,
+                                           "Agi":  8,
+                                           "Sta":  16,
+                                           "Int":  8,
+                                           "AP":  16
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The League of Arathor - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19095":  {
+                                "name":  "Frostwolf Legionnaire\u0027s Pendant",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_necklace_16.jpg",
+                                "slot":  "Neck",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Frostwolf Clan - Honored",
+                                "stats":  {
+                                              "Stamina":  15,
+                                              "AttackPower":  18
+                                          },
+                                "effects":  [
+                                                "Equip: + 18 Attack Power."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  13219,
+                                                    "npc":  "Jekyll Flandring",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Frostwolf Clan",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Sta":  15,
+                                           "AP":  18
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Frostwolf Clan - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20176":  {
+                                "name":  "Defiler\u0027s Epaulets",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_24.jpg",
+                                "slot":  "Shoulder",
+                                "armor":  "Cloth",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Exalted",
+                                "stats":  {
+                                              "Stamina":  18,
+                                              "Intellect":  17,
+                                              "SpellPower":  12
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 12"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Exalted",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  485,
+                                "sv":  {
+                                           "Armor":  75,
+                                           "Sta":  18,
+                                           "Int":  17,
+                                           "SpellDmg":  12,
+                                           "Healing":  12
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Exalted"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20167":  {
+                                "name":  "Defiler\u0027s Lizardhide Boots",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_cloth_04.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Revered",
+                                "stats":  {
+                                              "Agility":  8,
+                                              "Stamina":  16,
+                                              "Intellect":  8,
+                                              "AttackPower":  16
+                                          },
+                                "effects":  [
+                                                "Equip: + 16 Attack Power.",
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  488,
+                                "sv":  {
+                                           "Armor":  121,
+                                           "Agi":  8,
+                                           "Sta":  16,
+                                           "Int":  8,
+                                           "AP":  16
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19084":  {
+                                "name":  "Stormpike Soldier\u0027s Cloak",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_cape_18.jpg",
+                                "slot":  "Back",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Stormpike Guard - Honored",
+                                "stats":  {
+                                              "Stamina":  11,
+                                              "AttackPower":  24
+                                          },
+                                "effects":  [
+                                                "Equip: + 24 Attack Power."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  13217,
+                                                    "npc":  "Thanthaldis Snowgleam",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Stormpike Guard",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  43,
+                                           "Sta":  11,
+                                           "AP":  24
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Stormpike Guard - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19324":  {
+                                "name":  "The Lobotomizer",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_sword_29.jpg",
+                                "slot":  "One-Hand",
+                                "armor":  "Dagger",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Stormpike Guard - Exalted",
+                                "stats":  {
+
+                                          },
+                                "effects":  [
+                                                "Chance on hit: Wounds the target for 200 to 300 damage and increases the casting time of all spells by 25% for 30 sec."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  13219,
+                                                    "npc":  "Jekyll Flandring",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  13217,
+                                                    "npc":  "Thanthaldis Snowgleam",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Stormpike Guard",
+                                                    "standing":  "Exalted",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  1.8,
+                                           "DPS":  43.33
+                                       },
+                                "fx":  [
+                                           "Chance on hit: Wounds the target for 200 to 300 damage and increases the casting time of all spells by 25% for 30 sec"
+                                       ],
+                                "reps":  [
+                                             "Stormpike Guard - Exalted",
+                                             "Frostwolf Clan - Exalted"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19546":  {
+                                "name":  "Sentinel\u0027s Blade",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_weapon_shortblade_14.jpg",
+                                "slot":  "One-Hand",
+                                "armor":  "Dagger",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Silverwing Sentinels - Revered",
+                                "stats":  {
+                                              "Agility":  13,
+                                              "Stamina":  5
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  14753,
+                                                    "npc":  "Illiyana Moonblaze",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Silverwing Sentinels",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  1.7,
+                                           "DPS":  41.47,
+                                           "Agi":  13,
+                                           "Sta":  5
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Silverwing Sentinels - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "11729":  {
+                                "name":  "Savage Gladiator Helm",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_helmet_01.jpg",
+                                "slot":  "Head",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Strength":  8,
+                                              "Agility":  12,
+                                              "Stamina":  26
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  9032,
+                                                    "npc":  "Hedrum the Creeper",
+                                                    "chance":  26.38,
+                                                    "whChance":  25.1,
+                                                    "by":  [
+                                                               "icyveins",
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  1,
+                                "sv":  {
+                                           "Armor":  275,
+                                           "Str":  8,
+                                           "Agi":  12,
+                                           "Sta":  26
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "20158":  {
+                                "name":  "Defiler\u0027s Chain Pauldrons",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_01.jpg",
+                                "slot":  "Shoulder",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Exalted",
+                                "stats":  {
+                                              "Agility":  20,
+                                              "Stamina":  18,
+                                              "Intellect":  17
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Exalted",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  483,
+                                "sv":  {
+                                           "Armor":  312,
+                                           "Agi":  20,
+                                           "Sta":  18,
+                                           "Int":  17
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Exalted"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20203":  {
+                                "name":  "Defiler\u0027s Mail Pauldrons",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_19.jpg",
+                                "slot":  "Shoulder",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Exalted",
+                                "stats":  {
+                                              "Strength":  11,
+                                              "Agility":  10,
+                                              "Stamina":  18,
+                                              "Intellect":  17
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Exalted",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  484,
+                                "sv":  {
+                                           "Armor":  312,
+                                           "Str":  11,
+                                           "Agi":  10,
+                                           "Sta":  18,
+                                           "Int":  17
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Exalted"
+                                         ],
+                                "svVer":  3
+                            },
+                  "18387":  {
+                                "name":  "Brightspark Gloves",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_16.jpg",
+                                "slot":  "Hands",
+                                "armor":  "Cloth",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Stamina":  9,
+                                              "Intellect":  16,
+                                              "Crit":  1
+                                          },
+                                "effects":  [
+                                                "Equip: Improves your chance to get a critical strike by 1.0%."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  11467,
+                                                    "npc":  "Tsu\u0027zee",
+                                                    "chance":  32.14,
+                                                    "whChance":  22.41,
+                                                    "by":  [
+                                                               "icyveins",
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  53,
+                                           "Sta":  9,
+                                           "Int":  16,
+                                           "Crit":  1
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "22343":  {
+                                "name":  "Handguards of Savagery",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_11.jpg",
+                                "slot":  "Hands",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Stamina":  13,
+                                              "Intellect":  10,
+                                              "AttackPower":  36
+                                          },
+                                "effects":  [
+                                                "Equip: + 36 Attack Power."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  16042,
+                                                    "npc":  "Lord Valthalak",
+                                                    "chance":  23.75,
+                                                    "whChance":  23.14,
+                                                    "by":  [
+                                                               "icyveins",
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  231,
+                                           "Sta":  13,
+                                           "Int":  10,
+                                           "AP":  36
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "20195":  {
+                                "name":  "Defiler\u0027s Mail Girdle",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_20.jpg",
+                                "slot":  "Waist",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Honored",
+                                "stats":  {
+                                              "Stamina":  10,
+                                              "Intellect":  17,
+                                              "Crit":  1
+                                          },
+                                "effects":  [
+                                                "Equip: Improves your chance to get a critical strike by 1.0%."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  484,
+                                "sv":  {
+                                           "Armor":  208,
+                                           "Sta":  10,
+                                           "Int":  17,
+                                           "Crit":  1
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20171":  {
+                                "name":  "Defiler\u0027s Lizardhide Girdle",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_17.jpg",
+                                "slot":  "Waist",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Honored",
+                                "stats":  {
+                                              "Stamina":  7,
+                                              "Intellect":  17,
+                                              "Crit":  1
+                                          },
+                                "effects":  [
+                                                "Equip: Improves your chance to get a critical strike by 1.0%."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  488,
+                                "sv":  {
+                                           "Armor":  99,
+                                           "Sta":  7,
+                                           "Int":  17,
+                                           "Crit":  1
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20154":  {
+                                "name":  "Defiler\u0027s Chain Greaves",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_chain_02.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Revered",
+                                "stats":  {
+                                              "Agility":  15,
+                                              "Stamina":  16,
+                                              "Intellect":  8
+                                          },
+                                "effects":  [
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  483,
+                                "sv":  {
+                                           "Armor":  255,
+                                           "Agi":  15,
+                                           "Sta":  16,
+                                           "Int":  8
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20199":  {
+                                "name":  "Defiler\u0027s Mail Greaves",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_chain_02.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Revered",
+                                "stats":  {
+                                              "Agility":  15,
+                                              "Stamina":  16,
+                                              "Intellect":  8
+                                          },
+                                "effects":  [
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  484,
+                                "sv":  {
+                                           "Armor":  255,
+                                           "Agi":  15,
+                                           "Sta":  16,
+                                           "Int":  8
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "21565":  {
+                                "name":  "Rune of Perfection",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_rune_05.jpg",
+                                "slot":  "Trinket",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Silverwing Sentinels - Friendly",
+                                "stats":  {
+                                              "Stamina":  8
+                                          },
+                                "effects":  [
+                                                "Equip: Your spells pierce 3 Magical Resistances. Gain an additional 7 Spell Piercing in Forest and Grassland areas."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  14753,
+                                                    "npc":  "Illiyana Moonblaze",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  14754,
+                                                    "npc":  "Kelm Hargunth",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Silverwing Sentinels",
+                                                    "standing":  "Friendly",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Sta":  8,
+                                           "Pierce":  3
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Silverwing Sentinels - Friendly",
+                                             "Warsong Outriders - Friendly"
+                                         ],
+                                "svVer":  3
+                            },
+                  "11922":  {
+                                "name":  "Blood-Etched Blade",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_weapon_shortblade_15.jpg",
+                                "slot":  "Main Hand",
+                                "armor":  "Dagger",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Stamina":  12,
+                                              "SpellPower":  66
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 66"
+                                            ],
+                                "sources":  [
+
+                                            ],
+                                "checks":  [
+                                               {
+                                                   "s":  "warn",
+                                                   "t":  "No source found in the databases (guide says: )"
+                                               }
+                                           ],
+                                "status":  "partial",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "lootedFrom":  [
+                                                   "Chest of The Seven"
+                                               ],
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  1.5,
+                                           "DPS":  25,
+                                           "Sta":  12,
+                                           "SpellDmg":  66,
+                                           "Healing":  66
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "20046":  {
+                                "name":  "Highlander\u0027s Lizardhide Girdle",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_17.jpg",
+                                "slot":  "Waist",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The League of Arathor - Honored",
+                                "stats":  {
+                                              "Stamina":  7,
+                                              "Intellect":  17,
+                                              "Crit":  1
+                                          },
+                                "effects":  [
+                                                "Equip: Improves your chance to get a critical strike by 1.0%."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15127,
+                                                    "npc":  "Samuel Hawke",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The League of Arathor",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  472,
+                                "sv":  {
+                                           "Armor":  99,
+                                           "Sta":  7,
+                                           "Int":  17,
+                                           "Crit":  1
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "The League of Arathor - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20055":  {
+                                "name":  "Highlander\u0027s Chain Pauldrons",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_01.jpg",
+                                "slot":  "Shoulder",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The League of Arathor - Exalted",
+                                "stats":  {
+                                              "Agility":  20,
+                                              "Stamina":  18,
+                                              "Intellect":  17
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15127,
+                                                    "npc":  "Samuel Hawke",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The League of Arathor",
+                                                    "standing":  "Exalted",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  469,
+                                "sv":  {
+                                           "Armor":  312,
+                                           "Agi":  20,
+                                           "Sta":  18,
+                                           "Int":  17
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "The League of Arathor - Exalted"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20048":  {
+                                "name":  "Highlander\u0027s Plate Greaves",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_plate_04.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Plate",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The League of Arathor - Revered",
+                                "stats":  {
+                                              "Strength":  14,
+                                              "Agility":  12,
+                                              "Stamina":  12
+                                          },
+                                "effects":  [
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15127,
+                                                    "npc":  "Samuel Hawke",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The League of Arathor",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  467,
+                                "sv":  {
+                                           "Armor":  452,
+                                           "Str":  14,
+                                           "Agi":  12,
+                                           "Sta":  12
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The League of Arathor - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20049":  {
+                                "name":  "Highlander\u0027s Lamellar Greaves",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_plate_04.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Plate",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The League of Arathor - Revered",
+                                "stats":  {
+                                              "Strength":  14,
+                                              "Agility":  12,
+                                              "Stamina":  8,
+                                              "Intellect":  8
+                                          },
+                                "effects":  [
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15127,
+                                                    "npc":  "Samuel Hawke",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The League of Arathor",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  468,
+                                "sv":  {
+                                           "Armor":  452,
+                                           "Str":  14,
+                                           "Agi":  12,
+                                           "Sta":  8,
+                                           "Int":  8
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The League of Arathor - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19518":  {
+                                "name":  "Advisor\u0027s Ring",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_20.jpg",
+                                "slot":  "Finger",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Warsong Outriders - Honored",
+                                "stats":  {
+                                              "Stamina":  8,
+                                              "SpellPower":  14
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 14"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  14754,
+                                                    "npc":  "Kelm Hargunth",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Warsong Outriders",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Sta":  8,
+                                           "SpellDmg":  14,
+                                           "Healing":  14
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Warsong Outriders - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19522":  {
+                                "name":  "Lorekeeper\u0027s Ring",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_28.jpg",
+                                "slot":  "Finger",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Silverwing Sentinels - Honored",
+                                "stats":  {
+                                              "Stamina":  8,
+                                              "SpellPower":  14
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 14"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  14753,
+                                                    "npc":  "Illiyana Moonblaze",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Silverwing Sentinels",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Sta":  8,
+                                           "SpellDmg":  14,
+                                           "Healing":  14
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Silverwing Sentinels - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20208":  {
+                                "name":  "Defiler\u0027s Plate Greaves",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_plate_04.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Plate",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Revered",
+                                "stats":  {
+                                              "Strength":  14,
+                                              "Agility":  12,
+                                              "Stamina":  12
+                                          },
+                                "effects":  [
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  487,
+                                "sv":  {
+                                           "Armor":  452,
+                                           "Str":  14,
+                                           "Agi":  12,
+                                           "Sta":  12
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19542":  {
+                                "name":  "Scout\u0027s Blade",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_weapon_shortblade_15.jpg",
+                                "slot":  "One-Hand",
+                                "armor":  "Dagger",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Warsong Outriders - Revered",
+                                "stats":  {
+                                              "Agility":  13,
+                                              "Stamina":  5
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  14754,
+                                                    "npc":  "Kelm Hargunth",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Warsong Outriders",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  1.7,
+                                           "DPS":  41.47,
+                                           "Agi":  13,
+                                           "Sta":  5
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Warsong Outriders - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20054":  {
+                                "name":  "Highlander\u0027s Cloth Boots",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_cloth_07.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Cloth",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The League of Arathor - Revered",
+                                "stats":  {
+                                              "Stamina":  16,
+                                              "Intellect":  8,
+                                              "SpellPower":  12
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 12",
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15127,
+                                                    "npc":  "Samuel Hawke",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The League of Arathor",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  473,
+                                "sv":  {
+                                           "Armor":  61,
+                                           "Sta":  16,
+                                           "Int":  8,
+                                           "SpellDmg":  12,
+                                           "Healing":  12
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The League of Arathor - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19083":  {
+                                "name":  "Frostwolf Legionnaire\u0027s Cloak",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_cape_16.jpg",
+                                "slot":  "Back",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Frostwolf Clan - Honored",
+                                "stats":  {
+                                              "Stamina":  11,
+                                              "AttackPower":  24
+                                          },
+                                "effects":  [
+                                                "Equip: + 24 Attack Power."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  13219,
+                                                    "npc":  "Jekyll Flandring",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Frostwolf Clan",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  43,
+                                           "Sta":  11,
+                                           "AP":  24
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Frostwolf Clan - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19093":  {
+                                "name":  "Stormpike Leather Girdle",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_26.jpg",
+                                "slot":  "Waist",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Stormpike Guard - Honored",
+                                "stats":  {
+                                              "Strength":  11,
+                                              "Agility":  10,
+                                              "Stamina":  15
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  13217,
+                                                    "npc":  "Thanthaldis Snowgleam",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Stormpike Guard",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  95,
+                                           "Str":  11,
+                                           "Agi":  10,
+                                           "Sta":  15
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Stormpike Guard - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19550":  {
+                                "name":  "Legionnaire\u0027s Sword",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_sword_31.jpg",
+                                "slot":  "One-Hand",
+                                "armor":  "Sword",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Warsong Outriders - Revered",
+                                "stats":  {
+                                              "Strength":  13,
+                                              "Stamina":  5
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  14754,
+                                                    "npc":  "Kelm Hargunth",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Warsong Outriders",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  2.7,
+                                           "DPS":  41.48,
+                                           "Str":  13,
+                                           "Sta":  5
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Warsong Outriders - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20042":  {
+                                "name":  "Highlander\u0027s Lamellar Girdle",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_14.jpg",
+                                "slot":  "Waist",
+                                "armor":  "Plate",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The League of Arathor - Honored",
+                                "stats":  {
+                                              "Strength":  15,
+                                              "Stamina":  6,
+                                              "Intellect":  10,
+                                              "Crit":  1
+                                          },
+                                "effects":  [
+                                                "Equip: Improves your chance to get a critical strike by 1.0%."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15127,
+                                                    "npc":  "Samuel Hawke",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The League of Arathor",
+                                                    "standing":  "Honored",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  468,
+                                "sv":  {
+                                           "Armor":  369,
+                                           "Str":  15,
+                                           "Sta":  6,
+                                           "Int":  10,
+                                           "Crit":  1
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "The League of Arathor - Honored"
+                                         ],
+                                "svVer":  3
+                            },
+                  "19554":  {
+                                "name":  "Protector\u0027s Sword",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_sword_27.jpg",
+                                "slot":  "One-Hand",
+                                "armor":  "Sword",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Silverwing Sentinels - Revered",
+                                "stats":  {
+                                              "Strength":  13,
+                                              "Stamina":  5
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  14753,
+                                                    "npc":  "Illiyana Moonblaze",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Silverwing Sentinels",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  2.7,
+                                           "DPS":  41.48,
+                                           "Str":  13,
+                                           "Sta":  5
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Silverwing Sentinels - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20159":  {
+                                "name":  "Defiler\u0027s Cloth Boots",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_cloth_07.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Cloth",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The Defilers - Revered",
+                                "stats":  {
+                                              "Stamina":  16,
+                                              "Intellect":  8,
+                                              "SpellPower":  12
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 12",
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15126,
+                                                    "npc":  "Rutherford Twing",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The Defilers",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  485,
+                                "sv":  {
+                                           "Armor":  61,
+                                           "Sta":  16,
+                                           "Int":  8,
+                                           "SpellDmg":  12,
+                                           "Healing":  12
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The Defilers - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "20050":  {
+                                "name":  "Highlander\u0027s Chain Greaves",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_chain_02.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "The League of Arathor - Revered",
+                                "stats":  {
+                                              "Agility":  15,
+                                              "Stamina":  16,
+                                              "Intellect":  8
+                                          },
+                                "effects":  [
+                                                "Equip: Run speed increased slightly."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  15127,
+                                                    "npc":  "Samuel Hawke",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "The League of Arathor",
+                                                    "standing":  "Revered",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  469,
+                                "sv":  {
+                                           "Armor":  255,
+                                           "Agi":  15,
+                                           "Sta":  16,
+                                           "Int":  8
+                                       },
+                                "fx":  [
+                                           "Equip: Run speed increased slightly"
+                                       ],
+                                "reps":  [
+                                             "The League of Arathor - Revered"
+                                         ],
+                                "svVer":  3
+                            },
+                  "22676":  {
+                                "name":  "Outrider\u0027s Mail Leggings",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pants_03.jpg",
+                                "slot":  "Legs",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "Warsong Outriders - Exalted",
+                                "stats":  {
+                                              "Strength":  14,
+                                              "Stamina":  22,
+                                              "Intellect":  22,
+                                              "Crit":  1
+                                          },
+                                "effects":  [
+                                                "Equip: Improves your chance to get a critical strike by 1.0%."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "vendor",
+                                                    "npcId":  14754,
+                                                    "npc":  "Kelm Hargunth",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "rep",
+                                                    "faction":  "Warsong Outriders",
+                                                    "standing":  "Exalted",
+                                                    "by":  [
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  364,
+                                           "Str":  14,
+                                           "Sta":  22,
+                                           "Int":  22,
+                                           "Crit":  1
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+                                             "Warsong Outriders - Exalted"
+                                         ],
+                                "svVer":  3
+                            }
               },
     "sets":  {
                  "1667":  {
@@ -120181,6 +122261,40 @@
                                              {
                                                  "n":  6,
                                                  "text":  "Improves your chance to get a critical strike by 1.0%."
+                                             }
+                                         ]
+                         },
+                 "484":  {
+                             "name":  "The Defiler\u0027s Fortitude",
+                             "size":  3,
+                             "pieces":  [
+                                            {
+                                                "name":  "Defiler\u0027s Mail Girdle",
+                                                "ids":  [
+                                                            20195
+                                                        ]
+                                            },
+                                            {
+                                                "name":  "Defiler\u0027s Mail Greaves",
+                                                "ids":  [
+                                                            20199
+                                                        ]
+                                            },
+                                            {
+                                                "name":  "Defiler\u0027s Mail Pauldrons",
+                                                "ids":  [
+                                                            20203
+                                                        ]
+                                            }
+                                        ],
+                             "bonuses":  [
+                                             {
+                                                 "n":  2,
+                                                 "text":  "+5 Stamina."
+                                             },
+                                             {
+                                                 "n":  3,
+                                                 "text":  "Improves your chance to get a critical strike with melee attacks by 1.0%."
                                              }
                                          ]
                          }
