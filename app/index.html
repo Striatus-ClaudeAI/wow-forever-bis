@@ -258,6 +258,7 @@ body.focus .tile:not(.hasHit){opacity:.5}
 #center>*{flex-shrink:0}
 #farm{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 #farm h2{margin-top:0}
+#farm h2.fh{justify-content:flex-start;gap:10px}
 #farm .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
 #farm .row{background:var(--panel2);border-color:var(--line);align-content:start}
 #farm .row:hover{border-color:var(--faint)}
@@ -314,11 +315,10 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 .pw{display:inline-block;margin:1px 4px 1px 0;color:var(--text)}
 .sbon{font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbon.got{color:var(--q2)}
-/* the Wowhead tooltip docks under the hover panel (see dockTip) */
-body.ttdock .wowhead-tooltip{position:fixed!important;top:var(--tty)!important;left:var(--ttx)!important;right:auto!important}
-body.ttdock.ttR .wowhead-tooltip{left:auto!important;right:var(--ttr)!important}
-/* the guides' own BiS picks, under the Wowhead tooltip, when they disagree (see cmpTips) */
-#cmpTips{position:fixed;z-index:100000;left:var(--ttx);display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 16px);overflow:hidden;pointer-events:none}
+/* wide screens: the Wowhead tooltip sits in the middle panel's place (see dockTip) */
+body.ttdock .wowhead-tooltip{position:fixed!important;top:var(--tty)!important;left:var(--ttc)!important;right:auto!important}
+/* the guides' own BiS picks, beside it over the other item column, when they disagree (see cmpTips) */
+#cmpTips{position:fixed;z-index:100000;top:var(--tty);left:var(--ttx);display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - var(--tty) - 8px);overflow:hidden;pointer-events:none}
 body.ttR #cmpTips{left:auto;right:var(--ttr)}
 .ctip{background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:6px 9px;max-width:320px;font:12px/1.45 Verdana,Arial,sans-serif;color:#fff}
 .ctip .ctl{font:700 10px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin-bottom:3px}
@@ -617,7 +617,7 @@ function collect(T){
 const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
 
 function infoHTML(){
-  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover an item to see how each guide ranks it, where it comes from and what to pair it with.</span>${statHint()}</div>`;
+  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover an item for its tooltip; in a "Guides disagree" slot, hovering the BiS also shows the guides' own picks next to it.</span>${statHint()}</div>`;
 }
 function statHint(){
   const sp = D.specs[specKey] || {}, h = (tier() || {}).hit;
@@ -635,7 +635,7 @@ function farmHTML(T){
   if(focus){
     const isType = focus.startsWith('type:');
     const title = isType ? TYPE[focus.slice(5)] : focus;
-    h += `<div><h2><span>${esc(title)}</span><button class="clear" data-clear>Clear ✕</button></h2>`;
+    h += `<div><h2 class="fh"><span>${esc(title)}</span><button class="clear" data-clear>Clear ✕</button></h2>`;
     const groups = new Map();
     const add = (k, row) => { if(!groups.has(k)) groups.set(k, []); groups.get(k).push(row); };
     all.forEach(x => {
@@ -904,8 +904,8 @@ function showInfo(el){
   }
   box.innerHTML = L.join('');
 }
-/* Dock the Wowhead tooltip beside the info panel, over the item column the mouse is NOT in,
-   so it never covers the panel or the hovered item. Only when the panel sits between the two item columns. */
+/* Dock the Wowhead tooltip over the middle panel (it replaces the hover panel there); the guides' picks go beside it,
+   over the item column the mouse is NOT in. Only when the panel sits between the two item columns. */
 function dockTip(el){
   const B = document.body, c = $('#center'), info = $('#info'), cols = [...document.querySelectorAll('main>.col')], col = el.closest('.col');
   const off = () => B.classList.remove('ttdock', 'ttR');
@@ -913,14 +913,15 @@ function dockTip(el){
   const cr = c.getBoundingClientRect(), l = cols[0].getBoundingClientRect(), r = cols[cols.length - 1].getBoundingClientRect();
   if(!(l.right <= cr.left + 1 && r.left >= cr.right - 1)) return off();
   B.style.setProperty('--tty', Math.round(Math.max(8, cr.top)) + 'px');
+  B.style.setProperty('--ttc', Math.round(cr.left) + 'px');
   B.style.setProperty('--ttx', Math.round(cr.right + 8) + 'px');
   B.style.setProperty('--ttr', Math.round(document.documentElement.clientWidth - cr.left + 8) + 'px');
   B.classList.add('ttdock');
   B.classList.toggle('ttR', col === cols[cols.length - 1]);
 }
 
-/* Hovering a BiS item in a "Guides disagree" slot: the guides' own BiS picks get their tooltips under the
-   Wowhead one, so they are easy to compare (only while the tooltip is docked beside the panel). */
+/* Hovering a BiS item in a "Guides disagree" slot: the guides' own BiS picks get their tooltips next to the
+   Wowhead one (over the other item column), so they are easy to compare (only while docked). */
 const tipCache = {};
 const tipData = id => tipCache[id] = tipCache[id] || fetch(`https://nether.wowhead.com/forever/tooltip/item/${id}`).then(r => r.ok ? r.json() : null).catch(() => null);
 const tipClean = s => String(s).replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '');
@@ -943,17 +944,9 @@ function cmpTips(el){
   Promise.all(ids.map(tipData)).then(ds => {
     if(cmpFor !== key) return;
     box.innerHTML = ids.map((x, i) => ds[i] && ds[i].tooltip ? `<div class="ctip"><div class="ctl">${esc(picks[x].join(' & '))} BiS</div>${tipClean(ds[i].tooltip)}</div>` : '').join('');
-    box.hidden = !box.innerHTML; placeCmp();
+    box.hidden = !box.innerHTML;
   });
 }
-/* keep it right under the Wowhead tooltip (that one loads and resizes on its own) */
-function placeCmp(){
-  const box = $('#cmpTips'); if(!box || box.hidden) return;
-  const w = [...document.querySelectorAll('.wowhead-tooltip')].find(x => x.offsetWidth && getComputedStyle(x).visibility !== 'hidden');
-  const top = w ? w.getBoundingClientRect().bottom + 6 : (parseFloat(getComputedStyle(document.body).getPropertyValue('--tty')) || 8);
-  box.style.top = Math.round(top) + 'px'; box.style.maxHeight = Math.max(60, innerHeight - top - 8) + 'px';
-}
-setInterval(placeCmp, 120);
 
 /* ---- custom lists (per spec and tier, saved in the profile) */
 function ensureCustom(slot){
@@ -1054,7 +1047,8 @@ document.addEventListener('contextmenu', e => {
 });
 document.addEventListener('mouseover', e => {
   const el = e.target.closest('.it[data-id]');
-  if(el){ showInfo(el); dockTip(el); cmpTips(el); }
+  // wide screens: the Wowhead tooltip replaces the hover panel; narrow ones keep the panel
+  if(el){ dockTip(el); if(!document.body.classList.contains('ttdock')) showInfo(el); cmpTips(el); }
   else if(!e.target.closest('.wowhead-tooltip')){ document.body.classList.remove('ttdock', 'ttR'); cmpTips(null); }
 });
 document.addEventListener('keydown', e => {
