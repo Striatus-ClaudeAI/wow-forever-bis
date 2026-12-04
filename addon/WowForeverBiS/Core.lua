@@ -7,6 +7,11 @@ local ADDON, ns = ...
 -- what you wear, carry and keep in the bank) and the code for the website.
 
 ns.TITLE = "WoW Forever BiS"
+ns.VERSION = "0.2.0"
+-- The exchange codes' format (both ways: "Copy for website" and the site's
+-- "Copy for addon"). Bump it only for a change older readers cannot handle;
+-- new fields need no bump (readers ignore what they do not know).
+ns.FMT = 1
 ns.PER = { ring = 2, trinket = 2 } -- two BiS / 2nd best for rings and trinkets
 ns.MAX_ALTS = 4
 
@@ -77,16 +82,19 @@ function ns.QualityColor(q)
 end
 
 -- ---------------------------------------------------------------- saved settings
--- WowForeverBiSDB (account): minimap button, window position.
+-- WowForeverBiSDB (account): minimap button, window position, the website's
+-- settings (sheets, custom: see "the website's settings" below), siteOff.
 -- WowForeverBiSChar (this character): owned = { [itemId] = true } collected,
 -- dismissed = { [itemId] = true } unmarked by hand (the scan leaves them),
--- and what the window shows (spec, tier, faction, pvp).
+-- and what the window shows (spec, tier, faction).
 local function InitDB()
     WowForeverBiSDB = WowForeverBiSDB or {}
     WowForeverBiSChar = WowForeverBiSChar or {}
     ns.db, ns.char = WowForeverBiSDB, WowForeverBiSChar
     ns.char.owned = ns.char.owned or {}
     ns.char.dismissed = ns.char.dismissed or {}
+    ns.db.sheets = ns.db.sheets or {}
+    ns.db.custom = ns.db.custom or {}
     local _, token = UnitClass("player")
     ns.playerClass = SiteClass(token)
     local fac = UnitFactionGroup and UnitFactionGroup("player")
@@ -115,65 +123,221 @@ function ns.Tier()
     return tiers[1]
 end
 
-function ns.PvPOn() return ns.char.pvp == true end
+-- ---------------------------------------------------------------- the website's settings
+-- Pasted from the site ("Copy for addon"), for all characters, per spec and
+-- tier as the site keeps them ("balance-druid|Pre-Raid"):
+--   db.sheets[key] = { f = { source filters, pvp = "on" }, c = true (Custom list on), g = { slot = "iv" } }
+--   db.custom[spec][tier][slot] = { itemId or false (an empty spot), ... }
+-- db.siteOff: show the plain lists (the PvP Rank Items switch still counts).
+function ns.SheetKey(T) return ns.Spec().k .. "|" .. (T and T.n or "") end
 
--- PvP rank items (honor gear): only with the "PvP Rank Items" switch on.
--- Battleground reputation rewards are in the lists either way, like on the site.
-local function Hidden(id)
+function ns.Sheet(T, create)
+    local key = ns.SheetKey(T)
+    local s = ns.db.sheets[key]
+    if not s and create then s = { f = {} } ns.db.sheets[key] = s end
+    return s
+end
+
+function ns.CustomList(T, slot)
+    local c = ns.db.custom[ns.Spec().k]
+    c = c and T and c[T.n]
+    return c and c[slot]
+end
+
+-- What decides this tier's lists: { f = filters, customOn, gpick, site = true if any of it came from the site }.
+function ns.View(T)
+    local s = ns.Sheet(T) or {}
+    local f = s.f or {}
+    if ns.db.siteOff then return { f = { pvp = f.pvp }, gpick = {} } end
+    return { f = f, customOn = s.c and true or false, gpick = s.g or {} }
+end
+
+function ns.PvPOn(T) return ns.View(T or ns.Tier()).f.pvp == "on" end
+
+function ns.SetPvP(T, on)
+    local s = ns.Sheet(T, true)
+    s.f = s.f or {}
+    s.f.pvp = on and "on" or nil
+    ns.Changed()
+end
+
+-- An item's source filter (the site's cat()), seasonal flag and reputation, for the faction shown.
+local function Horde() return ns.char and ns.char.faction == "Horde" end
+local function CatOf(d)
+    if not d then return "world" end
+    local c = d.c
+    if Horde() and d.ch ~= nil then c = d.ch end
+    if type(c) == "number" then return D.cats[c] or "world" end
+    return c or "world"
+end
+local function SeasonalOf(d)
+    if not d then return false end
+    if Horde() and d.sh ~= nil then return d.sh == 1 end
+    return d.s == 1
+end
+local function RepOf(d)
+    if not d then return nil end
+    local r = (Horde() and d.rh) or d.r
+    return r and D.reps[r]
+end
+ns.CatOf, ns.RepOf = CatOf, RepOf
+
+-- Hidden by the filters `f`, as the site's hiddenWith(): a source hidden
+-- (Crafted can hide only epics), seasonal items hidden, a reputation hidden,
+-- and PvP rank items (honor gear) unless "PvP Rank Items" is on. Battleground
+-- reputation rewards are in the lists either way, like on the site.
+local function Hidden(id, f)
     local d = D.items[id]
-    return d and d.p == 1 and not ns.PvPOn()
+    local v = f[CatOf(d)]
+    if v == "hide" then return true end
+    if v == "hideEpic" and ((d and d[2]) or 1) >= 4 then return true end
+    if SeasonalOf(d) and f.seasonal == "hide" then return true end
+    if d and d.p == 1 and f.pvp ~= "on" then return true end
+    local rep = RepOf(d)
+    if rep and f["rep:" .. rep] == "hide" then return true end
+    return false
 end
 ns.Hidden = Hidden
 
--- One slot as the site shows it: the list is in Forever Leveling BiS's order;
--- BiS = the first items still shown, 2nd best = the next ones, alternatives
--- the rest. With PvP Rank Items on, the tier's plan with them (if it has one).
--- worse: items ranked below what you own (no upgrade); better: how many shown
--- items are ranked above your owned ones.
+-- Highlighted by the filters (the site's lit()).
+function ns.Lit(id, f)
+    local d = D.items[id]
+    if f[CatOf(d)] == "hi" then return true end
+    if SeasonalOf(d) and f.seasonal == "hi" then return true end
+    local rep = RepOf(d)
+    return rep ~= nil and f["rep:" .. rep] == "hi"
+end
+
+local GUIDE_NAME = { iv = "Icy Veins", method = "Method" }
+
+-- One slot as the site shows it (its slotModel()): the list is in Forever
+-- Leveling BiS's order (with PvP Rank Items on, the tier's plan with them);
+-- with the Custom list on, your own list from the site (false = an empty
+-- spot); otherwise a guide's BiS you picked on the site ("Guides disagree")
+-- goes first. BiS = the first items still shown, 2nd best = the next ones,
+-- alternatives the rest. worse: items ranked below what you own (no
+-- upgrade); better: how many shown items are ranked above your owned ones.
 function ns.SlotModel(T, slot)
-    local raw = T and ((ns.PvPOn() and T.pv and T.p and T.p[slot]) or (T.d and T.d[slot])) or {}
-    local all, shown = {}, {}
+    local view = ns.View(T)
+    local f = view.f
+    local raw = T and (((f.pvp == "on") and T.pv and T.p and T.p[slot]) or (T.d and T.d[slot])) or {}
+    local all = {}
     for i = 1, #raw, 2 do
-        local e = { id = raw[i], st = raw[i + 1] >= 0 and raw[i + 1] or nil, rank = #all + 1 }
-        all[#all + 1] = e
-        if not Hidden(e.id) then shown[#shown + 1] = e end
+        all[#all + 1] = { id = raw[i], st = raw[i + 1] >= 0 and raw[i + 1] or nil }
     end
+    local gp
+    if view.customOn then
+        local c = ns.CustomList(T, slot)
+        if c then
+            local byId = {}
+            for _, e in ipairs(all) do byId[e.id] = e end
+            local list = {}
+            for i = 1, #c do
+                local id = c[i]
+                if id then
+                    local e = byId[id]
+                    list[#list + 1] = { id = id, st = e and e.st, custom = not e }
+                else
+                    list[#list + 1] = { plus = true }
+                end
+            end
+            all = list
+        end
+    else
+        local gk = view.gpick[slot]
+        local guides = T and T.g and T.g[slot]
+        if gk and guides and guides[gk] then
+            local pos = {}
+            for i, e in ipairs(all) do pos[e.id] = i end
+            local ids = {}
+            for _, id in ipairs(guides[gk]) do if not Hidden(id, f) then ids[#ids + 1] = id end end
+            table.sort(ids, function(a, b) return (pos[a] or 999) < (pos[b] or 999) end)
+            if #ids > 0 then
+                local first, rest, picked = {}, {}, {}
+                for _, id in ipairs(ids) do
+                    picked[id] = true
+                    first[#first + 1] = pos[id] and all[pos[id]] or { id = id }
+                end
+                for _, e in ipairs(all) do if not picked[e.id] then rest[#rest + 1] = e end end
+                for _, e in ipairs(rest) do first[#first + 1] = e end
+                all = first
+                -- both guides pick the same (visible) items: "Guides'"
+                local function Visible(k)
+                    local l = {}
+                    for _, id in ipairs(guides[k] or {}) do if not Hidden(id, f) then l[#l + 1] = id end end
+                    table.sort(l)
+                    return table.concat(l, ",")
+                end
+                local both = guides.iv and guides.method and Visible("iv") == Visible("method")
+                gp = { key = gk, label = both and "Guides'" or (GUIDE_NAME[gk] or gk) }
+            end
+        end
+    end
+    for i, e in ipairs(all) do e.rank = i end
     local n = ns.PER[slot] or 1
-    local m = { all = all, bis = {}, obt = {}, alts = {}, worse = {}, n = n }
-    for i, e in ipairs(shown) do
-        if i <= n then m.bis[#m.bis + 1] = e
-        elseif i <= 2 * n then m.obt[#m.obt + 1] = e
-        else m.alts[#m.alts + 1] = e end
+    local m = { all = all, bis = {}, obt = {}, alts = {}, worse = {}, lit = {}, n = n, gp = gp, f = f, custom = view.customOn }
+    local k = 0
+    for _, e in ipairs(all) do
+        if e.plus or not Hidden(e.id, f) then
+            k = k + 1
+            if k <= n then m.bis[#m.bis + 1] = e
+            elseif k <= 2 * n then m.obt[#m.obt + 1] = e
+            else m.alts[#m.alts + 1] = e end
+            if e.id and ns.Lit(e.id, f) then m.lit[e.id] = true end
+        end
     end
     local owned, ownedE = ns.char.owned, {}
-    for _, e in ipairs(all) do if owned[e.id] then ownedE[#ownedE + 1] = e end end
+    for _, e in ipairs(all) do if e.id and owned[e.id] then ownedE[#ownedE + 1] = e end end
     m.ownCount = #ownedE
     if #ownedE >= n then
         local cut = ownedE[n].rank
         for _, e in ipairs(all) do
-            if e.rank > cut and not owned[e.id] then m.worse[e.id] = true end
+            if e.id and e.rank > cut and not owned[e.id] then m.worse[e.id] = true end
         end
     end
     if #ownedE > 0 then
         local cut = ownedE[math.min(n, #ownedE)].rank
         local better = 0
         for _, e in ipairs(all) do
-            if e.rank < cut and not owned[e.id] and not Hidden(e.id) then better = better + 1 end
+            if e.id and e.rank < cut and not owned[e.id] and not Hidden(e.id, f) then better = better + 1 end
         end
         m.better = better
     end
     return m
 end
 
+-- What the website's settings do to this tier, in a few words ("" if nothing).
+local CAT_NAME = { dungeon = "Dungeon / raid", upgrade = "T0.5 upgrade", quest = "Quest", vendor = "Vendor",
+                   craft = "Crafted", rep = "Reputation", world = "World drop", seasonal = "Seasonal" }
+local STATE = { hi = "highlighted", hide = "hidden", hideEpic = "epics hidden" }
+function ns.ViewSummary(T)
+    local s = ns.Sheet(T)
+    if not s then return "" end
+    local parts = {}
+    if s.c then parts[#parts + 1] = "Custom list" end
+    local keys = {}
+    for k, v in pairs(s.f or {}) do if STATE[v] then keys[#keys + 1] = k end end
+    table.sort(keys)
+    for _, k in ipairs(keys) do
+        local name = CAT_NAME[k] or (k:match("^rep:(.+)$")) or k
+        parts[#parts + 1] = name .. " " .. STATE[s.f[k]]
+    end
+    local g = 0
+    for _ in pairs(s.g or {}) do g = g + 1 end
+    if g > 0 and not s.c then parts[#parts + 1] = "guide's BiS first in " .. g .. " slot" .. (g == 1 and "" or "s") end
+    return table.concat(parts, ", ")
+end
 -- BiS collected: of the BiS row (weapons: the two-hander or main + off hand,
 -- whichever is worth more points), how many you have.
 function ns.Progress(T)
     local function Part(slot)
         local p = { tot = 0, n = 0, own = 0 }
         for _, e in ipairs(ns.SlotModel(T, slot).bis) do
-            p.tot = p.tot + (e.st or 0)
-            p.n = p.n + 1
-            if ns.char.owned[e.id] then p.own = p.own + 1 end
+            if e.id then
+                p.tot = p.tot + (e.st or 0)
+                p.n = p.n + 1
+                if ns.char.owned[e.id] then p.own = p.own + 1 end
+            end
         end
         return p
     end
@@ -308,10 +472,16 @@ local function QueueScan(delay)
 end
 ns.QueueScan = QueueScan
 
--- ---------------------------------------------------------------- the code for the website
--- base64 of JSON { from = "addon", ownedBy = { Druid = { "itemId", ... } } }: the
--- site's backup-code format, so "Restore from code" on the site takes it (an
--- addon code adds to what is collected there, it never removes anything).
+-- ---------------------------------------------------------------- codes (to and from the website)
+-- One format both ways: base64 of compact JSON (the site's backup-code format,
+-- so its "Restore from code" box takes the addon's code):
+--   { fmt = 1, from = "addon" | "site", data = lists date, rv = rank version,
+--     ownedBy = { Druid = { "itemId", ... } },               -- collected items
+--     spec, tier,                                          -- (site) what it showed
+--     sheets = { ["spec|tier"] = { f = {filters}, c = 1, g = { slot = "iv" } } },  -- (site)
+--     custom = { spec = { tier = { slot = { itemId or null, ... } } } } }        -- (site)
+-- Readers ignore fields they do not know and skip specs, tiers and slots they
+-- do not have; only a newer `fmt` than they read is refused.
 local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 local function Base64(s)
     local out = {}
@@ -329,6 +499,137 @@ local function Base64(s)
 end
 ns.Base64 = Base64
 
+local B64V = {}
+for i = 1, 64 do B64V[B64:sub(i, i)] = i - 1 end
+B64V["-"], B64V["_"] = 62, 63 -- (URL-safe base64 too)
+
+-- nil if `s` is not base64.
+local function Unbase64(s)
+    s = s:gsub("%s", ""):gsub("=+$", "")
+    if s == "" or s:find("[^%w%+/%-_]") or #s % 4 == 1 then return nil end
+    local out, n, bits = {}, 0, 0
+    for i = 1, #s do
+        n = n * 64 + B64V[s:sub(i, i)]
+        bits = bits + 6
+        if bits >= 8 then
+            bits = bits - 8
+            local p = 2 ^ bits
+            out[#out + 1] = string.char(math.floor(n / p) % 256)
+            n = n % p
+        end
+    end
+    return table.concat(out)
+end
+ns.Unbase64 = Unbase64
+
+-- A small JSON reader: objects, arrays, strings, numbers, true, false; null
+-- reads as ns.NULL. Errors (with error()) on anything else.
+ns.NULL = setmetatable({}, { __tostring = function() return "null" end })
+local function JSONDecode(s)
+    local i = 1
+    local function Skip() i = s:find("[^ \t\r\n]", i) or #s + 1 end
+    local Value
+    local function Str()
+        local out = {}
+        i = i + 1
+        while true do
+            local c = s:sub(i, i)
+            if c == "" then error("unfinished string") end
+            if c == '"' then i = i + 1 break end
+            if c == "\\" then
+                local e = s:sub(i + 1, i + 1)
+                local map = { b = "\b", f = "\f", n = "\n", r = "\r", t = "\t", ['"'] = '"', ["\\"] = "\\", ["/"] = "/" }
+                if map[e] then out[#out + 1] = map[e] i = i + 2
+                elseif e == "u" then
+                    local cp = tonumber(s:sub(i + 2, i + 5), 16)
+                    if not cp then error("bad \\u escape") end
+                    i = i + 6
+                    if cp >= 0xD800 and cp <= 0xDBFF and s:sub(i, i + 1) == "\\u" then
+                        local lo = tonumber(s:sub(i + 2, i + 5), 16)
+                        if lo and lo >= 0xDC00 and lo <= 0xDFFF then
+                            cp = 0x10000 + (cp - 0xD800) * 1024 + (lo - 0xDC00)
+                            i = i + 6
+                        end
+                    end
+                    if cp < 0x80 then out[#out + 1] = string.char(cp)
+                    elseif cp < 0x800 then out[#out + 1] = string.char(0xC0 + math.floor(cp / 64), 0x80 + cp % 64)
+                    elseif cp < 0x10000 then
+                        out[#out + 1] = string.char(0xE0 + math.floor(cp / 4096), 0x80 + math.floor(cp / 64) % 64, 0x80 + cp % 64)
+                    else
+                        out[#out + 1] = string.char(0xF0 + math.floor(cp / 262144), 0x80 + math.floor(cp / 4096) % 64,
+                            0x80 + math.floor(cp / 64) % 64, 0x80 + cp % 64)
+                    end
+                else error("bad escape") end
+            else
+                local j = s:find('["\\]', i) or #s + 1
+                out[#out + 1] = s:sub(i, j - 1)
+                i = j
+            end
+        end
+        return table.concat(out)
+    end
+    function Value()
+        Skip()
+        local c = s:sub(i, i)
+        if c == "{" then
+            local o = {}
+            i = i + 1
+            Skip()
+            if s:sub(i, i) == "}" then i = i + 1 return o end
+            while true do
+                Skip()
+                if s:sub(i, i) ~= '"' then error("key expected") end
+                local k = Str()
+                Skip()
+                if s:sub(i, i) ~= ":" then error(": expected") end
+                i = i + 1
+                o[k] = Value()
+                Skip()
+                local d = s:sub(i, i)
+                i = i + 1
+                if d == "}" then return o end
+                if d ~= "," then error(", expected") end
+            end
+        elseif c == "[" then
+            local a, n = {}, 0
+            i = i + 1
+            Skip()
+            if s:sub(i, i) == "]" then i = i + 1 return a end
+            while true do
+                n = n + 1
+                a[n] = Value()
+                Skip()
+                local d = s:sub(i, i)
+                i = i + 1
+                if d == "]" then return a end
+                if d ~= "," then error(", expected") end
+            end
+        elseif c == '"' then return Str()
+        elseif s:sub(i, i + 3) == "true" then i = i + 4 return true
+        elseif s:sub(i, i + 4) == "false" then i = i + 5 return false
+        elseif s:sub(i, i + 3) == "null" then i = i + 4 return ns.NULL
+        else
+            local num = s:match("^-?%d+%.?%d*[eE]?[-+]?%d*", i)
+            if not num or num == "" then error("unexpected " .. (c == "" and "end" or c)) end
+            i = i + #num
+            return tonumber(num)
+        end
+    end
+    local v = Value()
+    Skip()
+    if i <= #s then error("text after the end") end
+    return v
+end
+ns.JSONDecode = JSONDecode
+
+local function JSONString(s)
+    return '"' .. tostring(s):gsub('[%c"\\]', function(c)
+        if c == '"' then return '\\"' elseif c == "\\" then return "\\\\" end
+        return string.format("\\u%04x", c:byte())
+    end) .. '"'
+end
+
+-- "Copy for website": this character's collected items of its class.
 function ns.ExportCode()
     local cls = ns.playerClass or "Unknown"
     local ids = {}
@@ -338,8 +639,156 @@ function ns.ExportCode()
     table.sort(ids)
     local quoted = {}
     for i, id in ipairs(ids) do quoted[i] = '"' .. id .. '"' end
-    local json = '{"from":"addon","ownedBy":{"' .. cls .. '":[' .. table.concat(quoted, ",") .. ']}}'
+    local json = '{"fmt":' .. ns.FMT .. ',"from":"addon","v":' .. JSONString(ns.VERSION) .. ',"data":' .. JSONString(D.date or "")
+        .. ',"rv":' .. (D.rv or 0) .. ',"ownedBy":{' .. JSONString(cls) .. ':[' .. table.concat(quoted, ",") .. ']}}'
     return Base64(json), #ids
+end
+
+-- The lists' versions compared: nil when the same, else a notice.
+function ns.DataNotice(codeDate, codeRv, whose)
+    if type(codeDate) ~= "string" or codeDate == "" then return nil end
+    local mine = D.date or ""
+    if codeDate == mine and (tonumber(codeRv) or D.rv) == D.rv then return nil end
+    if codeDate > mine or (codeDate == mine and (tonumber(codeRv) or 0) > (D.rv or 0)) then
+        return "Your addon's lists are from " .. mine:sub(1, 10) .. ", the " .. whose .. "'s from " .. codeDate:sub(1, 10)
+            .. ": lists may differ. Download the new addon from the site for the newest lists."
+    end
+    return "This code was made from older lists (" .. codeDate:sub(1, 10) .. ") than the addon's (" .. mine:sub(1, 10)
+        .. "): lists may differ until you copy a new code on the site."
+end
+
+local SLOTS = { head = 1, neck = 1, shoulders = 1, back = 1, chest = 1, wrist = 1, hands = 1, waist = 1, legs = 1,
+                feet = 1, ring = 1, trinket = 1, twohand = 1, mainhand = 1, offhand = 1, relic = 1 }
+local function HasTier(sp, name)
+    for _, tiers in pairs(sp.f) do
+        for _, t in ipairs(tiers) do if t.n == name then return true end end
+    end
+    return false
+end
+
+-- "Paste from website": applies a site code. Returns ok (false: nothing
+-- applied) and the lines to show: what was applied, what was skipped, and a
+-- notice when the code's lists are newer or older than the addon's.
+function ns.ApplyCode(text)
+    text = (text or ""):gsub("%s", "")
+    if text == "" then return false, { "Paste the code from the website first (Copy for addon on the site)." } end
+    local raw = Unbase64(text)
+    local ok, v = false, nil
+    if raw then ok, v = pcall(JSONDecode, raw) end
+    if not ok or type(v) ~= "table" then
+        return false, { "That is not a code from the website. On the site click Copy for addon, then paste it here with Ctrl+V." }
+    end
+    local fmt = tonumber(v.fmt) or 0
+    if fmt > ns.FMT then
+        return false, { "This code was made by site format " .. fmt .. "; this addon reads up to format " .. ns.FMT
+            .. ". Download the latest addon from the site." }
+    end
+    if v.from == "addon" then
+        return false, { "This is a code from the addon (Copy for website). Paste it on the website, not here." }
+    end
+    local lines, skipped = {}, {}
+
+    -- collected items: added, never removed
+    local added, had = 0, 0
+    local list = type(v.ownedBy) == "table" and v.ownedBy[ns.playerClass]
+    if type(list) == "table" then
+        for _, x in ipairs(list) do
+            local id = tonumber(x)
+            if id and id > 0 and id == math.floor(id) then
+                if ns.char.owned[id] then had = had + 1
+                else
+                    ns.char.owned[id] = true
+                    ns.char.dismissed[id] = nil
+                    added = added + 1
+                end
+            end
+        end
+    end
+    lines[#lines + 1] = added .. " collected item" .. (added == 1 and "" or "s") .. " added"
+        .. (had > 0 and (" (" .. had .. " already marked)") or "") .. "."
+
+    -- the settings: replace the addon's (only when the code has them)
+    local settings = false
+    if type(v.sheets) == "table" then
+        settings = true
+        local sheets, n, bad = {}, 0, 0
+        for key, s in pairs(v.sheets) do
+            local spk, tn = tostring(key):match("^(.-)|(.+)$")
+            local sp = spk and ns.specByKey[spk]
+            if sp and HasTier(sp, tn) and type(s) == "table" then
+                local f, g = {}, {}
+                if type(s.f) == "table" then
+                    for k, val in pairs(s.f) do
+                        if type(k) == "string" and type(val) == "string" and val ~= "show" then f[k] = val end
+                    end
+                end
+                if type(s.g) == "table" then
+                    for slot, gk in pairs(s.g) do
+                        if SLOTS[slot] and type(gk) == "string" then g[slot] = gk end
+                    end
+                end
+                local c = s.c == 1 or s.c == true
+                if next(f) or next(g) or c then
+                    sheets[key] = { f = f, g = next(g) and g or nil, c = c or nil }
+                    n = n + 1
+                end
+            else
+                bad = bad + 1
+            end
+        end
+        ns.db.sheets = sheets
+        lines[#lines + 1] = "Website settings for " .. n .. " spec/tier list" .. (n == 1 and "" or "s") .. " applied."
+        if bad > 0 then skipped[#skipped + 1] = bad .. " spec/tier list(s) this addon does not have" end
+    end
+    if type(v.custom) == "table" then
+        settings = true
+        local custom, n, bad = {}, 0, 0
+        for spk, tiers in pairs(v.custom) do
+            local sp = ns.specByKey[spk]
+            if sp and type(tiers) == "table" then
+                for tn, slots in pairs(tiers) do
+                    if HasTier(sp, tn) and type(slots) == "table" then
+                        for slot, l in pairs(slots) do
+                            if SLOTS[slot] and type(l) == "table" then
+                                local out = {}
+                                for i = 1, #l do
+                                    local id = tonumber(l[i])
+                                    out[i] = (id and id > 0) and id or false
+                                end
+                                custom[spk] = custom[spk] or {}
+                                custom[spk][tn] = custom[spk][tn] or {}
+                                custom[spk][tn][slot] = out
+                            else
+                                bad = bad + 1
+                            end
+                        end
+                        n = n + 1
+                    else
+                        bad = bad + 1
+                    end
+                end
+            else
+                bad = bad + 1
+            end
+        end
+        ns.db.custom = custom
+        if n > 0 then lines[#lines + 1] = "Custom lists for " .. n .. " spec/tier list" .. (n == 1 and "" or "s") .. " applied." end
+        if bad > 0 then skipped[#skipped + 1] = bad .. " Custom list part(s) this addon does not have" end
+    end
+    if settings then
+        ns.db.siteOff = nil
+        -- show what the site showed, when it is this character's class
+        local sp = ns.specByKey[v.spec]
+        if sp and sp.c == ns.playerClass then
+            ns.char.spec = sp.k
+            if type(v.tier) == "string" and HasTier(sp, v.tier) then ns.char.tier = v.tier end
+        end
+    end
+    if #skipped > 0 then lines[#lines + 1] = "Skipped: " .. table.concat(skipped, "; ") .. "." end
+    local notice = ns.DataNotice(v.data, v.rv, "site")
+    if notice then lines[#lines + 1] = notice end
+    ns.Changed()
+    return true, lines
 end
 
 -- ---------------------------------------------------------------- events
@@ -393,11 +842,15 @@ SlashCmdList.WOWFOREVERBIS = function(msg)
         print("|cff33ff99" .. ns.TITLE .. "|r: minimap button " .. (ns.db.minimapHide and "hidden (/wfbis minimap shows it)." or "shown."))
     elseif msg == "export" or msg == "code" then
         ns.UI.ShowExport()
+    elseif msg == "paste" or msg == "import" then
+        ns.UI.ShowPaste()
+    elseif msg == "version" then
+        print("|cff33ff99" .. ns.TITLE .. "|r " .. ns.VERSION .. ", lists " .. (ns.Data.date or "?") .. " (rank r" .. (ns.Data.rv or 0) .. "), code format " .. ns.FMT .. ".")
     elseif msg == "scan" then
         ns.Scan()
         print("|cff33ff99" .. ns.TITLE .. "|r: bags and gear checked (open the bank to include it).")
     elseif msg == "help" or msg == "?" then
-        print("|cff33ff99" .. ns.TITLE .. "|r: /wfbis opens the window. /wfbis export: the code for the website. /wfbis scan: check bags and gear now. /wfbis minimap: show or hide the minimap button.")
+        print("|cff33ff99" .. ns.TITLE .. "|r: /wfbis opens the window. /wfbis export: the code for the website. /wfbis paste: the code from the website. /wfbis scan: check bags and gear now. /wfbis minimap: show or hide the minimap button.")
     else
         ns.UI.Toggle()
     end

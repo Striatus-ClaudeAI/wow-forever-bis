@@ -155,6 +155,12 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .preset .upd{background:var(--panel2);border:1px solid var(--accent);border-radius:5px;color:var(--accent);cursor:pointer;font-size:10.5px;padding:0 5px;line-height:15px;white-space:nowrap}
 .preset .upd:hover{background:var(--accent);color:#000}
 .side-new{display:flex;gap:4px;margin-top:4px}
+.addon-box .ab-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.addon-box .ab-row a,.addon-box .ab-row button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--accent);cursor:pointer;font-size:12px;padding:3px 8px}
+.addon-box textarea{width:100%;height:38px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font:11px monospace;resize:vertical}
+.addon-box .ab-msg{font-size:12px;color:var(--ok);white-space:pre-line}
+.addon-box .ab-msg.bad{color:var(--bad)}
+.addon-box .ab-ver{font-size:11px;color:var(--dim)}
 .side-new input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:12px;padding:3px 6px}
 .side-new button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--accent);cursor:pointer;font-size:12px;padding:2px 8px}
 .side-new button:disabled{opacity:.4;cursor:default}
@@ -474,16 +480,73 @@ function loadState(){
   expanded = new Set();
 }
 function loadSheet(){ editMode = false; lastPreset = -2; tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); gpick = store.get('gpick', {}) || {}; expanded = new Set(); }
-/* a code from the in-game addon (Copy for website): {from:'addon', ownedBy:{Class:[ids]}} - adds those items to what is collected, never removes any */
-function addAddonCode(v){
-  let added = 0, had = 0; const classes = [];
-  Object.entries(v.ownedBy).forEach(([c, l]) => { if(!Array.isArray(l)) return;
+/* ---- codes between the site and the in-game addon: one format both ways, base64 of compact JSON
+   {fmt, from:'site'|'addon', data: lists date, rv: rank version, ownedBy:{Class:[ids]}, (site:) spec, tier, sheets, custom}.
+   Readers ignore fields they do not know and skip classes / specs / tiers / slots they do not have; only a code whose
+   fmt is newer than CODE_FMT is refused. Bump CODE_FMT (and the addon's ns.FMT) only for a change old readers cannot handle. */
+const CODE_FMT = 1;
+const ok_clip = () => !!(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext);
+const encCode = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const decCode = s => JSON.parse(decodeURIComponent(escape(atob(String(s).replace(/\s+/g, '')))));
+const verText = () => `Lists ${D.fetchedAt} · rank r${D.rankVersion || 0} · code format ${CODE_FMT}`;
+/* "Copy for addon": the profile's view for the addon - collected items (every class), and per spec + tier the
+   source filters, PvP Rank Items, Custom list on/off, guide picks, and the Custom lists */
+function addonCode(){
+  const ob = {};
+  Object.entries(ownedBy || {}).forEach(([c, l]) => { const ids = (l || []).map(Number).filter(x => x > 0); if(ids.length) ob[c] = ids; });
+  const sheets = {};
+  Object.entries((P.data || {}).sheets || {}).forEach(([k, s]) => { if(!s || !k.includes('|')) return; const o = {}, f = {};
+    Object.entries(s.filters || {}).forEach(([fk, v]) => { if(v && v !== 'show') f[fk] = v; });
+    if(Object.keys(f).length) o.f = f;
+    if(s.customOn) o.c = 1;
+    if(s.gpick && Object.keys(s.gpick).length) o.g = s.gpick;
+    if(Object.keys(o).length) sheets[k] = o; });
+  const cu = {};
+  Object.entries(custom || {}).forEach(([sk, tiers]) => Object.entries(tiers || {}).forEach(([tn, slots]) => Object.entries(slots || {}).forEach(([slot, l]) => {
+    if(!Array.isArray(l)) return; ((cu[sk] = cu[sk] || {})[tn] = cu[sk][tn] || {})[slot] = l.map(x => x == null ? null : Number(x)); })));
+  return encCode({fmt: CODE_FMT, from: 'site', data: D.fetchedAt, rv: D.rankVersion || 0, spec: specKey, tier: tierName || firstTier(), ownedBy: ob, sheets, custom: cu});
+}
+/* the lists' versions compared: '' when the same */
+function dataNotice(v){
+  if(typeof v.data !== 'string' || !v.data) return '';
+  const same = v.data === D.fetchedAt && (v.rv == null || +v.rv === +(D.rankVersion || 0)); if(same) return '';
+  return v.data < D.fetchedAt || (v.data === D.fetchedAt && +v.rv < +(D.rankVersion || 0))
+    ? `Your addon's lists are from ${v.data.slice(0, 10)}, the site's from ${D.fetchedAt.slice(0, 10)}: lists may differ. Download the new addon for the newest lists.`
+    : `The addon's lists (${v.data.slice(0, 10)}) are newer than this page's (${D.fetchedAt.slice(0, 10)}). Reload the page.`;
+}
+/* a code from the addon ("Copy for website"): adds its collected items, never removes any. {ok, msg} - ok false: nothing applied */
+function applyAddonCode(v){
+  if(!v || typeof v !== 'object' || Array.isArray(v) || typeof v.ownedBy !== 'object' || !v.ownedBy) return {ok: false, msg: 'That is not a code from the in-game addon. In game click Copy for website, press Ctrl+C, then paste it here.'};
+  if((+v.fmt || 0) > CODE_FMT) return {ok: false, msg: `This code was made by addon format ${+v.fmt}; this site reads up to format ${CODE_FMT}. Reload the page (with Ctrl+F5) to get the newest site.`};
+  const known = new Set(Object.values(D.specs).map(s => s.cls));
+  let added = 0, had = 0; const classes = [], skipped = [];
+  Object.entries(v.ownedBy).forEach(([c, l]) => { if(!Array.isArray(l)) return; if(!known.has(c)){ skipped.push(c); return; }
     const have = new Set((ownedBy[c] || []).map(String)); classes.push(c);
     l.map(String).filter(x => /^\d+$/.test(x)).forEach(id => { if(have.has(id)) had++; else { have.add(id); added++; } });
     ownedBy[c] = [...have]; });
   store.set('ownedBy', ownedBy); owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); render();
-  const msg = added ? `Added ${added} collected item${added === 1 ? '' : 's'} from the in-game addon (${classes.join(', ')})` + (had ? `; ${had} ${had === 1 ? 'was' : 'were'} already marked.` : '.') : `Nothing new: all ${had} item${had === 1 ? ' was' : 's were'} already marked.`;
-  const el = $('#bkMsg'); if(el) el.textContent = msg; toast(msg);
+  const lines = [`${added} collected item${added === 1 ? '' : 's'} added${classes.length ? ' (' + classes.join(', ') + ')' : ''}` + (had ? `, ${had} already marked.` : '.')];
+  if(skipped.length) lines.push('Skipped (class not on this site): ' + skipped.join(', ') + '.');
+  const n = dataNotice(v); if(n) lines.push(n);
+  return {ok: true, msg: lines.join('\n')};
+}
+/* the paste box of the In-game addon box: applies as soon as a code is pasted (needs the profile code, like any change) */
+function pasteAddonText(text){
+  text = String(text || '').trim(); if(!text) return;
+  let v = null; try{ v = decCode(text); }catch(x){}
+  // (applying redraws the side panel: the message goes into the boxes there now)
+  const show = (r, bad) => { document.querySelectorAll('.addon-box .ab-msg').forEach(m => { m.textContent = r; m.classList.toggle('bad', !!bad); }); toast(r.split('\n')[0], bad ? 'bad' : ''); };
+  if(v && v.from === 'site'){ show('This is the site\u2019s own code (Copy for addon): paste it in game with Paste from website.', true); return; }
+  const r = applyAddonCode(v);
+  if(!r.ok){ show(r.msg, true); alert(r.msg); return; }
+  show(r.msg, false);
+}
+function addonBoxHTML(){
+  return `<div class="side-box addon-box"><h2><span>In-game addon</span></h2>` +
+    `<div class="ab-row"><a href="../addon/WowForeverBiS.zip" download title="Extract into World of Warcraft\\_forever_\\Interface\\AddOns, then restart the game">⬇ Download addon</a><button type="button" data-addon-copy title="A code with your collected items, filters and Custom lists for the addon (no profile code needed)">Copy for addon</button></div>` +
+    `<div class="hint">Install: extract the zip into <code>Interface\\AddOns</code>. In game: <b>/wfbis</b>, then <b>Paste from website</b> / <b>Copy for website</b>.</div>` +
+    `<textarea class="addon-paste" placeholder="Paste code from addon (Copy for website) - applies by itself" spellcheck="false"></textarea>` +
+    `<div class="ab-msg"></div><div class="ab-ver" title="Lists date and rank version of this page, and the format of the codes">${esc(verText())}</div></div>`;
 }
 function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
 
@@ -881,6 +944,7 @@ function renderSide(){
   const isNew = !presets.some(p => normF(p.filt) === cur && (p.focus || null) === curFocus);
   h += `<div class="side-new"><input id="presetName" maxlength="40" placeholder="Name current filters" aria-label="Preset name"><button data-preset-save title="Save the current filters and highlighted dungeon. Keys 1-9 apply a saved one, 0 shows everything.">Save</button></div></div>`;
 
+  h += addonBoxHTML();
   $('#sideBody').innerHTML = h;
 }
 function applyPreset(i){
@@ -983,11 +1047,8 @@ function popHTML(which){
          `<textarea id="bkText" placeholder="Backup code or in-game addon code"></textarea><button class="clear" data-own-copy>Copy code</button><button class="clear" data-own-load>Restore from code</button><button class="clear" data-own-clear>Clear all</button><div class="hint" id="bkMsg"></div></div>`;
     return h;
   }
-  if(which === 'addon') return `<h2>In-game addon</h2><div class="hint" style="margin-bottom:8px">These lists in World of Warcraft (WoW Forever): type <b>/wfbis</b> or click the minimap button. Lists from ${esc(D.fetchedAt)}; download it again when the lists change. Items you wear, carry or keep in the bank are marked collected by themselves.</div>` +
-    `<a class="pill ok" href="../addon/WowForeverBiS.zip" download>⬇ Download in-game addon (zip)</a>` +
-    `<div class="hint" style="margin-top:8px"><b>Install:</b> extract the zip into <code>World of Warcraft\\_forever_\\Interface\\AddOns</code> (you get a <code>WowForeverBiS</code> folder there), then restart the game.</div>` +
-    `<div class="hint" style="margin-top:6px"><b>Collected items to the site:</b> in game click <b>Copy for website</b>, press Ctrl+C, then here open <b>BIS Collected</b> &gt; Backup, paste the code and click <b>Restore from code</b>. It adds the items; nothing is removed.</div>` +
-    `<div class="hint" style="margin-top:6px">Lists: the Forever Leveling BiS addon by Thunder.</div>`;  if(which === 'err') return `<h2>Fetch problems</h2>` + (D.errors||[]).map(e => `<div class="chg">${esc(e)}</div>`).join('');
+  if(which === 'addon') return addonBoxHTML() + `<div class="hint" style="margin-top:8px">Lists: the Forever Leveling BiS addon by Thunder. Collected items you wear, carry or keep in the bank are marked in game by themselves.</div>`;
+  if(which === 'err') return `<h2>Fetch problems</h2>` + (D.errors||[]).map(e => `<div class="chg">${esc(e)}</div>`).join('');
   if(which === 'ver'){
     let h = `<h2>How the lists are made</h2><div class="hint" style="margin-bottom:8px">Two guides are merged: <b>Icy Veins</b> (BiS, affordable picks, other options) and <b>Method</b> (BiS table, alternatives). Each guide gives an item 1 point for a BiS pick, ½ for its first alternative, ⅓ for the second… and only its best placement counts. The highest total is BiS, the next is 2nd best (two of each for rings and trinkets). Seasonal items never take those spots but stay in the alternatives. Items only the Horde can get are left out.</div>`;
     h += `<h2>How the data is checked</h2><div class="hint" style="margin-bottom:8px">Every item, boss and quest was cross-checked between Wowhead (Forever data), the Icy Veins Forever database and the Warcraft Wiki. The guides only decide <i>which</i> items are good; where they say something the databases contradict, the databases win. Library last verified ${esc(D.libraryChecked)}.</div>`;
@@ -1265,8 +1326,14 @@ document.addEventListener('click', e => {
   if(e.target.closest('[data-side]')){ sideOpen = !sideOpen; dev.set('sideOpen', sideOpen); renderSide(); return; }
   const pr = e.target.closest('[data-preset]'); if(pr){ needProfileEdit(() => applyPreset(+pr.dataset.preset)); return; }
   if(e.target.closest('[data-own-clear]')){ needEdit(() => { if(confirm('Unmark all collected ' + clsOf(specKey) + ' items?')){ owned = new Set(); saveOwned(); render(); } }); return; }
+  const ac = e.target.closest('[data-addon-copy]');
+  if(ac){ const box = ac.closest('.addon-box'), code = addonCode(), msg = box && box.querySelector('.ab-msg'), ta = box && box.querySelector('.addon-paste');
+    const done = ok => { if(msg){ msg.classList.remove('bad'); msg.textContent = (ok ? 'Copied' : 'Code ready - press Ctrl+C') + ` (${code.length} characters). In game: /wfbis > Paste from website, Ctrl+V.`; } toast(ok ? 'Code for the addon copied.' : 'Press Ctrl+C to copy the code.'); };
+    if(!ok_clip()) { if(ta){ ta.value = code; ta.select(); } let ok = false; try{ ok = document.execCommand('copy'); }catch(x){} if(ok && ta) ta.value = ''; done(ok); }
+    else navigator.clipboard.writeText(code).then(() => done(true), () => { if(ta){ ta.value = code; ta.select(); } done(false); });
+    return; }
   if(e.target.closest('[data-own-copy]')){ const ta = $('#bkText'); ta.value = btoa(unescape(encodeURIComponent(JSON.stringify({ownedBy, presets})))); ta.select(); try{ document.execCommand('copy'); }catch(x){} $('#bkMsg').textContent = 'Copied - keep it somewhere safe.'; return; }
-  if(e.target.closest('[data-own-load]')){ if(!canEdit()){ needEdit(() => {}); return; } try{ const v = JSON.parse(decodeURIComponent(escape(atob($('#bkText').value.trim())))); if(!Array.isArray(v) && v.from === 'addon' && v.ownedBy && typeof v.ownedBy === 'object'){ addAddonCode(v); return; } if(!Array.isArray(v) && v.ownedBy && typeof v.ownedBy === 'object'){ ownedBy = v.ownedBy; } else { const o = Array.isArray(v) ? v : v.owned; if(!Array.isArray(o)) throw 0; ownedBy.Druid = o.map(String); }   // older codes were Balance Druid only
+  if(e.target.closest('[data-own-load]')){ if(!canEdit()){ needEdit(() => {}); return; } try{ const v = JSON.parse(decodeURIComponent(escape(atob($('#bkText').value.trim())))); if(!Array.isArray(v) && (v.from === 'addon' || v.from === 'site') && v.ownedBy && typeof v.ownedBy === 'object'){ const r = applyAddonCode(v); $('#bkMsg').textContent = r.msg; if(!r.ok) alert(r.msg); else toast(r.msg.split('\n')[0]); return; } if(!Array.isArray(v) && v.ownedBy && typeof v.ownedBy === 'object'){ ownedBy = v.ownedBy; } else { const o = Array.isArray(v) ? v : v.owned; if(!Array.isArray(o)) throw 0; ownedBy.Druid = o.map(String); }   // older codes were Balance Druid only
       store.set('ownedBy', ownedBy); owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); if(!Array.isArray(v) && Array.isArray(v.presets)){ presets = v.presets; store.set('presets', presets); } render(); }catch(x){ $('#bkMsg').textContent = 'That is not a valid backup code.'; } return; }
   const t = e.target.closest('[data-tier],[data-more],[data-focus],[data-clear],[data-jump],[data-pop],[data-chip],[data-reset]');
   const pop = $('#pop');
@@ -1301,6 +1368,10 @@ document.addEventListener('keydown', e => {
   if(dlgOpen()) return;
   if(!typing && !e.ctrlKey && !e.metaKey && !e.altKey && /^[0-9]$/.test(e.key)){ const n = +e.key; if(n === 0) needProfileEdit(() => applyPreset(-1)); else if(presets[n-1]) needProfileEdit(() => applyPreset(n-1)); }
 });
+/* the In-game addon box: a pasted addon code applies by itself (needs the profile code, like any change) */
+document.addEventListener('paste', e => { const ta = e.target.closest && e.target.closest('.addon-paste'); if(!ta) return;
+  const text = (e.clipboardData || window.clipboardData).getData('text'); if(!text) return; e.preventDefault(); ta.value = text;
+  needEdit(() => pasteAddonText(text)); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(dlgOpen()){ closeDlg(); return; } $('#pop').classList.remove('open'); if(focus) setFocus(null); } });
 $('#focusSel').addEventListener('change', e => setFocus(e.target.value || null));
 function setSpec(k){ specKey = k; store.set('spec', specKey); const so = store.get('specOf', {}); so[clsOf(k)] = k; store.set('specOf', so); tier(); loadSheet();   /* every spec has its own sheets; stay on the same tier if this spec has it */ owned = new Set((ownedBy[clsOf(k)] || []).map(String)); expanded = new Set(); render(); }

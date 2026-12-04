@@ -5,19 +5,21 @@ local ADDON, ns = ...
 -- Forever Leveling BiS points, as the site shows them. Hover: the item's
 -- tooltip. Right-click: mark / unmark collected. Shift-click: link in chat.
 -- It redraws by itself when an item is collected (Core.lua's scan) and when
--- the game loads an item's name and icon.
+-- the game loads an item's name and icon. With settings pasted from the
+-- website ("Paste from website"), it shows the site's view: its source
+-- filters, Custom list and guide picks (the "Website view" box turns them off).
 
 local UI = {}
 ns.UI = UI
 
 local BT = BackdropTemplateMixin and "BackdropTemplate" or nil
-local W, H = 800, 600
+local W, H = 800, 640
 local ROW_H, ICON = 40, 32
 local COL_LABEL, COL_BIS, COL_OBT, COL_ALT = 10, 104, 352, 600
 local CELL_W, ALT_STEP = 240, 40
 local CHECK = "Interface\\Buttons\\UI-CheckBox-Check"
 
-local frame, scroll, content, menu, catcher, exportFrame, minimapButton
+local frame, scroll, content, menu, catcher, exportFrame, pasteFrame, minimapButton
 local rows, tileLabels = {}, {}
 local LABEL = { head = "Head", neck = "Neck", shoulders = "Shoulders", back = "Back", chest = "Chest",
                 wrist = "Wrist", hands = "Hands", waist = "Waist", legs = "Legs", feet = "Feet",
@@ -145,6 +147,13 @@ local function ItemButton(parent, size)
     b.check:SetSize(size * 0.7, size * 0.7)
     b.check:SetPoint("BOTTOMRIGHT", 4, -4)
     b.check:SetTexture(CHECK)
+    b.glow = b:CreateTexture(nil, "OVERLAY")
+    b.glow:SetPoint("CENTER")
+    b.glow:SetSize(size * 1.75, size * 1.75)
+    b.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+    b.glow:SetBlendMode("ADD")
+    b.glow:SetVertexColor(1, 0.85, 0.2)
+    b.glow:Hide()
     b:SetScript("OnEnter", ItemTooltip)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     b:SetScript("OnClick", ItemClick)
@@ -152,8 +161,9 @@ local function ItemButton(parent, size)
 end
 
 -- One item: a button for the icon (and for the name, in a cell), filled by Fill.
-local function Fill(b, e, role, worse)
-    if not e then b:Hide() return end
+local function Fill(b, e, role, worse, lit)
+    if not e or not e.id then b:Hide() return end
+    b.glow:SetShown(lit and true or false)
     local it = ns.Item(e.id)
     b.id, b.st, b.role = e.id, e.st, role
     b.icon:SetTexture(it.icon)
@@ -230,17 +240,28 @@ local function Row(i)
     return r
 end
 
-local function FillCell(c, e, role, worse)
-    if e then c.empty:Hide() Fill(c, e, role, worse) else c:Hide() c.empty:Show() end
+local function FillCell(c, e, role, m)
+    if e and e.id then
+        c.empty:Hide()
+        Fill(c, e, role, m.worse[e.id], m.lit[e.id])
+    else
+        c:Hide()
+        c.empty:SetText(e and e.plus and "empty spot" or "-")
+        c.empty:Show()
+    end
 end
 
 -- ---------------------------------------------------------------- the lists
 -- A tile = one or two rows (rings / trinkets: two; main hand + off hand: one
 -- row each, 4 alternatives in all, 2 per hand unless one has fewer).
 local function Flag(m)
-    if m.ownCount == 0 then return "" end
-    if m.better == 0 and m.ownCount >= m.n then return "|cff4cff4cdone|r" end
-    return "|cffaaaaaa" .. (m.better or 0) .. " better|r"
+    local s = ""
+    if m.ownCount > 0 then
+        if m.better == 0 and m.ownCount >= m.n then s = "|cff4cff4cdone|r"
+        else s = "|cffaaaaaa" .. (m.better or 0) .. " better|r" end
+    end
+    if m.gp then s = (s ~= "" and s .. " " or "") .. "|cffffd100" .. m.gp.label .. " BiS|r" end
+    return s
 end
 
 local function Layout()
@@ -262,8 +283,11 @@ local function Layout()
     local function AltsInto(r, list, max, m)
         local k = 0
         for i = 1, math.min(#list, max) do
-            k = k + 1
-            Fill(r.alts[k], list[i], "Alternative " .. i, m.worse[list[i].id])
+            local e = list[i]
+            if e.id then -- (an empty spot of a Custom list is not shown among the alternatives)
+                k = k + 1
+                Fill(r.alts[k], e, "Alternative " .. k, m.worse[e.id], m.lit[e.id])
+            end
         end
         for j = k + 1, ns.MAX_ALTS do r.alts[j]:Hide() end
         r.noAlts:SetShown(k == 0)
@@ -271,31 +295,34 @@ local function Layout()
     for _, slot in ipairs(ORDER) do
         if slot == "weapons" then
             local mh, oh = ns.SlotModel(T, "mainhand"), ns.SlotModel(T, "offhand")
-            if #mh.all > 0 or #oh.all > 0 then
+            if #mh.all > 0 or #oh.all > 0 or mh.custom then
                 band = not band
+                -- 4 alternatives in all, 2 per hand unless one has fewer (Custom list: 4 each, like the site)
+                local function Real(l) local c = 0 for _, e in ipairs(l) do if e.id then c = c + 1 end end return c end
                 local half = ns.MAX_ALTS / 2
-                local km = math.max(half, ns.MAX_ALTS - math.min(#oh.alts, half))
-                local ko = ns.MAX_ALTS - math.min(#mh.alts, km)
+                local km = math.max(half, ns.MAX_ALTS - math.min(Real(oh.alts), half))
+                local ko = ns.MAX_ALTS - math.min(Real(mh.alts), km)
+                if mh.custom then km, ko = ns.MAX_ALTS, ns.MAX_ALTS end
                 local r1 = NewRow("Main Hand", Flag(mh))
-                FillCell(r1.bis, mh.bis[1], "BiS (main hand)", mh.worse[mh.bis[1] and mh.bis[1].id or 0])
-                FillCell(r1.obt, mh.obt[1], "2nd best (main hand)", mh.worse[mh.obt[1] and mh.obt[1].id or 0])
+                FillCell(r1.bis, mh.bis[1], "BiS (main hand)", mh)
+                FillCell(r1.obt, mh.obt[1], "2nd best (main hand)", mh)
                 AltsInto(r1, mh.alts, km, mh)
                 local r2 = NewRow("Off Hand", Flag(oh))
-                FillCell(r2.bis, oh.bis[1], "BiS (off hand)", oh.worse[oh.bis[1] and oh.bis[1].id or 0])
-                FillCell(r2.obt, oh.obt[1], "2nd best (off hand)", oh.worse[oh.obt[1] and oh.obt[1].id or 0])
+                FillCell(r2.bis, oh.bis[1], "BiS (off hand)", oh)
+                FillCell(r2.obt, oh.obt[1], "2nd best (off hand)", oh)
                 AltsInto(r2, oh.alts, ko, oh)
             end
         else
             local m = ns.SlotModel(T, slot)
-            if #m.all > 0 or (slot ~= "twohand" and slot ~= "relic") then
+            if #m.all > 0 or m.custom or (slot ~= "twohand" and slot ~= "relic") then
                 band = not band
                 local label = LABEL[slot]
                 if slot == "relic" then label = sp.r or "Relic" end
                 local nRows = math.max(#m.bis, #m.obt, 1)
                 for i = 1, nRows do
                     local r = NewRow(i == 1 and label or "", i == 1 and Flag(m) or "")
-                    FillCell(r.bis, m.bis[i], "BiS", m.bis[i] and m.worse[m.bis[i].id])
-                    FillCell(r.obt, m.obt[i], "2nd best", m.obt[i] and m.worse[m.obt[i].id])
+                    FillCell(r.bis, m.bis[i], "BiS", m)
+                    FillCell(r.obt, m.obt[i], "2nd best", m)
                     if i == 1 then AltsInto(r, m.alts, ns.MAX_ALTS, m)
                     else for _, a in ipairs(r.alts) do a:Hide() end r.noAlts:Hide() end
                 end
@@ -370,10 +397,20 @@ local function RefreshTop()
         if ns.char.faction == name then b:LockHighlight() else b:UnlockHighlight() end
         b:SetEnabled(sp.f[name] ~= nil)
     end
-    frame.pvp:SetChecked(ns.PvPOn())
+    frame.pvp:SetChecked(ns.PvPOn(T))
     local own, n = ns.Progress(T)
     frame.progress:SetText("BiS collected: " .. own .. " / " .. n .. "   (" .. (ns.playerClass or "?") .. ", this character)")
-    frame.age:SetText("Lists from " .. ns.DataAge())
+    frame.age:SetText("v" .. ns.VERSION .. "  -  lists " .. ns.DataAge() .. ", r" .. (ns.Data.rv or 0) .. "  -  code format " .. ns.FMT)
+    -- the website's view of this list
+    local summary = ns.ViewSummary(T)
+    frame.site:SetChecked(not ns.db.siteOff)
+    if summary == "" then
+        frame.siteText:SetText("|cff999999No website settings for this list. On the site: Copy for addon, then Paste from website here.|r")
+    elseif ns.db.siteOff then
+        frame.siteText:SetText("|cff999999Off (plain lists). From the site: " .. summary .. "|r")
+    else
+        frame.siteText:SetText(summary)
+    end
 end
 
 -- ---------------------------------------------------------------- the window
@@ -442,8 +479,7 @@ local function Create()
     frame.pvp:SetSize(24, 24)
     frame.pvp:SetPoint("LEFT", prev, "RIGHT", 14, 0)
     frame.pvp:SetScript("OnClick", function(self)
-        ns.char.pvp = self:GetChecked() and true or nil
-        UI.Refresh()
+        ns.SetPvP(ns.Tier(), self:GetChecked() and true or false)
     end)
     frame.pvp:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -455,19 +491,54 @@ local function Create()
     local pl = Text(frame, "GameFontHighlightSmall")
     pl:SetPoint("LEFT", frame.pvp, "RIGHT", 2, 0)
     pl:SetText("PvP Rank Items")
+    local paste = Button(frame, "Paste from website", 140)
+    paste:SetPoint("TOPRIGHT", -16, y2)
+    paste:SetScript("OnClick", function() UI.ShowPaste() end)
+    paste:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:AddLine("Paste from website")
+        GameTooltip:AddLine("On the site click Copy for addon, then paste the code here: your collected items are added, and this window shows the site's view (source filters, Custom list, guide picks, PvP Rank Items).", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    paste:SetScript("OnLeave", function() GameTooltip:Hide() end)
     local exp = Button(frame, "Copy for website", 130)
-    exp:SetPoint("TOPRIGHT", -16, y2)
+    exp:SetPoint("RIGHT", paste, "LEFT", -4, 0)
     exp:SetScript("OnClick", function() UI.ShowExport() end)
     exp:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:AddLine("Copy for website")
-        GameTooltip:AddLine("A code with this character's collected items. On the site: BIS Collected > Backup > paste it > Restore from code. It adds them; nothing on the site is removed.", 1, 1, 1, true)
+        GameTooltip:AddLine("A code with this character's collected items. On the site: In-game addon box > Paste code from addon. It adds them; nothing on the site is removed.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     exp:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    -- row 3: the website's view
+    local y4 = -96
+    frame.site = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
+    frame.site:SetSize(24, 24)
+    frame.site:SetPoint("TOPLEFT", 10, y4)
+    frame.site:SetScript("OnClick", function(self)
+        ns.db.siteOff = not self:GetChecked() or nil
+        UI.Refresh()
+    end)
+    frame.site:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("Website view")
+        GameTooltip:AddLine("On: the lists as the site shows them with your settings (pasted with Paste from website). Off: the plain lists.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    frame.site:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    local wl = Text(frame, "GameFontNormalSmall")
+    wl:SetPoint("LEFT", frame.site, "RIGHT", 2, 0)
+    wl:SetText("Website view:")
+    frame.siteText = Text(frame, "GameFontHighlightSmall")
+    frame.siteText:SetPoint("LEFT", wl, "RIGHT", 6, 0)
+    frame.siteText:SetWidth(W - 160)
+    frame.siteText:SetHeight(14)
+    frame.siteText:SetWordWrap(false)
+
     -- column heads
-    local y3 = -98
+    local y3 = -124
     for _, h in ipairs({ { "BiS", COL_BIS }, { "2nd best", COL_OBT }, { "Alternatives", COL_ALT } }) do
         local fs = Text(frame, "GameFontNormalSmall")
         fs:SetPoint("TOPLEFT", 12 + h[2], y3)
@@ -542,16 +613,73 @@ function UI.ShowExport()
         local how = Text(f, "GameFontDisableSmall")
         how:SetPoint("TOPLEFT", 14, -92)
         how:SetWidth(430)
-        how:SetText("Press Ctrl+C, then on the site: BIS Collected > Backup > paste > Restore from code (needs your profile code). It adds these items; it never removes any.")
+        how:SetText("Press Ctrl+C, then on the site: In-game addon box > Paste code from addon (needs your profile code). It adds these items; it never removes any.")
         exportFrame = f
     end
     local code, n = ns.ExportCode()
     exportFrame.code = code
-    exportFrame.info:SetText(n .. " collected " .. (ns.playerClass or "") .. " item(s) of this character:")
+    exportFrame.info:SetText(n .. " collected " .. (ns.playerClass or "") .. " item(s) of this character (code format " .. ns.FMT .. "):")
     exportFrame.eb:SetText(code)
     exportFrame:Show()
     exportFrame.eb:SetFocus()
     exportFrame.eb:HighlightText()
+end
+
+-- ---------------------------------------------------------------- the code from the website
+function UI.ShowPaste()
+    if not pasteFrame then
+        local f = CreateFrame("Frame", "WowForeverBiSPaste", UIParent, BT)
+        f:SetSize(460, 200)
+        f:SetPoint("CENTER", 0, 120)
+        f:SetFrameStrata("DIALOG")
+        f:SetToplevel(true)
+        f:EnableMouse(true)
+        SetBackdrop(f, 1)
+        table.insert(UISpecialFrames, "WowForeverBiSPaste")
+        local t = Text(f, "GameFontNormal")
+        t:SetPoint("TOPLEFT", 14, -12)
+        t:SetText("Paste from website")
+        local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+        close:SetPoint("TOPRIGHT", -2, -2)
+        local info = Text(f, "GameFontHighlightSmall")
+        info:SetPoint("TOPLEFT", 14, -34)
+        info:SetWidth(430)
+        info:SetText("On the site click Copy for addon, then paste here (Ctrl+V). It applies by itself.")
+        local eb = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+        eb:SetSize(420, 22)
+        eb:SetPoint("TOPLEFT", 20, -56)
+        eb:SetAutoFocus(false)
+        eb:SetMaxLetters(0)
+        eb:SetScript("OnEscapePressed", function() f:Hide() end)
+        f.eb = eb
+        f.result = Text(f, "GameFontHighlightSmall")
+        f.result:SetPoint("TOPLEFT", 14, -88)
+        f.result:SetWidth(430)
+        f.result:SetSpacing(2)
+        local function Apply()
+            local text = eb:GetText()
+            if text == "" or text == f.applied then return end
+            f.applied = text
+            local ok, lines = ns.ApplyCode(text)
+            f.result:SetText((ok and "|cff4cff4c" or "|cffff5555") .. table.concat(lines, "\n") .. "|r")
+            print("|cff33ff99" .. ns.TITLE .. "|r: " .. table.concat(lines, " "))
+            if ok then eb:SetText("") f.applied = nil end
+        end
+        -- a paste arrives as one change: apply it right away (Enter and the button apply too)
+        eb:SetScript("OnTextChanged", function(self, user)
+            if user and #self:GetText() > 20 then Apply() end
+        end)
+        eb:SetScript("OnEnterPressed", Apply)
+        local go = Button(f, "Apply", 80)
+        go:SetPoint("BOTTOMRIGHT", -14, 12)
+        go:SetScript("OnClick", Apply)
+        pasteFrame = f
+    end
+    pasteFrame.result:SetText("")
+    pasteFrame.eb:SetText("")
+    pasteFrame.applied = nil
+    pasteFrame:Show()
+    pasteFrame.eb:SetFocus()
 end
 
 -- ---------------------------------------------------------------- minimap button

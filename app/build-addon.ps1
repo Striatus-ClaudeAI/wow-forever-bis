@@ -53,6 +53,27 @@ function SrcLine($s) {
     return [string]$l + (Pct $s.chance)
 }
 
+# ---- the site's source filters: an item's category (cat()), per faction
+$Cats = @('dungeon', 'upgrade', 'quest', 'vendor', 'craft', 'rep', 'world')
+function CatOf($s) {
+    if (-not $s) { return 'world' }
+    if ($s.type -eq 'raid' -or $s.type -eq 'dungeon') { return 'dungeon' }
+    if ($s.type -eq 'rare' -or $s.type -eq 'other') { return 'world' }
+    return [string]$s.type
+}
+function CatField([string]$name, $s) {
+    $c = CatOf $s
+    if ($c -eq 'world') { return '' }
+    $i = [array]::IndexOf($Cats, $c)
+    if ($i -ge 0) { return ",$name=" + ($i + 1) }
+    return ",$name=" + (Q $c)
+}
+$RepIdx = @{}; $RepList = New-Object System.Collections.ArrayList
+function RepIndex([string]$r) {
+    if (-not $RepIdx.ContainsKey($r)) { [void]$RepList.Add($r); $RepIdx[$r] = $RepList.Count }
+    return $RepIdx[$r]
+}
+
 # ---- a slot's list as the site uses it: in order, without items that score 0 points ("scored")
 function ListOf($l) {
     $out = New-Object System.Collections.ArrayList
@@ -78,19 +99,29 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("-- Lists: the Forever Leveling BiS addon's ranking (by Thunder), as the WoW Forever BiS site shows them.`n")
 [void]$sb.Append("-- S: specs; per faction its tiers: d = slot lists { itemId, points, itemId, points, ... } (points -1 = none),`n")
 [void]$sb.Append("-- p = the lists with PvP rank items on (only slots that differ; pv = the tier has such a plan).`n")
-[void]$sb.Append("-- I: items { name, quality, icon, source (Alliance), h = Horde source if different, p = 1 PvP rank item }.`n")
+[void]$sb.Append("-- g = the guides' BiS picks per slot (iv = Icy Veins, method = Method; for the website's Guides disagree choice).`n")
+[void]$sb.Append("-- I: items { name, quality, icon, source (Alliance), h = Horde source if different, p = 1 PvP rank item,`n")
+[void]$sb.Append("--   c / ch = source filter (index in CATS, Alliance / Horde; none = world drop), s / sh = seasonal,`n")
+[void]$sb.Append("--   r / rh = reputation needed (index in R) }.`n")
 [void]$sb.Append("local _, ns = ...`n")
-[void]$sb.Append("local S, I = {}, {}`n")
-[void]$sb.Append("ns.Data = { date = " + (Q $D.fetchedAt) + ", specs = S, items = I }`n")
+[void]$sb.Append("local S, I, R = {}, {}, {}`n")
+$rv = if ($null -ne $D.rankVersion) { [int]$D.rankVersion } else { 0 }
+[void]$sb.Append("ns.Data = { date = " + (Q $D.fetchedAt) + ", rv = $rv, specs = S, items = I, reps = R,`n")
+[void]$sb.Append("  cats = { " + (($Cats | ForEach-Object { Q $_ }) -join ', ') + " } }`n")
 
 $specCount = 0
 foreach ($sp in $D.specs.PSObject.Properties) {
     $v = $sp.Value
     $facParts = New-Object System.Collections.ArrayList
+    $hasMethod = @(@($v.sources) | Where-Object { $_ -and $_.name -eq 'Method' }).Count -gt 0
     foreach ($f in $v.fac.PSObject.Properties) {
         $tierParts = New-Object System.Collections.ArrayList
+        $first = $true
         foreach ($t in @($f.Value.tiers)) {
             if (-not $t -or -not @($t.bis).Count) { continue }   # (the site skips tiers without a BiS row)
+            # the guides behind this tier (the site's guidesHere: Method only covers the first tier)
+            $guideKeys = @('iv'); if ($hasMethod -and $first) { $guideKeys += 'method' }
+            $first = $false
             $dParts = New-Object System.Collections.ArrayList
             $lists = @{}
             foreach ($s in $t.ranked.PSObject.Properties) {
@@ -113,6 +144,18 @@ foreach ($sp in $D.specs.PSObject.Properties) {
                 foreach ($k in $lists.Keys) { if (-not $seen.ContainsKey($k) -and $lists[$k].Count) { [void]$pParts.Add($k + '={}') } }
                 $tier += ',pv=true,p={' + ($pParts -join ',') + '}'
             }
+            if ($t.guides) {
+                $gParts = New-Object System.Collections.ArrayList
+                foreach ($s in $t.guides.PSObject.Properties) {
+                    $kp = New-Object System.Collections.ArrayList
+                    foreach ($k in $guideKeys) {
+                        $ids = @(@($s.Value.$k) | Where-Object { $_ })
+                        if ($ids.Count) { [void]$kp.Add($k + '={' + ($ids -join ',') + '}') }
+                    }
+                    if ($kp.Count) { [void]$gParts.Add($s.Name + '={' + ($kp -join ',') + '}') }
+                }
+                if ($gParts.Count) { $tier += ',g={' + ($gParts -join ',') + '}' }
+            }
             [void]$tierParts.Add($tier + '}')
         }
         if ($tierParts.Count) { [void]$facParts.Add($f.Name + '={' + ($tierParts -join ",`n  ") + '}') }
@@ -133,12 +176,27 @@ foreach ($id in ($used.Keys | Sort-Object { [int]$_ })) {
     $line = "I[$id]={" + (Q $it.name) + ",$q," + (Q $icon) + ',' + (Q $srcA)
     if ($it.srcH) { $srcH = SrcLine $it.srcH; if ($srcH -ne $srcA) { $line += ',h=' + (Q $srcH) } }
     if ($it.pvp) { $line += ',p=1' }
+    $srcHo = if ($it.srcH) { $it.srcH } else { $it.src }
+    $line += CatField 'c' $it.src
+    if ((CatOf $srcHo) -ne (CatOf $it.src)) { $ch = CatField 'ch' $srcHo; if (-not $ch) { $ch = ',ch=0' }; $line += $ch }
+    $sA = [bool]($it.src -and $it.src.seasonal); $sH = [bool]($srcHo -and $srcHo.seasonal)
+    if ($sA) { $line += ',s=1' }
+    if ($sH -ne $sA) { $line += $(if ($sH) { ',sh=1' } else { ',sh=0' }) }
+    if ($it.rep) { $line += ',r=' + (RepIndex $it.rep) }
+    if ($it.repH -and $it.repH -ne $it.rep) { $line += ',rh=' + (RepIndex $it.repH) }
     [void]$sb.Append($line + "}`n")
     $itemCount++
 }
 
+for ($i = 0; $i -lt $RepList.Count; $i++) { [void]$sb.Append('R[' + ($i + 1) + ']=' + (Q $RepList[$i]) + "`n") }
+
 $enc = New-Object Text.UTF8Encoding($false)
 [IO.File]::WriteAllText((Join-Path $AddonDir 'Data.lua'), $sb.ToString(), $enc)
+# the .toc's version: the addon's own version, then the lists' date and rank version
+$tocFile = Join-Path $AddonDir "$AddonName.toc"
+$toc = [IO.File]::ReadAllText($tocFile)
+$toc = [regex]::Replace($toc, '(?m)^## Version: (\S+).*$', ('## Version: $1 (lists ' + $D.fetchedAt + ' r' + $rv + ')'))
+[IO.File]::WriteAllText($tocFile, $toc, $enc)
 Say ("Addon data: $specCount specs, $itemCount items, data from " + $D.fetchedAt + '.')
 
 # ---- the zip: folder name = addon name, files in a fixed order with a fixed time
