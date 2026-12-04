@@ -5,8 +5,8 @@ The lists are the ranking of the **Forever Leveling BiS** addon by Thunder (used
 
 ## In-game addon (WowForeverBiS)
 
-The site's lists in World of Warcraft, in `addon/WowForeverBiS/` (download: `addon/WowForeverBiS.zip`,
-the "Download in-game addon" button on the site).
+The site's lists in World of Warcraft, in `addon/WowForeverBiS/` (download: `addon/WowForeverBiS-<version>.zip`,
+e.g. `WowForeverBiS-1.02.zip`, the "Download addon" button on the site).
 
 - **Install:** extract the zip into `World of Warcraft\_forever_\Interface\AddOns` (you get a
   `WowForeverBiS` folder), restart the game.
@@ -41,8 +41,10 @@ the "Download in-game addon" button on the site).
     from website" (or `/wfbis paste`) replaces the addon's settings with the site's, so the window shows the
     same lists as the site. It carries no collected items: those come from the game.
 - **Building:** `app\build-addon.ps1` writes `addon\WowForeverBiS\Data.lua` from `data\data.js` and zips the
-  folder. `app\fetch.ps1` runs it at the end, and the daily GitHub job runs it before it saves, so the zip
-  always has the lists the site shows. The zip is only rewritten when the addon's files change.
+  folder into `addon\WowForeverBiS-<version>.zip` (older versions' zips are removed; `data\addon-version.js`
+  tells the site the name). `app\fetch.ps1` runs it at the end, and the daily GitHub job runs it before it
+  saves, so the zip always has the lists the site shows. The zip is only rewritten when the addon's files
+  change.
 
 ### Versions and the code format
 

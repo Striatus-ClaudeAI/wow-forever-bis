@@ -561,7 +561,7 @@ function pasteAddonText(text){
 }
 function addonBoxHTML(){
   return `<div class="side-box addon-box"><h2><span>In-game addon</span></h2>` +
-    `<div class="ab-row"><a href="../addon/WowForeverBiS.zip" download title="Extract the zip into World of Warcraft\\_forever_\\Interface\\AddOns and restart the game. In game: /wfbis or the minimap button.">⬇ Download addon</a>` +
+    `<div class="ab-row"><a href="../addon/${esc(window.BIS_ADDON_ZIP || ('WowForeverBiS-' + (window.BIS_ADDON_VERSION || '') + '.zip'))}" download title="Extract the zip into World of Warcraft\\_forever_\\Interface\\AddOns and restart the game. In game: /wfbis or the minimap button.">⬇ Download addon</a>` +
     `<button type="button" data-addon-copy title="Copies your filters, Custom lists, guide picks and PvP Rank Items for the addon (no profile code needed). In game: /wfbis > Paste from website, Ctrl+V.">Copy to addon</button></div>` +
     `<div class="ab-in" title="The code from the addon (in game: Copy for website). OK marks the items that character has and unmarks the ones it no longer has. Needs the profile code."><span class="ab-lbl">Insert from addon</span>` +
     `<div class="ab-inrow"><input class="addon-paste" placeholder="Insert here" spellcheck="false" autocomplete="off"><button type="button" data-addon-ok>OK</button></div></div>` +
