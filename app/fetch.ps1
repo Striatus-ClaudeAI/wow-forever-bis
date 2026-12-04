@@ -94,7 +94,8 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 }
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 12
+$RankVersion = 13
+# RankVersion 13: random-suffix items are left out again (user's wish 2026-12-04: they took over the lists); no filter chip.
 # RankVersion 12: random-suffix items count with their best suffix, like the addon (user's wish 2026-12-04; a "Random suffix"
 #   filter chip hides them and shows the addon's set without them).
 # RankVersion 11: checked against the addon's own code (run outside the game) for every spec, setup and faction: weapon
@@ -296,7 +297,7 @@ foreach ($sp in $Specs) {
     if ($mg) { foreach ($e in @($mg.main) + @($mg.alts)) { if ($e) { $ids["$($e.id)"] = $e.variant } } }
     foreach ($k in $ids.Keys) {
         $it = $lib.items[$k]; if (-not $it) { continue }
-        if ($it.random -and -not $useFlb) { $excludedWhy[$k] = 'Random enchantment ("of ..." suffix) - you would have to farm for one specific suffix'; continue }
+        if ($it.random) { $excludedWhy[$k] = 'Random enchantment ("of ..." suffix) - you would have to farm for one specific suffix'; continue }
         if ($useFlb) { continue }
         $f = & $fit $k $ids[$k]
         if ($f.ok -eq $false) { $excludedWhy[$k] = "Not $($sp.title) gear: $($f.why)" }

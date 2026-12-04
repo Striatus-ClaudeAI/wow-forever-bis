@@ -95,7 +95,7 @@ function ConvertTo-FlbHash($o) { $h = @{}; if ($o) { foreach ($p in $o.PSObject.
 # can the class wear it at 60 (Scoring.lua EquipProblem), and does the spec want it (SpecOff)
 function Test-FlbEquip($it, [int]$cid, [string]$fk) {
     if ($null -ne $it.cmask -and -not ([long]$it.cmask -band [long][Math]::Pow(2, $cid - 1))) { return $false }
-    if ($it.reqSkill) { return $false }
+    if ($it.reqSkill -or $it.rand) { return $false }   # random suffix: left out (user's wish, they took over the lists)
     if ($it.notTank -and $fk -in 'WARRIOR.protection', 'PALADIN.protection', 'DRUID.bear') { return $false }
     if ($it.cls -eq 2) {
         if ($it.sub -eq 14) { return $true }
