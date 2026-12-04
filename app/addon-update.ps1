@@ -3,7 +3,9 @@
 # When the installed addon's version differs from the one in app/flb-items.json it imports the addon
 # (import-flb.ps1), rebuilds every list (fetch.ps1) and, if the result is complete, commits and pushes it.
 # Otherwise it does nothing (it only reads one file). Log: %LOCALAPPDATA%\WowForeverBis\addon-update.log
-param([string]$AddOn = 'E:\World of Warcraft\_forever_\Interface\AddOns\ForeverLevelingBiS', [switch]$Force, [switch]$DryRun)
+param([string]$AddOn = '', [switch]$Force, [switch]$DryRun)
+# No -AddOn given: use the World of Warcraft folder on whichever drive it is on
+if (-not $AddOn) { $AddOn = Get-PSDrive -PSProvider FileSystem | ForEach-Object { Join-Path $_.Root 'World of Warcraft\_forever_\Interface\AddOns\ForeverLevelingBiS' } | Where-Object { Test-Path $_ } | Select-Object -First 1; if (-not $AddOn) { exit 0 } }   # addon (or drive) not there
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $logDir = Join-Path $env:LOCALAPPDATA 'WowForeverBis'; New-Item -ItemType Directory -Force $logDir | Out-Null

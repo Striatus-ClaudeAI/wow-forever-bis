@@ -1,7 +1,9 @@
 ﻿# Reads the installed "Forever Leveling BiS" addon (by Thunder, used with the author's permission) and saves its
 # level 60 stat weights and set bonus values to app/flb-weights.json, which fetch.ps1 uses to order the lists.
 # Run it by hand after updating the addon:  powershell -ExecutionPolicy Bypass -File app\import-flb.ps1
-param([string]$AddOn = 'E:\World of Warcraft\_forever_\Interface\AddOns\ForeverLevelingBiS')
+param([string]$AddOn = '')
+# No -AddOn given: use the World of Warcraft folder on whichever drive it is on
+if (-not $AddOn) { $AddOn = Get-PSDrive -PSProvider FileSystem | ForEach-Object { Join-Path $_.Root 'World of Warcraft\_forever_\Interface\AddOns\ForeverLevelingBiS' } | Where-Object { Test-Path $_ } | Select-Object -First 1; if (-not $AddOn) { throw 'Forever Leveling BiS addon not found in X:\World of Warcraft\_forever_ on any drive: pass -AddOn <folder>' } }
 $ErrorActionPreference = 'Stop'
 $out = Join-Path $PSScriptRoot 'flb-weights.json'
 $toc = Get-Content (Join-Path $AddOn 'ForeverLevelingBiS.toc')

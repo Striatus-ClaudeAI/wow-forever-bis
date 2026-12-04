@@ -7,7 +7,9 @@
 # Both of the site's plans are checked against the addon with its PvP source on: the default one with Honor off (battleground
 # reputation rewards count like any other item), the "PvP Rank Items" one with Honor on too.
 # Needs Lua 5.1 (luabinaries) in %LOCALAPPDATA%\WowForeverBis\lua51. Exit code 0 = everything matches.
-param([string]$Only = '*', [string]$AddOn = 'E:\World of Warcraft\_forever_\Interface\AddOns\ForeverLevelingBiS')
+param([string]$Only = '*', [string]$AddOn = '')
+# No -AddOn given: use the World of Warcraft folder on whichever drive it is on
+if (-not $AddOn) { $AddOn = Get-PSDrive -PSProvider FileSystem | ForEach-Object { Join-Path $_.Root 'World of Warcraft\_forever_\Interface\AddOns\ForeverLevelingBiS' } | Where-Object { Test-Path $_ } | Select-Object -First 1; if (-not $AddOn) { throw 'Forever Leveling BiS addon not found in X:\World of Warcraft\_forever_ on any drive: pass -AddOn <folder>' } }
 $app = Split-Path $PSScriptRoot -Parent
 Set-Location $app
 . .\lib.ps1; . .\statweights.ps1; . .\flb-rank.ps1
