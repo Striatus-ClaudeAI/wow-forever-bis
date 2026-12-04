@@ -70,9 +70,9 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 .dropspot{background:none;border:0;padding:0;color:var(--faint);font-size:11px;cursor:pointer;text-decoration:underline}
 .dropspot:hover{color:var(--bad)}
 .flag.creset{cursor:pointer;background:none;border:1px solid var(--accent);color:var(--accent)}
-.flag.gpick{cursor:pointer;background:var(--panel2);border:1px solid var(--accent);color:var(--accent);border-radius:4px;padding:1px 4px;font-weight:600}
-.flag.gpick:hover{background:var(--accent);color:#111}
-.slot-lbl:has(.gpick){align-self:start;padding-top:2px}   /* top-anchored, so Revert lands where Replace BiS was */
+.flag.gflip{cursor:pointer;background:none;border:0;padding:0;text-align:left;font-family:inherit;color:var(--accent)}
+.flag.gflip:hover{text-decoration:underline} .flag.gflip .gi{font-weight:700}
+
 .cinfo{color:var(--accent)}
 .dlg.wide{width:460px}
 .srch{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:2px}
@@ -226,7 +226,7 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .gsplit{border-left:2px solid var(--accent);padding-left:7px}
 .gsh{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 .gsplit .hint{font-size:10.5px}
-.flag.split{border-color:var(--accent);color:var(--accent);min-height:21px}   /* 2 lines, so Replace BiS / Revert stay in the same spot */
+.flag.split{border-color:var(--accent);color:var(--accent);min-height:21px}   /* 2 lines, so the flag does not jump when clicked */
 .v2h{position:absolute;top:-3px;left:-3px;z-index:2;font-size:8px;font-weight:800;background:var(--panel2);color:var(--accent);border-radius:3px;padding:0 2px;line-height:11px}
 /* collected: dim only the picture, so the green check on top stays bright */
 .owned .ic img{filter:brightness(.55)}
@@ -498,7 +498,7 @@ function srcLine(s){
 /* does this item belong to the focused dungeon / source type? Only upgrades count: an item you own,
    or one ranked below what you own in its slot (faded), is never highlighted */
 function hits(id){
-  if(!focus || owned.has(String(id)) || WORSE.has(String(id))) return false;
+  if(!focus || owned.has(String(id)) || WORSE.has(String(id)) || (FARM && !FARM.has(String(id)))) return false;
   const s = item(id).src; if(!s) return false;
   if(focus.startsWith('type:')) return !s.instance && s.type === focus.slice(5);
   return s.instance === focus || (s.also||[]).some(a => a.instance === focus && !farmSkip(a));
@@ -558,14 +558,14 @@ function slotModel(T, slot){
 }
 /* the "Replace BiS" choices for a disputed slot: each guide whose (visible) picks are not all in the BiS row;
    guides that pick the same items share one button */
-function pickOptions(T, slot, m){
-  const g = ((T || {}).guides || {})[slot] || {};
-  const bisIds = m.rows.map(r => r.bis && String(r.bis.id)).filter(Boolean);
+function pickOptions(T, slot){
+  const g = ((T || {}).guides || {})[slot] || {}, n = PER[slot] || 1;
+  const flbTop = (((T || {}).ranked || {})[slot] || []).filter(e => !hidden(e.id)).slice(0, n).map(e => String(e.id));
   const opts = guidesHere().map(([k, label]) => ({k, label, ids: (g[k] || []).map(String).filter(x => !hidden(x))}))
-    .filter(o => o.ids.length && o.ids.some(x => !bisIds.includes(x)));
+    .filter(o => o.ids.length && o.ids.some(x => !flbTop.includes(x)));
   return opts.filter((o, i) => !opts.slice(0, i).some(p => p.ids.slice().sort().join() === o.ids.slice().sort().join()));
 }
-let WORSE = new Set();
+let WORSE = new Set(), FARM = null;   // FARM: ids in collect() (what the farm lists and the dungeon highlight cover)
 const altOpen = {};   // which 'Only alternatives' sections are unfolded
 document.addEventListener('toggle', e => { const d = e.target; if(d.classList && d.classList.contains('altonly')) altOpen[d.dataset.altKey] = d.open; }, true);
 
@@ -612,15 +612,15 @@ function tile(T, slot){
   if(customOn && editMode && customList(T, slot)) flags += `<button class="flag creset" data-creset="${slot}" title="Go back to the guides' list for this slot">↺ guide list</button>`;
   const hasHit = focus && ids.some(hits);
   if(!customOn){
-    /* the BiS row then shows every guide's pick (see slotModel); the hover panel explains */
-    if(m.gp) flags += `<span class="flag split" title="You put the ${esc(m.gp.label)} BiS first in this slot">${esc(m.gp.label)} BiS</span>` +
-                      `<button class="flag gpick" data-gpick="${slot}|" title="Back to Forever Leveling BiS's order">Revert</button>`;
-    else if(m.split){
-      flags += `<span class="flag split" title="${esc(guidesHere().map(([k, label]) => label + ' BiS: ' + ((((T.guides || {})[slot] || {})[k] || []).map(x => item(x).name).join(', ') || 'none usable')).join(' · ') + ' - hover the BiS to compare')}">Guides disagree</span>`;
-      const op = pickOptions(T, slot, m);
-      flags += op.map(o => `<button class="flag gpick" data-gpick="${slot}|${o.k}" title="Put ${esc(o.label)}'s BiS first (${esc(o.ids.map(x => item(x).name).join(', '))}); the rest move down one">${op.length > 1 ? 'Use ' + (o.k === 'iv' ? 'IV' : o.label) : 'Replace BiS'}</button>`).join('');
+    /* the flag itself is the switch: each click puts the next guide's BiS first, the last click goes back */
+    const op = (m.gp || m.split) ? pickOptions(T, slot) : [];
+    if(m.gp || op.length){
+      const cur = m.gp ? op.findIndex(o => o.k === m.gp.key) : -1, nxt = op[cur + 1];
+      const names = ids => ids.map(x => item(x).name).join(', ');
+      const now = m.gp ? `Showing ${m.gp.label} BiS first.` : guidesHere().map(([k, label]) => label + ' BiS: ' + (names((((T.guides || {})[slot] || {})[k] || [])) || 'none usable')).join(' · ') + '.';
+      const tip = now + ' Click: ' + (nxt ? `put ${nxt.label}'s BiS first (${names(nxt.ids)})` : 'back to Forever Leveling BiS') + '.';
+      flags += `<button class="flag split gflip${m.gp ? ' on' : ''}" data-gpick="${slot}|${nxt ? nxt.k : ''}" title="${esc(tip)}">${esc(m.gp ? m.gp.label + ' BiS' : 'Guides disagree')} <span class="gi">${m.gp ? '↺' : '⇄'}</span></button>`;
     }
-
   }
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
   if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : `<span class="flag own" title="Items ranked above what you own (faded ones are worse)">` + (m.better || 0) + ' better</span>'; }
@@ -634,7 +634,8 @@ function tile(T, slot){
          `<div class="alts">${alts || '<span class="empty">none</span>'}</div></div>`;
 }
 
-/* everything on the current tier, with role */
+/* what is worth farming on the current tier, with role: BiS, 2nd best and the 2 best alternatives (not the rest) */
+const FARM_ALTS = 2;
 function collect(T){
   const out = [];
   [...LEFT, ...RIGHT].forEach(slot => {
@@ -643,21 +644,22 @@ function collect(T){
       if(r.bis && !r.bis.plus) out.push({id:String(r.bis.id), slot, role:'BiS', w:3});
       if(r.obt && !r.obt.plus) out.push({id:String(r.obt.id), slot, role:'2nd best', w:2});
     });
-    m.alts.filter(a => !a.plus).forEach((a,i) => out.push({id:String(a.id), slot, role:'Alt '+(i+1), w:1, variant:a.variant}));
+    m.alts.filter(a => !a.plus).slice(0, FARM_ALTS).forEach((a,i) => out.push({id:String(a.id), slot, role:'Alt '+(i+1), w:1, variant:a.variant}));
   });
   return out.filter(x => !WORSE.has(x.id));
 }
 const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
 
 function infoHTML(){
-  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click an item you already have</b> to mark it collected (saved for next time) - everything ranked below it fades.<br>Left-click opens it on Wowhead. Hover an item for its tooltip; in a "Guides disagree" slot, hovering the BiS also shows the guides' own picks next to it.</span>${statHint()}</div>`;
+  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<span class="hint"><b>Right-click</b> an item you have: collected (worse ones fade). <b>Left-click</b>: Wowhead.</span>${statHint()}</div>`;
 }
+/* only what matters: where the order comes from, and the hit cap */
 function statHint(){
   const sp = D.specs[specKey] || {}, h = (tier() || {}).hit;
-  const hitTxt = h ? `<br>Hit with this BiS gear:<b>${h.total}%</b> of the ${h.cap}% cap (${h.talents}% from talents)${h.total >= h.cap ? ' – capped, so more hit counts for little' : ''}.` : '';
-  return sp.statPri && !customOn ? (sp.statSrc
-    ? `<div class="hint spri"><b>BiS, 2nd best and alternatives</b> are Forever Leveling BiS&#39;s ranking for ${esc(sp.title || '')} (its level 60 stat weights, set bonuses and item effects; honor gear left out; battleground reputation rewards included). <b>Guides disagree</b> marks slots where Icy Veins or Method pick another BiS - hover an item there to see their pick.<br><span class="spl">${esc(sp.statPri)}</span>${hitTxt}</div>`
-    : `<div class="hint spri">Forever Leveling BiS has no model for ${esc(sp.title || '')}: the guides&#39; items are ordered by its stat priority:<br><span class="spl">${esc(sp.statPri)}</span>${hitTxt}</div>`) : '';
+  if(customOn || !sp.statPri) return '';
+  const src = sp.statSrc ? 'Ranked by Forever Leveling BiS' : 'No Forever Leveling BiS model for this spec: the guides&#39; items, ordered by stats';
+  const hitTxt = h ? ` · Hit <b>${h.total}%</b> of ${h.cap}%${h.total >= h.cap ? ' (capped)' : ''}` : '';
+  return `<div class="hint spri" title="${esc(sp.statPri)}">${src}${hitTxt}</div>`;
 }
 /* a T0.5 quest that also wants another set piece (the helm + chest box wants both T0 pieces) does not make
    that piece's dungeon a place to farm this item: the other piece is listed on its own */
@@ -719,7 +721,7 @@ function farmHTML(T){
   const main = rows(by, true);
   /* side by side: dungeons (wide) and the other sources (narrow, set apart with its own frame) */
   h += `<div class="farm-split"><div class="farm-main"><h2>Where to farm</h2>${main ? '<div class="rows">' + main + '</div>' : '<div class="hint">No dungeon has BiS or 2nd best items here.</div>'}${altOnly(by, 'dungeon')}</div>`;
-  h += `<div class="farm-other"><h2>Other sources <span class="hint">vendors, quests, crafting…</span></h2><div class="rows">${rows(byType, true)}</div>${altOnly(byType, 'other')}</div></div>`;
+  h += `<div class="farm-other"><h2>Other sources</h2><div class="rows">${rows(byType, true)}</div>${altOnly(byType, 'other')}</div></div>`;
   return h;
 }
 
@@ -750,10 +752,10 @@ function renderSide(){
        `<span class="ps">${nSlots ? nSlots + ' slot' + (nSlots === 1 ? '' : 's') + ' changed in your BiS list' : 'Your own BiS list - remove and add items'}</span></div>`;
   if(customOn && editMode) h += `<div class="edit-tools"><button class="cclear" data-cclear title="Empty every slot of this Custom list">Clear everything</button><button class="cclear" data-cguide title="Undo all your changes">↺ Guides' list</button></div>`;
   presets.forEach((p, i) => h += row(i, p, i < 9 ? String(i + 1) : ''));
-  if(!presets.length) h += `<div class="hint" style="padding:2px 6px">Set the filters (and a dungeon) the way you like, give it a name and save it.</div>`;
+
   const isNew = !presets.some(p => normF(p.filt) === cur && (p.focus || null) === curFocus);
-  h += `<div class="side-new"><input id="presetName" maxlength="40" placeholder="Name current filters" aria-label="Preset name"><button data-preset-save title="Save the current filters and highlighted dungeon">Save</button></div>`;
-  h += `<div class="hint" style="padding:0 2px">${isNew ? 'Current: ' + esc(filtSummary(filt, focus)) : 'Current filters are already saved.'}<br>Keys 0-9 apply a preset.</div></div>`;
+  h += `<div class="side-new"><input id="presetName" maxlength="40" placeholder="Name current filters" aria-label="Preset name"><button data-preset-save title="Save the current filters and highlighted dungeon. Keys 1-9 apply a saved one, 0 shows everything.">Save</button></div></div>`;
+
   $('#sideBody').innerHTML = h;
 }
 function applyPreset(i){
@@ -774,7 +776,7 @@ function renderFilters(){
   Object.values(T.ranked||{}).forEach(l => l.forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; }));
   const st = {hi:'highlight', hide:'hidden'}, reps = new Map();
   Object.values(T.ranked||{}).forEach(l => l.forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
-  $('#filters').innerHTML = `<span class="lbl">Sources (click: highlight → hide → show)</span>` +
+  $('#filters').innerHTML = `<span class="lbl" title="Click a source: highlight → hide → show">Sources</span>` +
     CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${filt[k]||''}" data-chip="${k}" title="${cnt[k]} item(s)"><i class="dot" style="background:var(--s-${k === 'dungeon' ? 'dungeon' : k})"></i>${esc(name)}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`).join('') +
     (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
       return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
@@ -803,12 +805,12 @@ function renderHeader(){
   const flagged = [...ids].filter(id => ['corrected','warning','partial'].includes(item(id).status)).length;
   const srcs = sp.sources || [sp.source], dated = srcs;
   $('#status').innerHTML =
-    `<span title="${esc(dated.map(s => s.name + ' updated ' + (s.updated||'?')).join(' · '))}">Guides ${esc(dated.map(s => s.updated || '?').join(' / '))}</span><span>Checked ${esc(D.fetchedAt)}</span>` +
+
     (errs.length ? `<button class="pill err" data-pop="err">Offline – saved data</button>` : '') +
-    `<button class="pill${recent ? ' hot' : ''}" data-pop="chg">${sp.firstFetch ? 'First check' : recent ? ch.length + ' change' + (ch.length===1?'':'s') : 'No changes'}</button>` +
+    (recent && !sp.firstFetch ? `<button class="pill hot" data-pop="chg">${ch.length} change${ch.length === 1 ? '' : 's'}</button>` : '') +
     `<button class="pill${owned.size ? ' ok' : ''}" data-pop="own" title="Items you have collected on this class">Collected ${Object.values(T.ranked||{}).flat().filter(e => owned.has(String(e.id))).length} ✓</button>` +
-    `<button class="pill ok" data-pop="ver">✓ Verified${flagged || (sp.excluded||[]).length ? ' · ' + (flagged + (sp.excluded||[]).length) + ' notes' : ''}</button>` +
-    srcs.map(s => `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a>`).join('') + (sp.statSrc ? `<a class="pill" href="https://www.curseforge.com/wow/addons/forever-leveling-bis" target="_blank" rel="noopener" title="${esc(sp.statSrc)}">Stat weights: Forever Leveling BiS ↗</a>` : '');
+
+    srcs.map(s => `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.name)} updated ${esc(s.updated || '?')}">${esc(s.name)} ↗</a>`).join('') + (sp.statSrc ? `<a class="pill" href="https://www.curseforge.com/wow/addons/forever-leveling-bis" target="_blank" rel="noopener" title="${esc(sp.statSrc)} - checked ${esc(D.fetchedAt)}">Forever Leveling BiS ↗</a>` : '');
 }
 
 function popHTML(which){
@@ -846,7 +848,8 @@ function popHTML(which){
 
 function render(){
   newSet = newIds();
-  const T0 = tier(); WORSE = new Set(); if(T0) [...LEFT, ...RIGHT].forEach(s => slotModel(T0, s).worse.forEach(id => WORSE.add(id)));
+  const T0 = tier(); WORSE = new Set(); FARM = null; if(T0) [...LEFT, ...RIGHT].forEach(s => slotModel(T0, s).worse.forEach(id => WORSE.add(id)));
+  if(T0) FARM = new Set(collect(T0).map(x => x.id));
   renderHeader();
   renderFilters();
   renderSide();
