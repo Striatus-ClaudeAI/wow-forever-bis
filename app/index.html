@@ -465,9 +465,9 @@ function cat(id){
 const seasonal = id => { const s = item(id).src; return !!(s && s.seasonal); };
 const repOf = id => item(id).rep || '';
 const bgOf = id => BG_REPS.has(repOf(id));
-/* a filter's state; battlegrounds are hidden unless you choose otherwise (stored as 'show' / 'hi') */
-const fv = k => k === 'bg' ? (filt.bg === 'show' ? undefined : (filt.bg || 'hide')) : filt[k];
-function setFv(k, v){ if(k === 'bg'){ if(v === 'hide') delete filt.bg; else filt.bg = v || 'show'; } else if(v) filt[k] = v; else delete filt[k]; }
+/* a filter's state ('show' was saved while battlegrounds were hidden by default: it means shown) */
+const fv = k => filt[k] === 'show' ? undefined : filt[k];
+function setFv(k, v){ if(v) filt[k] = v; else delete filt[k]; }
 const hidden = id => filt[cat(id)] === 'hide' || (seasonal(id) && filt.seasonal === 'hide') || (bgOf(id) && fv('bg') === 'hide') || (repOf(id) && filt['rep:' + repOf(id)] === 'hide');
 const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (bgOf(id) && fv('bg') === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
 
@@ -660,7 +660,7 @@ function collect(T){
 const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
 
 function infoHTML(){
-  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>Guides disagree ⇄</b>: click to use the guide&#39;s BiS, click again to undo</div><div class="hint hl">-&nbsp;<b>Battlegrounds</b> (Sources) are hidden, like in the addon: click to show</div>${statHint()}</div>`;
+  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>Guides disagree ⇄</b>: click to use the guide&#39;s BiS, click again to undo</div>${statHint()}</div>`;
 }
 /* only what matters: where the order comes from, and the hit cap */
 function statHint(){
@@ -786,7 +786,7 @@ function renderFilters(){
   const st = {hi:'highlight', hide:'hidden'}, reps = new Map();
   Object.values(T.ranked||{}).forEach(l => l.forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
   $('#filters').innerHTML = `<span class="lbl" title="Click a source: highlight → hide → show">Sources</span>` +
-    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'bg' ? ' - Warsong Gulch, Arathi Basin and Alterac Valley reputation rewards. Forever Leveling BiS leaves these out, so they are hidden unless you show them.' : ''}"><i class="dot" style="background:var(--s-${k === 'bg' ? 'rep' : k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
+    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'bg' ? ' - Warsong Gulch, Arathi Basin and Alterac Valley reputation rewards (Forever Leveling BiS leaves these out; PvP rank rewards are never listed)' : ''}"><i class="dot" style="background:var(--s-${k === 'bg' ? 'rep' : k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
     (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
       return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
     (Object.keys(filt).length ? `<button class="reset" data-reset>reset</button>` : '');
