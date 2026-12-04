@@ -213,6 +213,7 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .it.sm{width:34px}
 .it.sm .ench{display:none}
 .it.sm .sea{bottom:12px}
+.apt{position:absolute;left:0;right:0;bottom:0;font-size:8.5px;line-height:10px;font-weight:700;text-align:center;color:var(--accent);background:rgba(0,0,0,.72);pointer-events:none}
 .q1 .ic{border-color:var(--q1)} .q2 .ic{border-color:var(--q2)} .q3 .ic{border-color:var(--q3)} .q4 .ic{border-color:var(--q4)} .q5 .ic{border-color:var(--q5)}
 .nm.q2{color:var(--q2)} .nm.q3{color:var(--q3)} .nm.q4{color:var(--q4)} .nm.q5{color:var(--q5)}
 .tag{font-size:9px;line-height:11px;max-width:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);border-bottom:2px solid var(--c,transparent);padding:0 1px}
@@ -612,10 +613,12 @@ function icon(e, size, ctx){
   const sea = s && s.seasonal ? `<span class="sea" title="${esc(s.seasonal)} (seasonal)">S</span>` : '';
   const t05 = '';
   const v2 = e.twoHand ? '<span class="v2h">2H</span>' : '';
+  // alternatives: their points sit on the icon's bottom edge (no extra height)
+  const apt = size === 'sm' && e.st != null && !e.custom ? `<span class="apt" title="Forever Leveling BiS points">${e.st}</span>` : '';
   const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, st:e.st, sr:e.sr, oh:e.oh, swapOf:e.swapOf, custom:e.custom}, ctx);
   const cx = customOn && editMode && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
-         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
+         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${apt}</span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
 }
 function cell(e, role, slot){
   if(!e) return `<div class="cell"><span class="empty">–</span></div>`;
@@ -769,7 +772,7 @@ function farmHTML(T){
     return `<details class="altonly" data-alt-key="${key}"${altOpen[key] ? ' open' : ''}><summary>Only alternatives (${n})</summary><div class="rows">${rows(map, false)}</div></details>`; };
   const main = rows(by, true);
   /* side by side: dungeons (wide) and the other sources (narrow, set apart with its own frame) */
-  h += `<div class="farm-split"><div class="farm-main"><h2>Where to farm</h2>${main ? '<div class="rows">' + main + '</div>' : '<div class="hint">No dungeon has BiS or 2nd best items here.</div>'}${altOnly(by, 'dungeon')}</div>`;
+  h += `<div class="farm-split"><div class="farm-main"><h2>Dungeons</h2>${main ? '<div class="rows">' + main + '</div>' : '<div class="hint">No dungeon has BiS or 2nd best items here.</div>'}${altOnly(by, 'dungeon')}</div>`;
   h += `<div class="farm-other"><h2>Other sources</h2><div class="rows">${rows(byType, true)}</div>${altOnly(byType, 'other')}</div></div>`;
   return h;
 }
