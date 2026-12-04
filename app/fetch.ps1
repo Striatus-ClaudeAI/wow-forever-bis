@@ -318,6 +318,7 @@ foreach ($sp in $Specs) {
             $addG = { param($sl, $id, $guide) $id = "$id"
                 if ($exWhy.Contains($id)) { $tw = Get-Twin $fac $id; if (-not $tw) { return }; $id = "$tw" }
                 if (-not $lib.items.Contains($id) -or -not $lib.items[$id].slot) { return }
+                if ((Get-Src $fac $id).seasonal) { return }   # seasonal picks (Darkmoon Faire ...) never count as a disagreement
                 if (-not $gb.Contains($sl)) { $gb[$sl] = [ordered]@{ iv = @(); method = @() } }
                 if ($gb[$sl][$guide] -notcontains [int]$id) { $gb[$sl][$guide] += [int]$id } }
             foreach ($e in $t.items) { $s2 = Get-ItemSlot $lib $e.item.id $e.slot; & $addG $s2[0] $e.item.id 'iv'; if ($e.enchant) { $ench["$($e.item.id)"] = $e.enchant.id } }

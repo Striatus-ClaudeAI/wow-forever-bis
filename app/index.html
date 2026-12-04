@@ -185,7 +185,7 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .flag.hid{color:var(--bad)} .flag.seas{color:var(--s-seasonal)} .flag.oh{color:var(--accent)}
 .cellcol{display:flex;flex-direction:column;gap:5px;min-width:0}
 /* soft separation: BiS | 2nd best | alternatives */
-.tile > .cellcol,.tile > .alts{align-self:stretch;border-radius:6px;padding-left:5px;padding-right:4px;justify-content:center}
+.tile > .cellcol,.tile > .alts{align-self:center;border-radius:6px;padding:1px 4px 1px 5px;justify-content:center}
 .tile > .cellcol.cb{background:rgba(255,211,107,.05);box-shadow:inset 2px 0 0 rgba(255,211,107,.35)}
 .tile > .cellcol.co{background:rgba(111,220,140,.035);box-shadow:inset 2px 0 0 rgba(111,220,140,.28)}
 .tile > .alts{background:rgba(255,255,255,.02);box-shadow:inset 2px 0 0 var(--line);align-content:center}
@@ -316,6 +316,13 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 /* the Wowhead tooltip docks under the hover panel (see dockTip) */
 body.ttdock .wowhead-tooltip{position:fixed!important;top:var(--tty)!important;left:var(--ttx)!important;right:auto!important}
 body.ttdock.ttR .wowhead-tooltip{left:auto!important;right:var(--ttr)!important}
+/* the guides' own BiS picks, under the Wowhead tooltip, when they disagree (see cmpTips) */
+#cmpTips{position:fixed;z-index:100000;left:var(--ttx);display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 16px);overflow:hidden;pointer-events:none}
+body.ttR #cmpTips{left:auto;right:var(--ttr)}
+.ctip{background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:6px 9px;max-width:320px;font:12px/1.45 Verdana,Arial,sans-serif;color:#fff}
+.ctip .ctl{font:700 10px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin-bottom:3px}
+.ctip table{border-collapse:collapse;width:100%} .ctip td,.ctip th{padding:0;vertical-align:top;text-align:left;font-weight:normal} .ctip th{text-align:right;padding-left:8px}
+.ctip a{color:inherit;text-decoration:none} .ctip .q{color:#ffd100} .ctip .q0{color:#9d9d9d} .ctip .q1{color:#fff} .ctip .q2{color:#1eff00} .ctip .q3{color:#0070dd} .ctip .q4{color:#a335ee} .ctip .q5{color:#ff8000}
 .granks{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px}
 /* every guide rank is a solid badge: gold #1, green #2-3, light grey #4+, dashed when the guide does not list it */
 .gr{display:inline-block;text-align:center;min-width:30px;padding:1px 7px;border-radius:10px;border:1px solid #8a93a3;background:#4a515e;color:#fff;font-weight:700;font-size:12px}
@@ -907,6 +914,42 @@ function dockTip(el){
   B.classList.toggle('ttR', col === cols[cols.length - 1]);
 }
 
+/* Hovering a BiS item in a "Guides disagree" slot: the guides' own BiS picks get their tooltips under the
+   Wowhead one, so they are easy to compare (only while the tooltip is docked beside the panel). */
+const tipCache = {};
+const tipData = id => tipCache[id] = tipCache[id] || fetch(`https://nether.wowhead.com/forever/tooltip/item/${id}`).then(r => r.ok ? r.json() : null).catch(() => null);
+const tipClean = s => String(s).replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '');
+let cmpFor = null;
+function cmpTips(el){
+  let box = $('#cmpTips');
+  if(!box){ box = document.createElement('div'); box.id = 'cmpTips'; box.hidden = true; document.body.appendChild(box); }
+  const hide = () => { cmpFor = null; box.hidden = true; box.innerHTML = ''; };
+  if(!el || customOn || !document.body.classList.contains('ttdock')) return hide();
+  let ctx = {}; try{ ctx = JSON.parse(el.dataset.ctx || '{}'); }catch(e){}
+  const T = tier() || {}, slot = ctx.slot;
+  if(ctx.role !== 'BiS' || !slot || !(T.disagree || []).includes(slot)) return hide();
+  const id = String(el.dataset.id);
+  const bisIds = slotModel(T, slot).rows.map(r => r.bis && String(r.bis.id)).filter(Boolean);
+  const picks = {};
+  guidePicks(T, slot).forEach(([label, ids]) => ids.forEach(x => { if(!bisIds.includes(x)) (picks[x] = picks[x] || []).push(label); }));
+  const ids = Object.keys(picks); if(!ids.length) return hide();
+  const key = id + '|' + ids.join(','); if(cmpFor === key) return; cmpFor = key;
+  box.innerHTML = ''; box.hidden = true;
+  Promise.all(ids.map(tipData)).then(ds => {
+    if(cmpFor !== key) return;
+    box.innerHTML = ids.map((x, i) => ds[i] && ds[i].tooltip ? `<div class="ctip"><div class="ctl">${esc(picks[x].join(' & '))} BiS</div>${tipClean(ds[i].tooltip)}</div>` : '').join('');
+    box.hidden = !box.innerHTML; placeCmp();
+  });
+}
+/* keep it right under the Wowhead tooltip (that one loads and resizes on its own) */
+function placeCmp(){
+  const box = $('#cmpTips'); if(!box || box.hidden) return;
+  const w = [...document.querySelectorAll('.wowhead-tooltip')].find(x => x.offsetWidth && getComputedStyle(x).visibility !== 'hidden');
+  const top = w ? w.getBoundingClientRect().bottom + 6 : (parseFloat(getComputedStyle(document.body).getPropertyValue('--tty')) || 8);
+  box.style.top = Math.round(top) + 'px'; box.style.maxHeight = Math.max(60, innerHeight - top - 8) + 'px';
+}
+setInterval(placeCmp, 120);
+
 /* ---- custom lists (per spec and tier, saved in the profile) */
 function ensureCustom(slot){
   const T = tier(); custom[specKey] = custom[specKey] || {};
@@ -1006,8 +1049,8 @@ document.addEventListener('contextmenu', e => {
 });
 document.addEventListener('mouseover', e => {
   const el = e.target.closest('.it[data-id]');
-  if(el){ showInfo(el); dockTip(el); }
-  else if(!e.target.closest('.wowhead-tooltip')) document.body.classList.remove('ttdock', 'ttR');
+  if(el){ showInfo(el); dockTip(el); cmpTips(el); }
+  else if(!e.target.closest('.wowhead-tooltip')){ document.body.classList.remove('ttdock', 'ttR'); cmpTips(null); }
 });
 document.addEventListener('keydown', e => {
   const typing = e.target.closest && e.target.closest('input,textarea,select');
