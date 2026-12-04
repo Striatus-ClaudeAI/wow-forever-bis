@@ -70,6 +70,9 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 .dropspot{background:none;border:0;padding:0;color:var(--faint);font-size:11px;cursor:pointer;text-decoration:underline}
 .dropspot:hover{color:var(--bad)}
 .flag.creset{cursor:pointer;background:none;border:1px solid var(--accent);color:var(--accent)}
+.flag.gpick{cursor:pointer;background:var(--panel2);border:1px solid var(--accent);color:var(--accent);border-radius:4px;padding:1px 4px;font-weight:600}
+.flag.gpick:hover{background:var(--accent);color:#111}
+.slot-lbl:has(.gpick){align-self:start;padding-top:2px}   /* top-anchored, so Revert lands where Replace BiS was */
 .cinfo{color:var(--accent)}
 .dlg.wide{width:460px}
 .srch{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:2px}
@@ -223,7 +226,7 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .gsplit{border-left:2px solid var(--accent);padding-left:7px}
 .gsh{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 .gsplit .hint{font-size:10.5px}
-.flag.split{border-color:var(--accent);color:var(--accent)}
+.flag.split{border-color:var(--accent);color:var(--accent);min-height:21px}   /* 2 lines, so Replace BiS / Revert stay in the same spot */
 .v2h{position:absolute;top:-3px;left:-3px;z-index:2;font-size:8px;font-weight:800;background:var(--panel2);color:var(--accent);border-radius:3px;padding:0 2px;line-height:11px}
 /* collected: dim only the picture, so the green check on top stays bright */
 .owned .ic img{filter:brightness(.55)}
@@ -380,9 +383,9 @@ const INST = {}; (D.instances||[]).forEach(d => INST[d.name] = d);
 /* ---- profiles: everything a person sets lives in their profile (viewable by all, editable with their code);
    device-only things (side panel open, last profile viewed) stay in this browser */
 const DB = window.BisProfiles;
-const PKEYS = ['spec','faction','ownedBy','tier','focus','filters','presets','specOf','custom','customOn','sheets'];
+const PKEYS = ['spec','faction','ownedBy','tier','focus','filters','presets','specOf','custom','customOn','gpick','sheets'];
 // each tier (Pre-Raid, Raid...) is its own sheet with its own filters, highlighted dungeon, saved filters and Custom list switch
-const SHEET_KEYS = ['filters','focus','presets','customOn'];
+const SHEET_KEYS = ['filters','focus','presets','customOn','gpick'];
 const dev = {
   get(k,def){ try{ const v = localStorage.getItem('bis.'+k); return v==null?def:JSON.parse(v); }catch(e){ return def; } },
   set(k,v){ try{ localStorage.setItem('bis.'+k, JSON.stringify(v)); }catch(e){} }
@@ -416,7 +419,7 @@ const store = {
     if(PKEYS.includes(k)){ P.data[k] = v; if(canEdit()) queueSave(); return; } dev.set(k,v); }
 };
 const clsOf = k => (D.specs[k] && D.specs[k].cls) || '';
-let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn;
+let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn, gpick = {};   // gpick: slot -> guide key whose BiS you put first (Replace BiS)
 let editMode = false;    // Custom list: the ✕ / + controls only show while editing
 let sideOpen = dev.get('sideOpen', true);
 let expanded = new Set();
@@ -431,12 +434,13 @@ function loadState(){
   tierName = store.get('tier', null);
   focus = store.get('focus', null);            // instance name, or 'type:<type>'
   filt = store.get('filters', {});             // cat -> 'hi' | 'hide'
+  gpick = store.get('gpick', {}) || {};
   presets = store.get('presets', []);          // saved filters: [{name, filt, focus}]
   custom = store.get('custom', {}) || {};       // own lists: custom[spec][tier][slot] = [itemId | null (empty spot)]
   customOn = !!store.get('customOn', false);
   expanded = new Set();
 }
-function loadSheet(){ editMode = false; tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); expanded = new Set(); }
+function loadSheet(){ editMode = false; tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); gpick = store.get('gpick', {}) || {}; expanded = new Set(); }
 function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
 
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -519,6 +523,20 @@ function slotModel(T, slot){
       all = c.map((id, i) => id == null ? {plus: true, idx: i} : Object.assign({}, byId[String(id)] || {id: String(id), custom: true}, {idx: i})); }
     else all = all.map((e, i) => Object.assign({}, e, {idx: i}));
   }
+  // "Replace BiS": the guide's own BiS pick(s) you chose go first, everything else moves down (Revert undoes it)
+  let gp = null;
+  const gk = !customOn && gpick[slot], g = gk && guidesHere().find(([k]) => k === gk);
+  if(g){
+    const ids = ((((T.guides || {})[slot] || {})[gk]) || []).map(String).filter(x => !hidden(x));
+    const pos = id => { const i = all.findIndex(e => String(e.id) === id); return i < 0 ? 999 : i; };
+    ids.sort((a, b) => pos(a) - pos(b));
+    if(ids.length){
+      all = ids.map(id => all.find(e => String(e.id) === id) || {id, refs: [g[1] + ' BiS']}).concat(all.filter(e => !ids.includes(String(e.id))));
+      const same = k => ((((T.guides || {})[slot] || {})[k]) || []).map(String).filter(x => !hidden(x)).sort().join() === ids.slice().sort().join();
+      const both = guidesHere().length > 1 && guidesHere().every(([k]) => same(k));
+      gp = {key: gk, label: both ? 'Guides’' : g[1]};
+    }
+  }
   const n = PER[slot] || 1;
   const shown = all.filter(e => e.plus || !hidden(e.id));
   const bis = shown.slice(0, n), obt = shown.slice(n, 2*n), alts = shown.slice(2*n);
@@ -528,7 +546,7 @@ function slotModel(T, slot){
   // Icy Veins / Method pick a BiS that is not in this BiS row (their picks are only shown in the hover panel).
   // Not when your filters hide the real BiS, and guide picks your filters hide do not count either.
   const bisIds = bis.filter(e => !e.plus).map(e => String(e.id));
-  const split = !customOn && !trueTop.length && (T.disagree || []).includes(slot) &&
+  const split = !gp && !customOn && !trueTop.length && (T.disagree || []).includes(slot) &&
                 guidePicks(T, slot).some(([l, ids]) => ids.some(x => !hidden(x) && !bisIds.includes(x)));
   // owned: with n slots (2 rings / trinkets) and n owned, everything ranked below your worst owned one is no upgrade
   const rk = e => all.indexOf(e);
@@ -536,7 +554,16 @@ function slotModel(T, slot){
   const worse = new Set();
   if(ownedE.length >= n){ const cut = rk(ownedE[n-1]); all.forEach(e => { if(rk(e) > cut && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
   const better = ownedE.length ? (() => { const cut = rk(ownedE[Math.min(n, ownedE.length) - 1]); return all.filter(e => rk(e) < cut && !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length; })() : null;
-  return {rows, alts, trueTop, all, worse, better, ownCount: ownedE.length, split};
+  return {rows, alts, trueTop, all, worse, better, ownCount: ownedE.length, split, gp};
+}
+/* the "Replace BiS" choices for a disputed slot: each guide whose (visible) picks are not all in the BiS row;
+   guides that pick the same items share one button */
+function pickOptions(T, slot, m){
+  const g = ((T || {}).guides || {})[slot] || {};
+  const bisIds = m.rows.map(r => r.bis && String(r.bis.id)).filter(Boolean);
+  const opts = guidesHere().map(([k, label]) => ({k, label, ids: (g[k] || []).map(String).filter(x => !hidden(x))}))
+    .filter(o => o.ids.length && o.ids.some(x => !bisIds.includes(x)));
+  return opts.filter((o, i) => !opts.slice(0, i).some(p => p.ids.slice().sort().join() === o.ids.slice().sort().join()));
 }
 let WORSE = new Set();
 const altOpen = {};   // which 'Only alternatives' sections are unfolded
@@ -586,7 +613,13 @@ function tile(T, slot){
   const hasHit = focus && ids.some(hits);
   if(!customOn){
     /* the BiS row then shows every guide's pick (see slotModel); the hover panel explains */
-    if(m.split) flags += `<span class="flag split" title="${esc(guidesHere().map(([k, label]) => label + ' BiS: ' + ((((T.guides || {})[slot] || {})[k] || []).map(x => item(x).name).join(', ') || 'none usable')).join(' · ') + ' - hover an item for details')}">Guides disagree</span>`;
+    if(m.gp) flags += `<span class="flag split" title="You put the ${esc(m.gp.label)} BiS first in this slot">${esc(m.gp.label)} BiS</span>` +
+                      `<button class="flag gpick" data-gpick="${slot}|" title="Back to Forever Leveling BiS's order">Revert</button>`;
+    else if(m.split){
+      flags += `<span class="flag split" title="${esc(guidesHere().map(([k, label]) => label + ' BiS: ' + ((((T.guides || {})[slot] || {})[k] || []).map(x => item(x).name).join(', ') || 'none usable')).join(' · ') + ' - hover the BiS to compare')}">Guides disagree</span>`;
+      const op = pickOptions(T, slot, m);
+      flags += op.map(o => `<button class="flag gpick" data-gpick="${slot}|${o.k}" title="Put ${esc(o.label)}'s BiS first (${esc(o.ids.map(x => item(x).name).join(', '))}); the rest move down one">${op.length > 1 ? 'Use ' + (o.k === 'iv' ? 'IV' : o.label) : 'Replace BiS'}</button>`).join('');
+    }
 
   }
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
@@ -933,11 +966,15 @@ function cmpTips(el){
   if(!el || customOn || !document.body.classList.contains('ttdock')) return hide();
   let ctx = {}; try{ ctx = JSON.parse(el.dataset.ctx || '{}'); }catch(e){}
   const T = tier() || {}, slot = ctx.slot;
-  if(ctx.role !== 'BiS' || !slot || !slotModel(T, slot).split) return hide();
+  const sm = slot ? slotModel(T, slot) : null;
+  if(ctx.role !== 'BiS' || !sm || !(sm.split || sm.gp)) return hide();
   const id = String(el.dataset.id);
-  const bisIds = slotModel(T, slot).rows.map(r => r.bis && String(r.bis.id)).filter(Boolean);
+  const bisIds = sm.rows.map(r => r.bis && String(r.bis.id)).filter(Boolean);
   const picks = {};
-  guidePicks(T, slot).forEach(([label, ids]) => ids.forEach(x => { if(!bisIds.includes(x)) (picks[x] = picks[x] || []).push(label); }));
+  if(sm.gp){
+    // you replaced the BiS: compare with Forever Leveling BiS's own pick
+    (T.ranked[slot] || []).filter(e => !hidden(e.id)).slice(0, PER[slot] || 1).forEach(e => { const x = String(e.id); if(!bisIds.includes(x)) picks[x] = ['Forever Leveling']; });
+  } else guidePicks(T, slot).forEach(([label, ids]) => ids.forEach(x => { if(!bisIds.includes(x) && !hidden(x)) (picks[x] = picks[x] || []).push(label); }));
   const ids = Object.keys(picks); if(!ids.length) return hide();
   const key = id + '|' + ids.join(','); if(cmpFor === key) return; cmpFor = key;
   box.innerHTML = ''; box.hidden = true;
@@ -1011,6 +1048,8 @@ document.addEventListener('click', e => {
   if(cxb){ e.preventDefault(); e.stopPropagation(); const [slot, i] = cxb.dataset.cx.split('|'); needEdit(() => customRemove(slot, +i)); return; }
   const ad = e.target.closest('[data-add]');
   if(ad){ const [slot, i] = ad.dataset.add.split('|'); needEdit(() => setTimeout(() => addDialog(slot, i === 'end' ? 'end' : +i), 0)); return; }
+  const gpb = e.target.closest('[data-gpick]');
+  if(gpb){ e.preventDefault(); const [slot, k] = gpb.dataset.gpick.split('|'); if(k) gpick[slot] = k; else delete gpick[slot]; store.set('gpick', gpick); render(); return; }
   const cr = e.target.closest('[data-creset]');
   if(cr){ const slot = cr.dataset.creset; needEdit(() => { if(confirm(`Go back to the guides' list for ${LABEL[slot]}? Your changes to this slot are removed.`)) customReset(slot); }); return; }
   if(e.target.closest('[data-cclear]')){ needEdit(() => { if(confirm('Clear your whole Custom list for ' + spec().title + ' (' + tierName + ')? Every slot becomes empty so you can fill it with + . Collected items are not affected.')) customClearAll(); }); return; }
