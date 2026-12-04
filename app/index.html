@@ -292,6 +292,7 @@ body.focus .tile:not(.hasHit){opacity:.5}
 .info .l{margin-top:3px}
 .info .hl{padding-left:2em;text-indent:-0.75em;margin:1px 0}
 .info .spri{margin-top:4px}
+.info .bpts{margin-top:4px}
 .info b{color:var(--text);font-weight:600}
 h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin:2px 0 4px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:5px 7px;border-radius:7px;cursor:pointer;border:1px solid transparent}
@@ -742,9 +743,16 @@ function collect(T){
 const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
 
 function infoHTML(){
-  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>Guides disagree ⇄</b>: click to use the guide&#39;s BiS, click again to undo</div>${statHint()}</div>`;
+  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>Guides disagree ⇄</b>: click to use the guide&#39;s BiS, click again to undo</div>${bisPointsHint()}${statHint()}</div>`;
 }
 /* only what matters: where the order comes from, and the hit cap */
+/* the BiS row's points as your filters and sources show it, and how many of them you have collected */
+function bisPointsHint(){
+  const T = tier(); if(!T) return '';
+  const p = bisProgress(T); if(!p.tot) return '';
+  const tip = 'Forever Leveling BiS points of the BiS row as your filters and sources show it (weapons: the two-hander or main hand + off hand, whichever is more; set bonuses not included), and of the BiS items you have collected';
+  return `<div class="hint bpts" title="${tip}">BiS points: <b>${p.tot.toFixed(1)}</b> · collected <b>${p.got.toFixed(1)}</b> (${Math.round(100 * p.got / p.tot)}%, ${p.own} of ${p.n} items)</div>`;
+}
 function statHint(){
   const sp = D.specs[specKey] || {}, h = planOf(tier()).hit;
   if(customOn || !sp.statPri) return '';
