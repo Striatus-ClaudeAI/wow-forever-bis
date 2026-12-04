@@ -325,6 +325,9 @@ body.ttdock .wowhead-tooltip{position:fixed!important;top:var(--tty)!important;l
 /* the guides' own BiS picks, beside it over the other item column, when they disagree (see cmpTips) */
 #cmpTips{position:fixed;z-index:100000;top:var(--tty);left:var(--ttx);display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - var(--tty) - 8px);overflow:hidden;pointer-events:none}
 body.ttR #cmpTips{left:auto;right:var(--ttr)}
+#cmpTips.row{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+#cmpTips.row .ctip{max-height:inherit;overflow:hidden}
+#cmpTips .chead{flex-basis:100%;background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:4px 9px;font:11px/1.4 system-ui,sans-serif;color:#cfd3e0}
 .ctip{background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:6px 9px;max-width:320px;font:12px/1.45 Verdana,Arial,sans-serif;color:#fff}
 .ctip .ctl{font:700 10px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin-bottom:3px}
 .ctip table{border-collapse:collapse;width:100%} .ctip td,.ctip th{padding:0;vertical-align:top;text-align:left;font-weight:normal} .ctip th{text-align:right;padding-left:8px}
@@ -628,7 +631,7 @@ function tile(T, slot){
       const names = ids => ids.map(x => item(x).name).join(', ');
       const now = m.gp ? `Showing ${m.gp.label} BiS first.` : guidesHere().map(([k, label]) => label + ' BiS: ' + (names((((T.guides || {})[slot] || {})[k] || [])) || 'none usable')).join(' · ') + '.';
       const tip = now + ' Click: ' + (nxt ? `put ${nxt.label}'s BiS first (${names(nxt.ids)})` : 'back to Forever Leveling BiS') + '.';
-      flags += `<button class="flag split gflip${m.gp ? ' on' : ''}" data-gpick="${slot}|${nxt ? nxt.k : ''}" title="${esc(tip)}">${esc(m.gp ? m.gp.label + ' BiS' : 'Guides disagree')} <span class="gi">${m.gp ? '↺' : '⇄'}</span></button>`;
+      flags += `<button class="flag split gflip${m.gp ? ' on' : ''}" data-gpick="${slot}|${nxt ? nxt.k : ''}" data-ftip="${esc(tip)}">${esc(m.gp ? m.gp.label + ' BiS' : 'Guides disagree')} <span class="gi">${m.gp ? '↺' : '⇄'}</span></button>`;
     }
   }
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
@@ -971,10 +974,37 @@ const tipCache = {};
 const tipData = id => tipCache[id] = tipCache[id] || fetch(`https://nether.wowhead.com/forever/tooltip/item/${id}`).then(r => r.ok ? r.json() : null).catch(() => null);
 const tipClean = s => String(s).replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '');
 let cmpFor = null;
+/* Hovering the "Guides disagree" flag: every pick in question side by side (Forever Leveling BiS and each guide's),
+   next to the flag, so they can be compared without clicking */
+function flagTips(fl){
+  let box = $('#cmpTips');
+  if(!box){ box = document.createElement('div'); box.id = 'cmpTips'; box.hidden = true; document.body.appendChild(box); }
+  const slot = (fl.dataset.gpick || '').split('|')[0], T = tier() || {}, n = PER[slot] || 1, m = slotModel(T, slot);
+  const shownIds = m.rows.map(r => r.bis && String(r.bis.id)).filter(Boolean);
+  const picks = {}, add = (x, l) => { x = String(x); if(hidden(x)) return; (picks[x] = picks[x] || []); if(!picks[x].includes(l)) picks[x].push(l); };
+  ((T.ranked || {})[slot] || []).filter(e => !hidden(e.id)).slice(0, n).forEach(e => add(e.id, 'Forever Leveling'));
+  guidePicks(T, slot).forEach(([label, ids]) => ids.forEach(x => add(x, label)));
+  const ids = Object.keys(picks); if(!ids.length) return;
+  const key = 'flag|' + slot + '|' + ids.join(','); if(cmpFor === key) return; cmpFor = key;
+  box.innerHTML = ''; box.hidden = true; box.classList.add('row');
+  const r = fl.getBoundingClientRect(), W = document.documentElement.clientWidth, H = window.innerHeight, s = box.style;
+  s.top = s.bottom = s.left = s.right = '';
+  // the side of the flag with more room; as wide as the tooltips side by side
+  if(r.top > H - r.bottom){ s.bottom = Math.round(H - r.top + 6) + 'px'; s.top = 'auto'; s.maxHeight = Math.round(r.top - 14) + 'px'; }
+  else { s.top = Math.round(r.bottom + 6) + 'px'; s.maxHeight = Math.round(H - r.bottom - 14) + 'px'; }
+  s.maxWidth = Math.min(W - 16, ids.length * 326) + 'px';
+  if(r.left > W / 2){ s.right = Math.round(W - r.right) + 'px'; s.left = 'auto'; } else s.left = Math.round(r.left) + 'px';
+  Promise.all(ids.map(tipData)).then(ds => {
+    if(cmpFor !== key) return;
+    box.innerHTML = `<div class="chead">${esc(fl.dataset.ftip || '')}</div>` + ids.map((x, i) => ds[i] && ds[i].tooltip ? `<div class="ctip"><div class="ctl">${esc(picks[x].join(' & '))} BiS${shownIds.includes(x) ? ' · shown' : ''}</div>${tipClean(ds[i].tooltip)}</div>` : '').join('');
+    box.hidden = false;
+  });
+}
 function cmpTips(el){
   let box = $('#cmpTips');
   if(!box){ box = document.createElement('div'); box.id = 'cmpTips'; box.hidden = true; document.body.appendChild(box); }
-  const hide = () => { cmpFor = null; box.hidden = true; box.innerHTML = ''; };
+  const hide = () => { cmpFor = null; box.hidden = true; box.innerHTML = ''; box.classList.remove('row'); box.style.top = box.style.bottom = box.style.left = box.style.right = box.style.maxHeight = box.style.maxWidth = ''; };
+  if(box.classList.contains('row')) hide();   // was showing a flag's comparison
   if(!el || customOn || !document.body.classList.contains('ttdock')) return hide();
   let ctx = {}; try{ ctx = JSON.parse(el.dataset.ctx || '{}'); }catch(e){}
   const T = tier() || {}, slot = ctx.slot;
@@ -1097,6 +1127,8 @@ document.addEventListener('contextmenu', e => {
   needEdit(() => toggleOwned(id));
 });
 document.addEventListener('mouseover', e => {
+  const fl = e.target.closest('.gflip');
+  if(fl){ document.body.classList.remove('ttdock', 'ttR'); flagTips(fl); return; }
   const el = e.target.closest('.it[data-id]');
   // wide screens: the Wowhead tooltip replaces the hover panel; narrow ones keep the panel
   if(el){ dockTip(el); if(!document.body.classList.contains('ttdock')) showInfo(el); cmpTips(el); }
