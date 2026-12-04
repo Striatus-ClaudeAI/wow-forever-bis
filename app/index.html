@@ -821,7 +821,7 @@ function filtSummary(f, fo){
   if(hide.length) p.push('Hide: ' + hide.join(', '));
   if(hi.length) p.push('Highlight: ' + hi.join(', '));
   if(fo) p.push('Dungeon: ' + (fo.startsWith('type:') ? TYPE[fo.slice(5)] : short(fo)));
-  return p.join(' · ') || 'No filters: the guide''s full list';
+  return p.join(' · ') || 'No filters: the guide\u2019s full list';
 }
 function renderSide(){
   const lay = $('#layout'); lay.classList.toggle('collapsed', !sideOpen);
@@ -922,7 +922,7 @@ function renderHeader(){
 
     (errs.length ? `<button class="pill err" data-pop="err">Offline – saved data</button>` : '') +
     (recent && !sp.firstFetch ? `<button class="pill hot" data-pop="chg">${ch.length} change${ch.length === 1 ? '' : 's'}</button>` : '') +
-    `<button class="pill${owned.size ? ' ok' : ''}" data-pop="own" title="Items you have collected on this class">Collected ${Object.values(T.ranked||{}).flat().filter(e => owned.has(String(e.id))).length} ✓</button>` +
+    `<button class="pill${owned.size ? ' ok' : ''}" data-pop="own" title="Best in slot items you have collected, of the BiS row as your filters show it (weapons: the better of two-hander or main + off hand). Click: your collected items">BIS Collected ${(b => b.own + ' / ' + b.n)(bisProgress(T))} ✓</button>` +
 
     srcs.map(s => `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.name)} updated ${esc(s.updated || '?')}">${esc(s.name)} ↗</a>`).join('') + (sp.statSrc ? `<a class="pill" href="https://www.curseforge.com/wow/addons/forever-leveling-bis" target="_blank" rel="noopener" title="${esc(sp.statSrc)} - checked ${esc(D.fetchedAt)}">Forever Leveling BiS ↗</a>` : '');
 }
