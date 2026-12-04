@@ -4,8 +4,8 @@
 # levelling (template talents). For every spec, weapon setup and faction this compares the picks and
 # the set's total with flb-rank.ps1's whole-set plan.
 # Random-suffix items ("of the Owl") are left out on the site (user's wish), so the addon runs without them too.
-# Both of the site's plans are checked: the default one, and the "PvP Rank Items" one against the addon with PvP on (Honor gear only).
-# Battleground reputation rewards are never BiS on the site, as with the addon's default sources.
+# Both of the site's plans are checked against the addon with its PvP source on: the default one with battleground reputation
+# rewards only (they count like any other item), the "PvP Rank Items" one with Honor gear too.
 # Needs Lua 5.1 (luabinaries) in %LOCALAPPDATA%\WowForeverBis\lua51. Exit code 0 = everything matches.
 param([string]$Only = '*', [string]$AddOn = 'E:\World of Warcraft\_forever_\Interface\AddOns\ForeverLevelingBiS')
 $app = Split-Path $PSScriptRoot -Parent
@@ -23,7 +23,7 @@ foreach ($k in ($FlbSpec.Keys | Sort-Object | Where-Object { $_ -like $Only })) 
         $r = Get-FlbRanking $k $fac 0
         foreach ($pl0 in $r.plans) { foreach ($which in 'plan', 'planPvp') {
             $pl = @{ key = $pl0.key; plan = $pl0.$which }
-            $env:FLB_NORAND = '1'; if ($which -eq 'planPvp') { $env:FLB_PVP = '1' } else { Remove-Item Env:FLB_PVP -ErrorAction SilentlyContinue }
+            $env:FLB_NORAND = '1'; $env:FLB_PVP = $(if ($which -eq 'planPvp') { 'all' } else { 'bg' })
             $runs++
             # Night Elf / Undead: no racial that changes scores (the site models no race)
             $out = & $lua (Join-Path $PSScriptRoot 'run.lua') $A $cls $spec $(if ($fac -eq 'Alliance') { 4 } else { 5 }) $pl.key 2>&1

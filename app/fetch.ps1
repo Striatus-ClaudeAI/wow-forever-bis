@@ -94,9 +94,10 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 }
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 14
+$RankVersion = 15
+# RankVersion 15: battleground reputation rewards can be Best in slot like any other item (user's rule, final); only PvP rank items wait for their switch.
 # RankVersion 14: a "PvP Rank Items" switch (user's wish 2026-12-04) adds honor gear with a Best in slot plan of its own;
-#   battleground reputation rewards are an ordinary source (still never Best in slot) with no chip of their own.
+#   battleground reputation rewards are an ordinary source with no chip of their own.
 # RankVersion 13: random-suffix items are left out again (user's wish 2026-12-04: they took over the lists); no filter chip.
 # RankVersion 12: random-suffix items count with their best suffix, like the addon (user's wish 2026-12-04; a "Random suffix"
 #   filter chip hides them and shows the addon's set without them).

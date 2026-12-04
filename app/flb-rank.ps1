@@ -383,8 +383,8 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
         foreach ($gk in @($groups.Keys)) { if (-not $groups[$gk].cands.Count) { $groups.Remove($gk) } }
         $hasOff = $su -ne 'twohand'
         if ($main.Count) { $groups['weapons'] = @{ main = $main; off = $(if ($hasOff -and $off.Count) { $off } else { $null }) } }
-        # the plans never pick battleground reputation rewards (the addon's default sources); PvP rank items
-        # only in the second plan (planPvp: the "PvP Rank Items" switch = the addon with PvP on, honor gear only)
+        # battleground reputation rewards count like any other item (user's rule, final); PvP rank items (honor gear)
+        # only in the second plan (planPvp: the "PvP Rank Items" switch)
         $subPlan = { param([scriptblock]$keepIt)
             $pg = [ordered]@{}
             foreach ($gk in $groups.Keys) { $g = $groups[$gk]
@@ -392,8 +392,8 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
                 else { $m = [Collections.ArrayList]@(@($g.main) | Where-Object $keepIt); $o = $(if ($g.off) { [Collections.ArrayList]@(@($g.off) | Where-Object $keepIt) } else { $null })
                        if ($m.Count) { $pg[$gk] = @{ main = $m; off = $(if ($o -and $o.Count) { $o } else { $null }) } } } }
             $pg }
-        $plan = Get-FlbPlan (& $subPlan { $_ -and -not $_.bg -and -not $_.pvp }) $X
-        $planPvp = Get-FlbPlan (& $subPlan { $_ -and -not $_.bg }) $X
+        $plan = Get-FlbPlan (& $subPlan { $_ -and -not $_.pvp }) $X
+        $planPvp = Get-FlbPlan (& $subPlan { $_ }) $X
         $plans += @{ key = $su; X = $X; plan = $plan; planPvp = $planPvp; groups = $groups; main = $main; off = $off }
     }
     if (-not $plans.Count) { return $null }
