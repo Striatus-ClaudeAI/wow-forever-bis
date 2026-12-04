@@ -33,7 +33,6 @@ $Specs = @(
     @{ key = 'holy-paladin';       cls = 'Paladin'; spec = 'Holy';                  iv = 'holy-paladin-healer';             method = 'holy-paladin';         role = 'healer' }
     @{ key = 'protection-paladin'; cls = 'Paladin'; spec = 'Protection';            iv = 'protection-paladin-tank';         method = 'protection-paladin';   role = 'tank'; spell = $true; schools = @('Holy') }
     @{ key = 'retribution-paladin'; cls = 'Paladin'; spec = 'Retribution (Unsealed Wrath)'; iv = 'retribution-paladin-melee-dps'; set = 0; skip = 'shockadin'; method = 'retribution-paladin'; role = 'melee' }
-    @{ key = 'shockadin-paladin';  cls = 'Paladin'; spec = 'Retribution (Shockadin)'; iv = 'retribution-paladin-melee-dps'; set = 1; skip = 'unseal'; method = 'retribution-paladin'; role = 'melee'; spell = $true; schools = @('Holy') }
     @{ key = 'discipline-priest';  cls = 'Priest';  spec = 'Discipline';            iv = 'discipline-priest-healer';        method = '';                     role = 'healer' }
     @{ key = 'holy-priest';        cls = 'Priest';  spec = 'Holy';                  iv = 'holy-priest-healer';              method = 'holy-priest';          role = 'healer' }
     @{ key = 'shadow-priest';      cls = 'Priest';  spec = 'Shadow';                iv = 'shadow-priest-ranged-dps';        method = 'shadow-priest';        role = 'caster'; schools = @('Shadow') }
@@ -49,8 +48,6 @@ $Specs = @(
     @{ key = 'arms-warrior';       cls = 'Warrior'; spec = 'Arms';                  iv = 'arms-warrior-melee-dps';          method = 'arms-warrior';         role = 'melee' }
     @{ key = 'fury-warrior';       cls = 'Warrior'; spec = 'Fury';                  iv = 'fury-warrior-melee-dps';          method = 'fury-warrior';         role = 'melee' }
     @{ key = 'protection-warrior'; cls = 'Warrior'; spec = 'Protection (Balanced)'; iv = 'protection-warrior-tank'; set = 0; method = 'protection-warrior'; role = 'tank' }
-    @{ key = 'prot-threat-warrior'; cls = 'Warrior'; spec = 'Protection (Threat)';  iv = 'protection-warrior-tank'; set = 1; method = 'protection-warrior'; role = 'tank' }
-    @{ key = 'prot-surv-warrior';  cls = 'Warrior'; spec = 'Protection (Survivability)'; iv = 'protection-warrior-tank'; set = 2; method = 'protection-warrior'; role = 'tank' }
 )
 foreach ($sp in $Specs) {
     if (-not $sp.Contains('set')) { $sp.set = 0 }; if (-not $sp.Contains('skip')) { $sp.skip = '' }
@@ -290,7 +287,7 @@ foreach ($sp in $Specs) {
     $fit = { param($id, $variant) $k = "$id"; if (-not $fitCache.ContainsKey($k)) { $it = $lib.items[$k]; $fitCache[$k] = $(if ($it) { Test-Fit $it $sp $variant } else { @{ ok = $null; why = '' } }) }; $fitCache[$k] }
 
     # guide items this spec cannot use (both factions). With Forever Leveling BiS lists the guides only name
-    # their BiS picks (for the "Guides disagree" flag); the specs it has no model for (Shockadin, Prot Warrior
+    # their BiS picks (for the "Guides disagree" flag); the specs it has no model for (Prot Warrior
     # Threat / Survivability) still rank guide items, without random-suffix ones (no suffix model there).
     $useFlb = $FlbRes.ContainsKey("$($sp.key)|Alliance")
     $excludedWhy = [ordered]@{}

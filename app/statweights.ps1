@@ -40,7 +40,6 @@ $StatPriority = @{
     'holy-paladin'         = @{ pri = 'Healing > Int > Crit > Spi > MP5' }
     'protection-paladin'   = @{ pri = 'Sta = Defense > Hit > SpellDmg > Expertise > Int > Str = AP > Block > Crit > Armor'; schools = @{ Holy = 1 } }
     'retribution-paladin'  = @{ pri = 'MeleeDPS > Hit > Expertise > Str = AP > SpellDmg > Crit > Agi > Int'; schools = @{ Holy = 1 } }
-    'shockadin-paladin'    = @{ pri = 'MeleeDPS > Hit > SpellDmg > Crit > Expertise > Str = AP > Int'; schools = @{ Holy = 1 } }
     'discipline-priest'    = @{ pri = 'Healing > MP5 > Int = Spi > Crit' }
     'holy-priest'          = @{ pri = 'Healing > MP5 > Spi = Int > Crit' }
     'shadow-priest'        = @{ pri = 'Hit > SpellDmg > Crit > Pierce > Spi > Int'; schools = @{ Shadow = 1 } }
@@ -56,8 +55,6 @@ $StatPriority = @{
     'arms-warrior'         = @{ pri = 'MeleeDPS > Hit > Expertise > Crit > Str = AP > Agi' }
     'fury-warrior'         = @{ pri = 'MeleeDPS > Hit > Expertise > Crit > Str = AP > Agi' }
     'protection-warrior'   = @{ pri = 'Sta > Expertise > Hit > Defense > Armor > Crit > Agi > Str = AP > Parry = Dodge = Block > MeleeDPS' }
-    'prot-threat-warrior'  = @{ pri = 'Expertise > Hit > Agi > Str = AP > Sta > MeleeDPS > Crit > Defense > Armor' }
-    'prot-surv-warrior'    = @{ pri = 'Sta > Armor > Agi > Dodge = Parry = Block > Defense > Expertise > Hit > BlockValue' }
 }
 
 # spec key -> @{ w = weights per stat point; pri = readable priority; schools }
@@ -102,7 +99,7 @@ function Get-StatScore($sv, $SW, [string]$slot, $it = $null, [string]$id = '') {
 # flb-weights.json holds the level 60 stat weights and set bonus values of the "Forever Leveling BiS" addon by Thunder
 # (used with the author's permission; import-flb.ps1 reads them from the installed addon). Its weights come from
 # simulated level 60 boss fights, so they replace the priority-based weights above for every spec the addon has.
-# Specs the addon does not split out (Shockadin, Protection Warrior Threat / Survivability) keep the weights above.
+# Specs the addon does not split out (Protection Warrior Threat / Survivability) keep the weights above.
 $FlbSpec = @{ 'balance-druid' = 'DRUID.balance'; 'feral-cat-druid' = 'DRUID.feral'; 'feral-bear-off-druid' = 'DRUID.bear'; 'feral-bear-def-druid' = 'DRUID.bear'
     'restoration-druid' = 'DRUID.restoration'; 'beast-mastery-hunter' = 'HUNTER.beastmastery'; 'marksmanship-hunter' = 'HUNTER.marksmanship'
     'survival-weave-hunter' = 'HUNTER.survival'; 'survival-melee-hunter' = 'HUNTER.survivalmelee'; 'arcane-mage' = 'MAGE.arcane'; 'fire-mage' = 'MAGE.fire'
