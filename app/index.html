@@ -485,7 +485,8 @@ const pvpOn = () => !!(filt && filt.pvp === 'on');
 /* a filter's state ('show' was saved while battlegrounds were hidden by default: it means shown) */
 const fv = k => filt[k] === 'show' ? undefined : filt[k];
 function setFv(k, v){ if(v) filt[k] = v; else delete filt[k]; }
-const hidden = id => filt[cat(id)] === 'hide' || (seasonal(id) && filt.seasonal === 'hide') || (pvpOf(id) && !pvpOn()) || (repOf(id) && filt['rep:' + repOf(id)] === 'hide');
+const hiddenWith = (id, f) => f[cat(id)] === 'hide' || (seasonal(id) && f.seasonal === 'hide') || (pvpOf(id) && f.pvp !== 'on') || (repOf(id) && f['rep:' + repOf(id)] === 'hide');
+const hidden = id => hiddenWith(id, filt || {});
 const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
 
 function tierBase(){
@@ -640,10 +641,10 @@ function cell(e, role, slot){
   return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${owned.has(String(e.id)) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
          `<div class="src">${e.st != null && !e.custom ? `<span class="pts" title="Forever Leveling BiS points">${e.st}</span>` : ''}<i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div></div></div>`;
 }
-function tileParts(T, slot){
+function tileParts(T, slot, maxAlts = MAX_ALTS){
   const m = slotModel(T, slot);
   const open = expanded.has(slot);
-  const shown = open && customOn ? m.alts : m.alts.slice(0, MAX_ALTS);
+  const shown = open && customOn ? m.alts : m.alts.slice(0, maxAlts);
   let flags = '';
   const ids = [...m.rows.flatMap(r => [r.bis && r.bis.id, r.obt && r.obt.id]), ...shown.map(a => a.id)].filter(Boolean);
   if(customOn && editMode && customList(T, slot)) flags += `<button class="flag creset" data-creset="${slot}" title="Go back to the guides' list for this slot">↺ guide list</button>`;
@@ -662,7 +663,7 @@ function tileParts(T, slot){
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
   if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : `<span class="flag own" title="Items ranked above what you own (faded ones are worse)">` + (m.better || 0) + ' better</span>'; }
   const alts = shown.filter(a => editMode || !a.plus).map((a,i) => a.plus ? `<button class="addsm" data-add="${slot}|${a.idx}" title="Empty spot - put an item here">+</button>` : icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
-               (customOn && m.alts.length > MAX_ALTS ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - MAX_ALTS)}</button>` : '') +
+               (customOn && m.alts.length > maxAlts ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - maxAlts)}</button>` : '') +
                (customOn && editMode ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
   return {m, flags, hasHit, alts: alts || '<span class="empty">none</span>'};
 }
@@ -675,7 +676,10 @@ function tile(T, slot){
 }
 /* one-hander + off hand as one double tile like rings: row 1 main hand, row 2 off hand */
 function weaponTile(T){
-  const a = tileParts(T, 'mainhand'), b = tileParts(T, 'offhand'), ra = a.m.rows[0], rb = b.m.rows[0];
+  // 4 alternatives in all, like every row: 2 per hand, a hand with fewer leaves its spots to the other
+  const nA = alts => slotModel(T, alts).alts.filter(e => editMode || !e.plus).length, half = MAX_ALTS / 2;
+  const am = nA('mainhand'), ao = nA('offhand'), km = Math.max(half, MAX_ALTS - Math.min(ao, half)), ko = MAX_ALTS - Math.min(am, km);
+  const a = tileParts(T, 'mainhand', km), b = tileParts(T, 'offhand', ko), ra = a.m.rows[0], rb = b.m.rows[0];
   return `<div class="tile${a.hasHit || b.hasHit ? ' hasHit' : ''}"><div class="slot-lbl">Main Hand<br>+ Off Hand${setupFlag(T, 'weapons')}${a.flags}${b.flags}</div>` +
          `<div class="cellcol cb">${cell(ra.bis, 'BiS', 'mainhand')}${cell(rb.bis, 'BiS', 'offhand')}</div>` +
          `<div class="cellcol co">${cell(ra.obt, '2nd best', 'mainhand')}${cell(rb.obt, '2nd best', 'offhand')}</div>` +
@@ -877,11 +881,16 @@ function profileMarks(){
     if(f.length || has(s.gpick) || s.customOn || (s.presets || []).length) specs.add(k.split('|')[0]); });
   Object.entries(d.custom || {}).forEach(([sk, tiers]) => { if(Object.values(tiers || {}).some(sl => Object.values(sl || {}).some(l => (l || []).some(x => x != null)))) specs.add(sk); });
   specs.forEach(k => { if(D.specs[k]) classes.add(clsOf(k)); });
-  // collected items (kept per class): the class, and each of its specs whose lists hold one of them
+  // collected items (kept per class): the class, and each of its specs where one of them is on screen - in the profile's
+  // faction, with that spec's saved filters, as BiS, 2nd best or one of the alternatives shown (not further down the list)
+  const fac = d.faction === 'Horde' ? 'Horde' : 'Alliance';
   Object.entries(d.ownedBy || {}).forEach(([c, l]) => { const own = new Set((l || []).map(String)); if(!own.size) return; classes.add(c);
     Object.keys(D.specs).filter(k => clsOf(k) === c && !specs.has(k)).forEach(k => {
-      const lists = Object.values(D.specs[k].fac || {}).flatMap(f => (f.tiers || []).flatMap(t => [t.ranked, t.pvp && t.pvp.slots]));
-      if(lists.some(r => r && Object.values(r).some(sl => (sl || []).some(e => own.has(String(e.id)))))) specs.add(k); }); });
+      const tiers = ((D.specs[k].fac || {})[fac] || {}).tiers || [];
+      if(tiers.some(t => { const f = (((d.sheets || {})[k + '|' + t.name]) || {}).filters || {};
+        const lists = f.pvp === 'on' && t.pvp ? t.pvp.slots : (t.ranked || {});
+        return Object.entries(lists).some(([slot, sl]) => (sl || []).filter(e => !hiddenWith(e.id, f)).slice(0, 2 * (PER[slot] || 1) + MAX_ALTS).some(e => own.has(String(e.id)))); }))
+        specs.add(k); }); });
   return {specs, classes};
 }
 function renderHeader(){
@@ -893,7 +902,7 @@ function renderHeader(){
   $('#clsSel').innerHTML = classes.map(c => `<option value="${esc(c)}"${c===sp.cls?' selected':''}>${esc(c)}${star(mk.classes.has(c))}</option>`).join('');
   $('#clsSel').title = P.id ? `Class - ★ = ${P.name} has collected items on it or changed its BiS lists` : 'Class';
   $('#spec').innerHTML = keys.filter(k => clsOf(k) === sp.cls).map(k => `<option value="${k}"${k===specKey?' selected':''}>${esc(D.specs[k].spec || D.specs[k].title)}${star(mk.specs.has(k))}</option>`).join('');
-  $('#spec').title = P.id ? `Specialization - ★ = ${P.name} has collected items from this BiS list or changed it` : 'Specialization';
+  $('#spec').title = P.id ? `Specialization - ★ = ${P.name} has collected an item shown in this BiS list, or changed it` : 'Specialization';
   $('#tiers').innerHTML = sp.tiers.map(t => `<button data-tier="${esc(t.name)}" class="${t.name===T.name?'on':''}" ${t.bis.length?'':'disabled title="Not published by the guides yet"'}>${esc(t.name)}</button>`).join('');
   $('#fac').innerHTML = ['Alliance','Horde'].map(f => `<button data-fac="${f}"${f===faction?' class="on"':''}>${f}</button>`).join('');
 
@@ -1270,8 +1279,9 @@ async function flushSave(){
 window.addEventListener('pagehide', () => { if(saveTimer) flushSave(); });
 
 /* ---- something that changes the profile: needs it unlocked (or a profile at all) */
-/* a profile's own settings (filters, guide picks, Custom list on/off, saved filters): someone else's profile asks for its code first; with no profile on screen you can try them freely */
-function needProfileEdit(fn){ if(P.id && !canEdit()) unlockDialog(fn); else fn(); }
+/* view settings (filters, guide picks, Custom list on/off, saved filters, PvP switch): anyone can change them to look around.
+   On a locked profile nothing is saved (store.set saves only when unlocked): opening the profile again shows what it was last on. */
+function needProfileEdit(fn){ fn(); }
 function needEdit(fn){
   if(canEdit()) return fn();
   if(!P.id){ createDialog(); return; }
