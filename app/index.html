@@ -123,7 +123,7 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 
 main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) minmax(400px,1fr);gap:10px;padding:10px 14px;max-width:1600px;margin:0 auto}
 .col{display:flex;flex-direction:column;gap:5px;min-width:0}
-@media (max-width:1560px){ main{grid-template-columns:minmax(380px,1fr) 250px minmax(380px,1fr);gap:8px;padding:10px 8px} .tile,.colhead{grid-template-columns:50px minmax(0,1fr) minmax(0,1fr) 142px;gap:6px} .alts{gap:6px 5px} }
+@media (max-width:1560px){ main{grid-template-columns:minmax(380px,1fr) 250px minmax(380px,1fr);gap:8px;padding:10px 8px} .tile,.colhead{grid-template-columns:50px minmax(0,1fr) minmax(0,1fr) 162px;gap:6px} .alts{gap:6px 5px} }
 /* saved filters sidebar */
 .layout{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:start}
 .layout.collapsed{grid-template-columns:34px minmax(0,1fr)}
@@ -174,12 +174,12 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 @media (max-width:860px){ main{grid-template-columns:1fr;padding:8px} .status{margin-left:0} .layout,.layout.collapsed{grid-template-columns:minmax(0,1fr)} #side{position:static;max-height:none;padding:8px 8px 0} .side-closed{writing-mode:horizontal-tb;transform:none;width:100%} }
 
 /* column headings */
-.colhead{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 158px;gap:8px;padding:0 8px;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint)}
+.colhead{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 164px;gap:8px;padding:0 8px;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint)}
 .colhead span:nth-child(2){color:var(--accent)}
 .colhead span:nth-child(3){color:var(--ok)}
 
 /* slot tile */
-.tile{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 158px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;transition:opacity .15s,border-color .15s}
+.tile{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 164px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;transition:opacity .15s,border-color .15s}
 .slot-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--faint);line-height:1.2;min-width:0;overflow-wrap:anywhere}
 .flag{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;line-height:1.15;cursor:help}
 .flag.hid{color:var(--bad)} .flag.seas{color:var(--s-seasonal)} .flag.oh{color:var(--accent)}
@@ -195,7 +195,7 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .cell .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
 .src{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.alts{display:flex;gap:6px 7px;align-items:flex-start;flex-wrap:wrap;padding:3px 0 2px 3px;min-width:0}
+.alts{display:flex;gap:6px 6px;align-items:flex-start;flex-wrap:wrap;padding:3px 0 2px 3px;min-width:0}
 .more{align-self:center;font-size:11px;color:var(--dim);background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;cursor:pointer}
 .empty{color:var(--faint);font-style:italic;font-size:12px}
 
@@ -205,6 +205,7 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .ic img{display:block;width:100%;height:100%}
 .it.big .ic{width:36px;height:36px}
 .it.sm .ic{width:30px;height:30px;border-width:1.5px;border-radius:5px}
+.it.sm{width:34px}
 .it.sm .ench{display:none}
 .it.sm .sea{bottom:12px}
 .q1 .ic{border-color:var(--q1)} .q2 .ic{border-color:var(--q2)} .q3 .ic{border-color:var(--q3)} .q4 .ic{border-color:var(--q4)} .q5 .ic{border-color:var(--q5)}
@@ -578,7 +579,7 @@ function cell(e, role, slot){
 function tile(T, slot){
   const m = slotModel(T, slot);
   const open = expanded.has(slot);
-  const shown = open ? m.alts : m.alts.slice(0, MAX_ALTS);
+  const shown = open && customOn ? m.alts : m.alts.slice(0, MAX_ALTS);
   let flags = '';
   const ids = [...m.rows.flatMap(r => [r.bis && r.bis.id, r.obt && r.obt.id]), ...shown.map(a => a.id)].filter(Boolean);
   if(customOn && editMode && customList(T, slot)) flags += `<button class="flag creset" data-creset="${slot}" title="Go back to the guides' list for this slot">↺ guide list</button>`;
@@ -592,7 +593,7 @@ function tile(T, slot){
   if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : `<span class="flag own" title="Items ranked above what you own (faded ones are worse)">` + (m.better || 0) + ' better</span>'; }
   if(slot === 'offhand'){ const mh = slotModel(T, 'mainhand').rows[0].bis; if(mh && mh.twoHand) flags += `<span class="flag oh" title="The main-hand BiS is a two-hander; off hands only matter with a one-hand weapon">with 1H only</span>`; }
   const alts = shown.filter(a => editMode || !a.plus).map((a,i) => a.plus ? `<button class="addsm" data-add="${slot}|${a.idx}" title="Empty spot - put an item here">+</button>` : icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
-               (m.alts.length > MAX_ALTS ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - MAX_ALTS)}</button>` : '') +
+               (customOn && m.alts.length > MAX_ALTS ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - MAX_ALTS)}</button>` : '') +
                (customOn && editMode ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
   return `<div class="tile${hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${flags}</div>` +
          `<div class="cellcol cb">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
