@@ -8,9 +8,9 @@
 #   * each weapon setup the spec can use (two-hander, one-hander + off hand / shield, dual wield) is planned on its own,
 #     with its own weights where the addon has them; its total says which setup is best.
 # Data: app/flb-weights.json, app/flb-items.json (import-flb.ps1). Dot-source after statweights.ps1. ASCII only.
-# Differences from the addon on purpose (user's wishes): none in the sources - the default lists are the addon's with its
-# default filters (PvP off: no battleground reputation rewards, no honor gear); the site's "PvP Items" switch is the addon's
-# PvP source turned on. Random-suffix items ("of the Owl") are left out, and so are items that need a
+# Differences from the addon on purpose (user's wishes): the default lists are the addon's with its PvP source on but
+# Honor off (battleground reputation rewards count like any other item, PvP rank items / honor gear do not); the site's
+# "PvP Rank Items" switch turns Honor on too. Random-suffix items ("of the Owl") are left out, and so are items that need a
 # profession to wear or a bind-on-pickup craft (the site has no character to know your professions from).
 
 $FlbI = $null
@@ -354,9 +354,8 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
     $usable = [Collections.ArrayList]@()
     foreach ($p in $FlbI.items.PSObject.Properties) { $it = $p.Value
         if ([int]$it.req -gt 60 -or -not (Test-FlbEquip $it $cid $fk) -or -not (Test-FlbSource $it $side $cid $NoBg.IsPresent $true)) { continue }
-        # flags: battleground reputation reward only; PvP item = only from the addon's PvP source (battleground reputation
-        # rewards and honor gear; off by default in the addon, on with the site's "PvP Items" switch)
-        [void]$usable.Add(@($p.Name, $it, (-not (Test-FlbSource $it $side $cid $true $true)), (-not (Test-FlbSource $it $side $cid $true $false)))) }
+        # flags: battleground reputation reward, PvP rank item (honor gear; only with the "PvP Rank Items" switch)
+        [void]$usable.Add(@($p.Name, $it, (-not (Test-FlbSource $it $side $cid $true $true)), (-not (Test-FlbSource $it $side $cid $false $false)))) }
     $plans = @(); $lists = @{}
     foreach ($su in $setups) {
         $X = Get-FlbContext $cls $spec $su; if (-not $X) { continue }
@@ -385,8 +384,8 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
         foreach ($gk in @($groups.Keys)) { if (-not $groups[$gk].cands.Count) { $groups.Remove($gk) } }
         $hasOff = $su -ne 'twohand'
         if ($main.Count) { $groups['weapons'] = @{ main = $main; off = $(if ($hasOff -and $off.Count) { $off } else { $null }) } }
-        # the default plan is the addon's with its default filters: no PvP items (battleground reputation rewards and honor
-        # gear); the second plan (planPvp: the "PvP Items" switch) has them all, like the addon with its PvP source on
+        # the default plan is the addon's with PvP on and Honor off: battleground reputation rewards count like any other item,
+        # PvP rank items (honor gear) only in the second plan (planPvp: the "PvP Rank Items" switch, the addon with Honor on too)
         $subPlan = { param([scriptblock]$keepIt)
             $pg = [ordered]@{}
             foreach ($gk in $groups.Keys) { $g = $groups[$gk]
@@ -402,12 +401,12 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
     $mk = { param($c, [bool]$plan) $e = [ordered]@{ id = [int]$c.id; name = $c.it.name; st = [Math]::Round($c.score, 1); twoHand = ([int]$c.it.slot -eq 17); plan = $plan }
         if ($c.pvp) { $e.pvp = 1 }; $e }
     $r = Get-FlbOutput $plans $mk $keep 'plan'
-    # with PvP items (the "PvP Items" switch): whole lists, picks and totals of its own
+    # with PvP rank items (the "PvP Rank Items" switch): whole lists, picks and totals of its own
     $r.pvp = Get-FlbOutput $plans $mk $keep 'planPvp'
     $r.plans = $plans
     return $r
 }
-# the lists for one of the plans ($which: 'plan' / 'planPvp'): per slot its picks first, then the rest by points (PvP items only in planPvp's)
+# the lists for one of the plans ($which: 'plan' / 'planPvp'): per slot its picks first, then the rest by points (PvP rank items only in planPvp's)
 function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
     $bestP = @($plans | Sort-Object @{ e = { $_.$which.total }; Descending = $true })[0]
     $out = [ordered]@{}

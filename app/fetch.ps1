@@ -91,7 +91,9 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 }
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 16
+$RankVersion = 17
+# RankVersion 17: back to battleground reputation rewards in the default lists (user 2026-12-04: "default with reputation
+#   rewards on, but with PvP Rank Items off") = the addon with its PvP source on and Honor off; the "PvP Rank Items" switch adds honor gear.
 # RankVersion 16: the default lists are the in-game addon's with its default filters (user 2026-12-04): its PvP source is off,
 #   so battleground reputation rewards are left out like honor gear; the "PvP Items" switch turns the whole PvP source on.
 # RankVersion 15: battleground reputation rewards can be Best in slot like any other item (user's rule, final); only PvP rank items wait for their switch.
@@ -471,8 +473,8 @@ foreach ($id in @($ids.Keys)) {
     if (($sh | ConvertTo-Json -Depth 8 -Compress) -ne ($s | ConvertTo-Json -Depth 8 -Compress)) { $o.srcH = $sh }
     if (@($it.fx).Count) { $o.fx = @($it.fx) }
     if ($it.set -and $lib.sets.Contains("$($it.set)")) { $o.set = $it.set; $out.sets["$($it.set)"] = $lib.sets["$($it.set)"] }
-    # PvP item (battleground reputation reward or honor gear, the addon's PvP source): only listed with the "PvP Items" switch on
-    if ($FlbI -and $FlbI.items.$id -and -not @(@($FlbI.items.$id.src) | Where-Object { $_ -and $_.t -notin 'pvp', 'bgrep' }).Count) { $o.pvp = 1 }
+    # PvP rank item (honor gear): only listed with the "PvP Rank Items" switch on
+    if ($FlbI -and $FlbI.items.$id -and -not @(@($FlbI.items.$id.src) | Where-Object { $_ -and $_.t -ne 'pvp' }).Count) { $o.pvp = 1 }
     $out.items[$id] = $o
     foreach ($x in @($s, $sh)) { if ($x.instance) { $used[$x.instance] = $x.type }; foreach ($a in @($x.also)) { if ($a.instance) { $used[$a.instance] = 'dungeon' } } }
 }
