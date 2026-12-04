@@ -684,25 +684,26 @@ function ns.FarmOverview(V)
             for _, a in ipairs(s.al or {}) do if a.i and not FarmSkip(a) then Put(by, byOrder, a.i, x) end end
         end
     end
-    local function Score(xs) local n = 0 for _, x in ipairs(xs) do if not owned[x.id] then n = n + x.w end end return n end
+    -- the overview is what is still to farm: collected items leave it, and a place with nothing left leaves it too
+    local function Need(xs) local out = {} for _, x in ipairs(xs) do if not owned[x.id] then out[#out + 1] = x end end return out end
+    local function Score(xs) local n = 0 for _, x in ipairs(xs) do n = n + x.w end return n end
     local function IsMain(xs) for _, x in ipairs(xs) do if x.role == "BiS" or x.role == "2nd best" then return true end end return false end
     local function Rows(order, want)
         local rows = {}
         for _, g in ipairs(order) do
-            if IsMain(g.list) == want then
+            local left = Need(g.list)
+            if #left > 0 and IsMain(left) == want then
                 local nb, no, na = 0, 0, 0
-                for _, x in ipairs(g.list) do
-                    if not owned[x.id] then
-                        if x.role == "BiS" then nb = nb + 1 elseif x.role == "2nd best" then no = no + 1 else na = na + 1 end
-                    end
+                for _, x in ipairs(left) do
+                    if x.role == "BiS" then nb = nb + 1 elseif x.role == "2nd best" then no = no + 1 else na = na + 1 end
                 end
                 local icons = {}
-                for i, x in ipairs(g.list) do icons[i] = x end
+                for i, x in ipairs(left) do icons[i] = x end
                 StableSort(icons, function(a, b) return a.w > b.w end)
                 local isType = g.key:sub(1, 5) == "type:"
                 rows[#rows + 1] = { key = g.key, name = isType and (ns.TYPE[g.key:sub(6)] or g.key:sub(6)) or g.key,
                                     type = isType and g.key:sub(6) or nil, nb = nb, no = no, na = na, icons = icons,
-                                    score = Score(g.list) }
+                                    score = Score(left) }
             end
         end
         return StableSort(rows, function(a, b) return a.score > b.score end)
