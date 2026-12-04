@@ -1,4 +1,4 @@
-# Reads the installed "Forever Leveling BiS" addon (by Thunder, used with the author's permission) and saves its
+﻿# Reads the installed "Forever Leveling BiS" addon (by Thunder, used with the author's permission) and saves its
 # level 60 stat weights and set bonus values to app/flb-weights.json, which fetch.ps1 uses to order the lists.
 # Run it by hand after updating the addon:  powershell -ExecutionPolicy Bypass -File app\import-flb.ps1
 param([string]$AddOn = 'E:\World of Warcraft\_forever_\Interface\AddOns\ForeverLevelingBiS')
@@ -97,11 +97,11 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
     if ($req -lt 40 -and $ilvl -lt 45) { continue }
     $it = [ordered]@{ name = $name; q = $q; slot = $slot; cls = $cls; sub = (& $num 'subclass'); req = $req; ilvl = $ilvl }
     $lim = & $num 'limit'; if ($null -ne $lim) { $it.limit = $lim }
-    if ($line -match '[{,]rand=') { $it.rand = 1 }                         # random suffix ("of the Owl")
+    $rd = & $num 'rand'; if ($null -ne $rd) { $it.rand = $rd }        # random suffix ("of the Owl"): its suffix tree (suffixes / trees below)
     if ($line -match '[{,]reqSkill=') { $it.reqSkill = 1 }                 # needs a profession to wear (engineering goggles)
     $cm = & $num 'classMask'; if ($null -ne $cm) { $it.cmask = $cm }
     $st = [regex]::Match($line, 'stats=\{([^}]*)\}'); $it.stats = $(if ($ovStats[$id]) { $ovStats[$id] } elseif ($st.Success) { Read-Stats $st.Groups[1].Value } else { [ordered]@{} })
-    $wp = [regex]::Match($line, 'weapon=\{([^}]*)\}'); if ($wp.Success) { $w = Read-Stats $wp.Groups[1].Value; $it.dps = $w.dps; $it.speed = $w.speed }
+    $wp = [regex]::Match($line, 'weapon=\{([^}]*)\}'); if ($wp.Success) { $w = Read-Stats $wp.Groups[1].Value; $it.dps = $w.dps; $it.speed = $w.speed; if ($w.Contains('cdps')) { $it.cdps = $w.cdps } }
     if ($line -match '[{,]unique=true') { $it.unique = 1 }
     if ($notTank[$id]) { $it.notTank = 1 }
     # sources: type, side (1 Alliance, 2 Horde), pvp = honor gear, bgrep = battleground reputation reward
@@ -157,8 +157,19 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelEffects.l
 $tables = [IO.File]::ReadAllText((Join-Path $AddOn 'Data\Tables.lua'))
 $weaponProf = [ordered]@{}; foreach ($m in [regex]::Matches([regex]::Match($tables, 'ns\.WeaponProficiencies = \{(.*)').Groups[1].Value, '\[(\d+)\]=\{([\d,]*)\}')) { $weaponProf[$m.Groups[1].Value] = @($m.Groups[2].Value -split ',' | Where-Object { $_ } | ForEach-Object { [int]$_ }) }
 $armorProf = Read-Pairs ([regex]::Match($tables, 'ns\.ArmorProficiencies = \{([^}]*)\}').Groups[1].Value -replace '\[(\d+)\]', 'c$1')
+# random suffixes (Scoring.lua ItemSuffixes): each suffix's stats as shares (/ 10000) of a stat budget by item level,
+# quality and slot type; trees = the suffixes an item's rand drops with; a caster suffix cuts a weapon's DPS to cdps
+$sfxNames = @{}; foreach ($m in [regex]::Matches([regex]::Match($tables, 'ns\.SuffixNames = \{([^\n]*)\}').Groups[1].Value, '\[(\d+)\]="([^"]*)"')) { $sfxNames[$m.Groups[1].Value] = $m.Groups[2].Value }
+$suffixes = [ordered]@{}
+foreach ($m in [regex]::Matches([regex]::Match($tables, '(?s)ns\.Suffixes = \{(.*?)\n\}').Groups[1].Value, '\[(\d+)\]=\{name=(\d+),stats=\{([^}]*)\}(,caster=true)?\}')) {
+    $s = [ordered]@{ n = $sfxNames[$m.Groups[2].Value]; s = (Read-Stats $m.Groups[3].Value) }; if ($m.Groups[4].Success) { $s.c = 1 }; $suffixes[$m.Groups[1].Value] = $s }
+$trees = [ordered]@{}; foreach ($m in [regex]::Matches([regex]::Match($tables, 'ns\.SuffixTrees = \{([^\n]*)\}').Groups[1].Value, '\[(\d+)\]=\{([\d,]*)\}')) { $trees[$m.Groups[1].Value] = @($m.Groups[2].Value -split ',' | ForEach-Object { [int]$_ }) }
+$budget = [ordered]@{}
+foreach ($m in [regex]::Matches([regex]::Match($tables, '(?s)ns\.StatBudget = \{(.*?)\n\}').Groups[1].Value, '(?m)^\[(\d+)\]=\{(.*)\},?\s*$')) {
+    $b = [ordered]@{}; foreach ($q in [regex]::Matches($m.Groups[2].Value, '\[(\d)\]=\{([\d,]*)\}')) { $b[$q.Groups[1].Value] = @($q.Groups[2].Value -split ',' | ForEach-Object { [int]$_ }) }; $budget[$m.Groups[1].Value] = $b }
+if ($suffixes.Count -lt 100 -or $trees.Count -lt 20 -or $budget.Count -lt 40) { throw "Read only $($suffixes.Count) suffixes / $($trees.Count) trees / $($budget.Count) budget levels - not saving." }
 if ($items.Count -lt 1000 -or $effects.Count -lt 50 -or $weaponProf.Count -lt 9) { throw "Read only $($items.Count) items / $($effects.Count) effects / $($weaponProf.Count) classes - not saving." }
 $doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder, used with permission"; imported = (Get-Date).ToString('yyyy-MM-dd')
-                   items = $items; effects = $effects; weaponProf = $weaponProf; armorProf = $armorProf }
+                   items = $items; effects = $effects; weaponProf = $weaponProf; armorProf = $armorProf; suffixes = $suffixes; trees = $trees; budget = $budget }
 [IO.File]::WriteAllText($outItems, ($doc | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
 Write-Host "Saved $($items.Count) items and $($effects.Count) item effects to $outItems"

@@ -386,7 +386,7 @@ const PROF  = {Tailoring:'Tailor',Leatherworking:'LW',Blacksmithing:'BS',Enginee
 const PER   = {ring:2, trinket:2};
 const MAX_ALTS = 4;
 /* filter categories (chips). cat() maps an item to one of them; seasonal is an extra flag */
-const CATS = [['dungeon','Dungeon / raid'],['upgrade','T0.5 upgrade'],['quest','Quest'],['vendor','Vendor'],['craft','Crafted'],['rep','Reputation'],['bg','Battlegrounds'],['world','World drop'],['seasonal','Seasonal']];
+const CATS = [['dungeon','Dungeon / raid'],['upgrade','T0.5 upgrade'],['quest','Quest'],['vendor','Vendor'],['craft','Crafted'],['rep','Reputation'],['bg','Battlegrounds'],['world','World drop'],['seasonal','Seasonal'],['rand','Random suffix']];
 /* battleground reputation rewards: ranked by their points, never picked as BiS (Forever Leveling BiS leaves them out) */
 const BG_REPS = new Set(['Silverwing Sentinels','League of Arathor','Stormpike Guard','Warsong Outriders','The Defilers','Frostwolf Clan']);
 
@@ -472,11 +472,13 @@ function cat(id){
 const seasonal = id => { const s = item(id).src; return !!(s && s.seasonal); };
 const repOf = id => item(id).rep || '';
 const bgOf = id => BG_REPS.has(repOf(id));
+/* random-suffix items ("of the Owl"): Forever Leveling BiS counts their best suffix; the chip can hide them */
+const randOf = id => !!item(id).rand;
 /* a filter's state ('show' was saved while battlegrounds were hidden by default: it means shown) */
 const fv = k => filt[k] === 'show' ? undefined : filt[k];
 function setFv(k, v){ if(v) filt[k] = v; else delete filt[k]; }
-const hidden = id => filt[cat(id)] === 'hide' || (seasonal(id) && filt.seasonal === 'hide') || (bgOf(id) && fv('bg') === 'hide') || (repOf(id) && filt['rep:' + repOf(id)] === 'hide');
-const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (bgOf(id) && fv('bg') === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
+const hidden = id => filt[cat(id)] === 'hide' || (seasonal(id) && filt.seasonal === 'hide') || (bgOf(id) && fv('bg') === 'hide') || (randOf(id) && filt.rand === 'hide') || (repOf(id) && filt['rep:' + repOf(id)] === 'hide');
+const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (bgOf(id) && fv('bg') === 'hi') || (randOf(id) && filt.rand === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
 
 function tier(){
   const sp = spec();
@@ -529,8 +531,12 @@ function newIds(){
 /* slot model: the list is already in order (Forever Leveling BiS score).
    BiS = the first items still shown, 2nd best = the next ones, alternatives = the rest */
 const customList = (T, slot) => { const c = custom[specKey] && custom[specKey][T.name]; return c && Array.isArray(c[slot]) ? c[slot] : null; };
+/* the whole-set plan in use: with random-suffix items hidden, Forever Leveling BiS's plan without them */
+const planOf = T => !customOn && filt.rand === 'hide' && T && T.noRand ? T.noRand : (T || {});
 function slotModel(T, slot){
   let all = (T.ranked && T.ranked[slot]) || [];
+  // a whole-set plan: without random-suffix items other slots can change too (set bonuses), so its picks go first
+  const P = planOf(T); if(P !== T && P.slots){ const p = P.slots[slot] || [], pid = p.map(e => String(e.id)); all = p.concat(all.filter(e => !pid.includes(String(e.id)))); }
   if(customOn){
     // your own list: the order you keep, removed items leave an empty spot (+) until you put something there
     const c = customList(T, slot);
@@ -557,7 +563,7 @@ function slotModel(T, slot){
   const bis = shown.slice(0, n), obt = shown.slice(n, 2*n), alts = shown.slice(2*n);
   const rows = []; for(let i = 0; i < Math.max(bis.length, obt.length, 1); i++) rows.push({bis: bis[i] || null, obt: obt[i] || null});
   // what would be BiS without filters (hidden battleground rewards just give Forever Leveling BiS's own list: no warning)
-  const bgOff = e => bgOf(e.id) && fv('bg') === 'hide';
+  const bgOff = e => (bgOf(e.id) && fv('bg') === 'hide') || (randOf(e.id) && filt.rand === 'hide');
   const trueTop = all.filter(e => !e.plus && !bgOff(e)).slice(0, n).filter(e => hidden(e.id));
   // Icy Veins / Method pick a BiS that is not in this BiS row (their picks are only shown in the hover panel).
   // Not when your filters hide the real BiS, and guide picks your filters hide do not count either.
@@ -669,7 +675,7 @@ function leftTiles(T){
 }
 /* which weapon setup gives the higher Forever Leveling BiS total (the whole best set with it) */
 function setupFlag(T, slot){
-  const S = T.setups || []; if(customOn || S.length < 2 || !['twohand', 'weapons'].includes(slot)) return '';
+  const S = planOf(T).setups || []; if(customOn || S.length < 2 || !['twohand', 'weapons'].includes(slot)) return '';
   const me = S.find(s => slot === 'twohand' ? s.key === 'twohand' : s.key !== 'twohand'); if(!me) return '';
   const best = S.reduce((x, y) => y.total > x.total ? y : x);
   const tip = 'Forever Leveling BiS points of the best whole set with each weapon setup: ' + S.map(s => s.label + ' ' + s.total).join(' Â· ') + '. These weapons alone: ' + me.weapons + ' points.';
@@ -698,7 +704,7 @@ function infoHTML(){
 }
 /* only what matters: where the order comes from, and the hit cap */
 function statHint(){
-  const sp = D.specs[specKey] || {}, h = (tier() || {}).hit;
+  const sp = D.specs[specKey] || {}, h = planOf(tier()).hit;
   if(customOn || !sp.statPri) return '';
   const src = sp.statSrc ? 'Ranked by Forever Leveling BiS' : 'No Forever Leveling BiS model for this spec: the guides&#39; items, ordered by stats';
   const hitTxt = h ? ` · Hit <b>${h.total}%</b> of ${h.cap}%${h.total >= h.cap ? ' (capped)' : ''}` : '';
@@ -816,11 +822,11 @@ function savePreset(){
 }
 function renderFilters(){
   const T = tier(), cnt = {};
-  Object.values(T.ranked||{}).forEach(l => l.forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; if(bgOf(e.id)) cnt.bg = (cnt.bg||0) + 1; }));
+  Object.values(T.ranked||{}).forEach(l => l.forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; if(bgOf(e.id)) cnt.bg = (cnt.bg||0) + 1; if(randOf(e.id)) cnt.rand = (cnt.rand||0) + 1; }));
   const st = {hi:'highlight', hide:'hidden'}, reps = new Map();
   Object.values(T.ranked||{}).forEach(l => l.forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
   $('#filters').innerHTML = `<span class="lbl" title="Click a source: highlight → hide → show">Sources</span>` +
-    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'bg' ? ' - Warsong Gulch, Arathi Basin and Alterac Valley reputation rewards (Forever Leveling BiS leaves these out; PvP rank rewards are never listed)' : ''}"><i class="dot" style="background:var(--s-${k === 'bg' ? 'rep' : k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
+    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'bg' ? ' - Warsong Gulch, Arathi Basin and Alterac Valley reputation rewards (listed by points, never Best in slot: Forever Leveling BiS leaves these out; PvP rank rewards are never listed)' : k === 'rand' ? ' - items with a random suffix (&quot;of the Owl&quot;), counted with their best suffix like Forever Leveling BiS. Hidden: its Best in slot set without them' : ''}"><i class="dot" style="background:var(--s-${k === 'bg' ? 'rep' : k === 'rand' ? 'world' : k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
     (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
       return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
     (Object.keys(filt).length ? `<button class="reset" data-reset>reset</button>` : '');
