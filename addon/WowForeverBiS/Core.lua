@@ -7,9 +7,9 @@ local ADDON, ns = ...
 -- what you wear, carry and keep in the bank) and the code for the website.
 
 ns.TITLE = "WoW Forever BiS"
-ns.VERSION = "0.2.0"
+ns.VERSION = "0.3.0"
 -- The exchange codes' format (both ways: "Copy for website" and the site's
--- "Copy for addon"). Bump it only for a change older readers cannot handle;
+-- "Copy to addon"). Bump it only for a change older readers cannot handle;
 -- new fields need no bump (readers ignore what they do not know).
 ns.FMT = 1
 ns.PER = { ring = 2, trinket = 2 } -- two BiS / 2nd best for rings and trinkets
@@ -81,6 +81,89 @@ function ns.QualityColor(q)
     return 1, 1, 1
 end
 
+-- ---------------------------------------------------------------- where items come from
+-- Instances (the site's INST): name -> { name, short, type, order }.
+ns.inst = {}
+for i, x in ipairs(D.inst or {}) do ns.inst[x[1]] = { name = x[1], short = x[2], type = x[3], order = i } end
+local function Short(n)
+    local x = ns.inst[n]
+    return (x and x.short and x.short ~= "") and x.short or n
+end
+ns.Short = Short
+
+-- The site's TYPE names and PROF short names.
+ns.TYPE = { dungeon = "Dungeon drop", raid = "Raid drop", upgrade = "T0.5 upgrade", world = "World drop", quest = "Quest",
+            craft = "Crafted", rep = "Reputation", vendor = "Vendor", rare = "Rare / outdoor boss", other = "Other" }
+local PROF = { Tailoring = "Tailor", Leatherworking = "LW", Blacksmithing = "BS", Engineering = "Eng", Alchemy = "Alch",
+               Enchanting = "Ench" }
+local TAG = { upgrade = "T0.5", quest = "Quest", rep = "Rep", vendor = "Vendor", world = "World", rare = "Rare" }
+
+-- An item's source for the faction shown: { t = type, i = instance, b = boss, x = chance, l = label, ... } (Data.lua).
+function ns.Src(id)
+    local d = D.items[id]
+    if not d then return nil end
+    if ns.char and ns.char.faction == "Horde" and d.oh then return d.oh end
+    return d.o
+end
+local function Label(s) return s and (s.l or s.b) end
+
+-- The short tag under an alternative's icon (the site's tagText()).
+function ns.Tag(id)
+    local s = ns.Src(id)
+    if not s then return "" end
+    if s.i then return Short(s.i) end
+    if s.t == "craft" then return PROF[Label(s) or ""] or "Craft" end
+    return TAG[s.t] or ""
+end
+
+-- The source's colour key (the site's --s-<type>).
+function ns.SrcKey(id)
+    local s = ns.Src(id)
+    return (s and s.t) or "other"
+end
+
+-- " 17.6%" (the site's pct()).
+function ns.Pct(c)
+    if not c or c == 0 then return "" end
+    return " " .. string.format(c < 10 and "%.1f" or "%.0f", c) .. "%"
+end
+local Pct = ns.Pct
+
+-- The reputation an item needs and at which standing, for the faction shown.
+function ns.RepNeed(id)
+    local d = D.items[id]
+    if not d then return nil end
+    if ns.char and ns.char.faction == "Horde" and d.rh then return D.reps[d.rh], d.rsh or d.rs end
+    return d.r and D.reps[d.r], d.rs
+end
+
+-- Where it comes from, in lines for the hover (the site's hover panel): { { text, colour key }, ... }.
+function ns.SourceLines(id)
+    local s = ns.Src(id) or {}
+    local L = {}
+    local t = ns.TYPE[s.t or ""] or ""
+    if s.t == "upgrade" then
+        if s.v then
+            t = t .. ": bring " .. s.v .. (s.i and (" (" .. s.i .. " - " .. (s.b or "") .. Pct(s.x) .. ")") or " (world drop)")
+        end
+        if s.q then t = t .. " to " .. s.q .. (s.qz and (" in " .. s.qz) or "") end
+        if s.bx then t = t .. ", then " .. s.bx end
+    elseif s.i and s.b then t = t .. ": " .. s.i .. " - " .. s.b .. Pct(s.x)
+    elseif s.i then t = t .. ": " .. s.i .. " - " .. (Label(s) or "")
+    elseif Label(s) then t = t .. ": " .. Label(s) .. Pct(s.x) end
+    if t ~= "" then L[#L + 1] = { t, s.t or "other" } end
+    if s.t == "upgrade" and s.nd and #s.nd > 1 then L[#L + 1] = { "The quest wants: " .. table.concat(s.nd, ", ") } end
+    for _, a in ipairs(s.al or {}) do
+        local pre = a.k == "component" and ((a.g and "The quest also wants " or "Needs ") .. (a.v or "") .. ": ")
+            or (a.k == "quest" and "" or "Also: ")
+        L[#L + 1] = { "  + " .. pre .. (a.i and (a.i .. " - ") or "") .. (a.b or "") .. Pct(a.x) }
+    end
+    local rep, standing = ns.RepNeed(id)
+    if rep then L[#L + 1] = { "Needs " .. rep .. (standing and (" at " .. standing) or ""), "rep" } end
+    if s.sea then L[#L + 1] = { "Seasonal: " .. s.sea .. " only - kept out of BiS / 2nd best", "seasonal" } end
+    return L
+end
+
 -- ---------------------------------------------------------------- saved settings
 -- WowForeverBiSDB (account): minimap button, window position, the website's
 -- settings (sheets, custom, siteAt: see "the website's settings" below).
@@ -109,22 +192,27 @@ end
 -- ---------------------------------------------------------------- the lists
 function ns.Spec() return ns.specByKey[ns.char.spec] or D.specs[1] end
 
--- The spec's tiers for the faction shown (or the other one if it has none).
+-- The spec's tiers for the faction shown (or the other one if it has none),
+-- with the ones the guides have not published yet (none = true: no lists).
 function ns.Tiers()
     local sp = ns.Spec()
     return sp.f[ns.char.faction] or sp.f.Alliance or sp.f.Horde or {}
 end
 
+-- The tier shown: the one picked if it has lists, else the first with lists.
 function ns.Tier()
     local tiers = ns.Tiers()
     for _, t in ipairs(tiers) do
-        if t.n == ns.char.tier then return t end
+        if t.n == ns.char.tier and not t.none then return t end
+    end
+    for _, t in ipairs(tiers) do
+        if not t.none then return t end
     end
     return tiers[1]
 end
 
 -- ---------------------------------------------------------------- the website's settings
--- Pasted from the site ("Copy for addon"), for all characters, per spec and
+-- Pasted from the site ("Copy to addon"), for all characters, per spec and
 -- tier as the site keeps them ("balance-druid|Pre-Raid"):
 --   db.sheets[key] = { f = { source filters, pvp = "on" }, c = true (Custom list on), g = { slot = "iv" } }
 --   db.custom[spec][tier][slot] = { itemId or false (an empty spot), ... }
@@ -197,6 +285,47 @@ end
 
 local GUIDE_NAME = { iv = "Icy Veins", method = "Method" }
 
+-- A slot's list as the tier shows it: { itemId, points, ... } (points -1 = none); with
+-- PvP Rank Items on, the tier's plan with them (the site's tier()).
+function ns.RawList(T, slot)
+    if not T then return {} end
+    if ns.PvPOn(T) and T.pv and T.p and T.p[slot] then return T.p[slot] end
+    return (T.d and T.d[slot]) or {}
+end
+
+-- Every slot's list as the tier shows it (slot -> raw list).
+function ns.Lists(T)
+    local out = {}
+    for slot in pairs((T and T.d) or {}) do out[slot] = ns.RawList(T, slot) end
+    if T and T.pv and T.p and ns.PvPOn(T) then
+        for slot in pairs(T.p) do out[slot] = ns.RawList(T, slot) end
+    end
+    return out
+end
+
+-- Weapon setups' whole-set totals and the hit, as the tier shows them.
+function ns.Setups(T)
+    if not T then return nil end
+    if ns.PvPOn(T) and T.pv then return T.psu end
+    return T.su
+end
+function ns.Hit(T)
+    if not T then return nil end
+    if ns.PvPOn(T) and T.pv then return T.phit end
+    return T.hit
+end
+
+-- The guides behind this tier and their BiS picks for a slot (the site's guidePicks()):
+-- { { k = "iv", label = "Icy Veins", ids = { ... } }, ... }.
+function ns.GuidePicks(T, slot)
+    local out = {}
+    local g = (T and T.g and T.g[slot]) or {}
+    for _, k in ipairs((T and T.gk) or { "iv" }) do
+        out[#out + 1] = { k = k, label = GUIDE_NAME[k] or k, ids = g[k] or {} }
+    end
+    return out
+end
+
 -- One slot as the site shows it (its slotModel()): the list is in Forever
 -- Leveling BiS's order (with PvP Rank Items on, the tier's plan with them);
 -- with the Custom list on, your own list from the site (false = an empty
@@ -207,7 +336,7 @@ local GUIDE_NAME = { iv = "Icy Veins", method = "Method" }
 function ns.SlotModel(T, slot)
     local view = ns.View(T)
     local f = view.f
-    local raw = T and (((f.pvp == "on") and T.pv and T.p and T.p[slot]) or (T.d and T.d[slot])) or {}
+    local raw = ns.RawList(T, slot)
     local all = {}
     for i = 1, #raw, 2 do
         all[#all + 1] = { id = raw[i], st = raw[i + 1] >= 0 and raw[i + 1] or nil }
@@ -290,7 +419,107 @@ function ns.SlotModel(T, slot)
         end
         m.better = better
     end
+    -- rows: BiS and 2nd best side by side (two for rings and trinkets)
+    m.rows = {}
+    for i = 1, math.max(#m.bis, #m.obt, 1) do m.rows[i] = { bis = m.bis[i], obt = m.obt[i] } end
+    -- what would be BiS without the filters ("BiS hidden")
+    m.trueTop = {}
+    local c = 0
+    for _, e in ipairs(all) do
+        if e.id then
+            c = c + 1
+            if c > n then break end
+            if Hidden(e.id, f) then m.trueTop[#m.trueTop + 1] = e end
+        end
+    end
+    -- Icy Veins / Method pick a BiS that is not in this BiS row ("Guides disagree"); not when the
+    -- filters hide the real BiS, and guide picks the filters hide do not count
+    local disputed = false
+    for _, s in ipairs((T and T.dis) or {}) do if s == slot then disputed = true end end
+    if disputed and not gp and not view.customOn and #m.trueTop == 0 then
+        local inRow = {}
+        for _, e in ipairs(m.bis) do if e.id then inRow[e.id] = true end end
+        for _, g in ipairs(ns.GuidePicks(T, slot)) do
+            for _, id in ipairs(g.ids) do
+                if not Hidden(id, f) and not inRow[id] then m.split = true end
+            end
+        end
+    end
     return m
+end
+
+-- The "Guides disagree" choices of a slot (the site's pickOptions()): each guide whose
+-- visible picks are not all in Forever Leveling BiS's BiS row; guides that pick the same share one.
+function ns.PickOptions(T, slot)
+    local f, n = ns.View(T).f, ns.PER[slot] or 1
+    local raw = ns.RawList(T, slot)
+    local top, k = {}, 0
+    for i = 1, #raw, 2 do
+        if not Hidden(raw[i], f) then
+            k = k + 1
+            if k > n then break end
+            top[raw[i]] = true
+        end
+    end
+    local opts, seen = {}, {}
+    for _, g in ipairs(ns.GuidePicks(T, slot)) do
+        local ids, other = {}, false
+        for _, id in ipairs(g.ids) do
+            if not Hidden(id, f) then
+                ids[#ids + 1] = id
+                if not top[id] then other = true end
+            end
+        end
+        if #ids > 0 and other then
+            local sorted = {}
+            for i, id in ipairs(ids) do sorted[i] = id end
+            table.sort(sorted)
+            local key = table.concat(sorted, ",")
+            if not seen[key] then
+                seen[key] = true
+                opts[#opts + 1] = { k = g.k, label = g.label, ids = ids }
+            end
+        end
+    end
+    return opts
+end
+
+-- The slot's "Guides disagree" flag as the site shows it, or nil:
+-- { text, on = a guide's BiS is shown first, lines = the tooltip }.
+function ns.GuideFlag(T, slot, m)
+    if m.custom then return nil end
+    local op = (m.gp or m.split) and ns.PickOptions(T, slot) or {}
+    if not m.gp and #op == 0 then return nil end
+    local lines = {}
+    if m.gp then
+        lines[#lines + 1] = "Showing " .. m.gp.label .. " BiS first (chosen on the website)."
+    end
+    for _, g in ipairs(ns.GuidePicks(T, slot)) do
+        local names = {}
+        for _, id in ipairs(g.ids) do names[#names + 1] = ns.Item(id).name end
+        lines[#lines + 1] = g.label .. " BiS: " .. (#names > 0 and table.concat(names, ", ") or "none usable")
+    end
+    return { text = m.gp and (m.gp.label .. " BiS") or "Guides disagree", on = m.gp ~= nil, lines = lines }
+end
+
+-- The weapon setup flag of the Two-Hand row and the Main Hand + Off Hand row (the site's
+-- setupFlag()): which setup gives the higher whole-set total. nil, or { text, best, tip }.
+function ns.SetupFlag(T, which)
+    local S = ns.Setups(T)
+    if ns.View(T).customOn or not S or #S < 2 then return nil end
+    local me
+    for _, s in ipairs(S) do
+        if (which == "twohand") == (s.k == "twohand") then me = me or s end
+    end
+    if not me then return nil end
+    local best = S[1]
+    for _, s in ipairs(S) do if s.t > best.t then best = s end end
+    local parts = {}
+    for _, s in ipairs(S) do parts[#parts + 1] = s.l .. " " .. tostring(s.t) end
+    local tip = "Forever Leveling BiS points of the best whole set with each weapon setup: " .. table.concat(parts, " \194\183 ")
+        .. ". These weapons alone: " .. tostring(me.w) .. " points."
+    if me == best then return { text = "best " .. tostring(me.t), best = true, tip = tip } end
+    return { text = tostring(me.t) .. " (" .. string.format("%.1f", me.t - best.t) .. ")", best = false, tip = tip }
 end
 
 -- What the website's settings do to this tier, in a few words ("" if nothing).
@@ -314,33 +543,316 @@ function ns.ViewSummary(T)
     if g > 0 and not s.c then parts[#parts + 1] = "guide's BiS first in " .. g .. " slot" .. (g == 1 and "" or "s") end
     return table.concat(parts, ", ")
 end
--- BiS collected: of the BiS row (weapons: the two-hander or main + off hand,
--- whichever is worth more points), how many you have.
-function ns.Progress(T)
+-- The site's slots, in its order.
+ns.SLOTS = { "head", "neck", "shoulders", "back", "chest", "wrist", "twohand", "mainhand", "offhand", "hands", "waist",
+             "legs", "feet", "ring", "trinket", "relic" }
+
+-- BiS progress (the site's bisProgress()): points of the BiS items collected / points of the
+-- whole BiS row, as the filters (and Custom list / guide picks) show it. Weapons: the
+-- two-hander or main + off hand, whichever adds up to more. { tot, got, n, own }
+function ns.Progress(T, models)
     local function Part(slot)
-        local p = { tot = 0, n = 0, own = 0 }
-        for _, e in ipairs(ns.SlotModel(T, slot).bis) do
+        local p = { tot = 0, got = 0, n = 0, own = 0 }
+        local m = (models and models[slot]) or ns.SlotModel(T, slot)
+        for _, e in ipairs(m.bis) do
             if e.id then
-                p.tot = p.tot + (e.st or 0)
-                p.n = p.n + 1
-                if ns.char.owned[e.id] then p.own = p.own + 1 end
+                local pts = e.st or 0
+                p.tot, p.n = p.tot + pts, p.n + 1
+                if ns.char.owned[e.id] then p.got, p.own = p.got + pts, p.own + 1 end
             end
         end
         return p
     end
-    local n, own = 0, 0
-    for _, slot in ipairs({ "head", "neck", "shoulders", "back", "chest", "wrist", "hands", "waist",
-                            "legs", "feet", "ring", "trinket", "relic" }) do
-        local p = Part(slot)
-        n, own = n + p.n, own + p.own
+    local function Add(a, b) return { tot = a.tot + b.tot, got = a.got + b.got, n = a.n + b.n, own = a.own + b.own } end
+    local two, pair = Part("twohand"), Add(Part("mainhand"), Part("offhand"))
+    local s = (two.tot >= pair.tot) and two or pair
+    for _, slot in ipairs(ns.SLOTS) do
+        if slot ~= "twohand" and slot ~= "mainhand" and slot ~= "offhand" then s = Add(s, Part(slot)) end
     end
-    local two, mh, oh = Part("twohand"), Part("mainhand"), Part("offhand")
-    if two.tot >= mh.tot + oh.tot and two.n > 0 then
-        n, own = n + two.n, own + two.own
-    else
-        n, own = n + mh.n + oh.n, own + mh.own + oh.own
+    return s
+end
+
+-- A stable sort (the site's sorts keep the order of equal items).
+local function StableSort(t, before)
+    for i = 2, #t do
+        local v, j = t[i], i - 1
+        while j >= 1 and before(v, t[j]) do t[j + 1] = t[j] j = j - 1 end
+        t[j + 1] = v
     end
-    return own, n
+    return t
+end
+ns.StableSort = StableSort
+
+-- What is worth farming (the site's collect()): BiS, 2nd best and the 2 best alternatives
+-- of every slot, without items ranked below what you own. { { id, slot, role, w }, ... }
+local FARM_ALTS = 2
+local function Collect(V)
+    local out = {}
+    for _, slot in ipairs(ns.SLOTS) do
+        local m = V.m[slot]
+        for _, r in ipairs(m.rows) do
+            if r.bis and r.bis.id then out[#out + 1] = { id = r.bis.id, slot = slot, role = "BiS", w = 3 } end
+            if r.obt and r.obt.id then out[#out + 1] = { id = r.obt.id, slot = slot, role = "2nd best", w = 2 } end
+        end
+        local k = 0
+        for _, a in ipairs(m.alts) do
+            if a.id and k < FARM_ALTS then
+                k = k + 1
+                out[#out + 1] = { id = a.id, slot = slot, role = "Alt " .. k, w = 1 }
+            end
+        end
+    end
+    local keep = {}
+    for _, x in ipairs(out) do if not V.worse[x.id] then keep[#keep + 1] = x end end
+    return keep
+end
+
+-- Everything the window draws for a tier, worked out once per redraw: the slot models,
+-- items ranked below what you own (worse), the farm list and the BiS progress.
+function ns.BuildView(T)
+    local V = { T = T, m = {}, worse = {}, farm = {} }
+    for _, slot in ipairs(ns.SLOTS) do
+        local m = ns.SlotModel(T, slot)
+        V.m[slot] = m
+        for id in pairs(m.worse) do V.worse[id] = true end
+    end
+    V.collect = Collect(V)
+    for _, x in ipairs(V.collect) do V.farm[x.id] = true end
+    V.prog = ns.Progress(T, V.m)
+    return V
+end
+
+-- A T0.5 quest that also wants another set piece does not make that piece's dungeon a place
+-- to farm this item (the site's farmSkip()).
+local function FarmSkip(a) return a.k == "component" and a.g end
+
+-- Is this item in the highlighted dungeon (or source type, "type:craft")? Only upgrades:
+-- never an item you own or one ranked below what you own (the site's hits()).
+function ns.Hits(V, id, focus)
+    if not focus or not id or ns.char.owned[id] or V.worse[id] or not V.farm[id] then return false end
+    local s = ns.Src(id)
+    if not s then return false end
+    if focus:sub(1, 5) == "type:" then return not s.i and s.t == focus:sub(6) end
+    if s.i == focus then return true end
+    for _, a in ipairs(s.al or {}) do
+        if a.i == focus and not FarmSkip(a) then return true end
+    end
+    return false
+end
+
+-- The "Highlight a dungeon" list: dungeons (and raids) with items still to get, most first.
+-- { { name, n, type }, ... }
+function ns.DungeonCounts(V)
+    local cnt = {}
+    for _, x in ipairs(V.collect) do
+        local s = not ns.char.owned[x.id] and ns.Src(x.id)
+        if s then
+            local set = {}
+            if s.i then set[s.i] = true end
+            for _, a in ipairs(s.al or {}) do if a.i and not FarmSkip(a) then set[a.i] = true end end
+            for i in pairs(set) do cnt[i] = (cnt[i] or 0) + 1 end
+        end
+    end
+    local out = {}
+    for _, kind in ipairs({ "dungeon", "raid" }) do
+        local list = {}
+        for i, x in ipairs(D.inst or {}) do
+            if x[3] == kind and cnt[x[1]] then list[#list + 1] = { name = x[1], n = cnt[x[1]], type = kind, order = i } end
+        end
+        table.sort(list, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.order < b.order end)
+        for _, e in ipairs(list) do out[#out + 1] = e end
+    end
+    return out
+end
+
+-- The "Dungeons" panel without a highlight (the site's farmHTML() overview): each dungeon
+-- and each other source with what it gives, most worth first; places with only
+-- alternatives apart. { main, mainAlt, other, otherAlt } of rows { key, name, nb, no, na, icons, type }
+function ns.FarmOverview(V)
+    local owned = ns.char.owned
+    local by, byOrder, byType, typeOrder = {}, {}, {}, {}
+    local function Put(map, order, k, x)
+        local g = map[k]
+        if not g then g = { key = k, list = {}, seen = {} } map[k] = g order[#order + 1] = g end
+        local key = x.id .. "|" .. x.slot
+        if not g.seen[key] then g.seen[key] = true g.list[#g.list + 1] = x end
+    end
+    for _, x in ipairs(V.collect) do
+        local s = ns.Src(x.id)
+        if s then
+            if s.i then Put(by, byOrder, s.i, x) else Put(byType, typeOrder, "type:" .. (s.t or "other"), x) end
+            for _, a in ipairs(s.al or {}) do if a.i and not FarmSkip(a) then Put(by, byOrder, a.i, x) end end
+        end
+    end
+    local function Score(xs) local n = 0 for _, x in ipairs(xs) do if not owned[x.id] then n = n + x.w end end return n end
+    local function IsMain(xs) for _, x in ipairs(xs) do if x.role == "BiS" or x.role == "2nd best" then return true end end return false end
+    local function Rows(order, want)
+        local rows = {}
+        for _, g in ipairs(order) do
+            if IsMain(g.list) == want then
+                local nb, no, na = 0, 0, 0
+                for _, x in ipairs(g.list) do
+                    if not owned[x.id] then
+                        if x.role == "BiS" then nb = nb + 1 elseif x.role == "2nd best" then no = no + 1 else na = na + 1 end
+                    end
+                end
+                local icons = {}
+                for i, x in ipairs(g.list) do icons[i] = x end
+                StableSort(icons, function(a, b) return a.w > b.w end)
+                local isType = g.key:sub(1, 5) == "type:"
+                rows[#rows + 1] = { key = g.key, name = isType and (ns.TYPE[g.key:sub(6)] or g.key:sub(6)) or g.key,
+                                    type = isType and g.key:sub(6) or nil, nb = nb, no = no, na = na, icons = icons,
+                                    score = Score(g.list) }
+            end
+        end
+        return StableSort(rows, function(a, b) return a.score > b.score end)
+    end
+    return { main = Rows(byOrder, true), mainAlt = Rows(byOrder, false),
+             other = Rows(typeOrder, true), otherAlt = Rows(typeOrder, false) }
+end
+
+-- The "Dungeons" panel with a dungeon (or source) highlighted (the site's farmHTML() with
+-- a focus): its bosses with their items. { title, need = { bis, obt, alt }, groups = { { name, rows } } }
+-- rows: { x, chance, note }
+function ns.FarmFocus(V, focus)
+    local isType = focus:sub(1, 5) == "type:"
+    local groups, order = {}, {}
+    local function Add(k, row)
+        local g = groups[k]
+        if not g then g = { name = k, rows = {} } groups[k] = g order[#order + 1] = g end
+        g.rows[#g.rows + 1] = row
+    end
+    for _, x in ipairs(V.collect) do
+        local s = ns.Src(x.id)
+        if s then
+            if isType then
+                if ns.Hits(V, x.id, focus) then Add(Label(s) or ns.TYPE[s.t] or "", { x = x, chance = s.x }) end
+            else
+                if s.i == focus then
+                    local note = ""
+                    if s.t == "quest" then note = "Quest: " .. (Label(s) or "")
+                    elseif s.t == "upgrade" then note = "Drops " .. (s.v or "") .. " (T0.5 upgrade)" end
+                    Add(s.b or (s.t == "quest" and "Quests" or "Other"), { x = x, chance = s.x, note = note })
+                end
+                for _, a in ipairs(s.al or {}) do
+                    if a.i == focus and not FarmSkip(a) then
+                        local note
+                        if a.k == "component" then
+                            note = "Drops " .. (a.v or "") .. (s.t == "upgrade" and " (also needed for the T0.5 quest)" or " (needed for the quest)")
+                        elseif a.k == "quest" then note = a.b or ""
+                        else note = "Also drops here" end
+                        Add(a.k == "quest" and "Quests" or (a.b or "Other"), { x = x, chance = a.x, note = note })
+                    end
+                end
+            end
+        end
+    end
+    for _, g in ipairs(order) do StableSort(g.rows, function(a, b) return a.x.w > b.x.w end) end
+    local need = { bis = 0, obt = 0, alt = 0 }
+    for _, x in ipairs(V.collect) do
+        if ns.Hits(V, x.id, focus) and not ns.char.owned[x.id] then
+            if x.role == "BiS" then need.bis = need.bis + 1
+            elseif x.role == "2nd best" then need.obt = need.obt + 1
+            else need.alt = need.alt + 1 end
+        end
+    end
+    return { title = isType and (ns.TYPE[focus:sub(6)] or focus) or focus, need = need, groups = order }
+end
+
+-- The source chips (the site's renderFilters()), with their state from the website's
+-- filters: { { key, name, n, state = "hi" | "hide" | "hideEpic" | nil, kind = "cat" | "pvp" | "rep", standings } }
+local CATS = { { "dungeon", "Dungeon / raid" }, { "upgrade", "T0.5 upgrade" }, { "quest", "Quest" }, { "vendor", "Vendor" },
+               { "craft", "Crafted" }, { "rep", "Reputation" }, { "world", "World drop" }, { "seasonal", "Seasonal" } }
+function ns.Chips(T)
+    local f = ns.View(T).f
+    local cnt, reps, repList = {}, {}, {}
+    for _, l in pairs(ns.Lists(T)) do
+        for i = 1, #l, 2 do
+            local d = D.items[l[i]]
+            local c = CatOf(d)
+            cnt[c] = (cnt[c] or 0) + 1
+            if SeasonalOf(d) then cnt.seasonal = (cnt.seasonal or 0) + 1 end
+            local r = RepOf(d)
+            if r then
+                if not reps[r] then reps[r] = {} repList[#repList + 1] = r end
+                local _, standing = ns.RepNeed(l[i])
+                if standing and standing ~= "" then reps[r][standing] = true end
+            end
+        end
+    end
+    local out = {}
+    for _, c in ipairs(CATS) do
+        if cnt[c[1]] then out[#out + 1] = { key = c[1], name = c[2], n = cnt[c[1]], state = f[c[1]], kind = "cat" } end
+    end
+    -- the PvP Rank Items switch, where the tier has PvP rank items
+    local hasPvP = T and T.pv
+    if not hasPvP then
+        for _, l in pairs((T and T.d) or {}) do
+            for i = 1, #l, 2 do local d = D.items[l[i]] if d and d.p == 1 then hasPvP = true end end
+        end
+    end
+    if hasPvP then out[#out + 1] = { key = "pvp", name = "PvP Rank Items", state = f.pvp == "on" and "on" or nil, kind = "pvp" } end
+    table.sort(repList)
+    for _, r in ipairs(repList) do
+        local st = {}
+        for s in pairs(reps[r]) do st[#st + 1] = s end
+        table.sort(st)
+        out[#out + 1] = { key = "rep:" .. r, name = (r:gsub("^The ", "")), rep = r, state = f["rep:" .. r], kind = "rep",
+                          standings = table.concat(st, " / ") }
+    end
+    return out
+end
+
+-- Star marks in the class / spec menus (the site's profileMarks()): specs whose lists the
+-- website changed (filters, guide picks, Custom list), and specs where an item this
+-- character has is on screen (BiS, 2nd best or the 4 alternatives shown).
+function ns.Marks()
+    local specs, classes = {}, {}
+    local mark = { hi = true, hide = true, hideEpic = true, on = true }
+    for key, s in pairs(ns.db.sheets or {}) do
+        local spk = tostring(key):match("^(.-)|")
+        local changed = s.c or (s.g and next(s.g) ~= nil)
+        for _, v in pairs(s.f or {}) do if mark[v] then changed = true end end
+        if spk and changed then specs[spk] = true end
+    end
+    for spk, tiers in pairs(ns.db.custom or {}) do
+        for _, slots in pairs(tiers) do
+            for _, l in pairs(slots) do
+                for _, id in ipairs(l) do if id then specs[spk] = true end end
+            end
+        end
+    end
+    for spk in pairs(specs) do local sp = ns.specByKey[spk] if sp then classes[sp.c] = true end end
+    local cls, owned = ns.playerClass, ns.char.owned
+    if cls and next(owned) then
+        classes[cls] = true
+        local fac = ns.playerFaction or "Alliance"
+        for _, sp in ipairs(ns.specsOf[cls] or {}) do
+            if not specs[sp.k] then
+                for _, t in ipairs(sp.f[fac] or {}) do
+                    if not t.none then
+                        local f = (ns.db.sheets[sp.k .. "|" .. t.n] or {}).f or {}
+                        local pvp = f.pvp == "on" and t.pv and t.p
+                        local slots = {}
+                        for slot in pairs(t.d or {}) do slots[slot] = true end
+                        if pvp then for slot in pairs(t.p) do slots[slot] = true end end
+                        for slot in pairs(slots) do
+                            local list = (pvp and t.p[slot]) or (t.d and t.d[slot]) or {}
+                            local k, max = 0, 2 * (ns.PER[slot] or 1) + ns.MAX_ALTS
+                            for i = 1, #list, 2 do
+                                if not Hidden(list[i], f) then
+                                    k = k + 1
+                                    if k > max then break end
+                                    if owned[list[i]] then specs[sp.k] = true end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return { specs = specs, classes = classes }
 end
 
 -- How old the lists are: "2026-12-04 (3 days old)".
@@ -704,12 +1216,12 @@ end
 -- what was skipped, and a notice when the code's lists are newer or older.
 function ns.ApplyCode(text)
     text = (text or ""):gsub("%s", "")
-    if text == "" then return false, { "Paste the code from the website first (Copy for addon on the site)." } end
+    if text == "" then return false, { "Paste the code from the website first (Copy to addon on the site)." } end
     local raw = Unbase64(text)
     local ok, v = false, nil
     if raw then ok, v = pcall(JSONDecode, raw) end
     if not ok or type(v) ~= "table" then
-        return false, { "That is not a code from the website. On the site click Copy for addon, then paste it here with Ctrl+V." }
+        return false, { "That is not a code from the website. On the site click Copy to addon, then paste it here with Ctrl+V." }
     end
     local fmt = tonumber(v.fmt) or 0
     if fmt > ns.FMT then
@@ -790,7 +1302,7 @@ function ns.ApplyCode(text)
         if bad > 0 then skipped[#skipped + 1] = bad .. " Custom list part(s) this addon does not have" end
     end
     if not settings then
-        return false, { "This code has no settings from the website. On the site click Copy for addon (in the In-game addon box), then paste that code here." }
+        return false, { "This code has no settings from the website. On the site click Copy to addon (in the In-game addon box), then paste that code here." }
     end
     do
         local at = type(v.at) == "string" and v.at ~= "" and v.at or (date and date("%Y-%m-%d %H:%M")) or ""
@@ -863,7 +1375,7 @@ SlashCmdList.WOWFOREVERBIS = function(msg)
     elseif msg == "paste" or msg == "import" then
         ns.UI.ShowPaste()
     elseif msg == "version" then
-        print("|cff33ff99" .. ns.TITLE .. "|r " .. ns.VERSION .. ", lists " .. (ns.Data.date or "?") .. " (rank r" .. (ns.Data.rv or 0) .. "), code format " .. ns.FMT .. ".")
+        print("|cff33ff99" .. ns.TITLE .. "|r Version: " .. (ns.SHOWN_VERSION or ns.VERSION) .. " (code " .. ns.VERSION .. "), lists " .. (ns.Data.date or "?") .. " (rank r" .. (ns.Data.rv or 0) .. "), code format " .. ns.FMT .. ".")
     elseif msg == "scan" then
         ns.Scan()
         print("|cff33ff99" .. ns.TITLE .. "|r: bags and gear checked (open the bank to include it).")

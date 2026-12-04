@@ -24,9 +24,15 @@ function Q([string]$s) {
 }
 function Num($x) { return ([double]$x).ToString('0.##', $inv) }
 
-# ---- the source line, as the site's srcLine() writes it (with " - " for its middle dot)
+# ---- the source line, as the site's srcLine() writes it
+$Dot = ' ' + [string][char]0x00B7 + ' '   # the site's middle dot (the file itself stays ASCII)
 $Short = @{}
-foreach ($i in @($D.instances)) { if ($i.name) { $Short[$i.name] = $i.short } }
+$InstParts = New-Object System.Collections.ArrayList
+foreach ($i in @($D.instances)) {
+    if (-not $i.name) { continue }
+    $Short[$i.name] = $i.short
+    [void]$InstParts.Add('{' + (Q $i.name) + ',' + (Q $i.short) + ',' + (Q $i.type) + '}')
+}
 $TypeLabel = @{ dungeon = 'Dungeon drop'; raid = 'Raid drop'; upgrade = 'T0.5 upgrade'; world = 'World drop'; quest = 'Quest';
                 craft = 'Crafted'; rep = 'Reputation'; vendor = 'Vendor'; rare = 'Rare / outdoor boss'; other = 'Other' }
 function ShortName([string]$n) { if ($Short.ContainsKey($n) -and $Short[$n]) { return $Short[$n] } return $n }
@@ -39,15 +45,15 @@ function Pct($c) {
 function SrcLine($s) {
     if (-not $s) { return '' }
     if ($s.type -eq 'upgrade') {
-        # where the needed T0 piece comes from (the site's T0.5 badge says what it is; here it is written out)
-        if ($s.instance -and $s.boss) { return 'T0.5: ' + (ShortName $s.instance) + ' - ' + $s.boss + (Pct $s.chance) }
-        if ($s.instance) { return 'T0.5: ' + (ShortName $s.instance) }
-        if ($s.via) { return 'T0.5: World drop' }
-        if ($s.questZone) { return 'T0.5: ' + $s.questZone }
-        return 'T0.5: ' + $s.label
+        # where the needed T0 piece comes from (the source's colour dot and the hover say it is a T0.5 upgrade)
+        if ($s.instance -and $s.boss) { return (ShortName $s.instance) + $Dot + $s.boss + (Pct $s.chance) }
+        if ($s.instance) { return (ShortName $s.instance) }
+        if ($s.via) { return 'World drop' }
+        if ($s.questZone) { return [string]$s.questZone }
+        return [string]$s.label
     }
-    if ($s.instance -and $s.boss) { return (ShortName $s.instance) + ' - ' + $s.boss + (Pct $s.chance) }
-    if ($s.instance) { return (ShortName $s.instance) + ' - ' + $s.label }
+    if ($s.instance -and $s.boss) { return (ShortName $s.instance) + $Dot + $s.boss + (Pct $s.chance) }
+    if ($s.instance) { return (ShortName $s.instance) + $Dot + $s.label }
     $l = $s.label
     if (-not $l) { $l = $TypeLabel[[string]$s.type] }
     return [string]$l + (Pct $s.chance)
@@ -74,6 +80,47 @@ function RepIndex([string]$r) {
     return $RepIdx[$r]
 }
 
+# ---- where an item comes from, for the window's dungeon panel, alternatives' tags and hover:
+#   { t = type, i = instance, b = boss, x = drop chance, l = label (left out when it is the boss), v = the T0 piece
+#     to bring, q / qz / bx = T0.5 quest / its zone / box, nd = the pieces the quest wants, sea = seasonal event,
+#     al = { { k = kind, g = 1 (another set piece), v, i, b, x } } other places }
+function SrcStruct($s) {
+    if (-not $s) { return '' }
+    $p = New-Object System.Collections.ArrayList
+    [void]$p.Add('t=' + (Q $s.type))
+    if ($s.instance) { [void]$p.Add('i=' + (Q $s.instance)) }
+    if ($s.boss) { [void]$p.Add('b=' + (Q $s.boss)) }
+    if ($s.chance) { [void]$p.Add('x=' + (Num $s.chance)) }
+    if ($s.label -and $s.label -ne $s.boss) { [void]$p.Add('l=' + (Q $s.label)) }
+    if ($s.via) { [void]$p.Add('v=' + (Q $s.via)) }
+    if ($s.quest) { [void]$p.Add('q=' + (Q $s.quest)) }
+    if ($s.questZone) { [void]$p.Add('qz=' + (Q $s.questZone)) }
+    if ($s.box) { [void]$p.Add('bx=' + (Q $s.box)) }
+    $needs = @(@($s.needs) | Where-Object { $_ })
+    if ($needs.Count -gt 1) { [void]$p.Add('nd={' + (($needs | ForEach-Object { Q $_ }) -join ',') + '}') }
+    if ($s.seasonal) { [void]$p.Add('sea=' + (Q $s.seasonal)) }
+    $al = New-Object System.Collections.ArrayList
+    foreach ($a in @($s.also)) {
+        if (-not $a) { continue }
+        $ap = New-Object System.Collections.ArrayList
+        if ($a.kind) { [void]$ap.Add('k=' + (Q $a.kind)) }
+        if ($a.gear) { [void]$ap.Add('g=1') }
+        if ($a.via) { [void]$ap.Add('v=' + (Q $a.via)) }
+        if ($a.instance) { [void]$ap.Add('i=' + (Q $a.instance)) }
+        if ($a.boss) { [void]$ap.Add('b=' + (Q $a.boss)) }
+        if ($a.chance) { [void]$ap.Add('x=' + (Num $a.chance)) }
+        [void]$al.Add('{' + ($ap -join ',') + '}')
+    }
+    if ($al.Count) { [void]$p.Add('al={' + ($al -join ',') + '}') }
+    return '{' + ($p -join ',') + '}'
+}
+# ---- the whole-set totals per weapon setup ("Two-hander 552.6", "One-hander + off hand 567.9") and the hit
+function SetupsOf($S) {
+    $parts = foreach ($x in @($S)) { if ($x) { '{k=' + (Q $x.key) + ',l=' + (Q $x.label) + ',t=' + (Num $x.total) + ',w=' + (Num $x.weapons) + '}' } }
+    return '{' + ($parts -join ',') + '}'
+}
+function HitOf($h) { return '{t=' + (Num $h.total) + ',c=' + (Num $h.cap) + '}' }
+
 # ---- a slot's list as the site uses it: in order, without items that score 0 points ("scored")
 function ListOf($l) {
     $out = New-Object System.Collections.ArrayList
@@ -99,15 +146,19 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("-- Lists: the Forever Leveling BiS addon's ranking (by Thunder), as the WoW Forever BiS site shows them.`n")
 [void]$sb.Append("-- S: specs; per faction its tiers: d = slot lists { itemId, points, itemId, points, ... } (points -1 = none),`n")
 [void]$sb.Append("-- p = the lists with PvP rank items on (only slots that differ; pv = the tier has such a plan).`n")
-[void]$sb.Append("-- g = the guides' BiS picks per slot (iv = Icy Veins, method = Method; for the website's Guides disagree choice).`n")
-[void]$sb.Append("-- I: items { name, quality, icon, source (Alliance), h = Horde source if different, p = 1 PvP rank item,`n")
+[void]$sb.Append("-- g = the guides' BiS picks per slot (iv = Icy Veins, method = Method; for the website's Guides disagree choice),`n")
+[void]$sb.Append("-- gk = the guides behind this tier, dis = slots where they disagree, su / psu = whole-set totals per weapon setup,`n")
+[void]$sb.Append("-- hit / phit = hit and cap (p...: with PvP rank items on), en = enchant per item, none = no lists published yet.`n")
+[void]$sb.Append("-- I: items { name, quality, icon, source line (Alliance), h = Horde source line if different, p = 1 PvP rank item,`n")
 [void]$sb.Append("--   c / ch = source filter (index in CATS, Alliance / Horde; none = world drop), s / sh = seasonal,`n")
-[void]$sb.Append("--   r / rh = reputation needed (index in R) }.`n")
+[void]$sb.Append("--   r / rh = reputation needed (index in R), rs / rsh = standing, o / oh = where it comes from (see SrcStruct) }.`n")
+[void]$sb.Append("-- N: instances { name, short name, type }.`n")
 [void]$sb.Append("local _, ns = ...`n")
 [void]$sb.Append("local S, I, R = {}, {}, {}`n")
 $rv = if ($null -ne $D.rankVersion) { [int]$D.rankVersion } else { 0 }
 [void]$sb.Append("ns.Data = { date = " + (Q $D.fetchedAt) + ", rv = $rv, specs = S, items = I, reps = R,`n")
-[void]$sb.Append("  cats = { " + (($Cats | ForEach-Object { Q $_ }) -join ', ') + " } }`n")
+[void]$sb.Append("  cats = { " + (($Cats | ForEach-Object { Q $_ }) -join ', ') + " },`n")
+[void]$sb.Append("  inst = {`n  " + ($InstParts -join ",`n  ") + " } }`n")
 
 $specCount = 0
 foreach ($sp in $D.specs.PSObject.Properties) {
@@ -118,18 +169,37 @@ foreach ($sp in $D.specs.PSObject.Properties) {
         $tierParts = New-Object System.Collections.ArrayList
         $first = $true
         foreach ($t in @($f.Value.tiers)) {
-            if (-not $t -or -not @($t.bis).Count) { continue }   # (the site skips tiers without a BiS row)
+            if (-not $t) { continue }
+            # a tier without a BiS row: the site shows its button greyed out ("Not published by the guides yet")
+            if (-not @($t.bis).Count) { [void]$tierParts.Add('{n=' + (Q $t.name) + ',none=true}'); continue }
             # the guides behind this tier (the site's guidesHere: Method only covers the first tier)
             $guideKeys = @('iv'); if ($hasMethod -and $first) { $guideKeys += 'method' }
             $first = $false
             $dParts = New-Object System.Collections.ArrayList
             $lists = @{}
+            $ench = [ordered]@{}
             foreach ($s in $t.ranked.PSObject.Properties) {
                 $l = ListOf $s.Value
                 $lists[$s.Name] = $l
                 if ($l.Count) { [void]$dParts.Add($s.Name + '=' + (LuaList $l)) }
+                foreach ($e in $l) { if ($e.ench -and -not $ench.Contains("$($e.id)")) { $ench["$($e.id)"] = "$($e.ench)" } }
+            }
+            if ($t.pvp -and $t.pvp.slots) {
+                foreach ($s in $t.pvp.slots.PSObject.Properties) {
+                    foreach ($e in (ListOf $s.Value)) { if ($e.ench -and -not $ench.Contains("$($e.id)")) { $ench["$($e.id)"] = "$($e.ench)" } }
+                }
             }
             $tier = '{n=' + (Q $t.name) + ',d={' + ($dParts -join ',') + '}'
+            $tier += ',gk={' + (($guideKeys | ForEach-Object { Q $_ }) -join ',') + '}'
+            $dis = @(@($t.disagree) | Where-Object { $_ })
+            if ($dis.Count) { $tier += ',dis={' + (($dis | ForEach-Object { Q $_ }) -join ',') + '}' }
+            if (@($t.setups).Count) { $tier += ',su=' + (SetupsOf $t.setups) }
+            if ($t.hit) { $tier += ',hit=' + (HitOf $t.hit) }
+            if ($t.pvp -and @($t.pvp.setups).Count) { $tier += ',psu=' + (SetupsOf $t.pvp.setups) }
+            if ($t.pvp -and $t.pvp.hit) { $tier += ',phit=' + (HitOf $t.pvp.hit) }
+            if ($ench.Count) {
+                $tier += ',en={' + (($ench.Keys | ForEach-Object { $used[$ench[$_]] = 1; '[' + $_ + ']=' + $ench[$_] }) -join ',') + '}'
+            }
             if ($t.pvp -and $t.pvp.slots) {
                 $pParts = New-Object System.Collections.ArrayList
                 $seen = @{}
@@ -161,7 +231,7 @@ foreach ($sp in $D.specs.PSObject.Properties) {
         if ($tierParts.Count) { [void]$facParts.Add($f.Name + '={' + ($tierParts -join ",`n  ") + '}') }
     }
     $relic = if ($v.relic) { Q $v.relic } else { 'nil' }
-    [void]$sb.Append('S[#S+1]={k=' + (Q $sp.Name) + ',c=' + (Q $v.cls) + ',n=' + (Q $v.spec) + ',r=' + $relic + ",f={`n  " + ($facParts -join ",`n  ") + "}}`n")
+    [void]$sb.Append('S[#S+1]={k=' + (Q $sp.Name) + ',c=' + (Q $v.cls) + ',n=' + (Q $v.spec) + ',t=' + (Q $v.title) + ',r=' + $relic + ",f={`n  " + ($facParts -join ",`n  ") + "}}`n")
     $specCount++
 }
 
@@ -184,6 +254,11 @@ foreach ($id in ($used.Keys | Sort-Object { [int]$_ })) {
     if ($sH -ne $sA) { $line += $(if ($sH) { ',sh=1' } else { ',sh=0' }) }
     if ($it.rep) { $line += ',r=' + (RepIndex $it.rep) }
     if ($it.repH -and $it.repH -ne $it.rep) { $line += ',rh=' + (RepIndex $it.repH) }
+    if ($it.repStanding) { $line += ',rs=' + (Q $it.repStanding) }
+    if ($it.repStandingH -and $it.repStandingH -ne $it.repStanding) { $line += ',rsh=' + (Q $it.repStandingH) }
+    $oA = SrcStruct $it.src
+    if ($oA) { $line += ',o=' + $oA }
+    if ($it.srcH) { $oH = SrcStruct $it.srcH; if ($oH -and $oH -ne $oA) { $line += ',oh=' + $oH } }
     [void]$sb.Append($line + "}`n")
     $itemCount++
 }

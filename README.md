@@ -10,10 +10,16 @@ the "Download in-game addon" button on the site).
 
 - **Install:** extract the zip into `World of Warcraft\_forever_\Interface\AddOns` (you get a
   `WowForeverBiS` folder), restart the game.
-- **Use:** `/wfbis` (or `/bislist`) or the minimap button. Class, spec, tier and faction (your own by
-  default), per slot BiS, 2nd best and up to 4 alternatives with Forever Leveling BiS points, tooltips and
-  where each item comes from. Battleground reputation rewards are in the lists; PvP rank items (honor gear)
-  only with the "PvP Rank Items" box ticked, as on the site.
+- **Use:** `/wfbis` (or `/bislist`) or the minimap button. The window looks like the site, on a black
+  background: a top bar with class and spec (stars as on the site), tiers, faction, "Highlight a dungeon",
+  the BiS points progress and "BIS Collected n / m"; the source chips with the site's filter states (shown,
+  changed on the site); two columns of slots with BiS, 2nd best and up to 4 alternatives with Forever
+  Leveling BiS points, checks on collected items, "Guides disagree" / "BiS hidden" / "done" flags; a middle
+  panel where the hovered item's tooltip docks (with where it comes from) and the website box; and the
+  Dungeons panel (what each dungeon and other source gives; click one to highlight its items and list
+  them by boss). Movable, Escape closes it, `-` / `+` in the top bar size it (it fits a 1920 x 1080 screen at
+  the default UI scale). Battleground reputation rewards are in the lists; PvP rank items (honor gear) only
+  when "PvP Rank Items" is on, as on the site.
 - **Collected items:** an item counts as collected while this character has it: worn, in the bags, or in the
   bank (as it was the last time the bank was open; moving an item from the bank to the bags keeps it). Sold,
   destroyed or traded away, it is no longer collected. Per character, updated by itself on login and whenever
@@ -22,14 +28,15 @@ the "Download in-game addon" button on the site).
 - **Settings come from the site:** filters, saved filters, Custom lists, "Guides disagree" picks and PvP Rank
   Items are changed only on the site. The addon shows them as they came ("Settings from the website, <date> -
   change them on the site"); browsing other specs and tiers there is fine.
-- **Codes, both ways** (the site's side panel has an *In-game addon* box: Download addon, Copy for addon, and a
-  field that applies a pasted code by itself; the window has Copy for website and Paste from website):
+- **Codes, both ways** (the site's side panel has an *In-game addon* box: Download addon, Copy to addon, and a
+  field *Insert from addon* with OK; the window has Copy for website and Paste from website):
   - *Game to site:* "Copy for website" (or `/wfbis export`, or right-click the minimap button) copies what
-    this character has now and the items it had before but no longer has. Paste it into the site's box (or
-    *BIS Collected > Backup > Restore from code*); needs your profile code, like any change. The site marks
+    this character has now and the items it had before but no longer has. Paste it into *Insert from addon*
+    and click OK (or *BIS Collected > Backup > Restore from code*); needs your profile code, like any change.
+    The site marks
     the items the character has, unmarks the ones it no longer has, and leaves items the addon never saw as
     they are ("3 added, 1 removed").
-  - *Site to game:* "Copy for addon" on the site (no code needed) gives, per spec and tier, your source
+  - *Site to game:* "Copy to addon" on the site (no code needed) gives, per spec and tier, your source
     filters, PvP Rank Items, Custom list on/off, Custom lists and "Guides disagree" picks. In game: "Paste
     from website" (or `/wfbis paste`) replaces the addon's settings with the site's, so the window shows the
     same lists as the site. It carries no collected items: those come from the game.
@@ -39,9 +46,11 @@ the "Download in-game addon" button on the site).
 
 ### Versions and the code format
 
-- **Versions:** the lists' date and rank version (`fetchedAt` / `rankVersion` of `data/data.js`) are in the
-  addon (`Data.lua`, its window, `## Version` in the `.toc`, `/wfbis version`) and on the site (*In-game
-  addon* box). The code format is `fmt` (`CODE_FMT` in `app/index.html`, `ns.FMT` in `Core.lua`; now 1).
+- **Version:** one number, the same on the site (*In-game addon* box) and in the addon (its window, `## Version`
+  in the `.toc`): "Version: 1.NN". `app\build-addon.ps1` raises it by one whenever any of the addon's files
+  change (its code or its lists); `addon/version.json` keeps it, `Version.lua` and `data/addon-version.js`
+  carry it. The lists' date and rank version are still in `Data.lua` and `/wfbis version`. The code format is
+  `fmt` (`CODE_FMT` in `app/index.html`, `ns.FMT` in `Core.lua`; now 1).
 - **Format:** base64 of compact JSON, the same envelope both ways: `{fmt, from: "addon"|"site", data, rv}`.
   Addon codes add `v` (addon version), `ownedBy: {Class: [itemId...]}` (has now; the same shape as the
   site's backup code, which the backup Restore also takes) and `gone: {Class: [itemId...]}` (had, no longer
