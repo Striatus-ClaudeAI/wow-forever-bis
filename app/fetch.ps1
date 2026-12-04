@@ -490,3 +490,5 @@ if ($libChanged) { Save-Json $LibFile $lib -Pretty }
 foreach ($e in $out.errors) { Say "  ! $e" }
 Write-Text $prevFile ('window.BIS_DATA = ' + ($out | ConvertTo-Json -Depth 14 -Compress) + ';')
 Say 'Saved.'
+# the in-game addon gets the new lists too (addon\WowForeverBiS\Data.lua and the zip the site links to)
+try { & (Join-Path $PSScriptRoot 'build-addon.ps1') -Quiet:$Quiet } catch { Say "  ! In-game addon not rebuilt: $($_.Exception.Message)" }

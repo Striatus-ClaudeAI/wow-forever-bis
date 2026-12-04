@@ -1,0 +1,3 @@
+# The in-game addon: the same bytes on every machine (and the GitHub job), so its zip only changes when its files do.
+addon/WowForeverBiS/** text eol=lf
+addon/*.zip binary

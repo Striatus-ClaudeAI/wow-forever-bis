@@ -47,10 +47,10 @@ try {
     $errs = @($new.errors | Where-Object { $_ }); $newSpecs = @($new.specs.PSObject.Properties).Count
     if ($errs.Count -or $newSpecs -lt $oldSpecs) {
         Write-Log "not saved: $newSpecs of $oldSpecs specs, $($errs.Count) problem(s): $($errs -join '; ') - will try again next hour"
-        git checkout -- data app/flb-weights.json app/flb-items.json; exit 1
+        git checkout -- data addon app/flb-weights.json app/flb-items.json; exit 1
     }
-    if ($DryRun) { Write-Log "dry run OK: $newSpecs specs, no problems (not saved)"; git checkout -- data app/flb-weights.json app/flb-items.json; exit 0 }
-    git add data app/flb-weights.json app/flb-items.json
+    if ($DryRun) { Write-Log "dry run OK: $newSpecs specs, no problems (not saved)"; git checkout -- data addon app/flb-weights.json app/flb-items.json; exit 0 }
+    git add data addon app/flb-weights.json app/flb-items.json
     git commit -q -m "Forever Leveling BiS $installed imported (automatic)"
     git push -q
     if ($LASTEXITCODE) { git pull -q --rebase --autostash; git push -q }

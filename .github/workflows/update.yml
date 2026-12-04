@@ -44,7 +44,7 @@ jobs:
           $errs = @($new.errors | Where-Object { $_ })
           if ($errs.Count -or $newN -lt $oldN) {
             "Not saving: $newN of $oldN specs, $($errs.Count) problem(s):"; $errs
-            git checkout -- data
+            git checkout -- data addon
             exit 0
           }
           # only the timestamp changed? then keep the old file (no daily commit), unless the last commit is a month old
@@ -59,9 +59,12 @@ jobs:
           $age = (New-TimeSpan -Start ([datetime](git log -1 --format=%cI)) -End (Get-Date)).TotalDays
           if ($same -and $age -lt 30) { git checkout -- data/data.js; 'Lists unchanged.' }
           else { [IO.File]::WriteAllText($file, $txt, $enc) }
+          # the in-game addon from the lists as saved (Data.lua and the zip only change when the lists do)
+          powershell -NoProfile -ExecutionPolicy Bypass -File app/build-addon.ps1 -Quiet
+          if ($LASTEXITCODE) { 'In-game addon not rebuilt.'; git checkout -- addon }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data
+          git add data addon
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { 'No changes.'; exit 0 }
           git commit -m "Update BiS lists $(Get-Date -Format 'yyyy-MM-dd')"
