@@ -909,18 +909,20 @@ function farmHTML(T){
     if(s.instance) put(by, s.instance, x); else put(byType, 'type:' + s.type, x);
     (s.also||[]).forEach(a => { if(a.instance && !farmSkip(a)) put(by, a.instance, x); });
   });
-  const score = xs => xs.reduce((n,x) => n + (owned.has(x.id) ? 0 : x.w), 0);
+  // the overview is what is still to farm: collected items leave it (and a place with nothing left leaves it too)
+  const need = m => [...m.values()].filter(x => !owned.has(x.id));
+  const score = xs => xs.reduce((n,x) => n + x.w, 0);
   const isMain = xs => xs.some(x => x.role === 'BiS' || x.role === '2nd best');
-  const rows = (map, want) => [...map.entries()].map(([k, m]) => [k, [...m.values()]]).filter(([k, xs]) => isMain(xs) === want).sort((a,b) => score(b[1]) - score(a[1])).map(([k, xs]) => {
-    const cnt = r => xs.filter(x => x.role === r && !owned.has(x.id)).length;
-    const nb = cnt('BiS'), no = cnt('2nd best'), na = xs.filter(x => x.role.startsWith('Alt') && !owned.has(x.id)).length;
+  const rows = (map, want) => [...map.entries()].map(([k, m]) => [k, need(m)]).filter(([k, xs]) => xs.length && isMain(xs) === want).sort((a,b) => score(b[1]) - score(a[1])).map(([k, xs]) => {
+    const cnt = r => xs.filter(x => x.role === r).length;
+    const nb = cnt('BiS'), no = cnt('2nd best'), na = xs.filter(x => x.role.startsWith('Alt')).length;
     const name = k.startsWith('type:') ? TYPE[k.slice(5)] : k;
     const dot = k.startsWith('type:') ? `<i class="dot" style="background:var(--s-${k.slice(5)})"></i>` : '';
     const icons = xs.slice().sort((a,b)=>b.w-a.w).map(x => `<a class="ovi" href="https://www.wowhead.com/forever/item=${x.id}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img class="${x.role==='BiS'?'isbis':x.role==='2nd best'?'isobt':''}" src="${esc(item(x.id).icon)}" alt=""></a>`).join('');
     return `<div class="row" data-focus="${esc(k)}"><div class="t">${dot}${esc(name)}</div>` +
            `<div class="n">${nb ? '<b>' + nb + ' BiS</b> ' : ''}${no ? no + ' 2nd ' : ''}${na ? na + ' alt' : ''}</div><div class="icons">${icons}</div></div>`;
   }).join('');
-  const altOnly = (map, key) => { const n = [...map.values()].filter(m => !isMain([...m.values()])).length; if(!n) return '';
+  const altOnly = (map, key) => { const n = [...map.values()].filter(m => { const xs = need(m); return xs.length && !isMain(xs); }).length; if(!n) return '';
     return `<details class="altonly" data-alt-key="${key}"${altOpen[key] ? ' open' : ''}><summary>Only alternatives (${n})</summary><div class="rows">${rows(map, false)}</div></details>`; };
   const main = rows(by, true);
   /* side by side: dungeons (wide) and the other sources (narrow, set apart with its own frame) */
