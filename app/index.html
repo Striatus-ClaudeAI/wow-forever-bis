@@ -242,7 +242,8 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 /* collected: dim only the picture, so the green check on top stays bright */
 .owned .ic img{filter:brightness(.55)}
 .owned .ic::after{content:"\2713";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:var(--ok);color:#06210f;display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1;box-shadow:0 0 0 2px #000,0 0 6px rgba(0,0,0,.8)}
-.it.sm.owned .ic::after{width:17px;height:17px;font-size:12px}
+/* alternatives: a smaller check above the points strip on the icon's bottom edge, so the points stay readable */
+.it.sm.owned .ic::after{width:12px;height:12px;font-size:9px;top:calc(50% - 5px);box-shadow:0 0 0 1.5px #000,0 0 4px rgba(0,0,0,.8)}
 .cell.own .nm::before{content:"\2713  ";color:var(--ok);font-weight:900}
 .it.hl .ic{box-shadow:0 0 0 2px var(--hl),0 0 10px 1px rgba(92,225,230,.45);animation:hlPulse 1.8s ease-in-out infinite}
 /* a highlighted source's items pulse gently (not for people who ask their system for less motion) */
@@ -554,8 +555,10 @@ function newIds(){
 const customList = (T, slot) => { const c = custom[specKey] && custom[specKey][T.name]; return c && Array.isArray(c[slot]) ? c[slot] : null; };
 /* the whole-set plan in use: with random-suffix items hidden, Forever Leveling BiS's plan without them */
 const planOf = T => T || {};
+/* items that score 0 points (idols / librams / totems without points, some guide-only trinkets) are not shown anywhere */
+const scored = l => (l || []).filter(e => !(e.st != null && +e.st <= 0));
 function slotModel(T, slot){
-  let all = (T.ranked && T.ranked[slot]) || [];
+  let all = scored(T.ranked && T.ranked[slot]);
   // a whole-set plan: without random-suffix items other slots can change too (set bonuses), so its picks go first
   if(customOn){
     // your own list: the order you keep, removed items leave an empty spot (+) until you put something there
@@ -751,7 +754,7 @@ function bisPointsHint(){
   const T = tier(); if(!T) return '';
   const p = bisProgress(T); if(!p.tot) return '';
   const tip = 'Forever Leveling BiS points of the BiS row as your filters and sources show it (weapons: the two-hander or main hand + off hand, whichever is more; set bonuses not included), and of the BiS items you have collected';
-  return `<div class="hint bpts" title="${tip}">BiS points: <b>${p.tot.toFixed(1)}</b> · collected <b>${p.got.toFixed(1)}</b> (${Math.round(100 * p.got / p.tot)}%, ${p.own} of ${p.n} items)</div>`;
+  return `<div class="hint bpts" title="${tip}">BiS points: <b>${p.tot.toFixed(1)}</b> · collected <b>${p.got.toFixed(1)}</b></div>`;
 }
 function statHint(){
   const sp = D.specs[specKey] || {}, h = planOf(tier()).hit;
@@ -872,9 +875,9 @@ function savePreset(){
 }
 function renderFilters(){
   const T = tier(), cnt = {};
-  Object.values(T.ranked||{}).forEach(l => l.forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; }));
+  Object.values(T.ranked||{}).forEach(l => scored(l).forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; }));
   const st = {hi:'highlight', hide:'hidden', hideEpic:'epic hidden'}, reps = new Map();
-  Object.values(T.ranked||{}).forEach(l => l.forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
+  Object.values(T.ranked||{}).forEach(l => scored(l).forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
   $('#filters').innerHTML = `<span class="lbl" title="Click a source: highlight → hide → show">Sources</span>` +
     CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'craft' ? ' - click: highlight, then epics hidden (blues still shown), then all hidden, then shown' : ''}"><i class="dot" style="background:var(--s-${k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
     (((tb => tb.pvp || Object.values(tb.ranked || {}).some(l => l.some(e => pvpOf(e.id))))(tierBase() || {})) ? `<span class="sep"></span><button class="chip pvp${pvpOn() ? ' on' : ''}" data-pvp title="Include PvP rank items (honor gear such as Premier Grand Marshal's). Off by default. On: Best in slot is Forever Leveling BiS's set with them (its PvP source with Honor on). Battleground reputation rewards (Warsong Gulch, Arathi Basin, Alterac Valley) count like any other item either way."><i class="dot" style="background:var(--bad)"></i>PvP Rank Items <span class="st">${pvpOn() ? 'included' : 'off'}</span></button>` : '') +
@@ -901,7 +904,7 @@ function profileMarks(){
       const tiers = ((D.specs[k].fac || {})[fac] || {}).tiers || [];
       if(tiers.some(t => { const f = (((d.sheets || {})[k + '|' + t.name]) || {}).filters || {};
         const lists = f.pvp === 'on' && t.pvp ? t.pvp.slots : (t.ranked || {});
-        return Object.entries(lists).some(([slot, sl]) => (sl || []).filter(e => !hiddenWith(e.id, f)).slice(0, 2 * (PER[slot] || 1) + MAX_ALTS).some(e => own.has(String(e.id)))); }))
+        return Object.entries(lists).some(([slot, sl]) => scored(sl).filter(e => !hiddenWith(e.id, f)).slice(0, 2 * (PER[slot] || 1) + MAX_ALTS).some(e => own.has(String(e.id)))); }))
         specs.add(k); }); });
   return {specs, classes};
 }
@@ -1096,7 +1099,7 @@ function flagTips(fl){
   const slot = (fl.dataset.gpick || '').split('|')[0], T = tier() || {}, n = PER[slot] || 1, m = slotModel(T, slot);
   const shownIds = m.rows.map(r => r.bis && String(r.bis.id)).filter(Boolean);
   const picks = {}, add = (x, l) => { x = String(x); if(hidden(x)) return; (picks[x] = picks[x] || []); if(!picks[x].includes(l)) picks[x].push(l); };
-  ((T.ranked || {})[slot] || []).filter(e => !hidden(e.id)).slice(0, n).forEach(e => add(e.id, 'Forever Leveling'));
+  scored((T.ranked || {})[slot]).filter(e => !hidden(e.id)).slice(0, n).forEach(e => add(e.id, 'Forever Leveling'));
   guidePicks(T, slot).forEach(([label, ids]) => ids.forEach(x => add(x, label)));
   const ids = Object.keys(picks); if(!ids.length) return;
   const key = 'flag|' + slot + '|' + ids.join(','); if(cmpFor === key) return; cmpFor = key;
@@ -1129,7 +1132,7 @@ function cmpTips(el){
   const picks = {};
   if(sm.gp){
     // you replaced the BiS: compare with Forever Leveling BiS's own pick
-    (T.ranked[slot] || []).filter(e => !hidden(e.id)).slice(0, PER[slot] || 1).forEach(e => { const x = String(e.id); if(!bisIds.includes(x)) picks[x] = ['Forever Leveling']; });
+    scored(T.ranked[slot]).filter(e => !hidden(e.id)).slice(0, PER[slot] || 1).forEach(e => { const x = String(e.id); if(!bisIds.includes(x)) picks[x] = ['Forever Leveling']; });
   } else guidePicks(T, slot).forEach(([label, ids]) => ids.forEach(x => { if(!bisIds.includes(x) && !hidden(x)) (picks[x] = picks[x] || []).push(label); }));
   const ids = Object.keys(picks); if(!ids.length) return hide();
   const key = id + '|' + ids.join(','); if(cmpFor === key) return; cmpFor = key;
@@ -1145,7 +1148,7 @@ function cmpTips(el){
 function ensureCustom(slot){
   const T = tier(); custom[specKey] = custom[specKey] || {};
   const c = custom[specKey][T.name] = custom[specKey][T.name] || {};
-  if(!Array.isArray(c[slot])) c[slot] = ((T.ranked || {})[slot] || []).map(e => String(e.id));
+  if(!Array.isArray(c[slot])) c[slot] = scored((T.ranked || {})[slot]).map(e => String(e.id));
   return c[slot];
 }
 function saveCustom(){ store.set('custom', custom); render(); }
