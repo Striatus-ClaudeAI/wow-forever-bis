@@ -36,6 +36,11 @@ try {
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'import-flb.ps1') -AddOn $AddOn
     if ($LASTEXITCODE) { Write-Log 'import failed'; git checkout -- app/flb-weights.json app/flb-items.json; exit 1 }
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'fetch.ps1') -Quiet
+    # compare the site's BiS picks with the new addon's own code (flb-check); a difference means the addon's
+    # rules changed and flb-rank.ps1 needs a look - the lists are still published (the new data is still right)
+    $chk = @(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'flb-check\check.ps1') -AddOn $AddOn)
+    Write-Log "addon check: $(@($chk)[-1])$(if ($LASTEXITCODE -eq 1) { ' - see ' + (Join-Path $logDir 'addon-check.txt') })"
+    $chk | Set-Content -Path (Join-Path $logDir 'addon-check.txt') -Encoding UTF8
 
     # save only a complete result (same rule as the daily GitHub job)
     $new = [IO.File]::ReadAllText((Join-Path $repo 'data\data.js')) -replace '^\s*window\.BIS_DATA\s*=\s*', '' -replace ';\s*$', '' | ConvertFrom-Json

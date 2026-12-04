@@ -168,7 +168,7 @@ function Get-FlbSpeedScore($it, $X, [string]$key) {
 }
 function Get-FlbWeaponScore($it, $X, [double]$dpsW, [string]$key) {
     $dg = 0.0; if ($it.cls -eq 2 -and $it.sub -eq 15) { $dk = @{ speed = 'dagger'; ohSpeed = 'ohDagger' }[$key]; if ($dk) { $dg = [double]$X.w[$dk] } }
-    return [Math]::Max(0, [double]$it.dps * $dpsW + (Get-FlbSpeedScore $it $X $key) + $dg)
+    return [Math]::Max(0.0, [double]$it.dps * $dpsW + (Get-FlbSpeedScore $it $X $key) + $dg)
 }
 # Scoring.lua ScoreParts (no race): @{ stats (incl. the effect); dps (main hand / ranged); off (off-hand weapon); h1; h2 }
 function Get-FlbParts($it, [string]$id, $X) {
@@ -232,7 +232,7 @@ function Get-FlbPlan($groups, $X) {
             $sn = $c.set.name; if (-not $bySet[$sn]) { $bySet[$sn] = @{ set = $c.set; g = @{} } }
             $gid = [Runtime.CompilerServices.RuntimeHelpers]::GetHashCode($L.gk)
             if (-not $bySet[$sn].g[$gid]) { $bySet[$sn].g[$gid] = @{ n = $L.n; l = [Collections.ArrayList]@() } }
-            [void]$bySet[$sn].g[$gid].l.Add(@{ id = $c.id; loss = [Math]::Max(0, $best - ($c.nonhit + $c.h * $below)) }) }
+            [void]$bySet[$sn].g[$gid].l.Add(@{ id = $c.id; loss = [Math]::Max(0.0, $best - ($c.nonhit + $c.h * $below)) }) }
     }
     $tracked = [ordered]@{}
     foreach ($sn in ($bySet.Keys | Sort-Object)) {
@@ -255,16 +255,16 @@ function Get-FlbPlan($groups, $X) {
         foreach ($c in $cands) { $k = "$(& $tenths $c.h):$(& $tidx $c)"; if (-not $by[$k]) { $by[$k] = [Collections.ArrayList]@() }; [void]$by[$k].Add($c) }
         $out = @()
         foreach ($l in $by.Values) { $kept = 0; $lim = @{}
-            foreach ($c in @($l | Sort-Object @{ e = { $_.nonhit }; Descending = $true })) { if ($kept -ge $keep) { break }
+            foreach ($c in @($l | Sort-Object @{ e = { $_.nonhit }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } })) { if ($kept -ge $keep) { break }
                 if ($c.it.limit -and $lim[[string]$c.it.limit]) { continue }; if ($c.it.limit) { $lim[[string]$c.it.limit] = 1 }; $out += $c; $kept++ } }
-        @($out | Sort-Object @{ e = { $_.nonhit }; Descending = $true }) }
-    $same = { param($a, $b, [bool]$isSelf) if ($a.id -ne $b.id) { return -not ($a.it.limit -and $a.it.limit -eq $b.it.limit) }; return $isSelf -and (Test-FlbTwoCopies $a.it) }
+        @($out | Sort-Object @{ e = { $_.nonhit }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
+    $same = { param($a, $b, [bool]$isSelf) if ($a.id -ne $b.id) { return -not ($a.it.limit -and $a.it.limit -eq $b.it.limit) }; return $isSelf -and (Test-FlbTwoCopies $a.it) }   # (rings: $isSelf = the same candidate)
     $gKeys = @($groups.Keys); $opts = @()
     foreach ($gk in $gKeys) {
         $g = $groups[$gk]; $o = [Collections.ArrayList]@()
         if ($g.main) {
             $mains = & $thin $g.main $(if ($g.off) { 2 } else { 1 })
-            if ($g.off) { $offs = & $thin $g.off 2; foreach ($m in $mains) { foreach ($f in $offs) { if (& $same $m $f $false) { [void]$o.Add(@($m, $f)) } } } }
+            if ($g.off) { $offs = & $thin $g.off 2; foreach ($m in $mains) { foreach ($f in $offs) { if (& $same $m $f ($m.id -eq $f.id)) { [void]$o.Add(@($m, $f)) } } } }
             else { foreach ($m in $mains) { [void]$o.Add(@($m)) } }
         } elseif ($g.n -eq 2) {
             $l = & $thin $g.cands 2
@@ -294,7 +294,7 @@ function Get-FlbPlan($groups, $X) {
     $pick = [FlbSearch]::Run($oN, $oH, $oS, $maxC, $sScore, $sHit, $room, $X.caps, $X.floors, $X.below, $X.over, [ref]$total)
     $out = [ordered]@{}; $gearHit = 0.0; $counts = @{}
     for ($g = 0; $g -lt $gKeys.Count; $g++) { if ($pick[$g] -lt 0) { continue }
-        $ps = @($opts[$g][$pick[$g]].picks | Sort-Object @{ e = { $_.score }; Descending = $true }); $out[$gKeys[$g]] = $ps
+        $ps = @($opts[$g][$pick[$g]].picks); if ($gKeys[$g] -ne 'weapons') { $ps = @($ps | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }; $out[$gKeys[$g]] = $ps
         foreach ($c in $ps) { $gearHit += $c.h; if ($c.set) { $counts[$c.set.name] = 1 + [int]$counts[$c.set.name] } } }
     $setHit = 0.0; foreach ($sn in $counts.Keys) { $s = @($Flb.sets | Where-Object { $_.name -eq $sn })[0]; if ($s) { $setHit += (& $valOf $s $counts[$sn])[1] } }
     return @{ picks = $out; total = $total; hit = $gearHit + $setHit; sets = $counts }
@@ -302,7 +302,8 @@ function Get-FlbPlan($groups, $X) {
 
 # per slot the ranked lists for one spec and faction, the Best in slot picks first:
 # @{ slots = @{ slot = @( @{ id; name; st (points); twoHand; plan } ... ) }; hit; setups = @( @{ key; label; total; weapons } ); best }
-# -NoBg: battleground reputation rewards left out too (the addon's own default sources)
+# Battleground reputation rewards (the addon calls them PvP and leaves them out) are ranked by their points but never
+# chosen by the plan (the user's wish 2026-12-04): Best in slot is the addon's own default set. -NoBg leaves them out entirely.
 function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch]$NoBg) {
     if (-not $Flb -or -not $FlbI -or -not $FlbSpec[$specKey]) { return $null }
     $cls, $spec = $FlbSpec[$specKey] -split '\.'; $fk = "$cls.$spec"
@@ -313,16 +314,16 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
     $usable = [Collections.ArrayList]@()
     foreach ($p in $FlbI.items.PSObject.Properties) { $it = $p.Value
         if ([int]$it.req -gt 60 -or -not (Test-FlbEquip $it $cid $fk) -or -not (Test-FlbSource $it $side $cid $NoBg.IsPresent)) { continue }
-        [void]$usable.Add(@($p.Name, $it)) }
+        [void]$usable.Add(@($p.Name, $it, (-not (Test-FlbSource $it $side $cid $true)))) }
     $plans = @(); $lists = @{}
     foreach ($su in $setups) {
         $X = Get-FlbContext $cls $spec $su; if (-not $X) { continue }
         $groups = [ordered]@{}; foreach ($gk in $FlbGroupOrder) { $groups[$gk] = @{ n = $(if ($gk -in 'ring', 'trinket') { 2 } else { 1 }); cands = [Collections.ArrayList]@() } }
         $main = [Collections.ArrayList]@(); $off = [Collections.ArrayList]@()
-        foreach ($u in $usable) { $id = $u[0]; $it = $u[1]; $is = [int]$it.slot
+        foreach ($u in $usable) { $id = $u[0]; $it = $u[1]; $bg = $u[2]; $is = [int]$it.slot
             $parts = $null
             if ($FlbArmorSlot.ContainsKey($is) -and -not ($it.cls -eq 2 -and $is -in 13, 17, 21, 22)) {
-                $parts = Get-FlbParts $it $id $X; $c = New-FlbCand $id $it $parts $X $false
+                $parts = Get-FlbParts $it $id $X; $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg
                 if ($c.score -gt 0 -or $is -eq 28) { [void]$groups[$FlbArmorSlot[$is]].cands.Add($c) }
             }
             # the hands (SetupFits): inventory type and the weapon types each hand takes
@@ -336,13 +337,19 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
                 if ($su -eq 'shield' -and $fk -in 'WARRIOR.protection', 'PALADIN.protection') { $okOff = $is -eq 14 }
             }
             if ($okMain -or $okOff) { if (-not $parts) { $parts = Get-FlbParts $it $id $X }
-                if ($okMain) { $c = New-FlbCand $id $it $parts $X $false; if ($c.score -gt 0) { [void]$main.Add($c) } }
-                if ($okOff) { $c = New-FlbCand $id $it $parts $X $true; if ($c.score -gt 0) { [void]$off.Add($c) } } }
+                if ($okMain) { $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg; if ($c.score -gt 0) { [void]$main.Add($c) } }
+                if ($okOff) { $c = New-FlbCand $id $it $parts $X $true; $c.bg = $bg; if ($c.score -gt 0) { [void]$off.Add($c) } } }
         }
         foreach ($gk in @($groups.Keys)) { if (-not $groups[$gk].cands.Count) { $groups.Remove($gk) } }
         $hasOff = $su -ne 'twohand'
         if ($main.Count) { $groups['weapons'] = @{ main = $main; off = $(if ($hasOff -and $off.Count) { $off } else { $null }) } }
-        $plan = Get-FlbPlan $groups $X
+        # the plan sees no battleground rewards (the addon's default sources)
+        $nb = { param($l) [Collections.ArrayList]@(@($l) | Where-Object { $_ -and -not $_.bg }) }
+        $pg = [ordered]@{}
+        foreach ($gk in $groups.Keys) { $g = $groups[$gk]
+            if ($g.cands) { $l = & $nb $g.cands; if ($l.Count) { $pg[$gk] = @{ n = $g.n; cands = $l } } }
+            else { $m = & $nb $g.main; $o = $(if ($g.off) { & $nb $g.off } else { $null }); if ($m.Count) { $pg[$gk] = @{ main = $m; off = $(if ($o -and $o.Count) { $o } else { $null }) } } } }
+        $plan = Get-FlbPlan $pg $X
         $plans += @{ key = $su; X = $X; plan = $plan; groups = $groups; main = $main; off = $off }
     }
     if (-not $plans.Count) { return $null }
@@ -370,5 +377,5 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
     }
     $X = $bestP.X
     $hit = $(if ($X.caps.Length) { [ordered]@{ total = [Math]::Round($X.floors[0] + $bestP.plan.hit, 1); talents = $X.floors[0]; cap = $X.caps[0] } } else { $null })
-    return @{ slots = $out; hit = $hit; setups = $sOut; best = $bestP.key }
+    return @{ slots = $out; hit = $hit; setups = $sOut; best = $bestP.key; plans = $plans }
 }

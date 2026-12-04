@@ -387,7 +387,7 @@ const PER   = {ring:2, trinket:2};
 const MAX_ALTS = 4;
 /* filter categories (chips). cat() maps an item to one of them; seasonal is an extra flag */
 const CATS = [['dungeon','Dungeon / raid'],['upgrade','T0.5 upgrade'],['quest','Quest'],['vendor','Vendor'],['craft','Crafted'],['rep','Reputation'],['bg','Battlegrounds'],['world','World drop'],['seasonal','Seasonal']];
-/* battleground reputation rewards: Forever Leveling BiS leaves them out by default, so hiding them gives its list */
+/* battleground reputation rewards: ranked by their points, never picked as BiS (Forever Leveling BiS leaves them out) */
 const BG_REPS = new Set(['Silverwing Sentinels','League of Arathor','Stormpike Guard','Warsong Outriders','The Defilers','Frostwolf Clan']);
 
 const INST = {}; (D.instances||[]).forEach(d => INST[d.name] = d);
@@ -529,12 +529,8 @@ function newIds(){
 /* slot model: the list is already in order (Forever Leveling BiS score).
    BiS = the first items still shown, 2nd best = the next ones, alternatives = the rest */
 const customList = (T, slot) => { const c = custom[specKey] && custom[specKey][T.name]; return c && Array.isArray(c[slot]) ? c[slot] : null; };
-/* the whole-set plan in use: with battleground rewards hidden, Forever Leveling BiS's own plan without them */
-const planOf = T => !customOn && fv('bg') === 'hide' && T && T.noBg ? T.noBg : (T || {});
 function slotModel(T, slot){
   let all = (T.ranked && T.ranked[slot]) || [];
-  // a whole-set plan: without battleground rewards other slots can change too (set bonuses), so its picks go first
-  const P = planOf(T); if(P !== T && P.slots){ const p = P.slots[slot] || [], pid = p.map(e => String(e.id)); all = p.concat(all.filter(e => !pid.includes(String(e.id)))); }
   if(customOn){
     // your own list: the order you keep, removed items leave an empty spot (+) until you put something there
     const c = customList(T, slot);
@@ -673,7 +669,7 @@ function leftTiles(T){
 }
 /* which weapon setup gives the higher Forever Leveling BiS total (the whole best set with it) */
 function setupFlag(T, slot){
-  const S = planOf(T).setups || []; if(customOn || S.length < 2 || !['twohand', 'weapons'].includes(slot)) return '';
+  const S = T.setups || []; if(customOn || S.length < 2 || !['twohand', 'weapons'].includes(slot)) return '';
   const me = S.find(s => slot === 'twohand' ? s.key === 'twohand' : s.key !== 'twohand'); if(!me) return '';
   const best = S.reduce((x, y) => y.total > x.total ? y : x);
   const tip = 'Forever Leveling BiS points of the best whole set with each weapon setup: ' + S.map(s => s.label + ' ' + s.total).join(' Â· ') + '. These weapons alone: ' + me.weapons + ' points.';
@@ -702,7 +698,7 @@ function infoHTML(){
 }
 /* only what matters: where the order comes from, and the hit cap */
 function statHint(){
-  const sp = D.specs[specKey] || {}, h = planOf(tier()).hit;
+  const sp = D.specs[specKey] || {}, h = (tier() || {}).hit;
   if(customOn || !sp.statPri) return '';
   const src = sp.statSrc ? 'Ranked by Forever Leveling BiS' : 'No Forever Leveling BiS model for this spec: the guides&#39; items, ordered by stats';
   const hitTxt = h ? ` · Hit <b>${h.total}%</b> of ${h.cap}%${h.total >= h.cap ? ' (capped)' : ''}` : '';
