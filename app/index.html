@@ -44,6 +44,12 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 #clsSel{width:96px}
 #spec{width:214px}
 #focusSel{width:230px}
+/* BiS progress: share of the BiS row's points you have collected */
+.prog[hidden]{display:none}
+.prog{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--dim);cursor:default}
+.prog .bar{width:120px;height:7px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.prog b{color:var(--text);font-weight:600;min-width:34px;text-align:right}
 
 .altonly{margin-top:4px}
 .altonly>summary{cursor:pointer;color:var(--dim);font-size:12px;padding:4px 2px;user-select:none}
@@ -362,6 +368,7 @@ body.ttR #cmpTips{left:auto;right:var(--ttr)}
   <div class="seg" id="tiers"></div>
   <div class="seg fac" id="fac" title="Items only the other faction can get are left out"></div>
   <select id="focusSel" title="Highlight everything from one dungeon (Esc clears)"></select>
+  <div class="prog" id="prog"></div>
   <div class="status" id="status"></div>
 </header>
 <div class="filters" id="filters"></div>
@@ -676,12 +683,31 @@ function leftTiles(T){
     s !== 'weapons' ? tile(T, s) : customOn ? tile(T, 'mainhand') + tile(T, 'offhand') :
     has('mainhand') || has('offhand') ? weaponTile(T) : '').join('');
 }
+/* BiS progress: points of the BiS items you have collected / points of the whole BiS row, as the filters
+   (and your Custom list / guide picks) show it. Weapons: the two-hander or main + off hand, whichever adds up to more. */
+function bisProgress(T){
+  const pts = (slot, e) => { if(!e || e.plus) return 0; if(e.st != null) return +e.st;
+    const r = ((T.ranked || {})[slot] || []).find(x => String(x.id) === String(e.id)); return r && r.st != null ? +r.st : 0; };
+  const part = slot => slotModel(T, slot).rows.map(r => r.bis).filter(e => e && !e.plus)
+    .reduce((a, e) => { const p = pts(slot, e); a.tot += p; a.n++; if(owned.has(String(e.id))){ a.got += p; a.own++; } return a; }, {tot: 0, got: 0, n: 0, own: 0});
+  const add = (a, b) => ({tot: a.tot + b.tot, got: a.got + b.got, n: a.n + b.n, own: a.own + b.own});
+  const two = part('twohand'), pair = add(part('mainhand'), part('offhand'));
+  let s = two.tot >= pair.tot ? two : pair;
+  SLOTS.filter(x => !['twohand', 'mainhand', 'offhand'].includes(x)).forEach(x => s = add(s, part(x)));
+  return s;
+}
+function renderProg(T){
+  const pe = $('#prog'), p = bisProgress(T); pe.hidden = !p.tot; if(!p.tot) return;
+  const pc = Math.round(100 * p.got / p.tot);
+  const tip = `${p.got.toFixed(1)} of ${p.tot.toFixed(1)} Forever Leveling BiS points collected (${p.own} of ${p.n} BiS items). Follows your filters: hiding a source changes the BiS row and so this bar. Right-click an item to mark it collected.`;
+  pe.title = tip; pe.innerHTML = `<span>BiS</span><span class="bar"><i style="width:${pc}%"></i></span><b>${pc}%</b>`;
+}
 /* which weapon setup gives the higher Forever Leveling BiS total (the whole best set with it) */
 function setupFlag(T, slot){
   const S = planOf(T).setups || []; if(customOn || S.length < 2 || !['twohand', 'weapons'].includes(slot)) return '';
   const me = S.find(s => slot === 'twohand' ? s.key === 'twohand' : s.key !== 'twohand'); if(!me) return '';
   const best = S.reduce((x, y) => y.total > x.total ? y : x);
-  const tip = 'Forever Leveling BiS points of the best whole set with each weapon setup: ' + S.map(s => s.label + ' ' + s.total).join(' Â· ') + '. These weapons alone: ' + me.weapons + ' points.';
+  const tip = 'Forever Leveling BiS points of the best whole set with each weapon setup: ' + S.map(s => s.label + ' ' + s.total).join(' \u00b7 ') + '. These weapons alone: ' + me.weapons + ' points.';
   return me === best ? `<span class="flag pts best" title="${esc(tip)}">&#9733; best ${me.total}</span>`
                      : `<span class="flag pts" title="${esc(tip)}">${me.total} (${(me.total - best.total).toFixed(1)})</span>`;
 }
@@ -851,6 +877,7 @@ function renderHeader(){
   const dg = grp('dungeon'), rd = grp('raid');
   $('#focusSel').innerHTML = `<option value="">${focus ? '← Overview (all items)' : 'Highlight a dungeon…'}</option>` + (dg ? `<optgroup label="Dungeons">${dg}</optgroup>` : '') + (rd ? `<optgroup label="Raids">${rd}</optgroup>` : '');
   $('#focusSel').value = focus && !focus.startsWith('type:') ? focus : '';
+  renderProg(T);
 
   const ch = sp.changes || [], recent = newSet.size > 0, errs = D.errors || [];
   const ids = new Set(all.map(x => x.id));
