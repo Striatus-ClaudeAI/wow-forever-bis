@@ -83,16 +83,16 @@ end
 
 -- ---------------------------------------------------------------- saved settings
 -- WowForeverBiSDB (account): minimap button, window position, the website's
--- settings (sheets, custom: see "the website's settings" below), siteOff.
--- WowForeverBiSChar (this character): owned = { [itemId] = true } collected,
--- dismissed = { [itemId] = true } unmarked by hand (the scan leaves them),
--- and what the window shows (spec, tier, faction).
+-- settings (sheets, custom, siteAt: see "the website's settings" below).
+-- WowForeverBiSChar (this character): collected items (owned, bank, seen: see
+-- "collected items" below) and what the window shows (spec, tier, faction).
 local function InitDB()
     WowForeverBiSDB = WowForeverBiSDB or {}
     WowForeverBiSChar = WowForeverBiSChar or {}
     ns.db, ns.char = WowForeverBiSDB, WowForeverBiSChar
     ns.char.owned = ns.char.owned or {}
-    ns.char.dismissed = ns.char.dismissed or {}
+    ns.char.seen = ns.char.seen or {}
+    ns.char.dismissed = nil -- (0.1: unmarked by hand; collected items now follow what you own)
     ns.db.sheets = ns.db.sheets or {}
     ns.db.custom = ns.db.custom or {}
     local _, token = UnitClass("player")
@@ -128,15 +128,11 @@ end
 -- tier as the site keeps them ("balance-druid|Pre-Raid"):
 --   db.sheets[key] = { f = { source filters, pvp = "on" }, c = true (Custom list on), g = { slot = "iv" } }
 --   db.custom[spec][tier][slot] = { itemId or false (an empty spot), ... }
--- db.siteOff: show the plain lists (the PvP Rank Items switch still counts).
+-- db.siteAt: when they were copied on the site. They are only changed on the
+-- site: the addon shows them as they came.
 function ns.SheetKey(T) return ns.Spec().k .. "|" .. (T and T.n or "") end
 
-function ns.Sheet(T, create)
-    local key = ns.SheetKey(T)
-    local s = ns.db.sheets[key]
-    if not s and create then s = { f = {} } ns.db.sheets[key] = s end
-    return s
-end
+function ns.Sheet(T) return ns.db.sheets[ns.SheetKey(T)] end
 
 function ns.CustomList(T, slot)
     local c = ns.db.custom[ns.Spec().k]
@@ -144,22 +140,13 @@ function ns.CustomList(T, slot)
     return c and c[slot]
 end
 
--- What decides this tier's lists: { f = filters, customOn, gpick, site = true if any of it came from the site }.
+-- What decides this tier's lists: { f = filters, customOn, gpick }.
 function ns.View(T)
     local s = ns.Sheet(T) or {}
-    local f = s.f or {}
-    if ns.db.siteOff then return { f = { pvp = f.pvp }, gpick = {} } end
-    return { f = f, customOn = s.c and true or false, gpick = s.g or {} }
+    return { f = s.f or {}, customOn = s.c and true or false, gpick = s.g or {} }
 end
 
 function ns.PvPOn(T) return ns.View(T or ns.Tier()).f.pvp == "on" end
-
-function ns.SetPvP(T, on)
-    local s = ns.Sheet(T, true)
-    s.f = s.f or {}
-    s.f.pvp = on and "on" or nil
-    ns.Changed()
-end
 
 -- An item's source filter (the site's cat()), seasonal flag and reputation, for the faction shown.
 local function Horde() return ns.char and ns.char.faction == "Horde" end
@@ -374,29 +361,36 @@ function ns.DataAge()
 end
 
 -- ---------------------------------------------------------------- collected items
+-- Collected = this character owns it now: worn, in the bags, or in the bank
+-- (as it was at the last visit: the bank can only be read while it is open).
+-- Only items of this class's lists count. Per character:
+--   char.owned = { [itemId] = true } owned now
+--   char.bank  = { [itemId] = true } in the bank at the last visit (nil: never seen)
+--   char.seen  = { [itemId] = true } ever owned: "Copy for website" reports the
+--                ones owned before but gone now, so the site unmarks them too.
+-- Collected items are not marked or unmarked by hand here, and never come from
+-- the site: the game decides.
 function ns.IsOwned(id) return ns.char and ns.char.owned[id] == true end
-
--- By hand (right-click): marking takes it off the dismissed list, unmarking
--- puts it there, so the automatic scan leaves it unmarked.
-function ns.SetOwned(id, on)
-    if on then
-        ns.char.owned[id] = true
-        ns.char.dismissed[id] = nil
-    else
-        ns.char.owned[id] = nil
-        ns.char.dismissed[id] = true
-    end
-    ns.Changed()
-end
 
 function ns.Changed()
     if ns.UI and ns.UI.Refresh then ns.UI.Refresh() end
 end
 
 local GetNumSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+local GetItemID = (C_Container and C_Container.GetContainerItemID) or GetContainerItemID
 local GetLink = (C_Container and C_Container.GetContainerItemLink) or GetContainerItemLink
 
 local function LinkID(link) return link and tonumber(link:match("item:(%d+)")) end
+local function SlotID(bag, slot)
+    local id = GetItemID and GetItemID(bag, slot)
+    if not id and GetLink then id = LinkID(GetLink(bag, slot)) end
+    return id
+end
+local function WornID(slot)
+    local id = GetInventoryItemID and GetInventoryItemID("player", slot)
+    if not id then id = LinkID(GetInventoryItemLink("player", slot)) end
+    return id
+end
 
 local function CarriedBags()
     local bags = {}
@@ -405,12 +399,13 @@ local function CarriedBags()
 end
 
 -- The bank and its bags (or bank tabs); only readable while the bank is open.
+local BANK = (Enum and Enum.BagIndex and Enum.BagIndex.Bank) or BANK_CONTAINER or -1
 local function BankBags()
     local B, bags, seen = (Enum and Enum.BagIndex) or {}, {}, {}
     local function Add(bag)
         if bag and not seen[bag] then seen[bag] = true bags[#bags + 1] = bag end
     end
-    Add(B.Bank or BANK_CONTAINER or -1)
+    Add(BANK)
     for name, bag in pairs(B) do
         if type(name) == "string" and name:match("^CharacterBankTab_%d+$") then Add(bag) end
     end
@@ -424,37 +419,64 @@ end
 local bankOpen = false
 local loggedIn = false
 
--- Marks every item of this class's lists that you wear, carry (and keep in the
--- bank while it is open) as collected. Never unmarks: what you sold or put in
--- the bank stays collected until you unmark it by hand.
+local function Say(verb, list)
+    if #list == 0 then return end
+    if #list > 3 then
+        print("|cff33ff99" .. ns.TITLE .. "|r: " .. #list .. " BiS list items " .. verb .. ".")
+        return
+    end
+    for _, id in ipairs(list) do
+        local it = ns.Item(id)
+        print("|cff33ff99" .. ns.TITLE .. "|r: " .. verb .. ": " .. (it.link or it.name))
+    end
+end
+
+-- Reads what this character owns now (worn, bags, and the bank while it is
+-- open, else as it was at the last visit) and updates the collected items.
 function ns.Scan()
     if not (ns.char and ns.playerClass) then return end
     local ids = ns.classIds[ns.playerClass]
-    if not ids then return end
-    local owned, dismissed, new = ns.char.owned, ns.char.dismissed, {}
-    local function Add(link)
-        local id = LinkID(link)
-        if id and ids[id] and not owned[id] and not dismissed[id] then
-            owned[id] = true
-            new[#new + 1] = link
+    if not (ids and GetNumSlots) then return end
+    -- right after login the bags may not be there yet: then nothing is changed
+    if (GetNumSlots(0) or 0) == 0 then return end
+    local now = {}
+    for slot = 1, 19 do
+        local id = WornID(slot)
+        if id and ids[id] then now[id] = true end
+    end
+    for _, bag in ipairs(CarriedBags()) do
+        for slot = 1, GetNumSlots(bag) or 0 do
+            local id = SlotID(bag, slot)
+            if id and ids[id] then now[id] = true end
         end
     end
-    for slot = 0, 19 do Add(GetInventoryItemLink("player", slot)) end
-    if GetNumSlots and GetLink then
-        local bags = CarriedBags()
-        if bankOpen then for _, b in ipairs(BankBags()) do bags[#bags + 1] = b end end
-        for _, bag in ipairs(bags) do
-            for slot = 1, GetNumSlots(bag) or 0 do Add(GetLink(bag, slot)) end
+    if bankOpen and (GetNumSlots(BANK) or 0) > 0 then
+        local bank = {}
+        for _, bag in ipairs(BankBags()) do
+            for slot = 1, GetNumSlots(bag) or 0 do
+                local id = SlotID(bag, slot)
+                if id and ids[id] then bank[id] = true end
+            end
         end
+        ns.char.bank = bank
     end
-    if #new == 0 then return end
-    if not ns.firstScanDone or #new > 3 then
-        print("|cff33ff99" .. ns.TITLE .. "|r: " .. #new .. " item(s) of your BiS lists marked as collected.")
+    for id in pairs(ns.char.bank or {}) do now[id] = true end
+    local added, gone = {}, {}
+    for id in pairs(now) do
+        if not ns.char.owned[id] then added[#added + 1] = id end
+        ns.char.seen[id] = true
+    end
+    for id in pairs(ns.char.owned) do
+        if not now[id] then gone[#gone + 1] = id end
+    end
+    ns.char.owned = now
+    if #added == 0 and #gone == 0 then return end
+    if not ns.firstScanDone and #added > 3 then
+        print("|cff33ff99" .. ns.TITLE .. "|r: you have " .. #added .. " items of your BiS lists.")
     else
-        for _, link in ipairs(new) do
-            print("|cff33ff99" .. ns.TITLE .. "|r: collected " .. link)
-        end
+        Say("collected", added)
     end
+    Say("no longer collected", gone)
     ns.Changed()
 end
 
@@ -476,8 +498,9 @@ ns.QueueScan = QueueScan
 -- One format both ways: base64 of compact JSON (the site's backup-code format,
 -- so its "Restore from code" box takes the addon's code):
 --   { fmt = 1, from = "addon" | "site", data = lists date, rv = rank version,
---     ownedBy = { Druid = { "itemId", ... } },               -- collected items
---     spec, tier,                                          -- (site) what it showed
+--     ownedBy = { Druid = { "itemId", ... } },             -- (addon) owned now: added on the site
+--     gone = { Druid = { "itemId", ... } },                -- (addon) owned before, not now: unmarked there
+--     at, spec, tier,                                      -- (site) when copied, what it showed
 --     sheets = { ["spec|tier"] = { f = {filters}, c = 1, g = { slot = "iv" } } },  -- (site)
 --     custom = { spec = { tier = { slot = { itemId or null, ... } } } } }        -- (site)
 -- Readers ignore fields they do not know and skip specs, tiers and slots they
@@ -629,19 +652,28 @@ local function JSONString(s)
     end) .. '"'
 end
 
--- "Copy for website": this character's collected items of its class.
+-- "Copy for website": what this character owns now of its class's lists
+-- (ownedBy: the site marks them) and what it owned before but not now (gone:
+-- the site unmarks them). Items it never had are not in the code, so the site
+-- leaves them as they are. Second and third results: how many of each.
 function ns.ExportCode()
     local cls = ns.playerClass or "Unknown"
-    local ids = {}
-    for id in pairs(ns.char.owned) do
-        if ns.classIds[cls] and ns.classIds[cls][id] then ids[#ids + 1] = id end
+    local known = ns.classIds[cls] or {}
+    local have, gone = {}, {}
+    for id in pairs(ns.char.owned) do if known[id] then have[#have + 1] = id end end
+    for id in pairs(ns.char.seen or {}) do
+        if known[id] and not ns.char.owned[id] then gone[#gone + 1] = id end
     end
-    table.sort(ids)
-    local quoted = {}
-    for i, id in ipairs(ids) do quoted[i] = '"' .. id .. '"' end
+    table.sort(have)
+    table.sort(gone)
+    local function List(ids)
+        local q = {}
+        for i, id in ipairs(ids) do q[i] = '"' .. id .. '"' end
+        return '{' .. JSONString(cls) .. ':[' .. table.concat(q, ",") .. ']}'
+    end
     local json = '{"fmt":' .. ns.FMT .. ',"from":"addon","v":' .. JSONString(ns.VERSION) .. ',"data":' .. JSONString(D.date or "")
-        .. ',"rv":' .. (D.rv or 0) .. ',"ownedBy":{' .. JSONString(cls) .. ':[' .. table.concat(quoted, ",") .. ']}}'
-    return Base64(json), #ids
+        .. ',"rv":' .. (D.rv or 0) .. ',"ownedBy":' .. List(have) .. ',"gone":' .. List(gone) .. '}'
+    return Base64(json), #have, #gone
 end
 
 -- The lists' versions compared: nil when the same, else a notice.
@@ -666,9 +698,10 @@ local function HasTier(sp, name)
     return false
 end
 
--- "Paste from website": applies a site code. Returns ok (false: nothing
--- applied) and the lines to show: what was applied, what was skipped, and a
--- notice when the code's lists are newer or older than the addon's.
+-- "Paste from website": applies a site code: its view settings replace the
+-- addon's (collected items are not taken from it: the game decides those).
+-- Returns ok (false: nothing applied) and the lines to show: what was applied,
+-- what was skipped, and a notice when the code's lists are newer or older.
 function ns.ApplyCode(text)
     text = (text or ""):gsub("%s", "")
     if text == "" then return false, { "Paste the code from the website first (Copy for addon on the site)." } end
@@ -687,25 +720,6 @@ function ns.ApplyCode(text)
         return false, { "This is a code from the addon (Copy for website). Paste it on the website, not here." }
     end
     local lines, skipped = {}, {}
-
-    -- collected items: added, never removed
-    local added, had = 0, 0
-    local list = type(v.ownedBy) == "table" and v.ownedBy[ns.playerClass]
-    if type(list) == "table" then
-        for _, x in ipairs(list) do
-            local id = tonumber(x)
-            if id and id > 0 and id == math.floor(id) then
-                if ns.char.owned[id] then had = had + 1
-                else
-                    ns.char.owned[id] = true
-                    ns.char.dismissed[id] = nil
-                    added = added + 1
-                end
-            end
-        end
-    end
-    lines[#lines + 1] = added .. " collected item" .. (added == 1 and "" or "s") .. " added"
-        .. (had > 0 and (" (" .. had .. " already marked)") or "") .. "."
 
     -- the settings: replace the addon's (only when the code has them)
     local settings = false
@@ -775,8 +789,12 @@ function ns.ApplyCode(text)
         if n > 0 then lines[#lines + 1] = "Custom lists for " .. n .. " spec/tier list" .. (n == 1 and "" or "s") .. " applied." end
         if bad > 0 then skipped[#skipped + 1] = bad .. " Custom list part(s) this addon does not have" end
     end
-    if settings then
-        ns.db.siteOff = nil
+    if not settings then
+        return false, { "This code has no settings from the website. On the site click Copy for addon (in the In-game addon box), then paste that code here." }
+    end
+    do
+        local at = type(v.at) == "string" and v.at ~= "" and v.at or (date and date("%Y-%m-%d %H:%M")) or ""
+        ns.db.siteAt = at
         -- show what the site showed, when it is this character's class
         local sp = ns.specByKey[v.spec]
         if sp and sp.c == ns.playerClass then

@@ -481,7 +481,11 @@ function loadState(){
 }
 function loadSheet(){ editMode = false; lastPreset = -2; tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); gpick = store.get('gpick', {}) || {}; expanded = new Set(); }
 /* ---- codes between the site and the in-game addon: one format both ways, base64 of compact JSON
-   {fmt, from:'site'|'addon', data: lists date, rv: rank version, ownedBy:{Class:[ids]}, (site:) spec, tier, sheets, custom}.
+   {fmt, from:'site'|'addon', data: lists date, rv: rank version,
+    (addon:) ownedBy:{Class:[ids the character has]}, gone:{Class:[ids it had but no longer has]},
+    (site:) at: when copied, spec, tier, sheets, custom}.
+   The site is the only place settings change: the addon shows the site's settings as they came. Collected items
+   come from the game: an addon code marks what that character has and unmarks what it no longer has.
    Readers ignore fields they do not know and skip classes / specs / tiers / slots they do not have; only a code whose
    fmt is newer than CODE_FMT is refused. Bump CODE_FMT (and the addon's ns.FMT) only for a change old readers cannot handle. */
 const CODE_FMT = 1;
@@ -489,11 +493,9 @@ const ok_clip = () => !!(navigator.clipboard && navigator.clipboard.writeText &&
 const encCode = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const decCode = s => JSON.parse(decodeURIComponent(escape(atob(String(s).replace(/\s+/g, '')))));
 const verText = () => `Lists ${D.fetchedAt} · rank r${D.rankVersion || 0} · code format ${CODE_FMT}`;
-/* "Copy for addon": the profile's view for the addon - collected items (every class), and per spec + tier the
-   source filters, PvP Rank Items, Custom list on/off, guide picks, and the Custom lists */
+/* "Copy for addon": the profile's view for the addon - per spec + tier the source filters, PvP Rank Items,
+   Custom list on/off, guide picks, and the Custom lists (collected items come from the game, not from here) */
 function addonCode(){
-  const ob = {};
-  Object.entries(ownedBy || {}).forEach(([c, l]) => { const ids = (l || []).map(Number).filter(x => x > 0); if(ids.length) ob[c] = ids; });
   const sheets = {};
   Object.entries((P.data || {}).sheets || {}).forEach(([k, s]) => { if(!s || !k.includes('|')) return; const o = {}, f = {};
     Object.entries(s.filters || {}).forEach(([fk, v]) => { if(v && v !== 'show') f[fk] = v; });
@@ -504,7 +506,9 @@ function addonCode(){
   const cu = {};
   Object.entries(custom || {}).forEach(([sk, tiers]) => Object.entries(tiers || {}).forEach(([tn, slots]) => Object.entries(slots || {}).forEach(([slot, l]) => {
     if(!Array.isArray(l)) return; ((cu[sk] = cu[sk] || {})[tn] = cu[sk][tn] || {})[slot] = l.map(x => x == null ? null : Number(x)); })));
-  return encCode({fmt: CODE_FMT, from: 'site', data: D.fetchedAt, rv: D.rankVersion || 0, spec: specKey, tier: tierName || firstTier(), ownedBy: ob, sheets, custom: cu});
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const at = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return encCode({fmt: CODE_FMT, from: 'site', data: D.fetchedAt, rv: D.rankVersion || 0, at, spec: specKey, tier: tierName || firstTier(), sheets, custom: cu});
 }
 /* the lists' versions compared: '' when the same */
 function dataNotice(v){
@@ -514,19 +518,26 @@ function dataNotice(v){
     ? `Your addon's lists are from ${v.data.slice(0, 10)}, the site's from ${D.fetchedAt.slice(0, 10)}: lists may differ. Download the new addon for the newest lists.`
     : `The addon's lists (${v.data.slice(0, 10)}) are newer than this page's (${D.fetchedAt.slice(0, 10)}). Reload the page.`;
 }
-/* a code from the addon ("Copy for website"): adds its collected items, never removes any. {ok, msg} - ok false: nothing applied */
+/* a code from the addon ("Copy for website"): marks the items that character has (ownedBy) and unmarks the ones it
+   had but no longer has (gone); items it never had stay as they are. {ok, msg} - ok false: nothing applied */
 function applyAddonCode(v){
   if(!v || typeof v !== 'object' || Array.isArray(v) || typeof v.ownedBy !== 'object' || !v.ownedBy) return {ok: false, msg: 'That is not a code from the in-game addon. In game click Copy for website, press Ctrl+C, then paste it here.'};
   if((+v.fmt || 0) > CODE_FMT) return {ok: false, msg: `This code was made by addon format ${+v.fmt}; this site reads up to format ${CODE_FMT}. Reload the page (with Ctrl+F5) to get the newest site.`};
   const known = new Set(Object.values(D.specs).map(s => s.cls));
-  let added = 0, had = 0; const classes = [], skipped = [];
-  Object.entries(v.ownedBy).forEach(([c, l]) => { if(!Array.isArray(l)) return; if(!known.has(c)){ skipped.push(c); return; }
-    const have = new Set((ownedBy[c] || []).map(String)); classes.push(c);
-    l.map(String).filter(x => /^\d+$/.test(x)).forEach(id => { if(have.has(id)) had++; else { have.add(id); added++; } });
+  let added = 0, removed = 0, had = 0; const classes = new Set(), skipped = new Set();
+  const ids = l => Array.isArray(l) ? l.map(String).filter(x => /^\d+$/.test(x)) : [];
+  const gone = (v.gone && typeof v.gone === 'object' && !Array.isArray(v.gone)) ? v.gone : {};
+  [...new Set([...Object.keys(v.ownedBy), ...Object.keys(gone)])].forEach(c => {
+    if(!known.has(c)){ skipped.add(c); return; }
+    const have = new Set((ownedBy[c] || []).map(String)), now = new Set(ids(v.ownedBy[c])); classes.add(c);
+    now.forEach(id => { if(have.has(id)) had++; else { have.add(id); added++; } });
+    ids(gone[c]).forEach(id => { if(!now.has(id) && have.delete(id)) removed++; });
     ownedBy[c] = [...have]; });
   store.set('ownedBy', ownedBy); owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); render();
-  const lines = [`${added} collected item${added === 1 ? '' : 's'} added${classes.length ? ' (' + classes.join(', ') + ')' : ''}` + (had ? `, ${had} already marked.` : '.')];
-  if(skipped.length) lines.push('Skipped (class not on this site): ' + skipped.join(', ') + '.');
+  const cl = classes.size ? ' (' + [...classes].join(', ') + ')' : '';
+  const lines = [added || removed ? `${added} added, ${removed} removed${cl}` + (had ? `; ${had} already marked.` : '.')
+                                  : `Nothing to change${cl}: the site already matches this character (${had} item${had === 1 ? '' : 's'}).`];
+  if(skipped.size) lines.push('Skipped (class not on this site): ' + [...skipped].join(', ') + '.');
   const n = dataNotice(v); if(n) lines.push(n);
   return {ok: true, msg: lines.join('\n')};
 }
@@ -536,16 +547,16 @@ function pasteAddonText(text){
   let v = null; try{ v = decCode(text); }catch(x){}
   // (applying redraws the side panel: the message goes into the boxes there now)
   const show = (r, bad) => { document.querySelectorAll('.addon-box .ab-msg').forEach(m => { m.textContent = r; m.classList.toggle('bad', !!bad); }); toast(r.split('\n')[0], bad ? 'bad' : ''); };
-  if(v && v.from === 'site'){ show('This is the site\u2019s own code (Copy for addon): paste it in game with Paste from website.', true); return; }
+  if(v && v.from === 'site'){ const m = 'This is the site\u2019s own code (Copy for addon): paste it in game with Paste from website.'; show(m, true); alert(m); return; }
   const r = applyAddonCode(v);
   if(!r.ok){ show(r.msg, true); alert(r.msg); return; }
   show(r.msg, false);
 }
 function addonBoxHTML(){
   return `<div class="side-box addon-box"><h2><span>In-game addon</span></h2>` +
-    `<div class="ab-row"><a href="../addon/WowForeverBiS.zip" download title="Extract into World of Warcraft\\_forever_\\Interface\\AddOns, then restart the game">⬇ Download addon</a><button type="button" data-addon-copy title="A code with your collected items, filters and Custom lists for the addon (no profile code needed)">Copy for addon</button></div>` +
+    `<div class="ab-row"><a href="../addon/WowForeverBiS.zip" download title="Extract into World of Warcraft\\_forever_\\Interface\\AddOns, then restart the game">⬇ Download addon</a><button type="button" data-addon-copy title="A code with your filters, Custom lists, guide picks and PvP Rank Items for the addon (no profile code needed). Change them here: the addon shows them as they are.">Copy for addon</button></div>` +
     `<div class="hint">Install: extract the zip into <code>Interface\\AddOns</code>. In game: <b>/wfbis</b>, then <b>Paste from website</b> / <b>Copy for website</b>.</div>` +
-    `<textarea class="addon-paste" placeholder="Paste code from addon (Copy for website) - applies by itself" spellcheck="false"></textarea>` +
+    `<textarea class="addon-paste" placeholder="Paste code from addon (Copy for website): marks what that character has, unmarks what it no longer has" spellcheck="false"></textarea>` +
     `<div class="ab-msg"></div><div class="ab-ver" title="Lists date and rank version of this page, and the format of the codes">${esc(verText())}</div></div>`;
 }
 function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
@@ -1043,11 +1054,11 @@ function popHTML(which){
     const T = tier(); let h = `<h2>Your progress (${esc(clsOf(specKey))})</h2><div class="hint" style="margin-bottom:8px">Right-click an item in the lists to mark it as collected. It is saved in this browser and comes back next time you open the page. Items ranked below what you own fade out, since they would not be upgrades.</div>`;
     SLOTS.forEach(slot => { const m = slotModel(T, slot); const own = m.all.filter(e => owned.has(String(e.id)));
       h += `<div class="chg"><b>${LABEL[slot]}</b>: ${own.length ? own.map(e => esc(item(e.id).name)).join(', ') + ` <span class="hint">(${m.better ? m.better + ' better left' : 'best owned'})</span>` : '<span class="hint">nothing owned yet</span>'}</div>`; });
-    h += `<div class="bk" style="margin-top:10px"><h2>Backup</h2><div class="hint">Browsers keep this per computer. To move it or keep a copy: copy the code (collected items for every class + saved filters), and paste it back with Restore. A code from the in-game addon (Copy for website) goes here too: it adds that character’s collected items.</div>` +
+    h += `<div class="bk" style="margin-top:10px"><h2>Backup</h2><div class="hint">Browsers keep this per computer. To move it or keep a copy: copy the code (collected items for every class + saved filters), and paste it back with Restore. A code from the in-game addon (Copy for website) goes here too: it marks the items that character has and unmarks the ones it no longer has.</div>` +
          `<textarea id="bkText" placeholder="Backup code or in-game addon code"></textarea><button class="clear" data-own-copy>Copy code</button><button class="clear" data-own-load>Restore from code</button><button class="clear" data-own-clear>Clear all</button><div class="hint" id="bkMsg"></div></div>`;
     return h;
   }
-  if(which === 'addon') return addonBoxHTML() + `<div class="hint" style="margin-top:8px">Lists: the Forever Leveling BiS addon by Thunder. Collected items you wear, carry or keep in the bank are marked in game by themselves.</div>`;
+  if(which === 'addon') return addonBoxHTML() + `<div class="hint" style="margin-top:8px">Lists: the Forever Leveling BiS addon by Thunder. In game, items count as collected while the character has them (worn, bags, bank); the addon shows your filters and Custom lists from here as they are - change them on the site.</div>`;
   if(which === 'err') return `<h2>Fetch problems</h2>` + (D.errors||[]).map(e => `<div class="chg">${esc(e)}</div>`).join('');
   if(which === 'ver'){
     let h = `<h2>How the lists are made</h2><div class="hint" style="margin-bottom:8px">Two guides are merged: <b>Icy Veins</b> (BiS, affordable picks, other options) and <b>Method</b> (BiS table, alternatives). Each guide gives an item 1 point for a BiS pick, ½ for its first alternative, ⅓ for the second… and only its best placement counts. The highest total is BiS, the next is 2nd best (two of each for rings and trinkets). Seasonal items never take those spots but stay in the alternatives. Items only the Horde can get are left out.</div>`;
@@ -1333,7 +1344,7 @@ document.addEventListener('click', e => {
     else navigator.clipboard.writeText(code).then(() => done(true), () => { if(ta){ ta.value = code; ta.select(); } done(false); });
     return; }
   if(e.target.closest('[data-own-copy]')){ const ta = $('#bkText'); ta.value = btoa(unescape(encodeURIComponent(JSON.stringify({ownedBy, presets})))); ta.select(); try{ document.execCommand('copy'); }catch(x){} $('#bkMsg').textContent = 'Copied - keep it somewhere safe.'; return; }
-  if(e.target.closest('[data-own-load]')){ if(!canEdit()){ needEdit(() => {}); return; } try{ const v = JSON.parse(decodeURIComponent(escape(atob($('#bkText').value.trim())))); if(!Array.isArray(v) && (v.from === 'addon' || v.from === 'site') && v.ownedBy && typeof v.ownedBy === 'object'){ const r = applyAddonCode(v); $('#bkMsg').textContent = r.msg; if(!r.ok) alert(r.msg); else toast(r.msg.split('\n')[0]); return; } if(!Array.isArray(v) && v.ownedBy && typeof v.ownedBy === 'object'){ ownedBy = v.ownedBy; } else { const o = Array.isArray(v) ? v : v.owned; if(!Array.isArray(o)) throw 0; ownedBy.Druid = o.map(String); }   // older codes were Balance Druid only
+  if(e.target.closest('[data-own-load]')){ if(!canEdit()){ needEdit(() => {}); return; } try{ const v = JSON.parse(decodeURIComponent(escape(atob($('#bkText').value.trim())))); if(!Array.isArray(v) && v.from === 'site'){ $('#bkMsg').textContent = 'This is the code for the in-game addon (Copy for addon): paste it in game with Paste from website.'; return; } if(!Array.isArray(v) && v.from === 'addon' && v.ownedBy && typeof v.ownedBy === 'object'){ const r = applyAddonCode(v); $('#bkMsg').textContent = r.msg; if(!r.ok) alert(r.msg); else toast(r.msg.split('\n')[0]); return; } if(!Array.isArray(v) && v.ownedBy && typeof v.ownedBy === 'object'){ ownedBy = v.ownedBy; } else { const o = Array.isArray(v) ? v : v.owned; if(!Array.isArray(o)) throw 0; ownedBy.Druid = o.map(String); }   // older codes were Balance Druid only
       store.set('ownedBy', ownedBy); owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); if(!Array.isArray(v) && Array.isArray(v.presets)){ presets = v.presets; store.set('presets', presets); } render(); }catch(x){ $('#bkMsg').textContent = 'That is not a valid backup code.'; } return; }
   const t = e.target.closest('[data-tier],[data-more],[data-focus],[data-clear],[data-jump],[data-pop],[data-chip],[data-reset]');
   const pop = $('#pop');

@@ -3,11 +3,13 @@ local ADDON, ns = ...
 -- The window (/wfbis, the minimap button): class, spec, tier and faction on
 -- top; per slot the BiS item, 2nd best and up to 4 alternatives with their
 -- Forever Leveling BiS points, as the site shows them. Hover: the item's
--- tooltip. Right-click: mark / unmark collected. Shift-click: link in chat.
+-- tooltip. Shift-click: link in chat. Ctrl-click: try it on.
 -- It redraws by itself when an item is collected (Core.lua's scan) and when
 -- the game loads an item's name and icon. With settings pasted from the
 -- website ("Paste from website"), it shows the site's view: its source
--- filters, Custom list and guide picks (the "Website view" box turns them off).
+-- filters, Custom list, guide picks and PvP Rank Items. Those are only changed
+-- on the site; here they are shown as they came. Collected items (checks)
+-- follow what this character owns (Core.lua's scan): nothing to mark by hand.
 
 local UI = {}
 ns.UI = UI
@@ -112,20 +114,14 @@ local function ItemTooltip(self)
     if it.src ~= "" then GameTooltip:AddLine("Source: " .. it.src, 0.8, 0.8, 0.8, true) end
     if it.pvp then GameTooltip:AddLine("PvP rank item (honor gear)", 1, 0.3, 0.3) end
     if ns.IsOwned(self.id) then
-        GameTooltip:AddLine("Collected - right-click to unmark", 0.3, 1, 0.3)
-    else
-        GameTooltip:AddLine("Right-click: mark as collected", 0.6, 0.6, 0.6)
+        GameTooltip:AddLine("Collected: this character has it", 0.3, 1, 0.3)
     end
     GameTooltip:Show()
 end
 
 local function ItemClick(self, button)
     if not self.id then return end
-    if button == "RightButton" then
-        ns.SetOwned(self.id, not ns.IsOwned(self.id))
-        if GameTooltip:IsOwned(self) then ItemTooltip(self) end
-        return
-    end
+
     local it = ns.Item(self.id)
     local link = it.link
     if IsModifiedClick and IsModifiedClick("CHATLINK") and link and ChatEdit_InsertLink then
@@ -138,7 +134,7 @@ end
 local function ItemButton(parent, size)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(size, size)
-    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:RegisterForClicks("LeftButtonUp")
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetAllPoints()
     b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -397,19 +393,18 @@ local function RefreshTop()
         if ns.char.faction == name then b:LockHighlight() else b:UnlockHighlight() end
         b:SetEnabled(sp.f[name] ~= nil)
     end
-    frame.pvp:SetChecked(ns.PvPOn(T))
+    frame.pvp:SetText(ns.PvPOn(T) and "|cffff5555PvP Rank Items: on|r" or "|cff999999PvP Rank Items: off|r")
     local own, n = ns.Progress(T)
     frame.progress:SetText("BiS collected: " .. own .. " / " .. n .. "   (" .. (ns.playerClass or "?") .. ", this character)")
     frame.age:SetText("v" .. ns.VERSION .. "  -  lists " .. ns.DataAge() .. ", r" .. (ns.Data.rv or 0) .. "  -  code format " .. ns.FMT)
     -- the website's view of this list
     local summary = ns.ViewSummary(T)
-    frame.site:SetChecked(not ns.db.siteOff)
-    if summary == "" then
-        frame.siteText:SetText("|cff999999No website settings for this list. On the site: Copy for addon, then Paste from website here.|r")
-    elseif ns.db.siteOff then
-        frame.siteText:SetText("|cff999999Off (plain lists). From the site: " .. summary .. "|r")
+    if not ns.db.siteAt then
+        frame.siteLabel:SetText("Settings from the website:")
+        frame.siteText:SetText("|cff999999none yet. On the site click Copy for addon, then Paste from website here.|r")
     else
-        frame.siteText:SetText(summary)
+        frame.siteLabel:SetText("Settings from the website, " .. ns.db.siteAt .. ":")
+        frame.siteText:SetText((summary ~= "" and summary or "|cff999999the guide's full list|r") .. "|cff999999  -  change them on the site|r")
     end
 end
 
@@ -475,29 +470,27 @@ local function Create()
         facButtons[name] = b
         prev = b
     end
-    frame.pvp = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
-    frame.pvp:SetSize(24, 24)
-    frame.pvp:SetPoint("LEFT", prev, "RIGHT", 14, 0)
-    frame.pvp:SetScript("OnClick", function(self)
-        ns.SetPvP(ns.Tier(), self:GetChecked() and true or false)
-    end)
-    frame.pvp:SetScript("OnEnter", function(self)
+    -- PvP Rank Items: shown as the site has it for this list (switched on the site)
+    local pvpHit = CreateFrame("Frame", nil, frame)
+    pvpHit:SetSize(130, 20)
+    pvpHit:SetPoint("LEFT", prev, "RIGHT", 14, 0)
+    pvpHit:EnableMouse(true)
+    frame.pvp = Text(pvpHit, "GameFontHighlightSmall")
+    frame.pvp:SetPoint("LEFT")
+    pvpHit:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine("PvP Rank Items")
-        GameTooltip:AddLine("Include PvP rank items (honor gear). Off by default. On: Best in slot is Forever Leveling BiS's set with them. Battleground reputation rewards are in the lists either way.", 1, 1, 1, true)
+        GameTooltip:AddLine("PvP rank items (honor gear) are only in the lists when this is on. It is switched on the website (per spec and tier) and comes with Paste from website. Battleground reputation rewards are in the lists either way.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
-    frame.pvp:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    local pl = Text(frame, "GameFontHighlightSmall")
-    pl:SetPoint("LEFT", frame.pvp, "RIGHT", 2, 0)
-    pl:SetText("PvP Rank Items")
+    pvpHit:SetScript("OnLeave", function() GameTooltip:Hide() end)
     local paste = Button(frame, "Paste from website", 140)
     paste:SetPoint("TOPRIGHT", -16, y2)
     paste:SetScript("OnClick", function() UI.ShowPaste() end)
     paste:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:AddLine("Paste from website")
-        GameTooltip:AddLine("On the site click Copy for addon, then paste the code here: your collected items are added, and this window shows the site's view (source filters, Custom list, guide picks, PvP Rank Items).", 1, 1, 1, true)
+        GameTooltip:AddLine("On the site click Copy for addon, then paste the code here: this window then shows the site's view (source filters, Custom list, guide picks, PvP Rank Items). Change those on the site.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     paste:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -507,36 +500,20 @@ local function Create()
     exp:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:AddLine("Copy for website")
-        GameTooltip:AddLine("A code with this character's collected items. On the site: In-game addon box > Paste code from addon. It adds them; nothing on the site is removed.", 1, 1, 1, true)
+        GameTooltip:AddLine("A code with this character's items: the ones it has now are marked on the site, the ones it no longer has are unmarked. Items it never had are left as they are. On the site: In-game addon box > paste.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     exp:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    -- row 3: the website's view
-    local y4 = -96
-    frame.site = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
-    frame.site:SetSize(24, 24)
-    frame.site:SetPoint("TOPLEFT", 10, y4)
-    frame.site:SetScript("OnClick", function(self)
-        ns.db.siteOff = not self:GetChecked() or nil
-        UI.Refresh()
-    end)
-    frame.site:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("Website view")
-        GameTooltip:AddLine("On: the lists as the site shows them with your settings (pasted with Paste from website). Off: the plain lists.", 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    frame.site:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    local wl = Text(frame, "GameFontNormalSmall")
-    wl:SetPoint("LEFT", frame.site, "RIGHT", 2, 0)
-    wl:SetText("Website view:")
+    -- row 3: the website's settings (read only)
+    local y4 = -100
+    frame.siteLabel = Text(frame, "GameFontNormalSmall")
+    frame.siteLabel:SetPoint("TOPLEFT", 14, y4)
     frame.siteText = Text(frame, "GameFontHighlightSmall")
-    frame.siteText:SetPoint("LEFT", wl, "RIGHT", 6, 0)
-    frame.siteText:SetWidth(W - 160)
+    frame.siteText:SetPoint("LEFT", frame.siteLabel, "RIGHT", 6, 0)
+    frame.siteText:SetPoint("RIGHT", frame, "RIGHT", -16, 0)
     frame.siteText:SetHeight(14)
     frame.siteText:SetWordWrap(false)
-
     -- column heads
     local y3 = -124
     for _, h in ipairs({ { "BiS", COL_BIS }, { "2nd best", COL_OBT }, { "Alternatives", COL_ALT } }) do
@@ -556,7 +533,7 @@ local function Create()
     frame.progress:SetPoint("BOTTOMLEFT", 14, 14)
     local foot = Text(frame, "GameFontDisableSmall", "RIGHT")
     foot:SetPoint("BOTTOMRIGHT", -16, 14)
-    foot:SetText("Right-click an item: collected on / off.  Lists: Forever Leveling BiS by Thunder.")
+    foot:SetText("Checks: items this character has (worn, bags, bank).  Lists: Forever Leveling BiS by Thunder.")
 end
 
 function UI.Refresh()
@@ -613,12 +590,12 @@ function UI.ShowExport()
         local how = Text(f, "GameFontDisableSmall")
         how:SetPoint("TOPLEFT", 14, -92)
         how:SetWidth(430)
-        how:SetText("Press Ctrl+C, then on the site: In-game addon box > Paste code from addon (needs your profile code). It adds these items; it never removes any.")
+        how:SetText("Press Ctrl+C, then on the site paste it into the In-game addon box (needs your profile code). Items you have are marked there, items you no longer have are unmarked.")
         exportFrame = f
     end
-    local code, n = ns.ExportCode()
+    local code, n, gone = ns.ExportCode()
     exportFrame.code = code
-    exportFrame.info:SetText(n .. " collected " .. (ns.playerClass or "") .. " item(s) of this character (code format " .. ns.FMT .. "):")
+    exportFrame.info:SetText(n .. " " .. (ns.playerClass or "") .. " item(s) this character has" .. (gone > 0 and (", " .. gone .. " it no longer has") or "") .. " (code format " .. ns.FMT .. "):")
     exportFrame.eb:SetText(code)
     exportFrame:Show()
     exportFrame.eb:SetFocus()
@@ -644,7 +621,7 @@ function UI.ShowPaste()
         local info = Text(f, "GameFontHighlightSmall")
         info:SetPoint("TOPLEFT", 14, -34)
         info:SetWidth(430)
-        info:SetText("On the site click Copy for addon, then paste here (Ctrl+V). It applies by itself.")
+        info:SetText("On the site click Copy for addon, then paste here (Ctrl+V). It applies by itself: your filters, Custom lists, guide picks and PvP Rank Items as the site has them.")
         local eb = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
         eb:SetSize(420, 22)
         eb:SetPoint("TOPLEFT", 20, -56)
