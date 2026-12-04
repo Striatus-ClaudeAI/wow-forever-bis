@@ -128,6 +128,7 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 .chip.hi .st{color:var(--hl)}
 .chip.hide{opacity:.5;text-decoration:line-through}
 .chip.hide .st{color:var(--bad);text-decoration:none}
+.chip.hideEpic{border-color:var(--q4);color:var(--text)} .chip.hideEpic .st{color:var(--q4)}
 .chip.pvp.on{border-color:var(--bad);color:var(--text);box-shadow:0 0 0 1px var(--bad) inset} .chip.pvp.on .st{color:var(--bad)}
 .filters .reset{margin-left:4px;background:none;border:0;color:var(--faint);cursor:pointer;font-size:11px;text-decoration:underline}
 
@@ -243,7 +244,10 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .owned .ic::after{content:"\2713";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:var(--ok);color:#06210f;display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1;box-shadow:0 0 0 2px #000,0 0 6px rgba(0,0,0,.8)}
 .it.sm.owned .ic::after{width:17px;height:17px;font-size:12px}
 .cell.own .nm::before{content:"\2713  ";color:var(--ok);font-weight:900}
-.it.hl .ic{box-shadow:0 0 0 2px var(--hl),0 0 10px 1px rgba(92,225,230,.45)}
+.it.hl .ic{box-shadow:0 0 0 2px var(--hl),0 0 10px 1px rgba(92,225,230,.45);animation:hlPulse 1.8s ease-in-out infinite}
+/* a highlighted source's items pulse gently (not for people who ask their system for less motion) */
+@keyframes hlPulse{50%{box-shadow:0 0 0 2px var(--hl),0 0 16px 4px rgba(92,225,230,.7)}}
+@media (prefers-reduced-motion:reduce){.it.hl .ic{animation:none}}
 /* owned: everything ranked below what you already have fades */
 .it.worse .ic{opacity:.28;filter:grayscale(.75)}
 .it.worse .tag{opacity:.35}
@@ -452,7 +456,7 @@ function loadState(){
   owned = new Set((ownedBy[clsOf(specKey)] || []).map(String));
   tierName = store.get('tier', null);
   focus = store.get('focus', null);            // instance name, or 'type:<type>'
-  filt = store.get('filters', {});             // cat -> 'hi' | 'hide'
+  filt = store.get('filters', {});             // cat -> 'hi' | 'hide' (Crafted also 'hideEpic': epics hidden, blues shown)
   gpick = store.get('gpick', {}) || {};
   presets = store.get('presets', []);          // saved filters: [{name, filt, focus}]
   custom = store.get('custom', {}) || {};       // own lists: custom[spec][tier][slot] = [itemId | null (empty spot)]
@@ -485,7 +489,7 @@ const pvpOn = () => !!(filt && filt.pvp === 'on');
 /* a filter's state ('show' was saved while battlegrounds were hidden by default: it means shown) */
 const fv = k => filt[k] === 'show' ? undefined : filt[k];
 function setFv(k, v){ if(v) filt[k] = v; else delete filt[k]; }
-const hiddenWith = (id, f) => f[cat(id)] === 'hide' || (seasonal(id) && f.seasonal === 'hide') || (pvpOf(id) && f.pvp !== 'on') || (repOf(id) && f['rep:' + repOf(id)] === 'hide');
+const hiddenWith = (id, f) => f[cat(id)] === 'hide' || (f[cat(id)] === 'hideEpic' && (item(id).q || 0) >= 4) || (seasonal(id) && f.seasonal === 'hide') || (pvpOf(id) && f.pvp !== 'on') || (repOf(id) && f['rep:' + repOf(id)] === 'hide');
 const hidden = id => hiddenWith(id, filt || {});
 const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
 
@@ -816,7 +820,7 @@ const CATNAME = Object.fromEntries(CATS);
 const normF = f => JSON.stringify(Object.keys(f||{}).sort().map(k => [k, f[k]]));
 function filtSummary(f, fo){
   const nm = k => k.startsWith('rep:') ? k.slice(4).replace(/^The /,'') : (CATNAME[k] || k);
-  const hide = Object.keys(f||{}).filter(k => f[k] === 'hide').map(nm), hi = Object.keys(f||{}).filter(k => f[k] === 'hi').map(nm);
+  const hide = Object.keys(f||{}).filter(k => f[k] === 'hide').map(nm).concat(Object.keys(f||{}).filter(k => f[k] === 'hideEpic').map(k => nm(k) + ' (epic)')), hi = Object.keys(f||{}).filter(k => f[k] === 'hi').map(nm);
   const p = [];
   if(hide.length) p.push('Hide: ' + hide.join(', '));
   if(hi.length) p.push('Highlight: ' + hi.join(', '));
@@ -861,10 +865,10 @@ function savePreset(){
 function renderFilters(){
   const T = tier(), cnt = {};
   Object.values(T.ranked||{}).forEach(l => l.forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; }));
-  const st = {hi:'highlight', hide:'hidden'}, reps = new Map();
+  const st = {hi:'highlight', hide:'hidden', hideEpic:'epic hidden'}, reps = new Map();
   Object.values(T.ranked||{}).forEach(l => l.forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
   $('#filters').innerHTML = `<span class="lbl" title="Click a source: highlight → hide → show">Sources</span>` +
-    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)"><i class="dot" style="background:var(--s-${k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
+    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'craft' ? ' - click: highlight, then epics hidden (blues still shown), then all hidden, then shown' : ''}"><i class="dot" style="background:var(--s-${k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
     (((tb => tb.pvp || Object.values(tb.ranked || {}).some(l => l.some(e => pvpOf(e.id))))(tierBase() || {})) ? `<span class="sep"></span><button class="chip pvp${pvpOn() ? ' on' : ''}" data-pvp title="Include PvP rank items (honor gear such as Premier Grand Marshal's). Off by default. On: Best in slot is Forever Leveling BiS's set with them (its PvP source with Honor on). Battleground reputation rewards (Warsong Gulch, Arathi Basin, Alterac Valley) count like any other item either way."><i class="dot" style="background:var(--bad)"></i>PvP Rank Items <span class="st">${pvpOn() ? 'included' : 'off'}</span></button>` : '') +
     (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
       return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
@@ -877,7 +881,7 @@ function profileMarks(){
   const d = P.data || {}, specs = new Set(), classes = new Set();
   const has = o => o && Object.keys(o).length > 0;
   Object.entries(d.sheets || {}).forEach(([k, s]) => { if(!s) return;
-    const f = Object.keys(s.filters || {}).filter(x => ['hi', 'hide', 'on'].includes(s.filters[x]));
+    const f = Object.keys(s.filters || {}).filter(x => ['hi', 'hide', 'hideEpic', 'on'].includes(s.filters[x]));
     if(f.length || has(s.gpick) || s.customOn || (s.presets || []).length) specs.add(k.split('|')[0]); });
   Object.entries(d.custom || {}).forEach(([sk, tiers]) => { if(Object.values(tiers || {}).some(sl => Object.values(sl || {}).some(l => (l || []).some(x => x != null)))) specs.add(sk); });
   specs.forEach(k => { if(D.specs[k]) classes.add(clsOf(k)); });
@@ -1218,7 +1222,7 @@ document.addEventListener('click', e => {
   else if(t.dataset.more){ const s = t.dataset.more; expanded.has(s) ? expanded.delete(s) : expanded.add(s); render(); }
   else if(t.dataset.focus){ setFocus(t.dataset.focus); }
   else if('clear' in t.dataset){ setFocus(null); }
-  else if(t.dataset.chip){ const k = t.dataset.chip; needProfileEdit(() => { setFv(k, {undefined:'hi', hi:'hide', hide:undefined}[fv(k)]); store.set('filters', filt); render(); }); }
+  else if(t.dataset.chip){ const k = t.dataset.chip; needProfileEdit(() => { setFv(k, (k === 'craft' ? {undefined:'hi', hi:'hideEpic', hideEpic:'hide', hide:undefined} : {undefined:'hi', hi:'hide', hide:undefined})[fv(k)]); store.set('filters', filt); render(); }); }
   else if('reset' in t.dataset){ needProfileEdit(() => { filt = pvpOn() ? {pvp: 'on'} : {}; store.set('filters', filt); render(); }); }
   else if(t.dataset.jump){ document.querySelectorAll(`.tile .it[data-id="${t.dataset.jump}"]`).forEach(el => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); }); }
   else if(t.dataset.pop){ pop.innerHTML = popHTML(t.dataset.pop); pop.classList.toggle('open'); }
