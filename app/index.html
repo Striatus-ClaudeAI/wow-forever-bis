@@ -151,6 +151,9 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .preset .ps{grid-column:2/4;font-size:10.5px;color:var(--dim);line-height:1.3;overflow-wrap:break-word}
 .preset .del{background:none;border:0;color:var(--faint);cursor:pointer;font-size:12px;padding:0 2px;line-height:14px}
 .preset .del:hover{color:var(--bad)}
+.preset .acts{display:flex;gap:4px;align-items:center}
+.preset .upd{background:var(--panel2);border:1px solid var(--accent);border-radius:5px;color:var(--accent);cursor:pointer;font-size:10.5px;padding:0 5px;line-height:15px;white-space:nowrap}
+.preset .upd:hover{background:var(--accent);color:#000}
 .side-new{display:flex;gap:4px;margin-top:4px}
 .side-new input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:12px;padding:3px 6px}
 .side-new button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--accent);cursor:pointer;font-size:12px;padding:2px 8px}
@@ -444,7 +447,7 @@ const store = {
     if(PKEYS.includes(k)){ P.data[k] = v; if(canEdit()) queueSave(); return; } dev.set(k,v); }
 };
 const clsOf = k => (D.specs[k] && D.specs[k].cls) || '';
-let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn, gpick = {};   // gpick: slot -> guide key whose BiS you put first (Replace BiS)
+let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn, gpick = {}, lastPreset = -2;   // lastPreset: saved filter picked last (-1 Guide BIS, -2 none)   // gpick: slot -> guide key whose BiS you put first (Replace BiS)
 let editMode = false;    // Custom list: the ✕ / + controls only show while editing
 let sideOpen = dev.get('sideOpen', true);
 let expanded = new Set();
@@ -465,7 +468,7 @@ function loadState(){
   customOn = !!store.get('customOn', false);
   expanded = new Set();
 }
-function loadSheet(){ editMode = false; tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); gpick = store.get('gpick', {}) || {}; expanded = new Set(); }
+function loadSheet(){ editMode = false; lastPreset = -2; tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); gpick = store.get('gpick', {}) || {}; expanded = new Set(); }
 function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
 
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -843,8 +846,12 @@ function renderSide(){
   if(!sideOpen){ $('#sideBody').innerHTML = `<button class="side-closed" data-side title="Show your profile and saved filters">${esc(P.name || 'Profile')} · Saved filters ▸</button>`; return; }
   const cur = normF(filt), curFocus = focus || null;
   // the Custom list is a filter of its own: while it is selected, no other preset is
-  const row = (i, p, key) => `<div class="preset${!customOn && normF(p.filt) === cur && (p.focus || null) === curFocus ? ' on' : ''}" data-preset="${i}" title="${esc(filtSummary(p.filt, p.focus))}">` +
-    `<span class="key${key ? '' : ' nokey'}">${key}</span><span class="pn">${esc(p.name)}</span>${i >= 0 ? `<button class="del" data-preset-del="${i}" title="Delete this preset">✕</button>` : '<span></span>'}` +
+  const same = p => normF(p.filt) === cur && (p.focus || null) === curFocus;
+  if(!customOn){ const m = presets.findIndex(same); if(m >= 0) lastPreset = m; }   // the filters shown are a saved one: that is the one Update writes to
+  // the saved filter you picked last gets an Update button once you change the filters after picking it
+  const upd = (i, p) => i >= 0 && i === lastPreset && !customOn && !same(p) ? `<button class="upd" data-preset-upd="${i}" title="Save the current filters and highlighted dungeon into &quot;${esc(p.name)}&quot;">↻ Update</button>` : '';
+  const row = (i, p, key) => `<div class="preset${!customOn && same(p) ? ' on' : ''}" data-preset="${i}" title="${esc(filtSummary(p.filt, p.focus))}">` +
+    `<span class="key${key ? '' : ' nokey'}">${key}</span><span class="pn">${esc(p.name)}</span>${i >= 0 ? `<span class="acts">${upd(i, p)}<button class="del" data-preset-del="${i}" title="Delete this preset">✕</button></span>` : '<span></span>'}` +
     `<span class="ps">${esc(filtSummary(p.filt, p.focus))}</span></div>`;
   let h = `<div class="side-box"><h2><span>Saved filters</span><button class="side-tog" data-side title="Hide this panel">◂</button></h2>`;
   h += row(-1, {name:'Guide BIS', filt:{}, focus:null}, '');
@@ -862,7 +869,8 @@ function renderSide(){
 }
 function applyPreset(i){
   const p = i < 0 ? {filt:{}, focus:null} : presets[i]; if(!p) return;
-  filt = JSON.parse(JSON.stringify(p.filt || {})); focus = p.focus || null;
+  lastPreset = i;
+  filt =JSON.parse(JSON.stringify(p.filt || {})); focus = p.focus || null;
   if(customOn){ customOn = false; editMode = false; store.set('customOn', false); }   // picking another filter leaves the Custom list
   store.set('filters', filt); store.set('focus', focus); render();
 }
@@ -871,6 +879,12 @@ function savePreset(){
   const i = presets.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
   const p = {name, filt: JSON.parse(JSON.stringify(filt)), focus: focus || null};
   if(i >= 0){ if(!confirm(`Replace the saved filters "${presets[i].name}"?`)) return; presets[i] = p; } else presets.push(p);
+  store.set('presets', presets); render();
+}
+function updatePreset(i){
+  const old = presets[i]; if(!old) return;
+  if(!confirm(`Update the saved filters "${old.name}" to the filters shown now?\n\nNow: ${filtSummary(filt, focus)}`)) return;
+  presets[i] = {name: old.name, filt: JSON.parse(JSON.stringify(filt)), focus: focus || null};
   store.set('presets', presets); render();
 }
 function renderFilters(){
@@ -1217,7 +1231,9 @@ document.addEventListener('click', e => {
   if(e.target.closest('[data-cedit]')){ if(editMode){ editMode = false; render(); } else needEdit(() => { editMode = true; render(); }); return; }
   if(e.target.closest('[data-custom]')){ needProfileEdit(() => { editMode = false; customOn = !customOn; store.set('customOn', customOn); render(); }); return; }
   const pd = e.target.closest('[data-preset-del]');
-  if(pd){ const i = +pd.dataset.presetDel; needEdit(() => { if(presets[i] && confirm('Delete the saved filters "' + presets[i].name + '"?')){ presets.splice(i, 1); store.set('presets', presets); render(); } }); return; }
+  if(pd){ const i = +pd.dataset.presetDel; needEdit(() => { if(presets[i] && confirm('Delete the saved filters "' + presets[i].name + '"?')){ presets.splice(i, 1); if(lastPreset >= i) lastPreset = lastPreset === i ? -2 : lastPreset - 1; store.set('presets', presets); render(); } }); return; }
+  const pu = e.target.closest('[data-preset-upd]');
+  if(pu){ const i = +pu.dataset.presetUpd; needEdit(() => updatePreset(i)); return; }
   if(e.target.closest('[data-preset-save]')){ needEdit(savePreset); return; }
   if(e.target.closest('[data-side]')){ sideOpen = !sideOpen; dev.set('sideOpen', sideOpen); renderSide(); return; }
   const pr = e.target.closest('[data-preset]'); if(pr){ needProfileEdit(() => applyPreset(+pr.dataset.preset)); return; }
