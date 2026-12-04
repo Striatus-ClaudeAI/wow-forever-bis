@@ -94,7 +94,9 @@ function Add-Rank($R, [string]$slot, $id, [double]$pos, [string]$ref, $extra) {
 }
 # Bump RankVersion whenever the ranking rules change: the next fetch then does not report the reshuffle
 # as guide changes ("NEW" labels are only for real guide updates).
-$RankVersion = 13
+$RankVersion = 14
+# RankVersion 14: a "PvP Rank Items" switch (user's wish 2026-12-04) adds honor gear with a Best in slot plan of its own;
+#   battleground reputation rewards are an ordinary source (still never Best in slot) with no chip of their own.
 # RankVersion 13: random-suffix items are left out again (user's wish 2026-12-04: they took over the lists); no filter chip.
 # RankVersion 12: random-suffix items count with their best suffix, like the addon (user's wish 2026-12-04; a "Random suffix"
 #   filter chip hides them and shows the addon's set without them).
@@ -178,7 +180,7 @@ foreach ($s in $mSlugs) {
     foreach ($e in @($mParsed[$s].main) + @($mParsed[$s].alts)) { if ($e -and $e.text -and -not $methodText.ContainsKey("$($e.id)")) { $methodText["$($e.id)"] = $e.text } }
 }
 $flbHave = @{}
-foreach ($r in @($FlbRes.Values) + @($FlbRes.Values | ForEach-Object { $_.noRand } | Where-Object { $_ })) { foreach ($sl in $r.slots.Keys) { foreach ($e in $r.slots[$sl]) { $k = "$($e.id)"
+foreach ($r in @($FlbRes.Values) + @($FlbRes.Values | ForEach-Object { $_.pvp } | Where-Object { $_ })) { foreach ($sl in $r.slots.Keys) { foreach ($e in $r.slots[$sl]) { $k = "$($e.id)"
     if (-not $have.ContainsKey($k) -and -not $flbHave.ContainsKey($k)) { $flbHave[$k] = 1; $req += @{ id = [int]$e.id; name = $e.name; boss = ''; place = ''; text = ''; variant = '' } } } } }
 $new = @($req | Where-Object { -not $lib.items.Contains("$($_.id)") })
 $libChanged = $false
@@ -322,7 +324,7 @@ foreach ($sp in $Specs) {
         $outTiers = @(); $first = $true
         $flbR = $FlbRes["$($sp.key)|$fac"]
         foreach ($t in $tiers) {
-            $ranked = [ordered]@{}; $bis = @(); $obt = @(); $hit = $null; $setups = $null; $noRand = $null
+            $ranked = [ordered]@{}; $bis = @(); $obt = @(); $hit = $null; $setups = $null; $pvp = $null
             # the guides' BiS picks per slot (this faction's copy; items it cannot get are left out)
             $gb = [ordered]@{}; $ench = @{}
             $addG = { param($sl, $id, $guide) $id = "$id"
@@ -345,9 +347,9 @@ foreach ($sp in $Specs) {
                     if ($lst.Count) { $ranked[$sl] = $lst }
                 }
                 $hit = $flbR.hit; $setups = $flbR.setups
-                # the plan without random-suffix items (their filter chip's "hidden" state), where it differs
-                if ($flbR.noRand) { $noRand = [ordered]@{ setups = $flbR.noRand.setups; hit = $flbR.noRand.hit; slots = [ordered]@{} }
-                    foreach ($sl in $flbR.noRand.slots.Keys) { $noRand.slots[$sl] = @(@($flbR.noRand.slots[$sl]) | ForEach-Object { & $entry $_ 0 }) } }
+                # with PvP rank items (the "PvP Rank Items" switch): its own lists, picks and totals
+                if ($flbR.pvp) { $pvp = [ordered]@{ setups = $flbR.pvp.setups; hit = $flbR.pvp.hit; slots = [ordered]@{} }
+                    foreach ($sl in $SlotOrder) { $i = 0; $lst = @(@($flbR.pvp.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++; & $entry $_ $i }); if ($lst.Count) { $pvp.slots[$sl] = $lst } } }
             }
             elseif (@($t.items).Count) {
                 # no Forever Leveling BiS model for this spec (or a later tier): the guides' items, ordered by stat score
@@ -389,7 +391,7 @@ foreach ($sp in $Specs) {
                 $topIds = @($top | ForEach-Object { $_.id })
                 if ($gb.Contains($sl) -and @(@($gb[$sl].iv) + @($gb[$sl].method) | Where-Object { $topIds -notcontains $_ }).Count) { $disagree += $sl }
             }
-            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $hit; setups = $setups; noRand = $noRand; guides = $gb; disagree = $disagree }
+            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $hit; setups = $setups; pvp = $pvp; guides = $gb; disagree = $disagree }
             if (@($t.items).Count) { $first = $false }
         }
         $excluded = @($exWhy.Keys | ForEach-Object { [ordered]@{ id = [int]$_; reason = $exWhy[$_] } })
@@ -442,7 +444,7 @@ $ids = @{}
 foreach ($k in $out.specs.Keys) { foreach ($fac in $Factions) {
     $fo = $out.specs[$k].fac[$fac]
     foreach ($t in $fo.tiers) { foreach ($sl in $t.ranked.Keys) { foreach ($e in $t.ranked[$sl]) { $ids["$($e.id)"] = 1 } }
-        if ($t.noRand) { foreach ($sl in $t.noRand.slots.Keys) { foreach ($e in $t.noRand.slots[$sl]) { $ids["$($e.id)"] = 1 } } } }
+        if ($t.pvp) { foreach ($sl in $t.pvp.slots.Keys) { foreach ($e in $t.pvp.slots[$sl]) { $ids["$($e.id)"] = 1 } } } }
     foreach ($x in $fo.excluded) { $ids["$($x.id)"] = 1 }
     foreach ($c in $fo.changes) { foreach ($r in @($c.removed) + @($c.added)) { if ($r) { $ids["$r"] = 1 } } }
     foreach ($t in $fo.tiers) { foreach ($sl in $t.guides.Keys) { foreach ($r in @($t.guides[$sl].iv) + @($t.guides[$sl].method)) { if ($r) { $ids["$r"] = 1 } } } }
@@ -469,7 +471,8 @@ foreach ($id in @($ids.Keys)) {
     if (($sh | ConvertTo-Json -Depth 8 -Compress) -ne ($s | ConvertTo-Json -Depth 8 -Compress)) { $o.srcH = $sh }
     if (@($it.fx).Count) { $o.fx = @($it.fx) }
     if ($it.set -and $lib.sets.Contains("$($it.set)")) { $o.set = $it.set; $out.sets["$($it.set)"] = $lib.sets["$($it.set)"] }
-    if ($FlbI -and $FlbI.items.$id.rand) { $o.rand = 1 }   # random suffix (the "Random suffix" filter chip)
+    # PvP rank item (honor gear): only listed with the "PvP Rank Items" switch on
+    if ($FlbI -and $FlbI.items.$id -and -not @(@($FlbI.items.$id.src) | Where-Object { $_ -and $_.t -ne 'pvp' }).Count) { $o.pvp = 1 }
     $out.items[$id] = $o
     foreach ($x in @($s, $sh)) { if ($x.instance) { $used[$x.instance] = $x.type }; foreach ($a in @($x.also)) { if ($a.instance) { $used[$a.instance] = 'dungeon' } } }
 }

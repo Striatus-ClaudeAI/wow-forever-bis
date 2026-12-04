@@ -9,7 +9,7 @@
 #     with its own weights where the addon has them; its total says which setup is best.
 # Data: app/flb-weights.json, app/flb-items.json (import-flb.ps1). Dot-source after statweights.ps1. ASCII only.
 # Differences from the addon on purpose (user's wishes): battleground reputation rewards count (the addon's PvP
-# filter is off by default), random-suffix items ("of the Owl") are left out, and so are items that need a
+# filter is off by default) and PvP rank items (honor gear) only with the site's "PvP Rank Items" switch, random-suffix items ("of the Owl") are left out, and so are items that need a
 # profession to wear or a bind-on-pickup craft (the site has no character to know your professions from).
 
 $FlbI = $null
@@ -114,9 +114,9 @@ function Test-FlbEquip($it, [int]$cid, [string]$fk) {
     return $false
 }
 # can this faction (side 1 / 2) and class get it from a source (OpenSources + the default Sources filters)
-function Test-FlbSource($it, [int]$side, [int]$cid, [bool]$noBg = $false) {
+function Test-FlbSource($it, [int]$side, [int]$cid, [bool]$noBg = $false, [bool]$pvp = $false) {
     foreach ($s in @($it.src)) {
-        if (-not $s -or $s.t -eq 'pvp' -or ($noBg -and $s.t -eq 'bgrep')) { continue }
+        if (-not $s -or ($s.t -eq 'pvp' -and -not $pvp) -or ($noBg -and $s.t -eq 'bgrep')) { continue }
         if ($s.side -and $s.side -ne 3 -and $s.side -ne $side) { continue }
         if ($s.rep -and $FlbRepSide[[int]$s.rep] -and $FlbRepSide[[int]$s.rep] -ne $side) { continue }
         if ($s.bop) { continue }
@@ -352,17 +352,18 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
     # the items this spec and faction can have
     $usable = [Collections.ArrayList]@()
     foreach ($p in $FlbI.items.PSObject.Properties) { $it = $p.Value
-        if ([int]$it.req -gt 60 -or -not (Test-FlbEquip $it $cid $fk) -or -not (Test-FlbSource $it $side $cid $NoBg.IsPresent)) { continue }
-        [void]$usable.Add(@($p.Name, $it, (-not (Test-FlbSource $it $side $cid $true)))) }
+        if ([int]$it.req -gt 60 -or -not (Test-FlbEquip $it $cid $fk) -or -not (Test-FlbSource $it $side $cid $NoBg.IsPresent $true)) { continue }
+        # flags: battleground reputation reward, PvP rank item (honor gear; only with the "PvP Rank Items" switch)
+        [void]$usable.Add(@($p.Name, $it, (-not (Test-FlbSource $it $side $cid $true $true)), (-not (Test-FlbSource $it $side $cid $false $false)))) }
     $plans = @(); $lists = @{}
     foreach ($su in $setups) {
         $X = Get-FlbContext $cls $spec $su; if (-not $X) { continue }
         $groups = [ordered]@{}; foreach ($gk in $FlbGroupOrder) { $groups[$gk] = @{ n = $(if ($gk -in 'ring', 'trinket') { 2 } else { 1 }); cands = [Collections.ArrayList]@() } }
         $main = [Collections.ArrayList]@(); $off = [Collections.ArrayList]@()
-        foreach ($u in $usable) { $id = $u[0]; $it = $u[1]; $bg = $u[2]; $is = [int]$it.slot
+        foreach ($u in $usable) { $id = $u[0]; $it = $u[1]; $bg = $u[2]; $pv = $u[3]; $is = [int]$it.slot
             $parts = $null
             if ($FlbArmorSlot.ContainsKey($is) -and -not ($it.cls -eq 2 -and $is -in 13, 17, 21, 22)) {
-                $parts = Get-FlbParts $it $id $X; $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg
+                $parts = Get-FlbParts $it $id $X; $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg; $c.pvp = $pv
                 if ($c.score -gt 0 -or $is -eq 28) { [void]$groups[$FlbArmorSlot[$is]].cands.Add($c) }
             }
             # the hands (SetupFits): inventory type and the weapon types each hand takes
@@ -376,49 +377,41 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
                 if ($su -eq 'shield' -and $fk -in 'WARRIOR.protection', 'PALADIN.protection') { $okOff = $is -eq 14 }
             }
             if ($okMain -or $okOff) { if (-not $parts) { $parts = Get-FlbParts $it $id $X }
-                if ($okMain) { $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg; if ($c.score -gt 0) { [void]$main.Add($c) } }
-                if ($okOff) { $c = New-FlbCand $id $it $parts $X $true; $c.bg = $bg; if ($c.score -gt 0) { [void]$off.Add($c) } } }
+                if ($okMain) { $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg; $c.pvp = $pv; if ($c.score -gt 0) { [void]$main.Add($c) } }
+                if ($okOff) { $c = New-FlbCand $id $it $parts $X $true; $c.bg = $bg; $c.pvp = $pv; if ($c.score -gt 0) { [void]$off.Add($c) } } }
         }
         foreach ($gk in @($groups.Keys)) { if (-not $groups[$gk].cands.Count) { $groups.Remove($gk) } }
         $hasOff = $su -ne 'twohand'
         if ($main.Count) { $groups['weapons'] = @{ main = $main; off = $(if ($hasOff -and $off.Count) { $off } else { $null }) } }
-        # the plan sees no battleground rewards (the addon's default sources)
-        $nb = { param($l) [Collections.ArrayList]@(@($l) | Where-Object { $_ -and -not $_.bg }) }
-        $pg = [ordered]@{}
-        foreach ($gk in $groups.Keys) { $g = $groups[$gk]
-            if ($g.cands) { $l = & $nb $g.cands; if ($l.Count) { $pg[$gk] = @{ n = $g.n; cands = $l } } }
-            else { $m = & $nb $g.main; $o = $(if ($g.off) { & $nb $g.off } else { $null }); if ($m.Count) { $pg[$gk] = @{ main = $m; off = $(if ($o -and $o.Count) { $o } else { $null }) } } } }
-        $plan = Get-FlbPlan $pg $X
-        # without random-suffix items (their filter hides them): only when the plan picks one
-        $planNR = $plan
-        if (@($plan.picks.Values | ForEach-Object { $_ } | Where-Object { $_.rand }).Count) {
-            $nr = { param($l) [Collections.ArrayList]@(@($l) | Where-Object { $_ -and -not $_.rand }) }
-            $pg2 = [ordered]@{}
-            foreach ($gk in $pg.Keys) { $g = $pg[$gk]
-                if ($g.cands) { $l = & $nr $g.cands; if ($l.Count) { $pg2[$gk] = @{ n = $g.n; cands = $l } } }
-                else { $m = & $nr $g.main; $o = $(if ($g.off) { & $nr $g.off } else { $null }); if ($m.Count) { $pg2[$gk] = @{ main = $m; off = $(if ($o -and $o.Count) { $o } else { $null }) } } } }
-            $planNR = Get-FlbPlan $pg2 $X }
-        $plans += @{ key = $su; X = $X; plan = $plan; planNR = $planNR; groups = $groups; main = $main; off = $off }
+        # the plans never pick battleground reputation rewards (the addon's default sources); PvP rank items
+        # only in the second plan (planPvp: the "PvP Rank Items" switch = the addon with PvP on, honor gear only)
+        $subPlan = { param([scriptblock]$keepIt)
+            $pg = [ordered]@{}
+            foreach ($gk in $groups.Keys) { $g = $groups[$gk]
+                if ($g.cands) { $l = [Collections.ArrayList]@(@($g.cands) | Where-Object $keepIt); if ($l.Count) { $pg[$gk] = @{ n = $g.n; cands = $l } } }
+                else { $m = [Collections.ArrayList]@(@($g.main) | Where-Object $keepIt); $o = $(if ($g.off) { [Collections.ArrayList]@(@($g.off) | Where-Object $keepIt) } else { $null })
+                       if ($m.Count) { $pg[$gk] = @{ main = $m; off = $(if ($o -and $o.Count) { $o } else { $null }) } } } }
+            $pg }
+        $plan = Get-FlbPlan (& $subPlan { $_ -and -not $_.bg -and -not $_.pvp }) $X
+        $planPvp = Get-FlbPlan (& $subPlan { $_ -and -not $_.bg }) $X
+        $plans += @{ key = $su; X = $X; plan = $plan; planPvp = $planPvp; groups = $groups; main = $main; off = $off }
     }
     if (-not $plans.Count) { return $null }
     $mk = { param($c, [bool]$plan) $e = [ordered]@{ id = [int]$c.id; name = $c.it.name; st = [Math]::Round($c.score, 1); twoHand = ([int]$c.it.slot -eq 17); plan = $plan }
-        if ($c.rand) { $e.rand = 1; if ($c.sfx) { $e.sfx = $c.sfx } }; $e }
+        if ($c.pvp) { $e.pvp = 1 }; $e }
     $r = Get-FlbOutput $plans $mk $keep 'plan'
-    # the plan without random-suffix items, where it differs: its picks per slot, totals and hit
-    if (@($plans | Where-Object { -not [object]::ReferenceEquals($_.plan, $_.planNR) }).Count) {
-        $a = Get-FlbOutput $plans $mk 0 'planNR'
-        $r.noRand = @{ slots = [ordered]@{}; hit = $a.hit; setups = $a.setups; best = $a.best }
-        foreach ($sl in $a.slots.Keys) { $r.noRand.slots[$sl] = @(@($a.slots[$sl]) | Where-Object { $_.plan }) } }
+    # with PvP rank items (the "PvP Rank Items" switch): whole lists, picks and totals of its own
+    $r.pvp = Get-FlbOutput $plans $mk $keep 'planPvp'
     $r.plans = $plans
     return $r
 }
-# the lists for one of the plans ($which: 'plan' / 'planNR'): per slot its picks first, then the rest by points
+# the lists for one of the plans ($which: 'plan' / 'planPvp'): per slot its picks first, then the rest by points (PvP rank items only in planPvp's)
 function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
     $bestP = @($plans | Sort-Object @{ e = { $_.$which.total }; Descending = $true })[0]
     $out = [ordered]@{}
     $list = { param($cands, $picks, [int]$n)
         $ps = @($picks); $ids = @($ps | ForEach-Object { $_.id })
-        $rest = @(Sort-FlbCands $cands | Where-Object { $ids -notcontains $_.id })
+        $rest = @(Sort-FlbCands $cands | Where-Object { $ids -notcontains $_.id -and ($which -eq 'planPvp' -or -not $_.pvp) })
         $seen = @{}; foreach ($c in $ps) { $seen[$c.it.name] = 1 }
         $rest = @($rest | Where-Object { if ($seen[$_.it.name]) { $false } else { $seen[$_.it.name] = 1; $true } })
         @(@($ps | ForEach-Object { & $mk $_ $true }) + @($rest | Select-Object -First (2 * $n + $keep - $ps.Count) | ForEach-Object { & $mk $_ $false })) }
