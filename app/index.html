@@ -346,6 +346,10 @@ body.ttdock .wowhead-tooltip{position:fixed!important;top:var(--tty)!important;l
 body.ttR #cmpTips{left:auto;right:var(--ttr)}
 #cmpTips.row{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
 #cmpTips.row .ctip{max-height:inherit;overflow:hidden}
+/* hovering "Guides disagree": the item shown now sits in the middle panel's place (#cmpMain), the guides' picks beside it */
+#cmpMain{position:fixed;z-index:100000;top:var(--tty);left:var(--ttc);display:flex;flex-direction:column;gap:6px;max-width:320px;max-height:calc(100vh - var(--tty) - 8px);overflow:hidden;pointer-events:none}
+#cmpMain[hidden],#cmpTips[hidden]{display:none}
+#cmpMain .chead{background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:4px 9px;font:11px/1.4 system-ui,sans-serif;color:#cfd3e0}
 #cmpTips .chead{flex-basis:100%;background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:4px 9px;font:11px/1.4 system-ui,sans-serif;color:#cfd3e0}
 .ctip{background:rgba(7,10,24,.96);border:1px solid #5e6680;border-radius:4px;padding:6px 9px;max-width:320px;font:12px/1.45 Verdana,Arial,sans-serif;color:#fff}
 .ctip .ctl{font:700 10px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin-bottom:3px}
@@ -1115,9 +1119,27 @@ function flagTips(fl){
   const picks = {}, add = (x, l) => { x = String(x); if(hidden(x)) return; (picks[x] = picks[x] || []); if(!picks[x].includes(l)) picks[x].push(l); };
   scored((T.ranked || {})[slot]).filter(e => !hidden(e.id)).slice(0, n).forEach(e => add(e.id, 'Forever Leveling'));
   guidePicks(T, slot).forEach(([label, ids]) => ids.forEach(x => add(x, label)));
+  shownIds.forEach(x => { if(!picks[x]) picks[x] = []; });   // the item in the list now always takes the middle
   const ids = Object.keys(picks); if(!ids.length) return;
   const key = 'flag|' + slot + '|' + ids.join(','); if(cmpFor === key) return; cmpFor = key;
-  box.innerHTML = ''; box.hidden = true; box.classList.add('row');
+  box.innerHTML = ''; box.hidden = true;
+  const lbl = x => (picks[x].length ? picks[x].join(' & ') + ' BiS' : 'Your list') + (shownIds.includes(x) ? ' · shown' : '');
+  const tipHTML = (x, d) => d && d.tooltip ? `<div class="ctip"><div class="ctl">${esc(lbl(x))}</div>${tipClean(d.tooltip)}</div>` : '';
+  // wide screens: the item shown now in the middle panel's place, the other picks beside it over the other item column
+  dockTip(fl);
+  if(document.body.classList.contains('ttdock')){
+    const main = cmpMainBox(), cur = ids.filter(x => shownIds.includes(x)), oth = ids.filter(x => !shownIds.includes(x));
+    box.classList.remove('row'); box.style.top = box.style.bottom = box.style.left = box.style.right = box.style.maxHeight = box.style.maxWidth = '';
+    Promise.all(ids.map(tipData)).then(ds => {
+      if(cmpFor !== key) return;
+      const d = x => ds[ids.indexOf(x)];
+      main.innerHTML = `<div class="chead">${esc(fl.dataset.ftip || '')}</div>` + cur.map(x => tipHTML(x, d(x))).join('');
+      box.innerHTML = oth.map(x => tipHTML(x, d(x))).join('');
+      main.hidden = false; box.hidden = !box.innerHTML;
+    });
+    return;
+  }
+  box.classList.add('row');
   const r = fl.getBoundingClientRect(), W = document.documentElement.clientWidth, H = window.innerHeight, s = box.style;
   s.top = s.bottom = s.left = s.right = '';
   // the side of the flag with more room; as wide as the tooltips side by side
@@ -1127,35 +1149,21 @@ function flagTips(fl){
   if(r.left > W / 2){ s.right = Math.round(W - r.right) + 'px'; s.left = 'auto'; } else s.left = Math.round(r.left) + 'px';
   Promise.all(ids.map(tipData)).then(ds => {
     if(cmpFor !== key) return;
-    box.innerHTML = `<div class="chead">${esc(fl.dataset.ftip || '')}</div>` + ids.map((x, i) => ds[i] && ds[i].tooltip ? `<div class="ctip"><div class="ctl">${esc(picks[x].join(' & '))} BiS${shownIds.includes(x) ? ' · shown' : ''}</div>${tipClean(ds[i].tooltip)}</div>` : '').join('');
+    box.innerHTML = `<div class="chead">${esc(fl.dataset.ftip || '')}</div>` + ids.map((x, i) => tipHTML(x, ds[i])).join('');
     box.hidden = false;
   });
 }
+function cmpMainBox(){
+  let m = $('#cmpMain');
+  if(!m){ m = document.createElement('div'); m.id = 'cmpMain'; m.hidden = true; document.body.appendChild(m); }
+  return m;
+}
+/* the comparison only shows while the "Guides disagree" flag is hovered: hovering an item clears it */
 function cmpTips(el){
   let box = $('#cmpTips');
   if(!box){ box = document.createElement('div'); box.id = 'cmpTips'; box.hidden = true; document.body.appendChild(box); }
-  const hide = () => { cmpFor = null; box.hidden = true; box.innerHTML = ''; box.classList.remove('row'); box.style.top = box.style.bottom = box.style.left = box.style.right = box.style.maxHeight = box.style.maxWidth = ''; };
-  if(box.classList.contains('row')) hide();   // was showing a flag's comparison
-  if(!el || customOn || !document.body.classList.contains('ttdock')) return hide();
-  let ctx = {}; try{ ctx = JSON.parse(el.dataset.ctx || '{}'); }catch(e){}
-  const T = tier() || {}, slot = ctx.slot;
-  const sm = slot ? slotModel(T, slot) : null;
-  if(ctx.role !== 'BiS' || !sm || !(sm.split || sm.gp)) return hide();
-  const id = String(el.dataset.id);
-  const bisIds = sm.rows.map(r => r.bis && String(r.bis.id)).filter(Boolean);
-  const picks = {};
-  if(sm.gp){
-    // you replaced the BiS: compare with Forever Leveling BiS's own pick
-    scored(T.ranked[slot]).filter(e => !hidden(e.id)).slice(0, PER[slot] || 1).forEach(e => { const x = String(e.id); if(!bisIds.includes(x)) picks[x] = ['Forever Leveling']; });
-  } else guidePicks(T, slot).forEach(([label, ids]) => ids.forEach(x => { if(!bisIds.includes(x) && !hidden(x)) (picks[x] = picks[x] || []).push(label); }));
-  const ids = Object.keys(picks); if(!ids.length) return hide();
-  const key = id + '|' + ids.join(','); if(cmpFor === key) return; cmpFor = key;
-  box.innerHTML = ''; box.hidden = true;
-  Promise.all(ids.map(tipData)).then(ds => {
-    if(cmpFor !== key) return;
-    box.innerHTML = ids.map((x, i) => ds[i] && ds[i].tooltip ? `<div class="ctip"><div class="ctl">${esc(picks[x].join(' & '))} BiS</div>${tipClean(ds[i].tooltip)}</div>` : '').join('');
-    box.hidden = !box.innerHTML;
-  });
+  const hide = () => { cmpFor = null; box.hidden = true; box.innerHTML = ''; box.classList.remove('row'); box.style.top = box.style.bottom = box.style.left = box.style.right = box.style.maxHeight = box.style.maxWidth = ''; const m = $('#cmpMain'); if(m){ m.hidden = true; m.innerHTML = ''; } };
+  return hide();
 }
 
 /* ---- custom lists (per spec and tier, saved in the profile) */
@@ -1262,7 +1270,7 @@ document.addEventListener('contextmenu', e => {
 });
 document.addEventListener('mouseover', e => {
   const fl = e.target.closest('.gflip');
-  if(fl){ document.body.classList.remove('ttdock', 'ttR'); flagTips(fl); return; }
+  if(fl){ flagTips(fl); return; }
   const el = e.target.closest('.it[data-id]');
   // wide screens: the Wowhead tooltip replaces the hover panel; narrow ones keep the panel
   if(el){ dockTip(el); if(!document.body.classList.contains('ttdock')) showInfo(el); cmpTips(el); }
