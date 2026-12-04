@@ -490,9 +490,10 @@ function srcLine(s){
   if(s.instance) return short(s.instance) + ' · ' + s.label;
   return (s.label || TYPE[s.type] || '') + pct(s.chance);
 }
-/* does this item belong to the focused dungeon / source type? */
+/* does this item belong to the focused dungeon / source type? Only upgrades count: an item you own,
+   or one ranked below what you own in its slot (faded), is never highlighted */
 function hits(id){
-  if(!focus) return false;
+  if(!focus || owned.has(String(id)) || WORSE.has(String(id))) return false;
   const s = item(id).src; if(!s) return false;
   if(focus.startsWith('type:')) return !s.instance && s.type === focus.slice(5);
   return s.instance === focus || (s.also||[]).some(a => a.instance === focus && !farmSkip(a));
@@ -523,8 +524,11 @@ function slotModel(T, slot){
   const rows = []; for(let i = 0; i < Math.max(bis.length, obt.length, 1); i++) rows.push({bis: bis[i] || null, obt: obt[i] || null});
   // what would be BiS without filters
   const trueTop = all.filter(e => !e.plus).slice(0, n).filter(e => hidden(e.id));
-  // Icy Veins / Method pick a BiS that is not in this BiS row (their picks are only shown in the hover panel)
-  const split = !customOn && (T.disagree || []).includes(slot);
+  // Icy Veins / Method pick a BiS that is not in this BiS row (their picks are only shown in the hover panel).
+  // Not when your filters hide the real BiS, and guide picks your filters hide do not count either.
+  const bisIds = bis.filter(e => !e.plus).map(e => String(e.id));
+  const split = !customOn && !trueTop.length && (T.disagree || []).includes(slot) &&
+                guidePicks(T, slot).some(([l, ids]) => ids.some(x => !hidden(x) && !bisIds.includes(x)));
   // owned: with n slots (2 rings / trinkets) and n owned, everything ranked below your worst owned one is no upgrade
   const rk = e => all.indexOf(e);
   const ownedE = all.filter(e => !e.plus && owned.has(String(e.id))).sort((a, b) => rk(a) - rk(b));
@@ -754,7 +758,7 @@ function renderHeader(){
   $('#fac').innerHTML = ['Alliance','Horde'].map(f => `<button data-fac="${f}"${f===faction?' class="on"':''}>${f}</button>`).join('');
 
   const all = collect(T), cnt = {};
-  all.forEach(x => { const s = item(x.id).src; if(!s) return; const set = new Set([s.instance, ...(s.also||[]).filter(a => !farmSkip(a)).map(a=>a.instance)].filter(Boolean)); set.forEach(i => cnt[i] = (cnt[i]||0) + 1); });
+  all.filter(x => !owned.has(x.id)).forEach(x => { const s = item(x.id).src; if(!s) return; const set = new Set([s.instance, ...(s.also||[]).filter(a => !farmSkip(a)).map(a=>a.instance)].filter(Boolean)); set.forEach(i => cnt[i] = (cnt[i]||0) + 1); });
   const grp = t => (D.instances||[]).filter(d => d.type === t && cnt[d.name]).sort((a,b) => cnt[b.name]-cnt[a.name]).map(d => `<option value="${esc(d.name)}">${esc(d.name)} (${cnt[d.name]})</option>`).join('');
   const dg = grp('dungeon'), rd = grp('raid');
   $('#focusSel').innerHTML = `<option value="">${focus ? '← Overview (all items)' : 'Highlight a dungeon…'}</option>` + (dg ? `<optgroup label="Dungeons">${dg}</optgroup>` : '') + (rd ? `<optgroup label="Raids">${rd}</optgroup>` : '');
@@ -927,7 +931,7 @@ function cmpTips(el){
   if(!el || customOn || !document.body.classList.contains('ttdock')) return hide();
   let ctx = {}; try{ ctx = JSON.parse(el.dataset.ctx || '{}'); }catch(e){}
   const T = tier() || {}, slot = ctx.slot;
-  if(ctx.role !== 'BiS' || !slot || !(T.disagree || []).includes(slot)) return hide();
+  if(ctx.role !== 'BiS' || !slot || !slotModel(T, slot).split) return hide();
   const id = String(el.dataset.id);
   const bisIds = slotModel(T, slot).rows.map(r => r.bis && String(r.bis.id)).filter(Boolean);
   const picks = {};
