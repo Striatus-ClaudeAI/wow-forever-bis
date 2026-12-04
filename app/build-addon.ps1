@@ -4,7 +4,8 @@
 #     where they come from, and the data date),
 #  2. zips the addon folder into addon\WowForeverBiS-<version>.zip, e.g. WowForeverBiS-1.02.zip (the site's
 #     "Download addon" button; data\addon-version.js names it) and removes the zips of older versions.
-# Run it whenever data\data.js changes: fetch.ps1 does it at the end, the daily workflow after it saves.
+# Run it by hand to release a new addon version (nothing runs it automatically: small changes to the lists
+# do not need a new addon each time). Each run whose files differ raises the version by one.
 # The zip is byte-for-byte the same when the data is the same (fixed file times, fixed order).
 # Keep this file ASCII-only (PowerShell 5.1).
 param([string]$Repo = (Split-Path $PSScriptRoot -Parent), [switch]$Quiet)

@@ -42,15 +42,16 @@ e.g. `WowForeverBiS-1.02.zip`, the "Download addon" button on the site).
     same lists as the site. It carries no collected items: those come from the game.
 - **Building:** `app\build-addon.ps1` writes `addon\WowForeverBiS\Data.lua` from `data\data.js` and zips the
   folder into `addon\WowForeverBiS-<version>.zip` (older versions' zips are removed; `data\addon-version.js`
-  tells the site the name). `app\fetch.ps1` runs it at the end, and the daily GitHub job runs it before it
-  saves, so the zip always has the lists the site shows. The zip is only rewritten when the addon's files
-  change.
+  tells the site the name). **Releases are by hand:** nothing runs it automatically (not `app\fetch.ps1`,
+  not the daily GitHub job), so small changes to the site or its lists do not make a new addon each time.
+  Run it when enough has changed to be worth a new addon; the addon's lists then catch up with the site's.
+  The zip is only rewritten when the addon's files change.
 
 ### Versions and the code format
 
 - **Version:** one number, the same on the site (*In-game addon* box) and in the addon (its window, `## Version`
-  in the `.toc`): "Version: 1.NN". `app\build-addon.ps1` raises it by one whenever any of the addon's files
-  change (its code or its lists); `addon/version.json` keeps it, `Version.lua` and `data/addon-version.js`
+  in the `.toc`): "Version: 1.NN". `app\build-addon.ps1` raises it by one on each release run where any
+  of the addon's files changed (its code or its lists); `addon/version.json` keeps it, `Version.lua` and `data/addon-version.js`
   carry it. The lists' date and rank version are still in `Data.lua` and `/wfbis version`. The code format is
   `fmt` (`CODE_FMT` in `app/index.html`, `ns.FMT` in `Core.lua`; now 1).
 - **Format:** base64 of compact JSON, the same envelope both ways: `{fmt, from: "addon"|"site", data, rv}`.

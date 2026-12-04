@@ -59,12 +59,10 @@ jobs:
           $age = (New-TimeSpan -Start ([datetime](git log -1 --format=%cI)) -End (Get-Date)).TotalDays
           if ($same -and $age -lt 30) { git checkout -- data/data.js; 'Lists unchanged.' }
           else { [IO.File]::WriteAllText($file, $txt, $enc) }
-          # the in-game addon from the lists as saved (Data.lua and the zip only change when the lists do)
-          powershell -NoProfile -ExecutionPolicy Bypass -File app/build-addon.ps1 -Quiet
-          if ($LASTEXITCODE) { 'In-game addon not rebuilt.'; git checkout -- addon }
+          # the in-game addon is not rebuilt here: a new addon version is released by hand (app/build-addon.ps1)
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data addon
+          git add data
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { 'No changes.'; exit 0 }
           git commit -m "Update BiS lists $(Get-Date -Format 'yyyy-MM-dd')"
