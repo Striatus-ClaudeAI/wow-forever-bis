@@ -821,7 +821,7 @@ function filtSummary(f, fo){
   if(hide.length) p.push('Hide: ' + hide.join(', '));
   if(hi.length) p.push('Highlight: ' + hi.join(', '));
   if(fo) p.push('Dungeon: ' + (fo.startsWith('type:') ? TYPE[fo.slice(5)] : short(fo)));
-  return p.join(' · ') || 'Everything shown';
+  return p.join(' · ') || 'No filters: the guide''s full list';
 }
 function renderSide(){
   const lay = $('#layout'); lay.classList.toggle('collapsed', !sideOpen);
@@ -832,7 +832,7 @@ function renderSide(){
     `<span class="key${key ? '' : ' nokey'}">${key}</span><span class="pn">${esc(p.name)}</span>${i >= 0 ? `<button class="del" data-preset-del="${i}" title="Delete this preset">✕</button>` : '<span></span>'}` +
     `<span class="ps">${esc(filtSummary(p.filt, p.focus))}</span></div>`;
   let h = `<div class="side-box"><h2><span>Saved filters</span><button class="side-tog" data-side title="Hide this panel">◂</button></h2>`;
-  h += row(-1, {name:'Show everything', filt:{}, focus:null}, '');
+  h += row(-1, {name:'Guide BIS', filt:{}, focus:null}, '');
   const cs = custom[specKey] && tierName && custom[specKey][tierName], nSlots = cs ? Object.keys(cs).length : 0;
   h += `<div class="preset custom-row${customOn ? ' on' : ''}" data-custom title="Your own version of the ${esc(spec().title)} list - remove items with ✕, add with +">` +
        `<span class="key nokey"></span><span class="pn">Custom list</span>${customOn ? `<button class="cedit${editMode ? ' on' : ''}" data-cedit title="${editMode ? 'Stop editing' : 'Remove and add items'}">${editMode ? '✓ Done' : '✎ Edit'}</button>` : '<span></span>'}` +
