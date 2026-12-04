@@ -493,7 +493,7 @@ function cat(id){
 }
 const seasonal = id => { const s = item(id).src; return !!(s && s.seasonal); };
 const repOf = id => item(id).rep || '';
-/* PvP rank items (honor gear): only with the "PvP Rank Items" switch on (filt.pvp = 'on'), which also gives its own BiS plan */
+/* PvP items (battleground reputation rewards and honor gear, the in-game guide's PvP source): only with the "PvP Items" switch on (filt.pvp = 'on'), which also gives its own BiS plan */
 const pvpOf = id => !!item(id).pvp;
 const pvpOn = () => !!(filt && filt.pvp === 'on');
 /* a filter's state ('show' was saved while battlegrounds were hidden by default: it means shown) */
@@ -509,7 +509,7 @@ function tierBase(){
   if(!t){ t = sp.tiers.find(x => x.bis.length) || sp.tiers[0]; tierName = t && t.name; }
   return t;
 }
-/* the tier as shown: with "PvP Rank Items" on, its lists, picks, weapon totals and hit come from the plan with them */
+/* the tier as shown: with "PvP Items" on, its lists, picks, weapon totals and hit come from the plan with them */
 const PVPVIEW = new WeakMap();
 function tier(){
   const t = tierBase(); if(!t || !t.pvp || !pvpOn()) return t;
@@ -899,7 +899,7 @@ function renderFilters(){
   Object.values(T.ranked||{}).forEach(l => scored(l).forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
   $('#filters').innerHTML = `<span class="lbl" title="Click a source: highlight → hide → show">Sources</span>` +
     CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'craft' ? ' - click: highlight, then epics hidden (blues still shown), then all hidden, then shown' : ''}"><i class="dot" style="background:var(--s-${k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
-    (((tb => tb.pvp || Object.values(tb.ranked || {}).some(l => l.some(e => pvpOf(e.id))))(tierBase() || {})) ? `<span class="sep"></span><button class="chip pvp${pvpOn() ? ' on' : ''}" data-pvp title="Include PvP rank items (honor gear such as Premier Grand Marshal's). Off by default. On: Best in slot is Forever Leveling BiS's set with them (its PvP source with Honor on). Battleground reputation rewards (Warsong Gulch, Arathi Basin, Alterac Valley) count like any other item either way."><i class="dot" style="background:var(--bad)"></i>PvP Rank Items <span class="st">${pvpOn() ? 'included' : 'off'}</span></button>` : '') +
+    (((tb => tb.pvp || Object.values(tb.ranked || {}).some(l => l.some(e => pvpOf(e.id))))(tierBase() || {})) ? `<span class="sep"></span><button class="chip pvp${pvpOn() ? ' on' : ''}" data-pvp title="Include PvP items: battleground reputation rewards (Warsong Gulch, Arathi Basin, Alterac Valley) and honor gear such as Premier Grand Marshal's. Off by default, like the in-game guide's PvP source. On: Best in slot is Forever Leveling BiS's set with its PvP source on."><i class="dot" style="background:var(--bad)"></i>PvP Items <span class="st">${pvpOn() ? 'included' : 'off'}</span></button>` : '') +
     (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
       return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
     (Object.keys(filt).some(k => k !== 'pvp') ? `<button class="reset" data-reset>reset</button>` : '');
