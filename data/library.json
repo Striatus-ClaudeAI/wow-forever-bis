@@ -8128,7 +8128,39 @@
 
                                          ],
                                "checked":  "2026-12-04"
-                           }
+                           },
+                 "8219":  {
+                              "name":  "Zul\u0027arek Hatefowler",
+                              "zoneId":  47,
+                              "zone":  "The Hinterlands",
+                              "instance":  "The Hinterlands",
+                              "type":  "zone",
+                              "status":  "verified",
+                              "evidence":  {
+                                               "wowhead":  "The Hinterlands (Zone)",
+                                               "wiki":  ""
+                                           },
+                              "notes":  [
+                                            "Open-world NPC: location from Wowhead (Forever)"
+                                        ],
+                              "checked":  "2026-12-04"
+                          },
+                 "5347":  {
+                              "name":  "Antilus the Soarer",
+                              "zoneId":  357,
+                              "zone":  "Feralas",
+                              "instance":  "Feralas",
+                              "type":  "zone",
+                              "status":  "verified",
+                              "evidence":  {
+                                               "wowhead":  "Feralas (Zone)",
+                                               "wiki":  "Feralas"
+                                           },
+                              "notes":  [
+
+                                        ],
+                              "checked":  "2026-12-04"
+                          }
              },
     "quests":  {
                    "7484":  {
@@ -15723,6 +15755,197 @@
 
                                              ],
                                 "objective":  "In the heart of Blackrock Spire you will find Mother Smolderweb. Engage her and get her to poison you. Chances are good that you will have to kill her as well. Return to Ragged John when you are poisoned so that he can \u0027milk\u0027 you.",
+                                "factionIv":  "Both"
+                            },
+                   "8551":  {
+                                "name":  "The Captain\u0027s Chest (Stranglethorn Vale)",
+                                "faction":  "Both",
+                                "zone":  "Stranglethorn Vale",
+                                "qtype":  "Elite",
+                                "instance":  "",
+                                "status":  "partial",
+                                "evidence":  {
+                                                 "icyveins":  "Elite / Both / Stranglethorn Vale"
+                                             },
+                                "notes":  [
+                                              "Only Icy Veins (Forever) data"
+                                          ],
+                                "checked":  "2026-12-04",
+                                "requires":  [
+                                                 {
+                                                     "id":  3932,
+                                                     "q":  1,
+                                                     "name":  "Smotts\u0027 Chest",
+                                                     "count":  1
+                                                 }
+                                             ],
+                                "objective":  "Bring Smotts\u0027 Chest to Hecklebury Smotts in Booty Bay.",
+                                "factionIv":  "Both"
+                            },
+                   "614":  {
+                               "name":  "The Captain\u0027s Chest",
+                               "faction":  "Both",
+                               "zone":  "Stranglethorn Vale Shareable Reference",
+                               "qtype":  "Elite",
+                               "instance":  "",
+                               "status":  "partial",
+                               "evidence":  {
+                                                "icyveins":  "Elite / Both / Stranglethorn Vale Shareable Reference",
+                                                "wiki":  "(wiki page is about something else - ignored)"
+                                            },
+                               "notes":  [
+
+                                         ],
+                               "checked":  "2026-12-04",
+                               "requires":  [
+                                                {
+                                                    "id":  3932,
+                                                    "q":  1,
+                                                    "name":  "Smotts\u0027 Chest",
+                                                    "count":  1
+                                                }
+                                            ],
+                               "objective":  "Bring Smotts\u0027 Chest to Hecklebury Smotts in Booty Bay.",
+                               "factionIv":  "Both"
+                           },
+                   "4765":  {
+                                "name":  "Delivery to Ridgewell",
+                                "faction":  "Alliance",
+                                "zone":  "Blackrock Spire",
+                                "qtype":  "quest ID: 4765 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Bring Ridgewell\u0027s Crate to Remington Ridgewell in Stormwind. \u003cspan class=\"icydb-t",
+                                "instance":  "Blackrock Spire",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "icyveins":  "quest ID: 4765 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Bring Ridgewell\u0027s Crate to Remington Ridgewell in Stormwind. \u003cspan class=\"icydb-t / Both / Blackrock Spire",
+                                                 "wiki":  "Alliance / Burning Steppes"
+                                             },
+                                "notes":  [
+                                              "Faction from Warcraft Wiki (Alliance); Icy Veins says Both"
+                                          ],
+                                "checked":  "2026-12-04",
+                                "requires":  [
+                                                 {
+                                                     "id":  12437,
+                                                     "q":  1,
+                                                     "name":  "Ridgewell\u0027s Crate",
+                                                     "count":  1
+                                                 }
+                                             ],
+                                "objective":  "Bring Ridgewell\u0027s Crate to Remington Ridgewell in Stormwind.",
+                                "factionIv":  "Both"
+                            },
+                   "8283":  {
+                                "name":  "WANTED: Deathclasp, Terror of the Sands",
+                                "faction":  "Both",
+                                "zone":  "Silithus",
+                                "qtype":  "Elite",
+                                "instance":  "",
+                                "status":  "partial",
+                                "evidence":  {
+                                                 "icyveins":  "Elite / Both / Silithus"
+                                             },
+                                "notes":  [
+                                              "Only Icy Veins (Forever) data"
+                                          ],
+                                "checked":  "2026-12-04",
+                                "requires":  [
+                                                 {
+                                                     "id":  20385,
+                                                     "q":  1,
+                                                     "name":  "Deathclasp\u0027s Pincer",
+                                                     "count":  1
+                                                 }
+                                             ],
+                                "objective":  "Bring Deathclasp\u0027s Pincer to Vish Kozus, Captain of the Guard.",
+                                "factionIv":  "Both"
+                            },
+                   "4768":  {
+                                "name":  "The Darkstone Tablet",
+                                "faction":  "Both",
+                                "zone":  "Blackrock Spire",
+                                "qtype":  "Dungeon",
+                                "instance":  "Upper Blackrock Spire",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "icyveins":  "Dungeon / Both / Blackrock Spire",
+                                                 "wiki":  " / "
+                                             },
+                                "notes":  [
+
+                                          ],
+                                "checked":  "2026-12-04",
+                                "requires":  [
+                                                 {
+                                                     "id":  12358,
+                                                     "q":  1,
+                                                     "name":  "Darkstone Tablet",
+                                                     "count":  1
+                                                 }
+                                             ],
+                                "objective":  "Bring the Darkstone Tablet to Shadow Mage Vivian Lagrave in Kargath.",
+                                "factionIv":  "Both"
+                            },
+                   "5238":  {
+                                "name":  "Mission Accomplished!",
+                                "faction":  "Both",
+                                "zone":  "Western Plaguelands",
+                                "qtype":  "quest ID: 5238 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Map",
+                                "instance":  "",
+                                "status":  "partial",
+                                "evidence":  {
+                                                 "icyveins":  "quest ID: 5238 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Map / Both / Western Plaguelands",
+                                                 "wiki":  "(wiki page is about something else - ignored)"
+                                             },
+                                "notes":  [
+
+                                          ],
+                                "checked":  "2026-12-04",
+                                "requires":  [
+
+                                             ],
+                                "objective":  "",
+                                "factionIv":  "Both"
+                            },
+                   "5237":  {
+                                "name":  "Mission Accomplished!",
+                                "faction":  "Both",
+                                "zone":  "Western Plaguelands",
+                                "qtype":  "quest ID: 5237 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Map \u003cbutton type=\"button\" class=\"icydb-map__tab\" role=\"tab\" id=\"icydb-map-tab-1416\" aria-controls=\"icydb-map-panel-1416\" aria-selected=\"true\" tabindex=\"0\" data-zone=\"1416\" data-astro-cid-ei3pyu",
+                                "instance":  "",
+                                "status":  "partial",
+                                "evidence":  {
+                                                 "icyveins":  "quest ID: 5237 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Map \u003cbutton type=\"button\" class=\"icydb-map__tab\" role=\"tab\" id=\"icydb-map-tab-1416\" aria-controls=\"icydb-map-panel-1416\" aria-selected=\"true\" tabindex=\"0\" data-zone=\"1416\" data-astro-cid-ei3pyu / Both / Western Plaguelands",
+                                                 "wiki":  "(wiki page is about something else - ignored)"
+                                             },
+                                "notes":  [
+
+                                          ],
+                                "checked":  "2026-12-04",
+                                "requires":  [
+
+                                             ],
+                                "objective":  "",
+                                "factionIv":  "Both"
+                            },
+                   "2767":  {
+                                "name":  "Rescue OOX-22/FE!",
+                                "faction":  "Both",
+                                "zone":  "Feralas",
+                                "qtype":  "quest ID: 2767 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Escort OOX-22/FE to the dock along the Forgotten Coast, then report to Oglethorpe Obnoticus in Booty Bay. Map \u003cbutton type=\"bu",
+                                "instance":  "",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "icyveins":  "quest ID: 2767 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Escort OOX-22/FE to the dock along the Forgotten Coast, then report to Oglethorpe Obnoticus in Booty Bay. Map \u003cbutton type=\"bu / Both / Feralas",
+                                                 "wiki":  " / "
+                                             },
+                                "notes":  [
+
+                                          ],
+                                "checked":  "2026-12-04",
+                                "requires":  [
+
+                                             ],
+                                "objective":  "Escort OOX-22/FE to the dock along the Forgotten Coast, then report to Oglethorpe Obnoticus in Booty Bay.",
                                 "factionIv":  "Both"
                             }
                },
@@ -152956,7 +153179,1472 @@
 
                                           ],
                                  "svVer":  3
-                             }
+                             },
+                  "18451":  {
+                                "name":  "Hyena Hide Belt",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_16.jpg",
+                                "slot":  "Waist",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Stamina":  13,
+                                              "AttackPower":  22
+                                          },
+                                "effects":  [
+                                                "Equip: + 22 Attack Power."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  14321,
+                                                    "npc":  "Guard Fengus",
+                                                    "chance":  16.19,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  14323,
+                                                    "npc":  "Guard Slip\u0027kik",
+                                                    "chance":  8.63,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  14326,
+                                                    "npc":  "Guard Mol\u0027dar",
+                                                    "chance":  6.94,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  87,
+                                           "Sta":  13,
+                                           "AP":  22
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "11866":  {
+                                "name":  "Nagmara\u0027s Whipping Belt",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_11.jpg",
+                                "slot":  "Waist",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Strength":  8,
+                                              "Stamina":  14,
+                                              "Defense":  9
+                                          },
+                                "effects":  [
+                                                "Equip: Increased Defense + 9."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  4201,
+                                                    "quest":  "The Love Potion",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  89,
+                                           "Str":  8,
+                                           "Sta":  14,
+                                           "Defense":  9
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "15084":  {
+                                "name":  "Wicked Leather Bracers",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_bracer_07.jpg",
+                                "slot":  "Wrist",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Agility":  11,
+                                              "Stamina":  5
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "craft",
+                                                    "profession":  "",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoE",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  61,
+                                           "Agi":  11,
+                                           "Sta":  5
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "15088":  {
+                                "name":  "Wicked Leather Belt",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_03.jpg",
+                                "slot":  "Waist",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Agility":  14,
+                                              "Stamina":  13
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "craft",
+                                                    "profession":  "",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoE",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  87,
+                                           "Agi":  14,
+                                           "Sta":  13
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "14674":  {
+                                "name":  "Pridelord Girdle",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_12.jpg",
+                                "slot":  "Waist",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Strength":  4,
+                                              "Agility":  12,
+                                              "Stamina":  8
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  7104,
+                                                    "npc":  "Dessecus",
+                                                    "chance":  2.7,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  272307,
+                                                    "npc":  "Legashi Satyr",
+                                                    "chance":  0.96,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  11455,
+                                                    "npc":  "Wildspawn Felsworn",
+                                                    "chance":  0.37,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  13196,
+                                                    "npc":  "Phase Lasher",
+                                                    "chance":  0.24,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  11464,
+                                                    "npc":  "Warpwood Tangler",
+                                                    "chance":  0.21,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  11456,
+                                                    "npc":  "Wildspawn Shadowstalker",
+                                                    "chance":  0.19,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoE",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  81,
+                                           "Str":  4,
+                                           "Agi":  12,
+                                           "Sta":  8
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "20255":  {
+                                "name":  "Whisperwalk Boots",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_cloth_05.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Agility":  17,
+                                              "Stamina":  4
+                                          },
+                                "effects":  [
+                                                "Equip: Increases your effective stealth level by 1."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  8236,
+                                                    "quest":  "The Azure Key",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  104,
+                                           "Agi":  17,
+                                           "Sta":  4
+                                       },
+                                "fx":  [
+                                           "Equip: Increases your effective stealth level by 1"
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "275293":  {
+                                 "name":  "Barkskin Scepter",
+                                 "q":  2,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_mace_07.jpg",
+                                 "slot":  "Main Hand",
+                                 "armor":  "Mace",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Intellect":  13,
+                                               "SpellPower":  50
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 50"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  95107,
+                                                     "quest":  "Deeproar Down",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-04",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Speed":  2,
+                                            "DPS":  23,
+                                            "Int":  13,
+                                            "SpellDmg":  50,
+                                            "Healing":  50
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "13179":  {
+                                "name":  "Brazecore Armguards",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_bracer_09.jpg",
+                                "slot":  "Wrist",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Stamina":  10,
+                                              "Intellect":  8,
+                                              "SpellPower":  8
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 8"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  9237,
+                                                    "npc":  "War Master Voone",
+                                                    "chance":  15.07,
+                                                    "whChance":  15.8,
+                                                    "by":  [
+                                                               "icyveins",
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  155,
+                                           "Sta":  10,
+                                           "Int":  8,
+                                           "SpellDmg":  8,
+                                           "Healing":  8
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "14549":  {
+                                "name":  "Boots of Avoidance",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_plate_05.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Plate",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Strength":  6,
+                                              "Stamina":  11,
+                                              "Defense":  1
+                                          },
+                                "effects":  [
+                                                "Equip: Increases your chance to Dodge an attack by 1.5%."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  7268,
+                                                    "npc":  "Sandfury Guardian",
+                                                    "chance":  0.11,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  5243,
+                                                    "npc":  "Cursed Atal\u0027ai",
+                                                    "chance":  0.07,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  13142,
+                                                    "npc":  "Deeprot Tangler",
+                                                    "chance":  0.04,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  2653,
+                                                    "npc":  "Witherbark Sadist",
+                                                    "chance":  0.03,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  2924,
+                                                    "npc":  "Silvermane Wolf",
+                                                    "chance":  0.03,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  5228,
+                                                    "npc":  "Saturated Ooze",
+                                                    "chance":  0.03,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoE",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  360,
+                                           "Str":  6,
+                                           "Sta":  11,
+                                           "Dodge":  1.5
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "254127":  {
+                                 "name":  "Ghostweave Mantle",
+                                 "q":  2,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_09.jpg",
+                                 "slot":  "Shoulder",
+                                 "armor":  "Cloth",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Spirit":  12,
+                                               "SpellPower":  15
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 15"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "craft",
+                                                     "profession":  "",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-04",
+                                 "bind":  "BoE",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  57,
+                                            "Spi":  12,
+                                            "SpellDmg":  15,
+                                            "Healing":  15
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "254073":  {
+                                 "name":  "Ghostweave Cord",
+                                 "q":  2,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_16.jpg",
+                                 "slot":  "Waist",
+                                 "armor":  "Cloth",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Spirit":  11,
+                                               "SpellPower":  14
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 14"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "craft",
+                                                     "profession":  "",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-04",
+                                 "bind":  "BoE",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  38,
+                                            "Spi":  11,
+                                            "SpellDmg":  14,
+                                            "Healing":  14
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "12532":  {
+                                "name":  "Spire of the Stoneshaper",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_wand_07.jpg",
+                                "slot":  "Two-Hand",
+                                "armor":  "Staff",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Stamina":  20,
+                                              "Intellect":  17,
+                                              "SpellPower":  64
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 64",
+                                                "Use: Increases armor by 4000 for 10 sec but cannot cast spells or attack for the duration of the spell. (10 Min Cooldown)"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  9541,
+                                                    "npc":  "Blackbreath Crony",
+                                                    "chance":  0.06,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  8906,
+                                                    "npc":  "Ragereaver Golem",
+                                                    "chance":  0.05,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  278644,
+                                                    "npc":  "Warbringer Construct",
+                                                    "chance":  0.05,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  9033,
+                                                    "npc":  "General Angerforge",
+                                                    "chance":  0.04,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  8899,
+                                                    "npc":  "Doomforge Dragoon",
+                                                    "chance":  0.04,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  9016,
+                                                    "npc":  "Bael\u0027Gar",
+                                                    "chance":  0.04,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoE",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  3.4,
+                                           "DPS":  35.74,
+                                           "Sta":  20,
+                                           "Int":  17,
+                                           "SpellDmg":  64,
+                                           "Healing":  64
+                                       },
+                                "fx":  [
+                                           "Use: Increases armor by 4000 for 10 sec but cannot cast spells or attack for the duration of the spell. (10 Min Cooldown)"
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "20647":  {
+                                "name":  "Black Crystal Dagger",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_weapon_shortblade_20.jpg",
+                                "slot":  "Main Hand",
+                                "armor":  "Dagger",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Intellect":  3,
+                                              "SpellPower":  52
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 52"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  8283,
+                                                    "quest":  "WANTED: Deathclasp, Terror of the Sands",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  1.8,
+                                           "DPS":  23.33,
+                                           "Int":  3,
+                                           "SpellDmg":  52,
+                                           "Healing":  52
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "9647":  {
+                               "name":  "Failed Flying Experiment",
+                               "q":  2,
+                               "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_25.jpg",
+                               "slot":  "Shoulder",
+                               "armor":  "Leather",
+                               "classes":  "",
+                               "random":  false,
+                               "req":  "",
+                               "stats":  {
+                                             "Strength":  10,
+                                             "Agility":  10
+                                         },
+                               "effects":  [
+
+                                           ],
+                               "sources":  [
+                                               {
+                                                   "type":  "quest",
+                                                   "questId":  2767,
+                                                   "quest":  "Rescue OOX-22/FE!",
+                                                   "by":  [
+                                                              "icyveins"
+                                                          ]
+                                               }
+                                           ],
+                               "checks":  [
+
+                                          ],
+                               "status":  "verified",
+                               "checked":  "2026-12-04",
+                               "bind":  "BoP",
+                               "setCk":  1,
+                               "sv":  {
+                                          "Armor":  96,
+                                          "Str":  10,
+                                          "Agi":  10
+                                      },
+                               "fx":  [
+
+                                      ],
+                               "reps":  [
+
+                                        ],
+                               "svVer":  3
+                           },
+                  "15861":  {
+                                "name":  "Swiftfoot Treads",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_07.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Leather",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Strength":  4,
+                                              "Agility":  14,
+                                              "Stamina":  12
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  4765,
+                                                    "quest":  "Delivery to Ridgewell",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  4768,
+                                                    "quest":  "The Darkstone Tablet",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  106,
+                                           "Str":  4,
+                                           "Agi":  14,
+                                           "Sta":  12
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "284063":  {
+                                 "name":  "Witherbark Hatecleaver",
+                                 "q":  2,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_axe_04.jpg",
+                                 "slot":  "Two-Hand",
+                                 "armor":  "Axe",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  13,
+                                               "SpellPower":  15
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 15"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  8219,
+                                                     "npc":  "Zul\u0027arek Hatefowler",
+                                                     "chance":  18.1,
+                                                     "whChance":  27.54,
+                                                     "by":  [
+                                                                "icyveins",
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-04",
+                                 "bind":  "BoE",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Speed":  3.7,
+                                            "DPS":  34.59,
+                                            "Str":  13,
+                                            "SpellDmg":  15,
+                                            "Healing":  15
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "22458":  {
+                                "name":  "Moonshadow Stave",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_staff_28.jpg",
+                                "slot":  "Two-Hand",
+                                "armor":  "Staff",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Crit":  1,
+                                              "SpellPower":  60
+                                          },
+                                "effects":  [
+                                                "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 60",
+                                                "Equip: Harmful spell casts have a chance to deal 91 Arcane or Shadow damage. (10ms cooldown)"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  9053,
+                                                    "quest":  "A Better Ingredient",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  3.7,
+                                           "DPS":  33.51,
+                                           "Crit":  1,
+                                           "SpellDmg":  60,
+                                           "Healing":  60
+                                       },
+                                "fx":  [
+                                           "Equip: Harmful spell casts have a chance to deal 91 Arcane or Shadow damage. (10ms cooldown)"
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "13075":  {
+                                "name":  "Direwing Legguards",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pants_04.jpg",
+                                "slot":  "Legs",
+                                "armor":  "Plate",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Strength":  15,
+                                              "Agility":  15,
+                                              "Stamina":  16,
+                                              "Spirit":  16
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  11497,
+                                                    "npc":  "The Razza",
+                                                    "chance":  1.61,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  10363,
+                                                    "npc":  "General Drakkisath",
+                                                    "chance":  0.03,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoE",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  575,
+                                           "Str":  15,
+                                           "Agi":  15,
+                                           "Sta":  16,
+                                           "Spi":  16
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "14108":  {
+                                "name":  "Felcloth Boots",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_05.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Cloth",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Spirit":  12,
+                                              "FirePower":  17
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage done by Fire spells and effects by up to 17."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "craft",
+                                                    "profession":  "",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoE",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  51,
+                                           "Spi":  12,
+                                           "FireDmg":  17
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "11469":  {
+                                "name":  "Bloodband Bracers",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_bracer_13.jpg",
+                                "slot":  "Wrist",
+                                "armor":  "Cloth",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Intellect":  9,
+                                              "Spirit":  3,
+                                              "SpellPower":  5
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 5"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  614,
+                                                    "quest":  "The Captain\u0027s Chest",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  8551,
+                                                    "quest":  "The Captain\u0027s Chest (Stranglethorn Vale)",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  27,
+                                           "Int":  9,
+                                           "Spi":  3,
+                                           "SpellDmg":  5,
+                                           "Healing":  5
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "15801":  {
+                                "name":  "Valiant Shortsword",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_sword_25.jpg",
+                                "slot":  "Main Hand",
+                                "armor":  "Sword",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Intellect":  11,
+                                              "SpellPower":  50
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 50"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  5237,
+                                                    "quest":  "Mission Accomplished!",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  5238,
+                                                    "quest":  "Mission Accomplished!",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  2.1,
+                                           "DPS":  22.86,
+                                           "Int":  11,
+                                           "SpellDmg":  50,
+                                           "Healing":  50
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "284158":  {
+                                 "name":  "Mossflayer Warlord\u0027s Girdle",
+                                 "q":  2,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_11.jpg",
+                                 "slot":  "Waist",
+                                 "armor":  "Mail",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  14,
+                                               "Agility":  9,
+                                               "SpellPower":  6
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 6"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10822,
+                                                     "npc":  "Warlord Thresh\u0027jin",
+                                                     "chance":  17.14,
+                                                     "whChance":  18.18,
+                                                     "by":  [
+                                                                "icyveins",
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-04",
+                                 "bind":  "BoE",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  181,
+                                            "Str":  14,
+                                            "Agi":  9,
+                                            "SpellDmg":  6,
+                                            "Healing":  6
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "284847":  {
+                                 "name":  "Hippogryph Down Leggings",
+                                 "q":  2,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pants_13.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Cloth",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Intellect":  16
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 23"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  5347,
+                                                     "npc":  "Antilus the Soarer",
+                                                     "chance":  12.09,
+                                                     "whChance":  24.53,
+                                                     "by":  [
+                                                                "icyveins",
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-04",
+                                 "bind":  "BoE",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  57,
+                                            "Int":  16,
+                                            "Healing":  23,
+                                            "SpellDmg":  7
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "287032":  {
+                                 "name":  "Den Champion\u0027s Binding",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_26.jpg",
+                                 "slot":  "Waist",
+                                 "armor":  "Plate",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  16,
+                                               "Spirit":  8,
+                                               "SpellPower":  14
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 14"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  247235,
+                                                     "npc":  "Legashi Subjugator",
+                                                     "chance":  0.16,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  280423,
+                                                     "npc":  "Blackmaw Thrall",
+                                                     "chance":  0.16,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  255347,
+                                                     "npc":  "Legashi Slayer",
+                                                     "chance":  0.15,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  258516,
+                                                     "npc":  "Blackmaw Druid",
+                                                     "chance":  0.15,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250027,
+                                                     "npc":  "Blackmaw Headhunter",
+                                                     "chance":  0.1,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  258152,
+                                                     "npc":  "Blackmaw Spearfisher",
+                                                     "chance":  0.09,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-04",
+                                 "bind":  "BoE",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  336,
+                                            "Str":  16,
+                                            "Spi":  8,
+                                            "SpellDmg":  14,
+                                            "Healing":  14
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "10031":  {
+                                "name":  "Shadoweave Boots",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_05.jpg",
+                                "slot":  "Feet",
+                                "armor":  "Cloth",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Spirit":  10,
+                                              "ShadowPower":  14
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage done by Shadow spells and effects by up to 14."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "craft",
+                                                    "profession":  "",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-04",
+                                "bind":  "BoE",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  43,
+                                           "Spi":  10,
+                                           "ShadowDmg":  14
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            }
               },
     "sets":  {
                  "1667":  {
