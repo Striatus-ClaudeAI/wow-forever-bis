@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updated":  "2026-12-04",
+    "updated":  "2026-12-09",
     "zones":  {
                   "45":  {
                              "name":  "Arathi Highlands",
@@ -154644,7 +154644,60 @@
 
                                          ],
                                 "svVer":  3
-                            }
+                            },
+                  "274198":  {
+                                 "name":  "Premier Knight-Champion\u0027s Scalemail Boots",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_plate_06.jpg",
+                                 "slot":  "Feet",
+                                 "armor":  "Mail",
+                                 "classes":  "Shaman",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  21,
+                                               "Intellect":  10,
+                                               "Crit":  1,
+                                               "SpellPower":  10
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 10",
+                                                 "Equip: Increases the speed of your Ghost Wolf ability by 15%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: PvP)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027PvP\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-09",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2097,
+                                 "sv":  {
+                                            "Armor":  286,
+                                            "Sta":  21,
+                                            "Crit":  1,
+                                            "SpellDmg":  10,
+                                            "Healing":  10
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases the speed of your Ghost Wolf ability by 15%"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             }
               },
     "sets":  {
                  "1667":  {
@@ -159775,6 +159828,62 @@
                                                  "text":  "+20 Stamina."
                                              }
                                          ]
-                         }
+                         },
+                 "2097":  {
+                              "name":  "Field Marshal\u0027s Thunderfist",
+                              "size":  6,
+                              "pieces":  [
+                                             {
+                                                 "name":  "Premier Lieutenant Commander\u0027s Scalemail Gauntlets",
+                                                 "ids":  [
+                                                             274199
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Knight-Champion\u0027s Scalemail Boots",
+                                                 "ids":  [
+                                                             274198
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Marshal\u0027s Scalemail Leggings",
+                                                 "ids":  [
+                                                             274204
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Field Marshal\u0027s Scalemail Armor",
+                                                 "ids":  [
+                                                             274202
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Marshal\u0027s Scalemail Spaulders",
+                                                 "ids":  [
+                                                             274205
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Field Marshal\u0027s Scalemail Helm",
+                                                 "ids":  [
+                                                             274203
+                                                         ]
+                                             }
+                                         ],
+                              "bonuses":  [
+                                              {
+                                                  "n":  2,
+                                                  "text":  "+20 Stamina."
+                                              },
+                                              {
+                                                  "n":  3,
+                                                  "text":  "Improves your chance to get a critical strike with all Shock spells by 2%."
+                                              },
+                                              {
+                                                  "n":  6,
+                                                  "text":  "Increases damage and healing done by magical spells and effects by up to 23."
+                                              }
+                                          ]
+                          }
              }
 }
