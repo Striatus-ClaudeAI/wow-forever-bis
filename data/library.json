@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updated":  "2026-12-09",
+    "updated":  "2026-12-10",
     "zones":  {
                   "45":  {
                              "name":  "Arathi Highlands",
@@ -154697,7 +154697,64 @@
 
                                           ],
                                  "svVer":  3
-                             }
+                             },
+                  "21998":  {
+                                "name":  "Gauntlets of Heroism",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_26.jpg",
+                                "slot":  "Hands",
+                                "armor":  "Plate",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Strength":  18,
+                                              "Stamina":  12,
+                                              "Crit":  1
+                                          },
+                                "effects":  [
+                                                "Equip: Improves your chance to get a critical strike by 1.0%."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  8937,
+                                                    "quest":  "Just Compensation (Ironforge)",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  8944,
+                                                    "quest":  "Just Compensation (Orgrimmar)",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-10",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "set":  511,
+                                "sv":  {
+                                           "Armor":  393,
+                                           "Str":  18,
+                                           "Sta":  12,
+                                           "Crit":  1
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            }
               },
     "sets":  {
                  "1667":  {
