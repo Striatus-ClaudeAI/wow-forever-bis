@@ -665,7 +665,7 @@ local function Collect(V)
             local k = 0
             for _, r in ipairs(m.rows) do
                 for _, e in ipairs({ r.bis, r.obt }) do
-                    if e and e.id then k = k + 1 out[#out + 1] = { id = e.id, slot = slot, role = "Alt " .. k, w = 1 } end
+                    if e and e.id and k < FARM_ALTS then k = k + 1 out[#out + 1] = { id = e.id, slot = slot, role = "Alt " .. k, w = 1 } end
                 end
             end
         else
