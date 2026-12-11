@@ -11,8 +11,8 @@
 -- N: instances { name, short name, type }.
 local _, ns = ...
 local S, I, R = {}, {}, {}
-ns.Data = { date = "2026-12-12 00:08", rv = 17, specs = S, items = I, reps = R,
-  cats = { "dungeon", "upgrade", "quest", "vendor", "craft", "rep", "world" },
+ns.Data = { date = "2026-12-12 00:41", rv = 17, specs = S, items = I, reps = R,
+  cats = { "dungeon", "upgrade", "quest", "vendor", "craft", "rep", "world", "tier1" },
   inst = {
   {"Alcaz Prison","AP","dungeon"},
   {"Blackmaw Hold","BH","dungeon"},
@@ -1504,67 +1504,67 @@ I[273631]={"Enchant Necklace - Spell Power",1,"463531.webp",""}
 I[273632]={"Enchant Necklace - Healing Power",1,"463531.webp",""}
 I[273633]={"Enchant Necklace - Agility",1,"463531.webp",""}
 I[273634]={"Enchant Necklace - Deflection",1,"463531.webp",""}
-I[273884]={"Grovekeeper Trousers",4,"inv_pant_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273885]={"Grovekeeper Grips",4,"inv_glove_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273886]={"Grovekeeper Shoulderpads",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273887]={"Grovekeeper Stompers",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273888]={"Grovekeeper Kilt",4,"inv_pant_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273889]={"Grovekeeper Mitts",4,"inv_glove_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273890]={"Grovekeeper Mantle",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273891]={"Grovekeeper Sandals",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273892]={"Grovekeeper Legguards",4,"inv_pant_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273894]={"Grovekeeper Pauldrons",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273896]={"Grovekeeper Leggings",4,"inv_pant_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273897]={"Grovekeeper Gauntlets",4,"inv_glove_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273898]={"Grovekeeper Spaulders",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273899]={"Grovekeeper Treads",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273900]={"Wildstalker's Legguards",4,"inv_pant_mail_raidhunterhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273901]={"Wildstalker's Gauntlets",4,"inv_glove_mail_raidhunterhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273903]={"Wildstalker's Greaves",4,"inv_boot_mail_raidhunterhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273904]={"Manaflare Pants",4,"inv_pant_cloth_raidmagehyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273905]={"Manaflare Gloves",4,"inv_glove_cloth_raidmagehyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273906]={"Manaflare Mantle",4,"inv_shoulder_cloth_raidmagehyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273907]={"Manaflare Boots",4,"inv_boot_cloth_raidmagehyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273909]={"Justice Gauntlets",4,"inv_glove_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273910]={"Justice Spaulders",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273911]={"Justice Greaves",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273912]={"Justice Legplates",4,"inv_pant_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273913]={"Justice Gloves",4,"inv_glove_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273914]={"Justice Epaulets",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273915]={"Justice Treads",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273916]={"Justice Legguards",4,"inv_pant_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273917]={"Justice Handguards",4,"inv_glove_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273918]={"Justice Pauldrons",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273919]={"Justice Sabatons",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273920]={"Pants of Conviction",4,"inv_pant_cloth_raidpriesthyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273921]={"Gloves of Conviction",4,"inv_glove_cloth_raidpriesthyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273922]={"Mantle of Conviction",4,"inv_shoulder_r_cloth_raidpriesthyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273923]={"Treads of Conviction",4,"inv_boot_cloth_raidpriesthyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273924]={"Leggings of Conviction",4,"inv_pant_cloth_raidpriesthyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273925]={"Handguards of Conviction",4,"inv_glove_cloth_raidpriesthyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273926]={"Pauldrons of Conviction",4,"inv_shoulder_r_cloth_raidpriesthyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273927]={"Boots of Conviction",4,"inv_boot_cloth_raidpriesthyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273928]={"Grimstitch Pants",4,"inv_pant_leather_raidroguehyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273929]={"Grimstitch Gloves",4,"inv_glove_leather_raidroguehyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273930]={"Grimstitch Spaulders",4,"inv_shoulder_leather_raidroguehyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273931]={"Grimstitch Boots",4,"inv_boot_leather_raidroguehyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273935]={"Spiritcaller Treads",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273936]={"Spiritcaller Pants",4,"inv_pant_mail_raidshamanhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273937]={"Spiritcaller Gauntlets",4,"inv_glove_mail_raidshamanhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273938]={"Spiritcaller Epaulets",4,"inv_shoulder_mail_raidshamanhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273939]={"Spiritcaller Greaves",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273940]={"Demonheart Leggings",4,"inv_pant_cloth_raidwarlockhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273941]={"Demonheart Gloves",4,"inv_glove_cloth_raidwarlockhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273942]={"Demonheart Spaulders",4,"inv_shoulder_cloth_raidwarlockhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273943]={"Demonheart Boots",4,"inv_boot_cloth_raidwarlockhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273944]={"Legplates of Glory",4,"inv_pant_plate_raidwarriorhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273945]={"Gauntlets of Glory",4,"inv_glove_plate_raidwarriorhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273946]={"Shoulders of Glory",4,"inv_shoulder_plate_raidwarriorhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273947]={"Greaves of Glory",4,"inv_boot_plate_raidwarriorhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273948]={"Legguards of Glory",4,"inv_pant_plate_raidwarriorhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273949]={"Handguards of Glory",4,"inv_glove_plate_raidwarriorhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273950]={"Pauldrons of Glory",4,"inv_shoulder_plate_raidwarriorhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[273951]={"Sabatons of Glory",4,"inv_boot_plate_raidwarriorhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
+I[273884]={"Grovekeeper Trousers",4,"inv_pant_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Eclipse",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Eclipse"}}
+I[273885]={"Grovekeeper Grips",4,"inv_glove_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Eclipse",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Eclipse"}}
+I[273886]={"Grovekeeper Shoulderpads",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Eclipse",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Eclipse"}}
+I[273887]={"Grovekeeper Stompers",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Eclipse",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Eclipse"}}
+I[273888]={"Grovekeeper Kilt",4,"inv_pant_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Ferocity",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Ferocity"}}
+I[273889]={"Grovekeeper Mitts",4,"inv_glove_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Ferocity",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Ferocity"}}
+I[273890]={"Grovekeeper Mantle",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Ferocity",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Ferocity"}}
+I[273891]={"Grovekeeper Sandals",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Ferocity",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Ferocity"}}
+I[273892]={"Grovekeeper Legguards",4,"inv_pant_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Raiment",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Raiment"}}
+I[273894]={"Grovekeeper Pauldrons",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Raiment",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Raiment"}}
+I[273896]={"Grovekeeper Leggings",4,"inv_pant_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Rage",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Rage"}}
+I[273897]={"Grovekeeper Gauntlets",4,"inv_glove_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Rage",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Rage"}}
+I[273898]={"Grovekeeper Spaulders",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Rage",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Rage"}}
+I[273899]={"Grovekeeper Treads",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Tier 1 · Grovekeeper Rage",c=8,o={t="tier1",l="Tier 1 · Grovekeeper Rage"}}
+I[273900]={"Wildstalker's Legguards",4,"inv_pant_mail_raidhunterhyjalc60_d_01","Tier 1 · Wildstalker Armor",c=8,o={t="tier1",l="Tier 1 · Wildstalker Armor"}}
+I[273901]={"Wildstalker's Gauntlets",4,"inv_glove_mail_raidhunterhyjalc60_d_01","Tier 1 · Wildstalker Armor",c=8,o={t="tier1",l="Tier 1 · Wildstalker Armor"}}
+I[273903]={"Wildstalker's Greaves",4,"inv_boot_mail_raidhunterhyjalc60_d_01","Tier 1 · Wildstalker Armor",c=8,o={t="tier1",l="Tier 1 · Wildstalker Armor"}}
+I[273904]={"Manaflare Pants",4,"inv_pant_cloth_raidmagehyjalc60_d_01","Tier 1 · Manaflare Regalia",c=8,o={t="tier1",l="Tier 1 · Manaflare Regalia"}}
+I[273905]={"Manaflare Gloves",4,"inv_glove_cloth_raidmagehyjalc60_d_01","Tier 1 · Manaflare Regalia",c=8,o={t="tier1",l="Tier 1 · Manaflare Regalia"}}
+I[273906]={"Manaflare Mantle",4,"inv_shoulder_cloth_raidmagehyjalc60_d_01","Tier 1 · Manaflare Regalia",c=8,o={t="tier1",l="Tier 1 · Manaflare Regalia"}}
+I[273907]={"Manaflare Boots",4,"inv_boot_cloth_raidmagehyjalc60_d_01","Tier 1 · Manaflare Regalia",c=8,o={t="tier1",l="Tier 1 · Manaflare Regalia"}}
+I[273909]={"Justice Gauntlets",4,"inv_glove_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Battlegear",c=8,o={t="tier1",l="Tier 1 · Justice Battlegear"}}
+I[273910]={"Justice Spaulders",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Battlegear",c=8,o={t="tier1",l="Tier 1 · Justice Battlegear"}}
+I[273911]={"Justice Greaves",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Battlegear",c=8,o={t="tier1",l="Tier 1 · Justice Battlegear"}}
+I[273912]={"Justice Legplates",4,"inv_pant_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Armor",c=8,o={t="tier1",l="Tier 1 · Justice Armor"}}
+I[273913]={"Justice Gloves",4,"inv_glove_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Armor",c=8,o={t="tier1",l="Tier 1 · Justice Armor"}}
+I[273914]={"Justice Epaulets",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Armor",c=8,o={t="tier1",l="Tier 1 · Justice Armor"}}
+I[273915]={"Justice Treads",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Armor",c=8,o={t="tier1",l="Tier 1 · Justice Armor"}}
+I[273916]={"Justice Legguards",4,"inv_pant_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Battleplate",c=8,o={t="tier1",l="Tier 1 · Justice Battleplate"}}
+I[273917]={"Justice Handguards",4,"inv_glove_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Battleplate",c=8,o={t="tier1",l="Tier 1 · Justice Battleplate"}}
+I[273918]={"Justice Pauldrons",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Battleplate",c=8,o={t="tier1",l="Tier 1 · Justice Battleplate"}}
+I[273919]={"Justice Sabatons",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Tier 1 · Justice Battleplate",c=8,o={t="tier1",l="Tier 1 · Justice Battleplate"}}
+I[273920]={"Pants of Conviction",4,"inv_pant_cloth_raidpriesthyjalc60_d_01","Tier 1 · Raiments of Conviction",c=8,o={t="tier1",l="Tier 1 · Raiments of Conviction"}}
+I[273921]={"Gloves of Conviction",4,"inv_glove_cloth_raidpriesthyjalc60_d_01","Tier 1 · Raiments of Conviction",c=8,o={t="tier1",l="Tier 1 · Raiments of Conviction"}}
+I[273922]={"Mantle of Conviction",4,"inv_shoulder_r_cloth_raidpriesthyjalc60_d_01","Tier 1 · Raiments of Conviction",c=8,o={t="tier1",l="Tier 1 · Raiments of Conviction"}}
+I[273923]={"Treads of Conviction",4,"inv_boot_cloth_raidpriesthyjalc60_d_01","Tier 1 · Raiments of Conviction",c=8,o={t="tier1",l="Tier 1 · Raiments of Conviction"}}
+I[273924]={"Leggings of Conviction",4,"inv_pant_cloth_raidpriesthyjalc60_d_01","Tier 1 · Vestments of Conviction",c=8,o={t="tier1",l="Tier 1 · Vestments of Conviction"}}
+I[273925]={"Handguards of Conviction",4,"inv_glove_cloth_raidpriesthyjalc60_d_01","Tier 1 · Vestments of Conviction",c=8,o={t="tier1",l="Tier 1 · Vestments of Conviction"}}
+I[273926]={"Pauldrons of Conviction",4,"inv_shoulder_r_cloth_raidpriesthyjalc60_d_01","Tier 1 · Vestments of Conviction",c=8,o={t="tier1",l="Tier 1 · Vestments of Conviction"}}
+I[273927]={"Boots of Conviction",4,"inv_boot_cloth_raidpriesthyjalc60_d_01","Tier 1 · Vestments of Conviction",c=8,o={t="tier1",l="Tier 1 · Vestments of Conviction"}}
+I[273928]={"Grimstitch Pants",4,"inv_pant_leather_raidroguehyjalc60_d_01","Tier 1 · Grimstitch Armor",c=8,o={t="tier1",l="Tier 1 · Grimstitch Armor"}}
+I[273929]={"Grimstitch Gloves",4,"inv_glove_leather_raidroguehyjalc60_d_01","Tier 1 · Grimstitch Armor",c=8,o={t="tier1",l="Tier 1 · Grimstitch Armor"}}
+I[273930]={"Grimstitch Spaulders",4,"inv_shoulder_leather_raidroguehyjalc60_d_01","Tier 1 · Grimstitch Armor",c=8,o={t="tier1",l="Tier 1 · Grimstitch Armor"}}
+I[273931]={"Grimstitch Boots",4,"inv_boot_leather_raidroguehyjalc60_d_01","Tier 1 · Grimstitch Armor",c=8,o={t="tier1",l="Tier 1 · Grimstitch Armor"}}
+I[273935]={"Spiritcaller Treads",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Tier 1 · The Spiritcaller's Rage",c=8,o={t="tier1",l="Tier 1 · The Spiritcaller's Rage"}}
+I[273936]={"Spiritcaller Pants",4,"inv_pant_mail_raidshamanhyjalc60_d_01","Tier 1 · The Spiritcaller",c=8,o={t="tier1",l="Tier 1 · The Spiritcaller"}}
+I[273937]={"Spiritcaller Gauntlets",4,"inv_glove_mail_raidshamanhyjalc60_d_01","Tier 1 · The Spiritcaller",c=8,o={t="tier1",l="Tier 1 · The Spiritcaller"}}
+I[273938]={"Spiritcaller Epaulets",4,"inv_shoulder_mail_raidshamanhyjalc60_d_01","Tier 1 · The Spiritcaller",c=8,o={t="tier1",l="Tier 1 · The Spiritcaller"}}
+I[273939]={"Spiritcaller Greaves",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Tier 1 · The Spiritcaller",c=8,o={t="tier1",l="Tier 1 · The Spiritcaller"}}
+I[273940]={"Demonheart Leggings",4,"inv_pant_cloth_raidwarlockhyjalc60_d_01","Tier 1 · Demonheart Raiment",c=8,o={t="tier1",l="Tier 1 · Demonheart Raiment"}}
+I[273941]={"Demonheart Gloves",4,"inv_glove_cloth_raidwarlockhyjalc60_d_01","Tier 1 · Demonheart Raiment",c=8,o={t="tier1",l="Tier 1 · Demonheart Raiment"}}
+I[273942]={"Demonheart Spaulders",4,"inv_shoulder_cloth_raidwarlockhyjalc60_d_01","Tier 1 · Demonheart Raiment",c=8,o={t="tier1",l="Tier 1 · Demonheart Raiment"}}
+I[273943]={"Demonheart Boots",4,"inv_boot_cloth_raidwarlockhyjalc60_d_01","Tier 1 · Demonheart Raiment",c=8,o={t="tier1",l="Tier 1 · Demonheart Raiment"}}
+I[273944]={"Legplates of Glory",4,"inv_pant_plate_raidwarriorhyjalc60_d_01","Tier 1 · Battlegear of Glory",c=8,o={t="tier1",l="Tier 1 · Battlegear of Glory"}}
+I[273945]={"Gauntlets of Glory",4,"inv_glove_plate_raidwarriorhyjalc60_d_01","Tier 1 · Battlegear of Glory",c=8,o={t="tier1",l="Tier 1 · Battlegear of Glory"}}
+I[273946]={"Shoulders of Glory",4,"inv_shoulder_plate_raidwarriorhyjalc60_d_01","Tier 1 · Battlegear of Glory",c=8,o={t="tier1",l="Tier 1 · Battlegear of Glory"}}
+I[273947]={"Greaves of Glory",4,"inv_boot_plate_raidwarriorhyjalc60_d_01","Tier 1 · Battlegear of Glory",c=8,o={t="tier1",l="Tier 1 · Battlegear of Glory"}}
+I[273948]={"Legguards of Glory",4,"inv_pant_plate_raidwarriorhyjalc60_d_01","Tier 1 · Battleplate of Glory",c=8,o={t="tier1",l="Tier 1 · Battleplate of Glory"}}
+I[273949]={"Handguards of Glory",4,"inv_glove_plate_raidwarriorhyjalc60_d_01","Tier 1 · Battleplate of Glory",c=8,o={t="tier1",l="Tier 1 · Battleplate of Glory"}}
+I[273950]={"Pauldrons of Glory",4,"inv_shoulder_plate_raidwarriorhyjalc60_d_01","Tier 1 · Battleplate of Glory",c=8,o={t="tier1",l="Tier 1 · Battleplate of Glory"}}
+I[273951]={"Sabatons of Glory",4,"inv_boot_plate_raidwarriorhyjalc60_d_01","Tier 1 · Battleplate of Glory",c=8,o={t="tier1",l="Tier 1 · Battleplate of Glory"}}
 I[274226]={"Premier Scaled Sabatons",3,"inv_boots_plate_03","Sold by Lady Palanseer (Orgrimmar)",p=1,c=4,o={t="vendor",l="Sold by Lady Palanseer (Orgrimmar)"}}
 I[274227]={"Premier Scaled Gauntlets",3,"inv_gauntlets_29","Sold by Lady Palanseer (Orgrimmar)",p=1,c=4,o={t="vendor",l="Sold by Lady Palanseer (Orgrimmar)"}}
 I[274228]={"Premier Scaled Cinch",3,"inv_belt_27","Sold by Lady Palanseer (Orgrimmar)",p=1,c=4,o={t="vendor",l="Sold by Lady Palanseer (Orgrimmar)"}}
@@ -1632,10 +1632,10 @@ I[276395]={"Grimm's Packing Gloves",3,"inv_gauntlets_23","Strat Live · Ezra Gri
 I[276396]={"Ezra's Seal of Authenticity",3,"inv_jewelry_ring_21","Strat Live · Ezra Grimm 27%",c=1,o={t="dungeon",i="Stratholme - Living",b="Ezra Grimm",x=27.18}}
 I[276397]={"Hand of the Zealous",3,"inv_mace_14","Strat Live · Malor the Zealous 32%",c=1,o={t="dungeon",i="Stratholme - Living",b="Malor the Zealous",x=32.21}}
 I[276404]={"Masterwork Crimson Hammer",3,"inv_hammer_02","Strat Live · Crimson Hammersmith 32%",c=1,o={t="dungeon",i="Stratholme - Living",b="Crimson Hammersmith",x=32.15}}
-I[276538]={"Spiritcaller Kilt",4,"inv_pant_mail_raidshamanhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[276539]={"Spiritcaller Gloves",4,"inv_glove_mail_raidshamanhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[276540]={"Spiritcaller Mantle",4,"inv_shoulder_mail_raidshamanhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
-I[276541]={"Spiritcaller Boots",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
+I[276538]={"Spiritcaller Kilt",4,"inv_pant_mail_raidshamanhyjalc60_d_01","Tier 1 · The Spiritcaller's Storm",c=8,o={t="tier1",l="Tier 1 · The Spiritcaller's Storm"}}
+I[276539]={"Spiritcaller Gloves",4,"inv_glove_mail_raidshamanhyjalc60_d_01","Tier 1 · The Spiritcaller's Storm",c=8,o={t="tier1",l="Tier 1 · The Spiritcaller's Storm"}}
+I[276540]={"Spiritcaller Mantle",4,"inv_shoulder_mail_raidshamanhyjalc60_d_01","Tier 1 · The Spiritcaller's Storm",c=8,o={t="tier1",l="Tier 1 · The Spiritcaller's Storm"}}
+I[276541]={"Spiritcaller Boots",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Tier 1 · The Spiritcaller's Storm",c=8,o={t="tier1",l="Tier 1 · The Spiritcaller's Storm"}}
 I[276735]={"Tidesong Wand",3,"inv_wand_01","AP · Tidemistress Ca'zass 30%",c=1,o={t="dungeon",i="Alcaz Prison",b="Tidemistress Ca'zass",x=29.98}}
 I[276736]={"Seascale Bracers",3,"inv_bracer_07","AP · Tidemistress Ca'zass 31%",c=1,o={t="dungeon",i="Alcaz Prison",b="Tidemistress Ca'zass",x=30.84}}
 I[276737]={"Cloak of the Tidemistress",3,"inv_misc_cape_05","AP · Tidemistress Ca'zass 32%",c=1,o={t="dungeon",i="Alcaz Prison",b="Tidemistress Ca'zass",x=32.04}}
