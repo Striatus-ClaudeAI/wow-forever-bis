@@ -491,6 +491,8 @@ function loadSheet(){ editMode = false; lastPreset = -2; tier(); focus = store.g
    {fmt, from:'site'|'addon', data: lists date, rv: rank version,
     (addon:) ownedBy:{Class:[ids the character has]}, gone:{Class:[ids it had but no longer has]},
     (site:) at: when copied, spec, tier, sheets, custom}.
+   sheets['spec|tier'] = {f: filters (no 'show' values), c: Custom list on, g: guide picks,
+    ps: saved filters in the site's order [{n: name, f: its filters (no 'show' values), h: its highlighted dungeon, if any}]}.
    The site is the only place settings change: the addon shows the site's settings as they came. Collected items
    come from the game: an addon code marks what that character has and unmarks what it no longer has.
    Readers ignore fields they do not know and skip classes / specs / tiers / slots they do not have; only a code whose
@@ -501,7 +503,7 @@ const encCode = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const decCode = s => JSON.parse(decodeURIComponent(escape(atob(String(s).replace(/\s+/g, '')))));
 const verText = () => `Lists ${D.fetchedAt} · rank r${D.rankVersion || 0} · code format ${CODE_FMT}`;
 /* "Copy to addon": the profile's view for the addon - per spec + tier the source filters, PvP Rank Items,
-   Custom list on/off, guide picks, and the Custom lists (collected items come from the game, not from here) */
+   Custom list on/off, guide picks, saved filters (to switch between in game), and the Custom lists (collected items come from the game, not from here) */
 function addonCode(){
   const sheets = {};
   Object.entries((P.data || {}).sheets || {}).forEach(([k, s]) => { if(!s || !k.includes('|')) return; const o = {}, f = {};
@@ -509,6 +511,10 @@ function addonCode(){
     if(Object.keys(f).length) o.f = f;
     if(s.customOn) o.c = 1;
     if(s.gpick && Object.keys(s.gpick).length) o.g = s.gpick;
+    const ps = (s.presets || []).filter(p => p && p.name).map(p => { const pf = {}, x = {n: p.name, f: pf};
+      Object.entries(p.filt || {}).forEach(([fk, v]) => { if(v && v !== 'show') pf[fk] = v; });
+      if(p.focus) x.h = p.focus; return x; });
+    if(ps.length) o.ps = ps;
     if(Object.keys(o).length) sheets[k] = o; });
   const cu = {};
   Object.entries(custom || {}).forEach(([sk, tiers]) => Object.entries(tiers || {}).forEach(([tn, slots]) => Object.entries(slots || {}).forEach(([slot, l]) => {
@@ -562,7 +568,7 @@ function pasteAddonText(text){
 function addonBoxHTML(){
   return `<div class="side-box addon-box"><h2><span>In-game addon</span></h2>` +
     `<div class="ab-row"><a href="../addon/${esc(window.BIS_ADDON_ZIP || ('WowForeverBiS-' + (window.BIS_ADDON_VERSION || '') + '.zip'))}" download title="Extract the zip into World of Warcraft\\_forever_\\Interface\\AddOns and restart the game. In game: /wfbis or the minimap button.">⬇ Download addon</a>` +
-    `<button type="button" data-addon-copy title="Copies your filters, Custom lists, guide picks and PvP Rank Items for the addon (no profile code needed). In game: /wfbis > Paste from website, Ctrl+V.">Copy to addon</button></div>` +
+    `<button type="button" data-addon-copy title="Copies your filters, saved filters, Custom lists, guide picks and PvP Rank Items for the addon (no profile code needed). In game: /wfbis > Paste from website, Ctrl+V.">Copy to addon</button></div>` +
     `<div class="ab-in" title="The code from the addon (in game: Copy for website). OK marks the items that character has and unmarks the ones it no longer has. Needs the profile code."><span class="ab-lbl">Insert from addon</span>` +
     `<div class="ab-inrow"><input class="addon-paste" placeholder="Insert here" spellcheck="false" autocomplete="off"><button type="button" data-addon-ok>OK</button></div></div>` +
     `<div class="ab-msg"></div>` +
