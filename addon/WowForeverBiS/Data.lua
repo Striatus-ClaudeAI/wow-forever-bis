@@ -11,7 +11,7 @@
 -- N: instances { name, short name, type }.
 local _, ns = ...
 local S, I, R = {}, {}, {}
-ns.Data = { date = "2026-12-11 23:42", rv = 17, specs = S, items = I, reps = R,
+ns.Data = { date = "2026-12-12 00:08", rv = 17, specs = S, items = I, reps = R,
   cats = { "dungeon", "upgrade", "quest", "vendor", "craft", "rep", "world" },
   inst = {
   {"Alcaz Prison","AP","dungeon"},
@@ -27,6 +27,7 @@ ns.Data = { date = "2026-12-11 23:42", rv = 17, specs = S, items = I, reps = R,
   {"Krol'dok Stronghold","KS","dungeon"},
   {"Lower Blackrock Spire","LBRS","dungeon"},
   {"Maraudon","Mara","dungeon"},
+  {"Onyxia's Lair","Ony","raid"},
   {"Scholomance","Scholo","dungeon"},
   {"Stratholme","Stratholme","dungeon"},
   {"Stratholme - Living","Strat Live","dungeon"},
@@ -398,7 +399,7 @@ I[13039]={"Skull Splitting Crossbow",3,"inv_weapon_crossbow_04","World drop (BoE
 I[13040]={"Heartseeking Crossbow",3,"inv_weapon_crossbow_04","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)",al={{k="drop",i="The Shaper's Terrace",b="Quickpetal Lasher",x=1.89}}}}
 I[13052]={"Warmonger",3,"inv_sword_46","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
 I[13056]={"Frenzied Striker",3,"inv_spear_07","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
-I[13070]={"Sapphiron's Scale Boots",3,"inv_boots_plate_05","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)",al={{k="drop",i="The Shaper's Terrace",b="Tar Crawler",x=2},{k="drop",i="Blackmaw Hold",b="Bloodstarved Frenzy",x=1.08}}}}
+I[13070]={"Sapphiron's Scale Boots",3,"inv_boots_plate_05","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)",al={{k="drop",i="Onyxia's Lair",b="Onyxia",x=4.17},{k="drop",i="The Shaper's Terrace",b="Tar Crawler",x=2},{k="drop",i="Blackmaw Hold",b="Bloodstarved Frenzy",x=1.08}}}}
 I[13072]={"Stonegrip Gauntlets",3,"inv_gauntlets_03","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
 I[13089]={"Skibi's Pendant",3,"inv_jewelry_amulet_07","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
 I[13091]={"Medallion of Grand Marshal Morris",3,"inv_jewelry_talisman_08","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
@@ -671,11 +672,11 @@ I[16997]={"Stormrager",3,"inv_wand_05","Order Must Be Restored",h="The Scarlet O
 I[16998]={"Sacred Protector",3,"inv_shield_06","Order Must Be Restored",h="The Scarlet Oracle, Demetria",c=3,o={t="quest",l="Order Must Be Restored"},oh={t="quest",l="The Scarlet Oracle, Demetria"}}
 I[17044]={"Will of the Martyr",3,"inv_jewelry_talisman_07","Aurius' Reckoning",c=3,o={t="quest",l="Aurius' Reckoning"}}
 I[17045]={"Blood of the Martyr",3,"inv_jewelry_ring_25","Aurius' Reckoning",c=3,o={t="quest",l="Aurius' Reckoning"}}
-I[17064]={"Shard of the Scale",4,"inv_misc_monsterscales_15","Onyxia 16%",o={t="rare",b="Onyxia",x=15.83}}
-I[17067]={"Ancient Cornerstone Grimoire",4,"inv_misc_book_07","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
-I[17068]={"Deathbringer",4,"inv_axe_09","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
-I[17075]={"Vis'kag the Bloodletter",4,"inv_sword_18","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
-I[17078]={"Sapphiron Drape",4,"inv_misc_cape_16","Onyxia 22%",o={t="rare",b="Onyxia",x=21.67}}
+I[17064]={"Shard of the Scale",4,"inv_misc_monsterscales_15","Ony · Onyxia 16%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=15.83}}
+I[17067]={"Ancient Cornerstone Grimoire",4,"inv_misc_book_07","Ony · Onyxia 8.3%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=8.33}}
+I[17068]={"Deathbringer",4,"inv_axe_09","Ony · Onyxia 8.3%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=8.33}}
+I[17075]={"Vis'kag the Bloodletter",4,"inv_sword_18","Ony · Onyxia 4.2%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=4.17}}
+I[17078]={"Sapphiron Drape",4,"inv_misc_cape_16","Ony · Onyxia 22%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=21.67}}
 I[17705]={"Thrash Blade",3,"inv_sword_36","Mara · Corruption of Earth and Seed (Alliance)",h="Mara · Corruption of Earth and Seed (Horde)",c=3,o={t="quest",i="Maraudon",l="Corruption of Earth and Seed (Alliance)"},oh={t="quest",i="Maraudon",l="Corruption of Earth and Seed (Horde)"}}
 I[17707]={"Gemshard Heart",3,"inv_stone_01","Mara · Princess Theradras 19%",c=1,o={t="dungeon",i="Maraudon",b="Princess Theradras",x=18.68}}
 I[17710]={"Charstone Dirk",3,"inv_weapon_shortblade_14","Mara · Princess Theradras 18%",c=1,o={t="dungeon",i="Maraudon",b="Princess Theradras",x=18.01}}
@@ -705,7 +706,7 @@ I[18102]={"Dragonrider Boots",3,"inv_boots_05","UBRS · Warchief Rend Blackhand 
 I[18103]={"Band of Rumination",3,"inv_jewelry_ring_16","UBRS · Warchief Rend Blackhand 15%",c=1,o={t="dungeon",i="Upper Blackrock Spire",b="Warchief Rend Blackhand",x=15.06}}
 I[18182]={"Chromatic Mantle of the Dawn",2,"134139.webp",""}
 I[18204]={"Eskhandar's Pelt",4,"inv_misc_cape_07","Barrow · Chillhowl 3.1%",c=1,o={t="raid",i="The Barrow Deeps",b="Chillhowl",x=3.08}}
-I[18205]={"Eskhandar's Collar",4,"inv_belt_12","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[18205]={"Eskhandar's Collar",4,"inv_belt_12","Ony · Onyxia 8.3%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=8.33}}
 I[18289]={"Barbed Thorn Necklace",3,"inv_jewelry_necklace_09","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)",al={{k="drop",i="Dire Maul",b="Warpwood Crusher",x=2.7},{k="drop",i="Dire Maul",b="Warpwood Guardian",x=1.98},{k="drop",i="Dire Maul",b="Warpwood Treant",x=1.81},{k="drop",i="Dire Maul",b="Warpwood Tangler",x=1.79},{k="drop",i="Dire Maul",b="Warpwood Stomper",x=1.58}}}}
 I[18296]={"Marksman Bands",3,"inv_bracer_06","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)",al={{k="drop",i="Dire Maul",b="Wildspawn Rogue",x=3.24},{k="drop",i="Dire Maul",b="Wildspawn Betrayer",x=1.54},{k="drop",i="Dire Maul",b="Wildspawn Shadowstalker",x=1.47},{k="drop",i="Dire Maul",b="Wildspawn Hellcaller",x=1.14}}}}
 I[18298]={"Unbridled Leggings",3,"inv_pants_11","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)",al={{k="drop",i="Dire Maul",b="Wildspawn Betrayer",x=2.05},{k="drop",i="Dire Maul",b="Wildspawn Satyr",x=1.56},{k="drop",i="Dire Maul",b="Wildspawn Hellcaller",x=1.52},{k="drop",i="Dire Maul",b="Wildspawn Shadowstalker",x=1.05}}}}
@@ -1240,9 +1241,9 @@ I[227022]={"Fists of The Five Thunders",4,"inv_gauntlets_11","UBRS · Pyroguard 
 I[227023]={"Treads of The Five Thunders",4,"inv_boots_wolf","LBRS · Highlord Omokk 17%",c=2,o={t="upgrade",i="Lower Blackrock Spire",b="Highlord Omokk",x=17.33,l="Boots of Elements -> hand in: Anthion's Parting Words (Ironforge)",v="Boots of Elements",q="Anthion's Parting Words",qz="Ironforge",bx="Impact's Boots, Legs, and Shoulders Set",nd={"Boots of Elements","Kilt of Elements","Pauldrons of Elements","Top Piece of Lord Valthalak's Amulet"},al={{k="component",g=1,v="Kilt of Elements",i="Stratholme - Undead",b="Baron Rivendare",x=9.04},{k="component",g=1,v="Pauldrons of Elements",i="Upper Blackrock Spire",b="Gyth",x=19.56},{k="component",v="Top Piece of Lord Valthalak's Amulet",i="Blackrock Depths",b="Theldren",x=100}}},oh={t="upgrade",i="Lower Blackrock Spire",b="Highlord Omokk",x=17.33,l="Boots of Elements -> hand in: Anthion's Parting Words (Orgrimmar)",v="Boots of Elements",q="Anthion's Parting Words",qz="Orgrimmar",bx="Impact's Boots, Legs, and Shoulders Set",nd={"Boots of Elements","Kilt of Elements","Pauldrons of Elements","Top Piece of Lord Valthalak's Amulet"},al={{k="component",g=1,v="Kilt of Elements",i="Stratholme - Undead",b="Baron Rivendare",x=9.04},{k="component",g=1,v="Pauldrons of Elements",i="Upper Blackrock Spire",b="Gyth",x=19.56},{k="component",v="Top Piece of Lord Valthalak's Amulet",i="Blackrock Depths",b="Theldren",x=100}}}}
 I[227024]={"Chain of The Five Thunders",4,"inv_chest_chain_11","UBRS · General Drakkisath 8.6%",c=2,o={t="upgrade",i="Upper Blackrock Spire",b="General Drakkisath",x=8.57,l="Vest of Elements -> hand in: Saving the Best for Last (Ironforge)",v="Vest of Elements",q="Saving the Best for Last",qz="Ironforge",bx="Impact's Helm and Chestpiece Set",nd={"Coif of Elements","Vest of Elements"},al={{k="component",g=1,v="Coif of Elements",i="Scholomance",b="Darkmaster Gandling",x=8.45}}},oh={t="upgrade",i="Upper Blackrock Spire",b="General Drakkisath",x=8.57,l="Vest of Elements -> hand in: Saving the Best for Last (Orgrimmar)",v="Vest of Elements",q="Saving the Best for Last",qz="Orgrimmar",bx="Impact's Helm and Chestpiece Set",nd={"Coif of Elements","Vest of Elements"},al={{k="component",g=1,v="Coif of Elements",i="Scholomance",b="Darkmaster Gandling",x=8.45}}}}
 I[227935]={"Hammer of the Fallen Thane",3,"inv_misc_bone_03","A Thane's Gratitude",c=3,o={t="quest",l="A Thane's Gratitude"}}
-I[228162]={"Deceit",4,"inv_sword_13","Onyxia 13%",o={t="rare",b="Onyxia",x=12.5}}
-I[228165]={"Dragonslayer's Javelin",4,"inv_spear_07","Onyxia 17%",o={t="rare",b="Onyxia",x=16.67}}
-I[228166]={"Key to the Kingdom",4,"inv_misc_key_15","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[228162]={"Deceit",4,"inv_sword_13","Ony · Onyxia 13%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=12.5}}
+I[228165]={"Dragonslayer's Javelin",4,"inv_spear_07","Ony · Onyxia 17%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=16.67}}
+I[228166]={"Key to the Kingdom",4,"inv_misc_key_15","Ony · Onyxia 8.3%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=8.33}}
 I[228176]={"Totem of Thunder",3,"inv_relics_totemofrebirth","Enchanting",c=5,o={t="craft",l="Enchanting"}}
 I[249232]={"Lesser Eternal Wand",2,"inv_wand_05","Crafted",c=5,o={t="craft",l="Crafted"}}
 I[249234]={"Dreambough Wand",2,"inv_wand_04","Crafted",c=5,o={t="craft",l="Crafted"}}
@@ -1763,12 +1764,12 @@ I[278526]={"Pauldrons of Zin-Azshari",4,"inv_shoulder_21","Vaelorian 15%",o={t="
 I[278542]={"Dreamsap Wristguards",4,"inv_bracer_09","Elder Minderel 67%",o={t="rare",b="Elder Minderel",x=66.67}}
 I[278545]={"Dawnbloom Bracers",4,"inv_bracer_03","Gharalis the Abyssal 13%",o={t="rare",b="Gharalis the Abyssal",x=12.5}}
 I[278546]={"Shockseed Amulet",4,"inv_jewelry_necklace_16","Sylvestris Dusksong 22%",o={t="rare",b="Sylvestris Dusksong",x=22.22}}
-I[278548]={"Sash of the Broodmother",4,"inv_belt_30","Onyxia 13%",o={t="rare",b="Onyxia",x=13.33}}
-I[278549]={"Bracers of Royal Authority",4,"inv_bracer_14","Onyxia 15%",o={t="rare",b="Onyxia",x=15}}
-I[278550]={"Regent's Veil",4,"inv_cape_plate_raidpaladinhyjalc60_d_01","Onyxia 10%",o={t="rare",b="Onyxia",x=10}}
-I[278551]={"Matron's Call",4,"inv_mace_08","Onyxia 14%",o={t="rare",b="Onyxia",x=14.17}}
-I[278552]={"Grips of Influence",4,"inv_glove_leather_skybornec60_b_02","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
-I[278553]={"Prestor's Stride",4,"inv_pant_mail_raidshamanhyjalc60_d_01","Onyxia 11%",o={t="rare",b="Onyxia",x=10.83}}
+I[278548]={"Sash of the Broodmother",4,"inv_belt_30","Ony · Onyxia 13%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=13.33}}
+I[278549]={"Bracers of Royal Authority",4,"inv_bracer_14","Ony · Onyxia 15%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=15}}
+I[278550]={"Regent's Veil",4,"inv_cape_plate_raidpaladinhyjalc60_d_01","Ony · Onyxia 10%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=10}}
+I[278551]={"Matron's Call",4,"inv_mace_08","Ony · Onyxia 14%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=14.17}}
+I[278552]={"Grips of Influence",4,"inv_glove_leather_skybornec60_b_02","Ony · Onyxia 7.5%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=7.5}}
+I[278553]={"Prestor's Stride",4,"inv_pant_mail_raidshamanhyjalc60_d_01","Ony · Onyxia 11%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=10.83}}
 I[278555]={"Deepscar Knucklebreaker",4,"8095489","Barrow · Chillhowl 13%",c=1,o={t="raid",i="The Barrow Deeps",b="Chillhowl",x=13.08}}
 I[278607]={"Auroral Epaulets",4,"inv_shoulder_05","Barrow · Chillhowl 3.1%",c=1,o={t="raid",i="The Barrow Deeps",b="Chillhowl",x=3.08}}
 I[278611]={"Legguards of Bitter Cold",4,"inv_pants_mail_15","Barrow · Chillhowl 8.5%",c=1,o={t="raid",i="The Barrow Deeps",b="Chillhowl",x=8.46}}
@@ -1802,7 +1803,7 @@ I[278960]={"Crown of the Blackmaw",4,"inv_helmet_20","Barrow · Elder Tangleclaw
 I[278961]={"Earthshaker Sabatons",4,"inv_boots_plate_04","Barrow · Elder Tangleclaw 19%",c=1,o={t="raid",i="The Barrow Deeps",b="Elder Tangleclaw",x=18.52}}
 I[278962]={"Omenfur Pelt",4,"inv_cape_mail_raidhunterhyjalc60_d_01","Barrow · Elder Tangleclaw 11%",c=1,o={t="raid",i="The Barrow Deeps",b="Elder Tangleclaw",x=11.11}}
 I[278992]={"Barrow Bastion",4,"inv_shield_1h_raidbarrowc60_d_01","Barrow · Crystal Revenant 7.7%",c=1,o={t="raid",i="The Barrow Deeps",b="Crystal Revenant",x=7.69,al={{k="drop",i="The Barrow Deeps",b="Fungal Abomination",x=4.54},{k="drop",i="The Barrow Deeps",b="Deepscar Brute",x=4.4},{k="drop",i="The Barrow Deeps",b="Deathvenom Crawler",x=4},{k="drop",i="The Barrow Deeps",b="Fungal Brute",x=3.85},{k="drop",i="The Barrow Deeps",b="Fel Imp",x=2.6}}}}
-I[279047]={"Black Court Bindings",4,"inv_bracer_cloth_raidwarlockhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[279047]={"Black Court Bindings",4,"inv_bracer_cloth_raidwarlockhyjalc60_d_01","Ony · Onyxia 4.2%",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia",x=4.17}}
 I[279246]={"Torch of Light",4,"inv_torch_lit","Crafted",c=5,o={t="craft",l="Crafted"}}
 I[279247]={"Steadfast Libram",4,"inv_relics_libramofgrace","Crafted",c=5,o={t="craft",l="Crafted"}}
 I[279252]={"Elderwild Waistcord",4,"inv_belt_leather_raiddruidhyjalc60_d_01","Crafted",c=5,o={t="craft",l="Crafted"}}
