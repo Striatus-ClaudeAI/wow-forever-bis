@@ -451,6 +451,9 @@ local function NewCell(parent)
     c.src:SetPoint("TOPLEFT", c.name, "BOTTOMLEFT", 0, -2)
     c.empty = Text(c, 11, C.faint)
     c.empty:SetPoint("LEFT", 4, 0)
+    c.empty:SetWordWrap(true)
+    c:SetScript("OnEnter", function(self) if self.offTip and c.empty:IsShown() then Tip(self, "Not BiS", { self.offTip }) end end)
+    c:SetScript("OnLeave", HideTip)
     return c
 end
 
@@ -458,7 +461,9 @@ end
 local function FillCell(c, e, o)
     if not e or not e.id then
         c.icon:Hide() c.name:Hide() c.src:Hide() c.hit:Hide()
-        c.empty:SetText(e and e.plus and "empty spot" or "-")
+        -- the weapon setup that loses: why there is no BiS (o.off), or nothing at all in its 2nd best
+        c.empty:SetWidth(CELL_W - 17)
+        c.empty:SetText((o and o.off) or (e and e.plus and "empty spot") or "-")
         c.empty:Show()
         c:SetAlpha(1)
         return
@@ -630,8 +635,19 @@ local function FillTile(t, V, slot, side, y, x)
             cells.bis:SetPoint("TOPLEFT", t, "TOPLEFT", BIS_X + 5, ry)
             cells.obt:ClearAllPoints()
             cells.obt:SetPoint("TOPLEFT", t, "TOPLEFT", OBT_X + 5, ry)
-            FillCell(cells.bis, rows[r].bis, O(rows[r].bis, "BiS", rows[r].slot))
-            FillCell(cells.obt, rows[r].obt, O(rows[r].obt, "2nd best", rows[r].slot))
+            local ob, oo = O(rows[r].bis, "BiS", rows[r].slot), O(rows[r].obt, "2nd best", rows[r].slot)
+            local best = rows[r].m.off
+            if best then
+                -- (main hand + off hand: the note once, in the main hand's row)
+                ob.off = (r == 1) and (rows[r].slot == "twohand" and ("Not BiS: " .. best.l .. " is better")
+                    or "Not BiS: the two-hander is better") or " "
+                oo.off = " "
+            end
+            FillCell(cells.bis, rows[r].bis, ob)
+            FillCell(cells.obt, rows[r].obt, oo)
+            cells.bis.offTip = best and r == 1 and ("Forever Leveling BiS's best whole set uses " .. best.l
+                .. " (" .. tostring(best.t) .. " points); these weapons are only alternatives.") or nil
+            cells.bis:EnableMouse(cells.bis.offTip ~= nil)
             cells.bis:Show() cells.obt:Show()
             if rows[r].bis and rows[r].bis.id then Track(cells.bis.icon) end
             if rows[r].obt and rows[r].obt.id then Track(cells.obt.icon) end

@@ -388,6 +388,20 @@ end
 -- goes first. BiS = the first items still shown, 2nd best = the next ones,
 -- alternatives the rest. worse: items ranked below what you own (no
 -- upgrade); better: how many shown items are ranked above your owned ones.
+-- The weapons of the setup that loses (Forever Leveling BiS's whole-set totals, e.g. the two-hander
+-- for Balance Druids) are not BiS: only alternatives (the site's offSetup(), user 2026-12-12).
+-- Not for a Custom list, and only when the tier has 2+ setups. Returns the best setup, or nil.
+function ns.OffSetup(T, slot)
+    if slot ~= "twohand" and slot ~= "mainhand" and slot ~= "offhand" then return nil end
+    if ns.View(T).customOn then return nil end
+    local S = ns.Setups(T)
+    if not S or #S < 2 then return nil end
+    local best = S[1]
+    for _, s in ipairs(S) do if s.t > best.t then best = s end end
+    if (slot == "twohand") == (best.k ~= "twohand") then return best end
+    return nil
+end
+
 function ns.SlotModel(T, slot)
     local view = ns.View(T)
     local f = view.f
@@ -446,13 +460,17 @@ function ns.SlotModel(T, slot)
     end
     for i, e in ipairs(all) do e.rank = i end
     local n = ns.PER[slot] or 1
-    local m = { all = all, bis = {}, obt = {}, alts = {}, worse = {}, lit = {}, n = n, gp = gp, f = f, custom = view.customOn }
+    -- the weapon setup that loses: no BiS / 2nd best, everything is an alternative
+    local off = ns.OffSetup(T, slot)
+    local nb = off and 0 or n
+    local m = { all = all, bis = {}, obt = {}, alts = {}, worse = {}, lit = {}, n = n, gp = gp, f = f, custom = view.customOn,
+                off = off }
     local k = 0
     for _, e in ipairs(all) do
         if e.plus or not Hidden(e.id, f) then
             k = k + 1
-            if k <= n then m.bis[#m.bis + 1] = e
-            elseif k <= 2 * n then m.obt[#m.obt + 1] = e
+            if k <= nb then m.bis[#m.bis + 1] = e
+            elseif k <= 2 * nb then m.obt[#m.obt + 1] = e
             else m.alts[#m.alts + 1] = e end
             if e.id and ns.Lit(e.id, f) then m.lit[e.id] = true end
         end
@@ -483,7 +501,7 @@ function ns.SlotModel(T, slot)
     for _, e in ipairs(all) do
         if e.id then
             c = c + 1
-            if c > n then break end
+            if c > nb then break end
             if Hidden(e.id, f) then m.trueTop[#m.trueTop + 1] = e end
         end
     end
@@ -491,7 +509,7 @@ function ns.SlotModel(T, slot)
     -- filters hide the real BiS, and guide picks the filters hide do not count
     local disputed = false
     for _, s in ipairs((T and T.dis) or {}) do if s == slot then disputed = true end end
-    if disputed and not gp and not view.customOn and #m.trueTop == 0 then
+    if disputed and not off and not gp and not view.customOn and #m.trueTop == 0 then
         local inRow = {}
         for _, e in ipairs(m.bis) do if e.id then inRow[e.id] = true end end
         for _, g in ipairs(ns.GuidePicks(T, slot)) do
