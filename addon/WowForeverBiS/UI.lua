@@ -35,7 +35,7 @@ local C = { panel = "161920", panel2 = "1d212b", line = "272c38", text = "d9dde6
             okdark = "2f5d3c", okpale = "d6ffe0", q4 = "b55cf6", q2 = "1eff00" }
 local QB = { [0] = "ffffff", "ffffff", "1eff00", "3d8bff", "b55cf6", "ff8000" } -- icon borders
 local QN = { [0] = "d9dde6", "d9dde6", "1eff00", "3d8bff", "b55cf6", "ff8000" } -- item names
-local SRC = { dungeon = "4fc3c9", raid = "ff8a3d", upgrade = "ff9ecf", world = "9aa3b5", quest = "f2d04b", craft = "6ad36a",
+local SRC = { dungeon = "4fc3c9", raid = "ff8a3d", upgrade = "ff9ecf", tier1 = "e36bff", world = "9aa3b5", quest = "f2d04b", craft = "6ad36a",
               rep = "c37bff", vendor = "e0a84e", rare = "ff6f91", other = "7c8496", seasonal = "ff6b4a" }
 local FAC = { Alliance = { "3f7fe0", "9cc0ff" }, Horde = { "d0453a", "ff9a8a" } }
 local function Cc(h, s) return "|cff" .. h .. s .. "|r" end

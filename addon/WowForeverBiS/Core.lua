@@ -92,11 +92,11 @@ end
 ns.Short = Short
 
 -- The site's TYPE names and PROF short names.
-ns.TYPE = { dungeon = "Dungeon drop", raid = "Raid drop", upgrade = "T0.5 upgrade", world = "World drop", quest = "Quest",
+ns.TYPE = { dungeon = "Dungeon drop", raid = "Raid drop", upgrade = "T0.5 upgrade", tier1 = "Tier 1 set", world = "World drop", quest = "Quest",
             craft = "Crafted", rep = "Reputation", vendor = "Vendor", rare = "Rare / outdoor boss", other = "Other" }
 local PROF = { Tailoring = "Tailor", Leatherworking = "LW", Blacksmithing = "BS", Engineering = "Eng", Alchemy = "Alch",
                Enchanting = "Ench" }
-local TAG = { upgrade = "T0.5", quest = "Quest", rep = "Rep", vendor = "Vendor", world = "World", rare = "Rare" }
+local TAG = { upgrade = "T0.5", tier1 = "T1", quest = "Quest", rep = "Rep", vendor = "Vendor", world = "World", rare = "Rare" }
 
 -- An item's source for the faction shown: { t = type, i = instance, b = boss, x = chance, l = label, ... } (Data.lua).
 function ns.Src(id)
@@ -596,7 +596,7 @@ function ns.SetupFlag(T, which)
 end
 
 -- What the website's settings do to this tier, in a few words ("" if nothing).
-local CAT_NAME = { dungeon = "Dungeon / raid", upgrade = "T0.5 upgrade", quest = "Quest", vendor = "Vendor",
+local CAT_NAME = { dungeon = "Dungeon / raid", upgrade = "T0.5 upgrade", tier1 = "Tier 1", quest = "Quest", vendor = "Vendor",
                    craft = "Crafted", rep = "Reputation", world = "World drop", seasonal = "Seasonal" }
 local STATE = { hi = "highlighted", hide = "hidden", hideEpic = "epics hidden" }
 function ns.ViewSummary(T)
@@ -835,7 +835,7 @@ end
 
 -- The source chips (the site's renderFilters()), with their state from the website's
 -- filters: { { key, name, n, state = "hi" | "hide" | "hideEpic" | nil, kind = "cat" | "pvp" | "rep", standings } }
-local CATS = { { "dungeon", "Dungeon / raid" }, { "upgrade", "T0.5 upgrade" }, { "quest", "Quest" }, { "vendor", "Vendor" },
+local CATS = { { "dungeon", "Dungeon / raid" }, { "upgrade", "T0.5 upgrade" }, { "tier1", "Tier 1" }, { "quest", "Quest" }, { "vendor", "Vendor" },
                { "craft", "Crafted" }, { "rep", "Reputation" }, { "world", "World drop" }, { "seasonal", "Seasonal" } }
 function ns.Chips(T)
     local f = ns.View(T).f

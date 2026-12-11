@@ -34,7 +34,7 @@ foreach ($i in @($D.instances)) {
     $Short[$i.name] = $i.short
     [void]$InstParts.Add('{' + (Q $i.name) + ',' + (Q $i.short) + ',' + (Q $i.type) + '}')
 }
-$TypeLabel = @{ dungeon = 'Dungeon drop'; raid = 'Raid drop'; upgrade = 'T0.5 upgrade'; world = 'World drop'; quest = 'Quest';
+$TypeLabel = @{ dungeon = 'Dungeon drop'; raid = 'Raid drop'; upgrade = 'T0.5 upgrade'; tier1 = 'Tier 1 set'; world = 'World drop'; quest = 'Quest';
                 craft = 'Crafted'; rep = 'Reputation'; vendor = 'Vendor'; rare = 'Rare / outdoor boss'; other = 'Other' }
 function ShortName([string]$n) { if ($Short.ContainsKey($n) -and $Short[$n]) { return $Short[$n] } return $n }
 function Pct($c) {
@@ -61,7 +61,7 @@ function SrcLine($s) {
 }
 
 # ---- the site's source filters: an item's category (cat()), per faction
-$Cats = @('dungeon', 'upgrade', 'quest', 'vendor', 'craft', 'rep', 'world')
+$Cats = @('dungeon', 'upgrade', 'quest', 'vendor', 'craft', 'rep', 'world', 'tier1')   # (tier1 last: the indices of the others stay as they were)
 function CatOf($s) {
     if (-not $s) { return 'world' }
     if ($s.type -eq 'raid' -or $s.type -eq 'dungeon') { return 'dungeon' }
