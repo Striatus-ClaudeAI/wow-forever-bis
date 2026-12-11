@@ -665,6 +665,13 @@ const customList = (T, slot) => { const c = custom[specKey] && custom[specKey][T
 const planOf = T => T || {};
 /* items that score 0 points (idols / librams / totems without points, some guide-only trinkets) are not shown anywhere */
 const scored = l => (l || []).filter(e => !(e.st != null && +e.st <= 0));
+/* weapons of the setup that loses (Forever Leveling BiS's whole-set totals) are not BiS: only alternatives (user 2026-12-12) */
+function offSetup(T, slot){
+  if(customOn || !['twohand', 'mainhand', 'offhand'].includes(slot)) return false;
+  const S = planOf(T).setups || []; if(S.length < 2) return false;
+  const best = S.reduce((x, y) => y.total > x.total ? y : x);
+  return slot === 'twohand' ? best.key !== 'twohand' : best.key === 'twohand';
+}
 function slotModel(T, slot){
   let all = scored(T.ranked && T.ranked[slot]);
   // a whole-set plan: without random-suffix items other slots can change too (set bonuses), so its picks go first
@@ -689,16 +696,16 @@ function slotModel(T, slot){
       gp = {key: gk, label: both ? 'Guides’' : g[1]};
     }
   }
-  const n = PER[slot] || 1;
+  const n = PER[slot] || 1, off = offSetup(T, slot), nb = off ? 0 : n;
   const shown = all.filter(e => e.plus || !hidden(e.id));
-  const bis = shown.slice(0, n), obt = shown.slice(n, 2*n), alts = shown.slice(2*n);
+  const bis = shown.slice(0, nb), obt = shown.slice(nb, 2*nb), alts = shown.slice(2*nb);
   const rows = []; for(let i = 0; i < Math.max(bis.length, obt.length, 1); i++) rows.push({bis: bis[i] || null, obt: obt[i] || null});
   // what would be BiS without filters (hidden battleground rewards just give Forever Leveling BiS's own list: no warning)
-  const trueTop = all.filter(e => !e.plus).slice(0, n).filter(e => hidden(e.id));
+  const trueTop = all.filter(e => !e.plus).slice(0, nb).filter(e => hidden(e.id));
   // Icy Veins / Method pick a BiS that is not in this BiS row (their picks are only shown in the hover panel).
   // Not when your filters hide the real BiS, and guide picks your filters hide do not count either.
   const bisIds = bis.filter(e => !e.plus).map(e => String(e.id));
-  const split = !gp && !customOn && !trueTop.length && (T.disagree || []).includes(slot) &&
+  const split = !off && !gp && !customOn && !trueTop.length && (T.disagree || []).includes(slot) &&
                 guidePicks(T, slot).some(([l, ids]) => ids.some(x => !hidden(x) && !bisIds.includes(x)));
   // owned: with n slots (2 rings / trinkets) and n owned, everything ranked below your worst owned one is no upgrade
   const rk = e => all.indexOf(e);
@@ -706,7 +713,7 @@ function slotModel(T, slot){
   const worse = new Set();
   if(ownedE.length >= n){ const cut = rk(ownedE[n-1]); all.forEach(e => { if(rk(e) > cut && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
   const better = ownedE.length ? (() => { const cut = rk(ownedE[Math.min(n, ownedE.length) - 1]); return all.filter(e => rk(e) < cut && !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length; })() : null;
-  return {rows, alts, trueTop, all, worse, better, ownCount: ownedE.length, split, gp};
+  return {rows, alts, trueTop, all, worse, better, ownCount: ownedE.length, split, gp, off};
 }
 /* the "Replace BiS" choices for a disputed slot: each guide whose (visible) picks are not all in the BiS row;
    guides that pick the same items share one button */
@@ -783,11 +790,14 @@ function tileParts(T, slot, maxAlts = MAX_ALTS){
                (customOn && editMode ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
   return {m, flags, hasHit, alts: alts || '<span class="empty">none</span>'};
 }
+/* the BiS / 2nd best cells of the weapon setup that loses: why they are empty */
+const offCell = (T, slot) => { const S = planOf(T).setups || [], b = S.reduce((x, y) => y.total > x.total ? y : x, S[0] || {});
+  return `<div class="cell"><span class="empty" title="Forever Leveling BiS's best whole set uses ${esc(b.label || 'the other weapon setup')}; these weapons are only alternatives">${slot === 'twohand' ? 'Not BiS: ' + esc(b.label || 'other setup') + ' is better' : 'Not BiS: the two-hander is better'}</span></div>`; };
 function tile(T, slot){
   const p = tileParts(T, slot), m = p.m;
   return `<div class="tile${p.hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${setupFlag(T, slot)}${p.flags}</div>` +
-         `<div class="cellcol cb">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
-         `<div class="cellcol co">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
+         `<div class="cellcol cb">${m.off ? offCell(T, slot) : m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
+         `<div class="cellcol co">${m.off ? '' : m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
          `<div class="alts">${p.alts}</div></div>`;
 }
 /* one-hander + off hand as one double tile like rings: row 1 main hand, row 2 off hand */
@@ -797,8 +807,8 @@ function weaponTile(T){
   const am = nA('mainhand'), ao = nA('offhand'), km = Math.max(half, MAX_ALTS - Math.min(ao, half)), ko = MAX_ALTS - Math.min(am, km);
   const a = tileParts(T, 'mainhand', km), b = tileParts(T, 'offhand', ko), ra = a.m.rows[0], rb = b.m.rows[0];
   return `<div class="tile${a.hasHit || b.hasHit ? ' hasHit' : ''}"><div class="slot-lbl">Main Hand<br>+ Off Hand${setupFlag(T, 'weapons')}${a.flags}${b.flags}</div>` +
-         `<div class="cellcol cb">${cell(ra.bis, 'BiS', 'mainhand')}${cell(rb.bis, 'BiS', 'offhand')}</div>` +
-         `<div class="cellcol co">${cell(ra.obt, '2nd best', 'mainhand')}${cell(rb.obt, '2nd best', 'offhand')}</div>` +
+         `<div class="cellcol cb">${a.m.off ? offCell(T, 'mainhand') : cell(ra.bis, 'BiS', 'mainhand') + cell(rb.bis, 'BiS', 'offhand')}</div>` +
+         `<div class="cellcol co">${a.m.off ? '' : cell(ra.obt, '2nd best', 'mainhand') + cell(rb.obt, '2nd best', 'offhand')}</div>` +
          `<div class="alts two"><div class="altl">${a.alts}</div><div class="altl">${b.alts}</div></div></div>`;
 }
 /* the left column: a weapon tile only where the spec has items for it; custom lists keep one tile per slot */
