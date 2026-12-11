@@ -115,9 +115,9 @@ function Test-FlbEquip($it, [int]$cid, [string]$fk) {
     return $false
 }
 # can this faction (side 1 / 2) and class get it from a source (OpenSources + the default Sources filters)
-function Test-FlbSource($it, [int]$side, [int]$cid, [bool]$noBg = $false, [bool]$pvp = $false) {
+function Test-FlbSource($it, [int]$side, [int]$cid, [bool]$noBg = $false, [bool]$pvp = $false, [bool]$raid = $false) {
     foreach ($s in @($it.src)) {
-        if (-not $s -or ($s.t -eq 'pvp' -and -not $pvp) -or ($noBg -and $s.t -eq 'bgrep')) { continue }
+        if (-not $s -or ($s.t -eq 'pvp' -and -not $pvp) -or ($noBg -and $s.t -eq 'bgrep') -or ($s.raid -and -not $raid)) { continue }
         if ($s.side -and $s.side -ne 3 -and $s.side -ne $side) { continue }
         if ($s.rep -and $FlbRepSide[[int]$s.rep] -and $FlbRepSide[[int]$s.rep] -ne $side) { continue }
         if ($s.bop) { continue }
@@ -353,18 +353,21 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
     # the items this spec and faction can have
     $usable = [Collections.ArrayList]@()
     foreach ($p in $FlbI.items.PSObject.Properties) { $it = $p.Value
-        if ([int]$it.req -gt 60 -or -not (Test-FlbEquip $it $cid $fk) -or -not (Test-FlbSource $it $side $cid $NoBg.IsPresent $true)) { continue }
-        # flags: battleground reputation reward, PvP rank item (honor gear; only with the "PvP Rank Items" switch)
-        [void]$usable.Add(@($p.Name, $it, (-not (Test-FlbSource $it $side $cid $true $true)), (-not (Test-FlbSource $it $side $cid $false $false)))) }
+        if ([int]$it.req -gt 60 -or -not (Test-FlbEquip $it $cid $fk) -or -not (Test-FlbSource $it $side $cid $NoBg.IsPresent $true $true)) { continue }
+        # flags: battleground reputation reward; and where it may be picked: Pre-Raid (no honor gear, no raid loot),
+        # Pre-Raid with the "PvP Rank Items" switch, Phase I (raid loot too), Phase I with the switch (everything)
+        $okPre = Test-FlbSource $it $side $cid $false $false $false; $okPrePvp = Test-FlbSource $it $side $cid $false $true $false
+        $okRaid = Test-FlbSource $it $side $cid $false $false $true
+        [void]$usable.Add(@($p.Name, $it, (-not (Test-FlbSource $it $side $cid $true $true $true)), @{ pre = $okPre; prePvp = $okPrePvp; raid = $okRaid; pvp = -not $okRaid; raidOnly = -not $okPrePvp })) }
     $plans = @(); $lists = @{}
     foreach ($su in $setups) {
         $X = Get-FlbContext $cls $spec $su; if (-not $X) { continue }
         $groups = [ordered]@{}; foreach ($gk in $FlbGroupOrder) { $groups[$gk] = @{ n = $(if ($gk -in 'ring', 'trinket') { 2 } else { 1 }); cands = [Collections.ArrayList]@() } }
         $main = [Collections.ArrayList]@(); $off = [Collections.ArrayList]@()
-        foreach ($u in $usable) { $id = $u[0]; $it = $u[1]; $bg = $u[2]; $pv = $u[3]; $is = [int]$it.slot
+        foreach ($u in $usable) { $id = $u[0]; $it = $u[1]; $bg = $u[2]; $ok = $u[3]; $is = [int]$it.slot
             $parts = $null
             if ($FlbArmorSlot.ContainsKey($is) -and -not ($it.cls -eq 2 -and $is -in 13, 17, 21, 22)) {
-                $parts = Get-FlbParts $it $id $X; $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg; $c.pvp = $pv
+                $parts = Get-FlbParts $it $id $X; $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg; $c.ok = $ok; $c.pvp = $ok.pvp; $c.raid = $ok.raidOnly
                 if ($c.score -gt 0 -or $is -eq 28) { [void]$groups[$FlbArmorSlot[$is]].cands.Add($c) }
             }
             # the hands (SetupFits): inventory type and the weapon types each hand takes
@@ -378,8 +381,8 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
                 if ($su -eq 'shield' -and $fk -in 'WARRIOR.protection', 'PALADIN.protection') { $okOff = $is -eq 14 }
             }
             if ($okMain -or $okOff) { if (-not $parts) { $parts = Get-FlbParts $it $id $X }
-                if ($okMain) { $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg; $c.pvp = $pv; if ($c.score -gt 0) { [void]$main.Add($c) } }
-                if ($okOff) { $c = New-FlbCand $id $it $parts $X $true; $c.bg = $bg; $c.pvp = $pv; if ($c.score -gt 0) { [void]$off.Add($c) } } }
+                if ($okMain) { $c = New-FlbCand $id $it $parts $X $false; $c.bg = $bg; $c.ok = $ok; $c.pvp = $ok.pvp; $c.raid = $ok.raidOnly; if ($c.score -gt 0) { [void]$main.Add($c) } }
+                if ($okOff) { $c = New-FlbCand $id $it $parts $X $true; $c.bg = $bg; $c.ok = $ok; $c.pvp = $ok.pvp; $c.raid = $ok.raidOnly; if ($c.score -gt 0) { [void]$off.Add($c) } } }
         }
         foreach ($gk in @($groups.Keys)) { if (-not $groups[$gk].cands.Count) { $groups.Remove($gk) } }
         $hasOff = $su -ne 'twohand'
@@ -393,26 +396,34 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
                 else { $m = [Collections.ArrayList]@(@($g.main) | Where-Object $keepIt); $o = $(if ($g.off) { [Collections.ArrayList]@(@($g.off) | Where-Object $keepIt) } else { $null })
                        if ($m.Count) { $pg[$gk] = @{ main = $m; off = $(if ($o -and $o.Count) { $o } else { $null }) } } } }
             $pg }
-        $plan = Get-FlbPlan (& $subPlan { $_ -and -not $_.pvp }) $X
-        $planPvp = Get-FlbPlan (& $subPlan { $_ }) $X
-        $plans += @{ key = $su; X = $X; plan = $plan; planPvp = $planPvp; groups = $groups; main = $main; off = $off }
+        # Pre-Raid leaves raid loot out (the addon's raids are off by default); Phase I (user 2026-12-11) lets it in
+        $plan = Get-FlbPlan (& $subPlan { $_ -and $_.ok.pre }) $X
+        $planPvp = Get-FlbPlan (& $subPlan { $_ -and $_.ok.prePvp }) $X
+        $planRaid = Get-FlbPlan (& $subPlan { $_ -and $_.ok.raid }) $X
+        $planRaidPvp = Get-FlbPlan (& $subPlan { $_ }) $X
+        $plans += @{ key = $su; X = $X; plan = $plan; planPvp = $planPvp; planRaid = $planRaid; planRaidPvp = $planRaidPvp; groups = $groups; main = $main; off = $off }
     }
     if (-not $plans.Count) { return $null }
     $mk = { param($c, [bool]$plan) $e = [ordered]@{ id = [int]$c.id; name = $c.it.name; st = [Math]::Round($c.score, 1); twoHand = ([int]$c.it.slot -eq 17); plan = $plan }
-        if ($c.pvp) { $e.pvp = 1 }; $e }
+        if ($c.pvp) { $e.pvp = 1 }; if ($c.raid) { $e.raid = 1 }; $e }
     $r = Get-FlbOutput $plans $mk $keep 'plan'
     # with PvP rank items (the "PvP Rank Items" switch): whole lists, picks and totals of its own
     $r.pvp = Get-FlbOutput $plans $mk $keep 'planPvp'
+    # Phase I: with raid loot, and its own PvP Rank Items view
+    $r.raid = Get-FlbOutput $plans $mk $keep 'planRaid'
+    $r.raid.pvp = Get-FlbOutput $plans $mk $keep 'planRaidPvp'
     $r.plans = $plans
     return $r
 }
-# the lists for one of the plans ($which: 'plan' / 'planPvp'): per slot its picks first, then the rest by points (PvP rank items only in planPvp's)
+# the lists for one of the plans ($which: 'plan' / 'planPvp' / 'planRaid' / 'planRaidPvp'): per slot its picks first,
+# then the rest by points (only items that plan may use: no honor gear without PvP, no raid loot outside Phase I)
+$FlbPlanOk = @{ plan = 'pre'; planPvp = 'prePvp'; planRaid = 'raid'; planRaidPvp = '' }
 function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
     $bestP = @($plans | Sort-Object @{ e = { $_.$which.total }; Descending = $true })[0]
-    $out = [ordered]@{}
+    $out = [ordered]@{}; $okKey = $FlbPlanOk[$which]
     $list = { param($cands, $picks, [int]$n)
         $ps = @($picks); $ids = @($ps | ForEach-Object { $_.id })
-        $rest = @(Sort-FlbCands $cands | Where-Object { $ids -notcontains $_.id -and ($which -eq 'planPvp' -or -not $_.pvp) })
+        $rest = @(Sort-FlbCands $cands | Where-Object { $ids -notcontains $_.id -and (-not $okKey -or $_.ok.$okKey) })
         $seen = @{}; foreach ($c in $ps) { $seen[$c.it.name] = 1 }
         $rest = @($rest | Where-Object { if ($seen[$_.it.name]) { $false } else { $seen[$_.it.name] = 1; $true } })
         @(@($ps | ForEach-Object { & $mk $_ $true }) + @($rest | Select-Object -First (2 * $n + $keep - $ps.Count) | ForEach-Object { & $mk $_ $false })) }

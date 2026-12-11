@@ -285,8 +285,8 @@ $InstanceInfo = [ordered]@{
 }
 $ShortNames = @{ 'Blackrock Depths' = 'BRD'; 'Scholomance' = 'Scholo'; 'Molten Core' = 'MC'; "Onyxia's Lair" = 'Ony'; "Zul'Gurub" = 'ZG'
                  'Blackwing Lair' = 'BWL'; 'Ruins of Ahn''Qiraj' = 'AQ20'; 'Temple of Ahn''Qiraj' = 'AQ40'; 'Naxxramas' = 'Naxx'; 'Maraudon' = 'Mara'
-                 "Zul'Farrak" = 'ZF'; 'Sunken Temple' = 'ST'; 'Uldaman' = 'Ulda' }
-$RaidZones = @('Molten Core', "Onyxia's Lair", "Zul'Gurub", 'Blackwing Lair', "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj", 'Naxxramas')
+                 "Zul'Farrak" = 'ZF'; 'Sunken Temple' = 'ST'; 'Uldaman' = 'Ulda'; 'The Barrow Deeps' = 'Barrow'; 'Hyjal Summit' = 'Hyjal' }
+$RaidZones = @('Molten Core', "Onyxia's Lair", "Zul'Gurub", 'Blackwing Lair', "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj", 'Naxxramas', 'The Barrow Deeps', 'Hyjal Summit')
 
 function Get-Short([string]$name) {
     foreach ($z in $InstanceInfo.Keys) { foreach ($w in $InstanceInfo[$z]) { if ($w.name -eq $name) { return $w.short } } }

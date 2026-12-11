@@ -79,7 +79,7 @@ Write-Host "Saved $n specs and $($sets.Count) sets from Forever Leveling BiS $ve
 
 # 4. the items the BiS lists are picked from (gear a level 60 can use: level 40+ or item level 45+, green or better),
 #    with the manual fixes of Data/Overrides.lua, plus what item effects are worth per spec (Data/ItemEffects.lua)
-#    and the class weapon / armor rules (Data/Tables.lua). Raid gear is not in the addon's data.
+#    and the class weapon / armor rules (Data/Tables.lua). Raid sources (addon v1.16+) are marked raid = 1.
 $outItems = Join-Path $PSScriptRoot 'flb-items.json'
 function Read-Stats([string]$s) { $h = [ordered]@{}; foreach ($m in [regex]::Matches($s, '(\w+)\s*=\s*(-?[\d.]+)')) { $h[$m.Groups[1].Value] = [double]$m.Groups[2].Value }; $h }
 $ovStats = @{}; $notTank = @{}; $hide = @{}
@@ -120,6 +120,7 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
             if ($t -eq 'vendor' -and $chunk -match 'currency=1792\b') { $s.t = 'pvp' }
             elseif ($t -eq 'vendor' -and ($rep -in 509, 510, 729, 730, 889, 890 -or $npc -in 13216, 13217, 13218, 13219)) { $s.t = 'bgrep'; if ($npc) { $s.npc = $npc } }
             if ($chunk -match '[{,]dungeon=true') { $s.dungeon = 1 }
+            if ($chunk -match '[{,]raid=true') { $s.raid = 1 }               # raid loot, or a craft needing raid materials (only in Phase I)
             if ($chunk -match '[{,]bop=true') { $s.bop = 1 }                # a bind-on-pickup craft: only for its crafter
             if ($chunk -match '[{,]reqClass=(\d+)') { $s.rc = [int]$Matches[1] }
             if ($chunk -match '[{,]reqRace=(\d+)') { $s.rr = [long]$Matches[1] }
