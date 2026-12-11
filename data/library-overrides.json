@@ -1,6 +1,17 @@
 {
   "_readme": "Hand-checked corrections applied on top of the automatic verification. Each entry records why. Keys are Wowhead/Icy Veins ids.",
   "npcs": {
+    "10184": {
+      "zoneId": 2159,
+      "zone": "Onyxia's Lair",
+      "instance": "Onyxia's Lair",
+      "short": "Ony",
+      "type": "raid",
+      "status": "manual",
+      "notes": [
+        "Checked 2026-12-12. Wowhead (Forever) gives Onyxia no zone and Warcraft Wiki only says 'Various', so the automatic check called her an outdoor boss. Forever Leveling BiS v1.16 (Data/Items.lua) lists her loot as zoneId 2159, zone \"Onyxia's Lair\", raid = true."
+      ]
+    },
     "14684": {
       "instance": "Stratholme - Living",
       "short": "Strat Live",
