@@ -214,10 +214,11 @@ end
 -- ---------------------------------------------------------------- the website's settings
 -- Pasted from the site ("Copy to addon"), for all characters, per spec and
 -- tier as the site keeps them ("balance-druid|Pre-Raid"):
---   db.sheets[key] = { f = { source filters, pvp = "on" }, c = true (Custom list on), g = { slot = "iv" } }
+--   db.sheets[key] = { f = { source filters, pvp = "on" }, c = true (Custom list on), g = { slot = "iv" },
+--                      ps = { { n = name, f = filters, h = highlighted dungeon }, ... } (saved filters) }
 --   db.custom[spec][tier][slot] = { itemId or false (an empty spot), ... }
--- db.siteAt: when they were copied on the site. They are only changed on the
--- site: the addon shows them as they came.
+-- db.siteAt: when they were copied on the site. They are made on the site; in game
+-- only f and c change, by switching between the saved filters (see "saved filters").
 function ns.SheetKey(T) return ns.Spec().k .. "|" .. (T and T.n or "") end
 
 function ns.Sheet(T) return ns.db.sheets[ns.SheetKey(T)] end
@@ -235,6 +236,60 @@ function ns.View(T)
 end
 
 function ns.PvPOn(T) return ns.View(T or ns.Tier()).f.pvp == "on" end
+
+-- ---------------------------------------------------------------- saved filters
+-- The website's saved filters for this tier (db.sheets[key].ps = { { n = name, f = filters,
+-- h = highlighted dungeon }, ... }), as Copy to addon sent them. They are made on the site;
+-- in game you only switch between them (like the site's Saved filters panel): Guide BIS
+-- (no filters), the Custom list (when the site has one for this tier) or a saved filter.
+function ns.Presets(T) local s = ns.Sheet(T) return (s and s.ps) or {} end
+
+function ns.HasCustom(T)
+    local c = ns.db.custom[ns.Spec().k]
+    c = c and T and c[T.n]
+    return c ~= nil and next(c) ~= nil
+end
+
+-- the site's normF(): filters compared by their keys and values ("show" = no filter)
+local function NormF(f)
+    local keys = {}
+    for k, v in pairs(f or {}) do if v ~= "show" then keys[#keys + 1] = k end end
+    table.sort(keys)
+    local out = {}
+    for _, k in ipairs(keys) do out[#out + 1] = k .. "=" .. tostring(f[k]) end
+    return table.concat(out, ";")
+end
+
+-- Which entry is on: "custom", -1 (Guide BIS), a saved filter's index, or nil (none matches:
+-- the filters the site had when copied). `focus` is the dungeon highlighted in the window.
+function ns.PresetOn(T, focus)
+    local v = ns.View(T)
+    if v.customOn then return "custom" end
+    local cur = NormF(v.f)
+    for i, p in ipairs(ns.Presets(T)) do
+        if NormF(p.f) == cur and (p.h or nil) == (focus or nil) then return i end
+    end
+    if cur == "" and not focus then return -1 end
+    return nil
+end
+
+-- Switch to an entry ("custom", -1 or a saved filter's index): the tier's filters become its
+-- filters (the site's applyPreset()). Returns the dungeon to highlight (nil: none).
+function ns.ApplyPreset(T, which)
+    local key = ns.SheetKey(T)
+    local s = ns.db.sheets[key]
+    if not s then s = {} ns.db.sheets[key] = s end
+    if which == "custom" then
+        s.c = true
+        return nil
+    end
+    s.c = nil
+    local p = type(which) == "number" and which > 0 and s.ps and s.ps[which] or nil
+    local f = {}
+    for k, v in pairs((p and p.f) or {}) do f[k] = v end
+    s.f = f
+    return p and p.h or nil
+end
 
 -- An item's source filter (the site's cat()), seasonal flag and reputation, for the faction shown.
 local function Horde() return ns.char and ns.char.faction == "Horde" end
@@ -1014,7 +1069,8 @@ ns.QueueScan = QueueScan
 --     ownedBy = { Druid = { "itemId", ... } },             -- (addon) owned now: added on the site
 --     gone = { Druid = { "itemId", ... } },                -- (addon) owned before, not now: unmarked there
 --     at, spec, tier,                                      -- (site) when copied, what it showed
---     sheets = { ["spec|tier"] = { f = {filters}, c = 1, g = { slot = "iv" } } },  -- (site)
+--     sheets = { ["spec|tier"] = { f = {filters}, c = 1, g = { slot = "iv" },      -- (site)
+--                                  ps = { { n = name, f = {filters}, h = dungeon } } } },  -- (site: saved filters)
 --     custom = { spec = { tier = { slot = { itemId or null, ... } } } } }        -- (site)
 -- Readers ignore fields they do not know and skip specs, tiers and slots they
 -- do not have; only a newer `fmt` than they read is refused.
@@ -1238,7 +1294,7 @@ function ns.ApplyCode(text)
     local settings = false
     if type(v.sheets) == "table" then
         settings = true
-        local sheets, n, bad = {}, 0, 0
+        local sheets, n, bad, np = {}, 0, 0, 0
         for key, s in pairs(v.sheets) do
             local spk, tn = tostring(key):match("^(.-)|(.+)$")
             local sp = spk and ns.specByKey[spk]
@@ -1255,16 +1311,31 @@ function ns.ApplyCode(text)
                     end
                 end
                 local c = s.c == 1 or s.c == true
-                if next(f) or next(g) or c then
-                    sheets[key] = { f = f, g = next(g) and g or nil, c = c or nil }
-                    n = n + 1
+                -- the saved filters (made on the site, switched between in game)
+                local ps = {}
+                if type(s.ps) == "table" then
+                    for _, p in ipairs(s.ps) do
+                        if type(p) == "table" and type(p.n) == "string" and p.n ~= "" then
+                            local pf = {}
+                            if type(p.f) == "table" then
+                                for k, val in pairs(p.f) do
+                                    if type(k) == "string" and type(val) == "string" and val ~= "show" then pf[k] = val end
+                                end
+                            end
+                            ps[#ps + 1] = { n = p.n, f = pf, h = type(p.h) == "string" and p.h ~= "" and p.h or nil }
+                        end
+                    end
+                end
+                if next(f) or next(g) or c or #ps > 0 then
+                    sheets[key] = { f = f, g = next(g) and g or nil, c = c or nil, ps = #ps > 0 and ps or nil }
+                    n, np = n + 1, np + #ps
                 end
             else
                 bad = bad + 1
             end
         end
         ns.db.sheets = sheets
-        lines[#lines + 1] = "Website settings for " .. n .. " spec/tier list" .. (n == 1 and "" or "s") .. " applied."
+        lines[#lines + 1] = "Website settings for " .. n .. " spec/tier list" .. (n == 1 and "" or "s") .. " applied" .. (np > 0 and (", with " .. np .. " saved filter" .. (np == 1 and "" or "s")) or "") .. "."
         if bad > 0 then skipped[#skipped + 1] = bad .. " spec/tier list(s) this addon does not have" end
     end
     if type(v.custom) == "table" then

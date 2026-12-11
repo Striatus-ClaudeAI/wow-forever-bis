@@ -5,7 +5,7 @@ local ADDON, ns = ...
 --   top bar      title, class / spec menus (stars: lists the website changed or
 --                with an item this character has), tiers, faction, "Highlight a
 --                dungeon", BiS points progress, "BIS Collected n / m"
---   sources row  the source chips with their state from the website's filters
+--   sources row  Saved filters menu (the website's saved filters), the source chips and their state
 --                (shown, not clickable: they are changed on the site)
 --   lists        two columns of slots: BiS, 2nd best and up to 4 alternatives
 --                with points; checks on items this character has; highlighted
@@ -562,7 +562,7 @@ local function Flags(V, slot, m, setup)
             parts[#parts + 1] = Cc(C.bad, "BiS hidden")
             local names = {}
             for _, e in ipairs(mm.trueTop) do names[#names + 1] = ns.Item(e.id).name end
-            tips[#tips + 1] = { "Hidden by the website's filters: " .. table.concat(names, ", "), C.bad }
+            tips[#tips + 1] = { "Hidden by the filters: " .. table.concat(names, ", "), C.bad }
         end
         if mm.ownCount > 0 then
             if mm.better == 0 and mm.ownCount >= mm.n then
@@ -722,14 +722,14 @@ local function CreateCenter()
     w.how:SetPoint("TOPLEFT", w.summary, "BOTTOMLEFT", 0, -4)
     w.how:SetWidth(CENTER_W - 16)
     w.how:SetWordWrap(true)
-    w.how:SetText("Filters, Custom lists, guide picks and PvP Rank Items are changed on the site; Paste from website brings them here.")
+    w.how:SetText("Filters, Custom lists, guide picks and PvP Rank Items are made on the site; Paste from website brings them here. Switch between your saved filters with the Saved filters menu.")
     w.copy = Flat(w, "Copy for website", CENTER_W - 16, 22, C.accent, function()
         return "Copy for website", { "A code with this character's items: the ones it has now are marked on the site, the ones it no longer has are unmarked. Items it never had are left as they are. On the site: paste it into Insert from addon, then OK." }
     end)
     w.copy:SetPoint("TOPLEFT", w.how, "BOTTOMLEFT", 0, -8)
     w.copy:SetScript("OnClick", function() UI.ShowExport() end)
     w.paste = Flat(w, "Paste from website", CENTER_W - 16, 22, C.accent, function()
-        return "Paste from website", { "On the site click Copy to addon, then paste the code here: this window then shows the site's view (source filters, Custom list, guide picks, PvP Rank Items)." }
+        return "Paste from website", { "On the site click Copy to addon, then paste the code here: this window then shows the site's view (source filters, Custom list, guide picks, PvP Rank Items, saved filters)." }
     end)
     w.paste:SetPoint("TOPLEFT", w.copy, "BOTTOMLEFT", 0, -5)
     w.paste:SetScript("OnClick", function() UI.ShowPaste() end)
@@ -1285,7 +1285,7 @@ local function CreateTop()
     top.got.text = Text(top.got, 12, C.dim, "CENTER")
     top.got.text:SetPoint("CENTER")
     top.got:SetScript("OnEnter", function(self)
-        Tip(self, "BIS Collected", { "Best in slot items this character has, of the BiS row as the website's filters show it (weapons: the better of two-hander or main + off hand)." })
+        Tip(self, "BIS Collected", { "Best in slot items this character has, of the BiS row as the filters show it (weapons: the better of two-hander or main + off hand)." })
     end)
     top.got:SetScript("OnLeave", HideTip)
     -- window size and close
@@ -1341,7 +1341,7 @@ local function RefreshTop(V)
         top.prog.fill:SetShown(p.got > 0)
         top.prog.pct:SetText(pc .. "%")
         top.prog.tip = { string.format("%.1f of %.1f Forever Leveling BiS points collected (%d of %d BiS items).", p.got, p.tot, p.own, p.n),
-                         "Follows the website's filters: hiding a source changes the BiS row and so this bar." }
+                         "Follows the filters: hiding a source changes the BiS row and so this bar." }
         top.prog:Show()
     else
         top.prog:Hide()
@@ -1408,9 +1408,45 @@ local function RefreshChips(V)
         s:Show()
     end
     for _, s in ipairs(row.seps) do s:Hide() end
+    -- the saved filters menu (the site's Saved filters panel): Guide BIS, Custom list, the site's saved filters
+    local T = V.T
+    local on = ns.PresetOn(T, UI.focus)
+    local presets = ns.Presets(T)
+    local pd = row.preset
+    if not pd then
+        pd = Dropdown(row, 120, function(self)
+            local T2 = UI.V and UI.V.T
+            local cur = ns.PresetOn(T2, UI.focus)
+            local function Pick(which) return function() UI.focus = ns.ApplyPreset(T2, which) ns.Changed() end end
+            local entries = { { header = "Saved filters" },
+                              { text = "Guide BIS", checked = cur == -1, func = Pick(-1) } }
+            if ns.HasCustom(T2) then entries[#entries + 1] = { text = "Custom list", checked = cur == "custom", func = Pick("custom") } end
+            local ps = ns.Presets(T2)
+            for i, p in ipairs(ps) do entries[#entries + 1] = { text = p.n, checked = cur == i, func = Pick(i) } end
+            if #ps == 0 then entries[#entries + 1] = { header = "Save filters on the website first" } end
+            ShowMenu(self, entries)
+        end)
+        pd:SetHeight(20)
+        row.preset = pd
+    end
+    local pdText = (on == -1 and "Guide BIS") or (on == "custom" and "Custom list") or (type(on) == "number" and presets[on] and presets[on].n)
+        or "Website's filters"
+    pd.text:SetText(pdText)
+    local pw = math.min(200, math.max(90, (pd.text:GetStringWidth() or 60) + 32))
+    pd:SetWidth(pw)
+    pd.tip = { "Saved filters", { "Switch between your saved filters from the website: " .. #presets .. " for this tier."
+        .. " Picking one uses its source filters and highlighted dungeon; Guide BIS shows everything.",
+        { "Make or change them on the website, then Copy to addon and Paste from website here.", C.faint } } }
+    do
+        local px, py = Place(pw + 5)
+        pd:ClearAllPoints()
+        pd:SetPoint("TOPLEFT", row, "TOPLEFT", PAD + px, -py)
+        pd:Show()
+    end
+    Sep(1)
     Label(1, "Sources")
     local list = ns.Chips(V.T)
-    local sep, reps = 0, false
+    local sep, reps = 1, false
     for _, ch in ipairs(list) do
         if ch.kind == "pvp" then sep = sep + 1 Sep(sep) end
         if ch.kind == "rep" and not reps then
@@ -1447,13 +1483,13 @@ local function RefreshChips(V)
         local lines = {}
         if ch.kind == "pvp" then
             lines[1] = "PvP rank items (honor gear such as Premier Grand Marshal's) are in the lists only when this is on: Best in slot is then Forever Leveling BiS's set with them. Battleground reputation rewards count like any other item either way."
-            lines[2] = { "Set on the website: " .. (st == "on" and "included" or "off") .. ".", C.text }
+            lines[2] = { "Now: " .. (st == "on" and "included" or "off") .. ".", C.text }
         else
             if ch.kind == "rep" then lines[#lines + 1] = "Needs " .. ch.rep .. (ch.standings ~= "" and (" at " .. ch.standings) or "") end
             lines[#lines + 1] = ch.n and (ch.n .. " item(s) in these lists.") or nil
-            lines[#lines + 1] = { "Set on the website: " .. (STATE_SAYS[st or ""] or "shown") .. ".", C.text }
+            lines[#lines + 1] = { "Now: " .. (STATE_SAYS[st or ""] or "shown") .. ".", C.text }
         end
-        lines[#lines + 1] = { "Change it on the site; Paste from website brings it here.", C.faint }
+        lines[#lines + 1] = { "Switch with Saved filters (left of Sources); make filters on the website.", C.faint }
         c.tip = { ch.name, lines }
     end
     local h = y + lineH + 4
