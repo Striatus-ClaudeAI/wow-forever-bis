@@ -949,6 +949,11 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     } elseif ($allQ.Count) {
         $src.type = 'quest'; $src.label = $allQ[0].name; $src.faction = $OtherFaction   # only an other-faction quest
     }
+    # Tier 1 (user 2026-12-12): set pieces Forever Leveling BiS lists as crafted from raid materials (Hyjal Summit /
+    # Barrow Deeps essences + a recipe seal) are WoW Forever's Tier 1 sets, a source of their own next to T0.5
+    if ($FlbI -and $FlbSetOf -and $FlbSetOf.ContainsKey($id) -and @(@($FlbI.items.$id.src) | Where-Object { $_ -and $_.t -eq 'crafted' -and $_.raid }).Count) {
+        $src.type = 'tier1'; $src.label = "Tier 1 $([char]0x00B7) $($FlbSetOf[$id].name)"; $src.instance = ''; $src.short = ''; $src.boss = ''; $src.chance = $null
+    }
     if ($src.type -eq 'rep' -and $repSide -eq $OtherFaction) { $src.faction = $OtherFaction }
     # seasonal: every NPC source is a world-event NPC (or the guide says Darkmoon)
     $npcSrc = @($it.sources | Where-Object { $_.npcId -and ($_.type -eq 'vendor' -or ($_.type -eq 'drop' -and $_.chance -ge 1)) } | ForEach-Object { $lib.npcs["$($_.npcId)"] })
