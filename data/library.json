@@ -52401,7 +52401,9 @@
                                  "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "twinCk":  1,
+                                 "twin":  0
                              },
                   "11669":  {
                                 "name":  "Naglering",
