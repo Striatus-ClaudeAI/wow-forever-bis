@@ -404,7 +404,7 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
         $plans += @{ key = $su; X = $X; plan = $plan; planPvp = $planPvp; planRaid = $planRaid; planRaidPvp = $planRaidPvp; groups = $groups; main = $main; off = $off }
     }
     if (-not $plans.Count) { return $null }
-    $mk = { param($c, [bool]$plan) $e = [ordered]@{ id = [int]$c.id; name = $c.it.name; st = [Math]::Round($c.score, 1); twoHand = ([int]$c.it.slot -eq 17); plan = $plan }
+    $mk = { param($c, [bool]$plan) $e = [ordered]@{ id = [int]$c.id; name = $c.it.name; st = [Math]::Round($c.score, 1); twoHand = ([int]$c.it.slot -eq 17); plan = $plan }; if ($c.h -gt 0) { $e.h = [Math]::Round([double]$c.h, 2) }
         if ($c.pvp) { $e.pvp = 1 }; if ($c.raid) { $e.raid = 1 }; $e }
     $r = Get-FlbOutput $plans $mk $keep 'plan'
     # with PvP rank items (the "PvP Rank Items" switch): whole lists, picks and totals of its own

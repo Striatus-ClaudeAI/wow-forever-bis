@@ -863,6 +863,17 @@ function Get-RepSide($reps) {
 function Get-SvKey($sv) { if (-not $sv) { return '' }; return (@($sv.Keys | Sort-Object | ForEach-Object { "$_=$($sv[$_])" }) -join ';') }
 $OtherFaction  = 'Horde'
 
+# Tier 1 tokens (Wowhead WoW Forever, checked 2026-12-12): a boss drops a Corrupted token per slot and class group,
+# which a Mount Hyjal quest turns into the Tier 1 piece. Gloves and leggings tokens: no drop recorded yet.
+$Tier1Groups = [ordered]@{ Warden = @('Hunter', 'Mage', 'Druid'); Sentinel = @('Paladin', 'Rogue', 'Priest'); Harbinger = @('Warrior', 'Shaman', 'Warlock') }
+$Tier1Tokens = @{
+    Head     = @{ name = 'Helm';       ids = @{ Warden = 279031; Sentinel = 279032; Harbinger = 279033 }; drops = @(@{ boss = 'Onyxia'; inst = "Onyxia's Lair" }) }
+    Shoulder = @{ name = 'Pauldrons';  ids = @{ Warden = 279028; Sentinel = 279029; Harbinger = 279030 }; drops = @(@{ boss = 'Kathris'; inst = 'Hyjal Summit' }) }
+    Chest    = @{ name = 'Chestguard'; ids = @{ Warden = 279024; Sentinel = 279025; Harbinger = 279026 }; drops = @(@{ boss = 'Valdrus Blackthorne'; inst = 'Hyjal Summit' }, @{ boss = 'The Wild King'; inst = '' }) }
+    Hands    = @{ name = 'Gloves';     ids = @{ Warden = 279034; Sentinel = 279035; Harbinger = 279036 }; drops = @() }
+    Legs     = @{ name = 'Leggings';   ids = @{ Warden = 279037; Sentinel = 279038; Harbinger = 279039 }; drops = @() }
+    Feet     = @{ name = 'Boots';      ids = @{ Warden = 279040; Sentinel = 279041; Harbinger = 279042 }; drops = @(@{ boss = 'Tracker Stillwind'; inst = 'Hyjal Summit' }) }
+}
 function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     $it = $lib.items[$id]
     if (-not $it) { return $null }
@@ -953,6 +964,17 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     # Barrow Deeps essences + a recipe seal) are WoW Forever's Tier 1 sets, a source of their own next to T0.5
     if ($FlbI -and $FlbSetOf -and $FlbSetOf.ContainsKey($id) -and @(@($FlbI.items.$id.src) | Where-Object { $_ -and $_.t -eq 'crafted' -and $_.raid }).Count) {
         $src.type = 'tier1'; $src.label = "Tier 1 $([char]0x00B7) $($FlbSetOf[$id].name)"; $src.instance = ''; $src.short = ''; $src.boss = ''; $src.chance = $null
+        # where it comes from = where its token drops (user 2026-12-12): the slot's Corrupted token of the class group
+        $tk = $Tier1Tokens[[string]$it.slot]; $grp = $null
+        foreach ($g in $Tier1Groups.Keys) { if ("$($it.classes)" -match "\b($($Tier1Groups[$g] -join '|'))\b") { $grp = $g; break } }
+        if ($tk -and $grp) {
+            $src.via = "Corrupted $($tk.name) of the $grp"; $src.viaId = $tk.ids[$grp]; $src.token = $src.via
+            if ($tk.drops.Count) {
+                $d0 = $tk.drops[0]; $src.instance = $d0.inst; $src.short = Get-Short $d0.inst; $src.boss = $d0.boss
+                $src.label = "$($src.via) -> $($d0.boss)"
+                foreach ($dx in @($tk.drops | Select-Object -Skip 1)) { $src.also += [ordered]@{ instance = $dx.inst; short = $(if ($dx.inst) { Get-Short $dx.inst } else { '' }); boss = $dx.boss; chance = $null; kind = 'drop'; via = $src.via; viaId = $src.viaId } }
+            } else { $src.label = "$($src.via) (drop not known yet)" }
+        }
     }
     if ($src.type -eq 'rep' -and $repSide -eq $OtherFaction) { $src.faction = $OtherFaction }
     # seasonal: every NPC source is a world-event NPC (or the guide says Darkmoon)

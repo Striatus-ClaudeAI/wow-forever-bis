@@ -290,6 +290,15 @@ body.focus .tile:not(.hasHit){opacity:.5}
 /* centre */
 #center{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:start;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
 #center>*{flex-shrink:0}
+.hitbar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);padding:0 2px;cursor:default}
+.hitbar .hb{position:relative;flex:1;height:9px;border-radius:5px;background:#2a2e38;border:1px solid #4a5060;overflow:hidden}
+.hitbar .hb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.hitbar .hb-bis{background:#6d7383}
+.hitbar .hb-got{background:#c4c8d2}
+.hitbar .hbn{white-space:nowrap;font-size:11px}
+.hitbar .hbn b{color:var(--text);font-weight:600}
+.hitbar .hbn .n-got{color:#c4c8d2}
+.hitbar .hbn .n-bis{color:#8a90a0}
 #farm{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 #farm h2{margin-top:0}
 #farm h2.fh{justify-content:flex-start;gap:10px}
@@ -836,6 +845,30 @@ function renderProg(T){
   const tip = `${p.got.toFixed(1)} of ${p.tot.toFixed(1)} Forever Leveling BiS points collected (${p.own} of ${p.n} BiS items). Follows your filters: hiding a source changes the BiS row and so this bar. Right-click an item to mark it collected.`;
   pe.title = tip; pe.innerHTML = `<span>BiS</span><span class="bar"><i style="width:${pc}%"></i></span><b>${pc}%</b>`;
 }
+/* hit bar under the middle panel (user 2026-12-12): the whole bar is the hit cap; inside it, the hit the BiS row
+   (as your filters show it) gives and the hit your collected items give, talent hit included in both */
+function hitBarHTML(T){
+  const h = planOf(T).hit; if(!h || !h.cap) return '';
+  const hitOf = (slot, id) => { const r = ((T.ranked || {})[slot] || []).find(x => String(x.id) === String(id)); return r && r.h ? +r.h : 0; };
+  const sum = (slot, ids) => ids.reduce((a, id) => a + hitOf(slot, id), 0);
+  const bisIds = slot => slotModel(T, slot).rows.map(r => r.bis).filter(e => e && !e.plus).map(e => e.id);
+  // what you would wear of what you have: per slot the best-ranked collected items
+  const ownIds = slot => ((T.ranked || {})[slot] || []).filter(e => owned.has(String(e.id))).slice(0, PER[slot] || 1).map(e => e.id);
+  // set bonuses with hit (Forever Leveling BiS): the highest bonus step the worn pieces reach (steps already include the lower ones)
+  const setHit = ids => ((D.specs[specKey] || {}).hitSets || []).reduce((a, st) => { const n = st.items.filter(i => ids.has(String(i))).length;
+    let b = 0; Object.keys(st.at).forEach(k => { if(n >= +k) b = Math.max(b, +st.at[k]); }); return a + b; }, 0);
+  const total = pick => { const two = pick('twohand'), pair = pick('mainhand').concat(pick('offhand'));
+    const useTwo = sum('twohand', two) >= sum('mainhand', pick('mainhand')) + sum('offhand', pick('offhand'));
+    const rest = SLOTS.filter(s => !['twohand', 'mainhand', 'offhand'].includes(s));
+    const worn = new Set((useTwo ? two : pair).concat(...rest.map(pick)).map(String));
+    return h.talents + (useTwo ? sum('twohand', two) : sum('mainhand', pick('mainhand')) + sum('offhand', pick('offhand')))
+      + rest.reduce((a, s) => a + sum(s, pick(s)), 0) + setHit(worn); };
+  const bis = total(bisIds), got = total(ownIds), pc = v => Math.min(100, 100 * v / h.cap).toFixed(1);
+  const tip = `Hit cap ${h.cap}% (whole bar). Your BiS list as filtered gives ${bis.toFixed(1)}%, your collected items ${got.toFixed(1)}% (both with ${h.talents}% from talents and any hit from set bonuses).`;
+  const f = v => (Math.round(v * 10) / 10) + '%';
+  return `<div class="hitbar" title="${esc(tip)}"><span>Hit</span><span class="hb"><i class="hb-bis" style="width:${pc(bis)}%"></i><i class="hb-got" style="width:${pc(got)}%"></i></span>` +
+         `<span class="hbn"><b class="n-got">${f(got)}</b> / <b class="n-bis">${f(bis)}</b> / <b>${f(h.cap)}</b></span></div>`;
+}
 /* which weapon setup gives the higher Forever Leveling BiS total (the whole best set with it) */
 function setupFlag(T, slot){
   const S = planOf(T).setups || []; if(customOn || S.length < 2 || !['twohand', 'weapons'].includes(slot)) return '';
@@ -898,7 +931,7 @@ function farmHTML(T){
       const s = item(x.id).src; if(!s) return;
       if(isType){ if(hits(x.id)) add(s.label || TYPE[s.type], {x, chance:s.chance}); return; }
       if(s.instance === focus) add(s.boss || (s.type === 'quest' ? 'Quests' : 'Other'), {x, chance:s.chance,
-        note: s.type === 'quest' ? 'Quest: ' + s.label : s.type === 'upgrade' ? 'Drops ' + s.via + ' (T0.5 upgrade)' : ''});
+        note: s.type === 'quest' ? 'Quest: ' + s.label : s.type === 'upgrade' ? 'Drops ' + s.via + ' (T0.5 upgrade)' : s.type === 'tier1' && s.via ? 'Drops ' + s.via + ' (Tier 1 token)' : ''});
       (s.also||[]).filter(a => a.instance === focus && !farmSkip(a)).forEach(a => add(a.kind === 'quest' ? 'Quests' : a.boss, {x, chance:a.chance,
         note: a.kind === 'component' ? 'Drops ' + a.via + (s.type === 'upgrade' ? ' (also needed for the T0.5 quest)' : ' (needed for the quest)') : a.kind === 'quest' ? a.boss : 'Also drops here'}));
     });
@@ -1123,7 +1156,7 @@ function render(){
   const head = `<div class="colhead"><span></span><span>BiS</span><span>2nd best</span><span>Alternatives</span></div>`;
   $('#main').innerHTML =
     `<div class="col">${head}${leftTiles(T)}</div>` +
-    `<div id="center">${infoHTML()}</div>` +
+    `<div id="center">${infoHTML()}${hitBarHTML(T)}</div>` +
     `<div class="col">${head}${RIGHT.map(s => tile(T,s)).join('')}</div>` +
     `<section id="farm">${farmHTML(T)}</section>`;
   if(window.$WowheadPower && window.$WowheadPower.refreshLinks) try{ window.$WowheadPower.refreshLinks(); }catch(e){}
@@ -1190,6 +1223,7 @@ function showInfo(el){
     if(s.quest) t += ` to <b>${esc(s.quest)}</b>${s.questZone ? ' in ' + esc(s.questZone) : ''}`;
     if(s.box) t += ` → ${esc(s.box)}`;
   }
+  else if(s.type === 'tier1' && s.via) t += `: token <b>${esc(s.via)}</b>` + (s.instance ? ` drops from ${esc(s.boss)} (${esc(s.instance)})` : ' (drop not known yet)') + ' → turn in at Mount Hyjal for this piece';
   else if(s.instance && s.boss) t += `: <b>${esc(s.instance)}</b> – ${esc(s.boss)}${pct(s.chance)}`;
   else if(s.instance) t += `: <b>${esc(s.instance)}</b> – ${esc(s.label)}`;
   else if(s.label) t += `: ${esc(s.label)}${pct(s.chance)}`;

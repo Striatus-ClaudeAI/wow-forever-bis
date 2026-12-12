@@ -347,7 +347,7 @@ foreach ($sp in $Specs) {
                 # Forever Leveling BiS: its score decides everything (BiS, 2nd best, the 4 best alternatives)
                 # an entry: random-suffix items carry their best suffix as the variant shown beside the name
                 $entry = { param($e, [int]$i) $x = [ordered]@{ id = [int]$e.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$e.twoHand; ench = $ench["$($e.id)"]; st = $e.st; sr = $i }
-                    if ($e.plan) { $x.plan = 1 }; if ($e.sfx) { $x.variant = $e.sfx }; $x }
+                    if ($e.plan) { $x.plan = 1 }; if ($e.sfx) { $x.variant = $e.sfx }; if ($e.h) { $x.h = $e.h }; $x }
                 foreach ($sl in $SlotOrder) {
                     $i = 0
                     $lst = @(@($flbT.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++; & $entry $_ $i })
@@ -441,6 +441,25 @@ foreach ($sp in $Specs) {
         title = $sp.title; cls = $sp.cls; spec = $sp.spec; role = $sp.role; relic = $RelicLabel[$sp.cls]
         source = [ordered]@{ name = 'Icy Veins'; url = $ivUrl; updated = $g.updated; changelog = $g.changelog }
         sources = $sources; fac = $facOut; statPri = $(if ($SW) { $SW.pri } else { '' }); statSrc = $(if ($SW -and $SW.flb) { $Flb.source } else { '' })
+    }
+    # set bonuses that give hit: the hit bar adds them for the pieces worn. From the set bonus texts ("Improves your
+    # chance to hit by 1.0%", user 2026-12-12: Forever Leveling BiS turns e.g. Grovekeeper Eclipse's into spell damage),
+    # and Forever Leveling BiS's own hit steps for sets the library has no text for
+    if ($SW -and $SW.flb) {
+        $hs = @(); $seen = @{}
+        if (-not $setItems) { $setItems = @{}; foreach ($k in @($lib.items.Keys)) { $st = $lib.items[$k].set; if ($st) { if (-not $setItems["$st"]) { $setItems["$st"] = @() }; $setItems["$st"] += [int]$k } } }
+        foreach ($sid in @($lib.sets.Keys)) { $set = $lib.sets[$sid]; $at = [ordered]@{}; $run = 0.0
+            foreach ($b in @($set.bonuses | Sort-Object { [int]$_.n })) { if ("$($b.text)" -match '(?i)improves your chance to hit by ([\d.]+)%') { $run += [double]$Matches[1] }; if ($run -gt 0) { $at["$($b.n)"] = $run } }
+            if (-not $at.Count) { continue }
+            # the pieces' ids, plus the library items marked with this set (some sets have no piece list)
+            $ids = @(@($set.pieces | ForEach-Object { $_.ids } | Where-Object { $_ } | ForEach-Object { [int]$_ }) + @($setItems[$sid]) | Where-Object { $_ } | Sort-Object -Unique)
+            if (-not $ids.Count) { continue }; foreach ($i in $ids) { $seen["$i"] = 1 }
+            $hs += [ordered]@{ items = $ids; at = $at } }
+        foreach ($set in @($Flb.sets)) { $v = $set.values.($SW.cls); if ($v) { $v = $v.($SW.spec) }; if (-not $v) { continue }
+            if (@($set.items | Where-Object { $seen.ContainsKey("$_") }).Count) { continue }
+            $at = [ordered]@{}; foreach ($p in $v.PSObject.Properties) { if ($p.Value.hitPct) { $at[$p.Name] = [double]$p.Value.hitPct } }
+            if ($at.Count) { $hs += [ordered]@{ items = @($set.items | ForEach-Object { [int]$_ }); at = $at } } }
+        if ($hs.Count) { $out.specs[$sp.key].hitSets = $hs }
     }
     $a = $facOut['Alliance']; $t0 = @($a.tiers | Where-Object { @($_.bis).Count }) | Select-Object -First 1
     Say ("  {0,-34} {1} BiS, {2} 2nd best, {3} ranked, {4} left out{5}" -f $sp.title, @($t0.bis).Count, @($t0.obt).Count, $(if ($t0) { ($t0.ranked.Values | ForEach-Object { @($_).Count } | Measure-Object -Sum).Sum } else { 0 }), @($a.excluded).Count,
