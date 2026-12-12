@@ -12,7 +12,7 @@
 -- N: instances { name, short name, type }.
 local _, ns = ...
 local S, I, R = {}, {}, {}
-ns.Data = { date = "2026-12-12 22:42", rv = 17, specs = S, items = I, reps = R,
+ns.Data = { date = "2026-12-12 23:02", rv = 17, specs = S, items = I, reps = R,
   cats = { "dungeon", "upgrade", "quest", "vendor", "craft", "rep", "world", "tier1" },
   inst = {
   {"Alcaz Prison","AP","dungeon"},

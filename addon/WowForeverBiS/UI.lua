@@ -1411,6 +1411,7 @@ local function NewChip()
     c.state:SetPoint("LEFT", c.name, "RIGHT", 5, 0)
     c:SetScript("OnEnter", function(self) if self.tip then Tip(self, self.tip[1], self.tip[2]) end end)
     c:SetScript("OnLeave", HideTip)
+    c:SetScript("OnMouseUp", function(self) if self.onClick then self.onClick() end end)
     return c
 end
 
@@ -1487,9 +1488,15 @@ local function RefreshChips(V)
     Sep(1)
     Label(1, "Sources")
     local list = ns.Chips(V.T)
-    local sep, reps = 1, false
+    local sep, reps, hids = 1, false, false
     for _, ch in ipairs(list) do
         if ch.kind == "pvp" then sep = sep + 1 Sep(sep) end
+        if ch.kind == "hid" and not hids then
+            hids = true
+            sep = sep + 1
+            Sep(sep)
+            Label(3, "Hidden")
+        end
         if ch.kind == "rep" and not reps then
             reps = true
             sep = sep + 1
@@ -1532,6 +1539,20 @@ local function RefreshChips(V)
         end
         lines[#lines + 1] = { "Switch with Saved filters (left of Sources); make filters on the website.", C.faint }
         c.tip = { ch.name, lines }
+        c.onClick = nil
+        if ch.kind == "hid" then
+            -- a single item hidden on the website: click to bring it back
+            c.name:SetTextColor(Hex(C.text))
+            c.strike:Hide()
+            c:SetAlpha(1)
+            Border(c, C.line)
+            c.dot:SetTextColor(Hex(ch.all and C.faint or C.accent))
+            c.tip = { ch.all and "Bring all back" or ch.name,
+                      { ch.all and "Shows every item you hid again." or "Hidden on the website with the button on the item. Click: show it again.",
+                        { "Saved in this tier's filters, like on the site.", C.faint } } }
+            local key = ch.key
+            c.onClick = function() ns.Unhide(V.T, key) ns.Changed() end
+        end
     end
     local h = y + lineH + 4
     row:SetHeight(h)

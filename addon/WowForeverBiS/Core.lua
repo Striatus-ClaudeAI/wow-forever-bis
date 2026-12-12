@@ -325,6 +325,7 @@ local function Hidden(id, f)
     if d and d.p == 1 and f.pvp ~= "on" then return true end
     local rep = RepOf(d)
     if rep and f["rep:" .. rep] == "hide" then return true end
+    if f["item:" .. id] == "hide" then return true end -- a single item hidden on the website
     return false
 end
 ns.Hidden = Hidden
@@ -677,7 +678,8 @@ function ns.ViewSummary(T)
     for k, v in pairs(s.f or {}) do if STATE[v] then keys[#keys + 1] = k end end
     table.sort(keys)
     for _, k in ipairs(keys) do
-        local name = CAT_NAME[k] or (k:match("^rep:(.+)$")) or k
+        local iid = tonumber(k:match("^item:(%d+)$") or "")
+        local name = CAT_NAME[k] or (k:match("^rep:(.+)$")) or (iid and ns.Item(iid).name) or k
         parts[#parts + 1] = name .. " " .. STATE[s.f[k]]
     end
     local g = 0
@@ -953,7 +955,25 @@ function ns.Chips(T)
         out[#out + 1] = { key = "rep:" .. r, name = (r:gsub("^The ", "")), rep = r, state = f["rep:" .. r], kind = "rep",
                           standings = table.concat(st, " / ") }
     end
+    -- single items hidden on the website (the site's "Hidden" row): click one to bring it back
+    local hid = {}
+    for k, v in pairs(f) do
+        local iid = tonumber(tostring(k):match("^item:(%d+)$") or "")
+        if iid and v == "hide" then hid[#hid + 1] = { key = k, name = ns.Item(iid).name, id = iid, kind = "hid" } end
+    end
+    table.sort(hid, function(a, b) return a.name < b.name end)
+    for _, h in ipairs(hid) do out[#out + 1] = h end
+    if #hid > 1 then out[#out + 1] = { key = "*", name = "bring all back", kind = "hid", all = true } end
     return out
+end
+
+-- Brings back a single item hidden on the website (key "item:<id>", or "*" for all of them).
+function ns.Unhide(T, key)
+    local s = ns.Sheet(T)
+    if not (s and s.f) then return end
+    for k in pairs(s.f) do
+        if (key == "*" and tostring(k):match("^item:%d+$")) or k == key then s.f[k] = nil end
+    end
 end
 
 -- Star marks in the class / spec menus (the site's profileMarks()): specs whose lists the
