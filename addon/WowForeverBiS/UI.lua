@@ -175,7 +175,28 @@ local function ShowMenu(anchor, entries)
             b.hi:SetAllPoints()
             b.text = Text(b, 12, C.text)
             b.text:SetPoint("LEFT", 10, 0)
+            b.icon = b:CreateTexture(nil, "ARTWORK")
+            b.icon:SetSize(16, 16)
+            b.icon:SetPoint("LEFT", 8, 0)
+            b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             menu.buttons[i] = b
+        end
+        -- an item entry: its icon before the name, its tooltip on hover
+        b.icon:SetShown(e.icon ~= nil)
+        if e.icon then b.icon:SetTexture(e.icon) end
+        b.text:ClearAllPoints()
+        b.text:SetPoint("LEFT", e.icon and 30 or 10, 0)
+        if e.id then
+            b:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetHyperlink("item:" .. e.id)
+                if e.tipLine then GameTooltip:AddLine(e.tipLine, 0.55, 0.57, 0.64) end
+                GameTooltip:Show()
+            end)
+            b:SetScript("OnLeave", HideTip)
+        else
+            b:SetScript("OnEnter", nil)
+            b:SetScript("OnLeave", nil)
         end
         b:SetPoint("TOPLEFT", 1, -4 - (i - 1) * 20)
         if e.header then
@@ -192,7 +213,7 @@ local function ShowMenu(anchor, entries)
             b:EnableMouse(true)
         end
         b:Show()
-        width = math.max(width, (b.text:GetStringWidth() or 80) + 28)
+        width = math.max(width, (b.text:GetStringWidth() or 80) + 28 + (e.icon and 20 or 0))
     end
     for i = #entries + 1, #menu.buttons do menu.buttons[i]:Hide() end
     for i = 1, #entries do menu.buttons[i]:SetWidth(width - 2) end
@@ -1411,7 +1432,6 @@ local function NewChip()
     c.state:SetPoint("LEFT", c.name, "RIGHT", 5, 0)
     c:SetScript("OnEnter", function(self) if self.tip then Tip(self, self.tip[1], self.tip[2]) end end)
     c:SetScript("OnLeave", HideTip)
-    c:SetScript("OnMouseUp", function(self) if self.onClick then self.onClick() end end)
     return c
 end
 
@@ -1488,15 +1508,12 @@ local function RefreshChips(V)
     Sep(1)
     Label(1, "Sources")
     local list = ns.Chips(V.T)
-    local sep, reps, hids = 1, false, false
+    local sep, reps, hidden = 1, false, nil
+    local chipList = {}
+    for _, ch in ipairs(list) do if ch.kind == "hid" then hidden = ch else chipList[#chipList + 1] = ch end end
+    list = chipList
     for _, ch in ipairs(list) do
         if ch.kind == "pvp" then sep = sep + 1 Sep(sep) end
-        if ch.kind == "hid" and not hids then
-            hids = true
-            sep = sep + 1
-            Sep(sep)
-            Label(3, "Hidden")
-        end
         if ch.kind == "rep" and not reps then
             reps = true
             sep = sep + 1
@@ -1539,20 +1556,42 @@ local function RefreshChips(V)
         end
         lines[#lines + 1] = { "Switch with Saved filters (left of Sources); make filters on the website.", C.faint }
         c.tip = { ch.name, lines }
-        c.onClick = nil
-        if ch.kind == "hid" then
-            -- a single item hidden on the website: click to bring it back
-            c.name:SetTextColor(Hex(C.text))
-            c.strike:Hide()
-            c:SetAlpha(1)
-            Border(c, C.line)
-            c.dot:SetTextColor(Hex(ch.all and C.faint or C.accent))
-            c.tip = { ch.all and "Bring all back" or ch.name,
-                      { ch.all and "Shows every item you hid again." or "Hidden on the website with the button on the item. Click: show it again.",
-                        { "Saved in this tier's filters, like on the site.", C.faint } } }
-            local key = ch.key
-            c.onClick = function() ns.Unhide(V.T, key) ns.Changed() end
+    end
+    -- items hidden on the website: "Hidden (n)", a menu of them (icon, name, tooltip); a click brings one back
+    local hd = row.hidden
+    if hidden then
+        if not hd then
+            hd = Dropdown(row, 110, function(self)
+                local h = self.list
+                if not h then return end
+                local entries = { { header = "Hidden items" } }
+                for _, it in ipairs(h.items) do
+                    local key = it.key
+                    entries[#entries + 1] = { text = it.name, icon = ns.Item(it.id).icon, id = it.id, tipLine = "Click: bring it back",
+                                              func = function() ns.Unhide(UI.V.T, key) ns.Changed() end }
+                end
+                if #h.items > 1 then
+                    entries[#entries + 1] = { text = "bring all back", func = function() ns.Unhide(UI.V.T, "*") ns.Changed() end }
+                end
+                ShowMenu(self, entries)
+            end)
+            hd:SetHeight(20)
+            row.hidden = hd
         end
+        hd.list = hidden
+        hd.text:SetText(hidden.name)
+        local hw = (hd.text:GetStringWidth() or 70) + 32
+        hd:SetWidth(hw)
+        hd.tip = { hidden.name, { "Items you hid on the website with the button on the item. Click: the list; click one to bring it back (hover it for its tooltip).",
+                                  { "Saved in this tier's filters, like on the site.", C.faint } } }
+        sep = sep + 1
+        Sep(sep)
+        local px, py = Place(hw + 5)
+        hd:ClearAllPoints()
+        hd:SetPoint("TOPLEFT", row, "TOPLEFT", PAD + px, -py)
+        hd:Show()
+    elseif hd then
+        hd:Hide()
     end
     local h = y + lineH + 4
     row:SetHeight(h)

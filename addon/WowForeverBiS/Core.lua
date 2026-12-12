@@ -955,15 +955,14 @@ function ns.Chips(T)
         out[#out + 1] = { key = "rep:" .. r, name = (r:gsub("^The ", "")), rep = r, state = f["rep:" .. r], kind = "rep",
                           standings = table.concat(st, " / ") }
     end
-    -- single items hidden on the website (the site's "Hidden" row): click one to bring it back
+    -- single items hidden on the website: one "Hidden (n)" menu (the site's dropdown), a click brings one back
     local hid = {}
     for k, v in pairs(f) do
         local iid = tonumber(tostring(k):match("^item:(%d+)$") or "")
-        if iid and v == "hide" then hid[#hid + 1] = { key = k, name = ns.Item(iid).name, id = iid, kind = "hid" } end
+        if iid and v == "hide" then hid[#hid + 1] = { key = k, name = ns.Item(iid).name, id = iid } end
     end
     table.sort(hid, function(a, b) return a.name < b.name end)
-    for _, h in ipairs(hid) do out[#out + 1] = h end
-    if #hid > 1 then out[#out + 1] = { key = "*", name = "bring all back", kind = "hid", all = true } end
+    if #hid > 0 then out[#out + 1] = { key = "hidden", kind = "hid", name = "Hidden (" .. #hid .. ")", items = hid } end
     return out
 end
 
