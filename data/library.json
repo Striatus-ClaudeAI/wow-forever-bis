@@ -205,6 +205,18 @@
                   "16597":  {
                                 "name":  "Hyjal Summit",
                                 "type":  "Raid"
+                            },
+                  "10":  {
+                             "name":  "Duskwood",
+                             "type":  "Zone"
+                         },
+                  "16119":  {
+                                "name":  "Duskwood",
+                                "type":  "Dungeon"
+                            },
+                  "16169":  {
+                                "name":  "Ashenvale",
+                                "type":  "Raid"
                             }
               },
     "npcs":  {
@@ -8545,18 +8557,19 @@
                             },
                  "10184":  {
                                "name":  "Onyxia",
-                               "zoneId":  null,
-                               "zone":  "",
-                               "instance":  "",
-                               "type":  "zone",
-                               "status":  "unverified",
+                               "zoneId":  2159,
+                               "zone":  "Onyxia\u0027s Lair",
+                               "instance":  "Onyxia\u0027s Lair",
+                               "type":  "raid",
+                               "status":  "manual",
                                "evidence":  {
                                                 "wiki":  "Various"
                                             },
                                "notes":  [
-
+                                             "Checked 2026-12-12. Wowhead (Forever) gives Onyxia no zone and Warcraft Wiki only says \u0027Various\u0027, so the automatic check called her an outdoor boss. Forever Leveling BiS v1.16 (Data/Items.lua) lists her loot as zoneId 2159, zone \"Onyxia\u0027s Lair\", raid = true."
                                          ],
-                               "checked":  "2026-12-11"
+                               "checked":  "2026-12-11",
+                               "short":  "Ony"
                            },
                  "256506":  {
                                 "name":  "Blackthorne Ranger",
@@ -8639,6 +8652,209 @@
                                               "Only Wowhead knows this NPC"
                                           ],
                                 "checked":  "2026-12-11",
+                                "short":  "Hyjal"
+                            },
+                 "250075":  {
+                                "name":  "Gharalis the Abyssal",
+                                "zoneId":  null,
+                                "zone":  "Hyjal Summit",
+                                "instance":  "Hyjal Summit",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Hyjal Summit (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "Hyjal"
+                            },
+                 "234880":  {
+                                "name":  "Emeriss",
+                                "zoneId":  16119,
+                                "zone":  "Duskwood",
+                                "instance":  "Duskwood",
+                                "type":  "dungeon",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Duskwood (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "Duskwood"
+                            },
+                 "250078":  {
+                                "name":  "Nythus the Dreambound",
+                                "zoneId":  null,
+                                "zone":  "Hyjal Summit",
+                                "instance":  "Hyjal Summit",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Hyjal Summit (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "Hyjal"
+                            },
+                 "257638":  {
+                                "name":  "Sylvestris Dusksong",
+                                "zoneId":  16597,
+                                "zone":  "Hyjal Summit",
+                                "instance":  "Hyjal Summit",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Hyjal Summit (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "Hyjal"
+                            },
+                 "14464":  {
+                               "name":  "Avalanchion",
+                               "zoneId":  16,
+                               "zone":  "Azshara",
+                               "instance":  "Azshara",
+                               "type":  "zone",
+                               "status":  "verified",
+                               "evidence":  {
+                                                "wowhead":  "Azshara (search + NPC tooltip)"
+                                            },
+                               "notes":  [
+                                             "Forever-only NPC: id and location from Wowhead (Forever)"
+                                         ],
+                               "checked":  "2026-12-12",
+                               "byName":  1
+                           },
+                 "247207":  {
+                                "name":  "Blackmaw Behemoth",
+                                "zoneId":  null,
+                                "zone":  "Blackmaw Hold",
+                                "instance":  "Blackmaw Hold",
+                                "type":  "dungeon",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Blackmaw Hold (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "BH"
+                            },
+                 "253861":  {
+                                "name":  "Elder Minderel",
+                                "zoneId":  16597,
+                                "zone":  "Hyjal Summit",
+                                "instance":  "Hyjal Summit",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Hyjal Summit (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "Hyjal"
+                            },
+                 "235197":  {
+                                "name":  "Taerar",
+                                "zoneId":  16169,
+                                "zone":  "Ashenvale",
+                                "instance":  "Ashenvale",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Ashenvale (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "Ashenvale"
+                            },
+                 "250081":  {
+                                "name":  "Vaelorian",
+                                "zoneId":  16597,
+                                "zone":  "Hyjal Summit",
+                                "instance":  "Hyjal Summit",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Hyjal Summit (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "Hyjal"
+                            },
+                 "250077":  {
+                                "name":  "Kathris",
+                                "zoneId":  16597,
+                                "zone":  "Hyjal Summit",
+                                "instance":  "Hyjal Summit",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Hyjal Summit (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "Hyjal"
+                            },
+                 "259866":  {
+                                "name":  "Well of Sorrow",
+                                "zoneId":  16871,
+                                "zone":  "The Barrow Deeps",
+                                "instance":  "The Barrow Deeps",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "The Barrow Deeps (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
+                                "short":  "Barrow"
+                            },
+                 "250074":  {
+                                "name":  "Tracker Stillwind",
+                                "zoneId":  16597,
+                                "zone":  "Hyjal Summit",
+                                "instance":  "Hyjal Summit",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Hyjal Summit (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-12",
+                                "byName":  1,
                                 "short":  "Hyjal"
                             }
              },

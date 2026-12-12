@@ -863,12 +863,47 @@ function Get-RepSide($reps) {
 function Get-SvKey($sv) { if (-not $sv) { return '' }; return (@($sv.Keys | Sort-Object | ForEach-Object { "$_=$($sv[$_])" }) -join ';') }
 $OtherFaction  = 'Horde'
 
-# bosses whose drops come without an NPC id (Wowhead WoW Forever drop lists, checked 2026-12-12; user: Dreamsap
-# Wristguards showed as a rare / outdoor boss although Elder Minderel is a Hyjal Summit boss)
-$BossInstance = @{
-    'Elder Minderel' = 'Hyjal Summit'; 'Sylvestris Dusksong' = 'Hyjal Summit'; 'Kathris' = 'Hyjal Summit'; 'Tracker Stillwind' = 'Hyjal Summit'
-    'Gharalis the Abyssal' = 'Hyjal Summit'; 'Vaelorian' = 'Hyjal Summit'; 'Nythus the Dreambound' = 'Hyjal Summit'; 'Valdrus Blackthorne' = 'Hyjal Summit'
-    'Well of Sorrow' = 'The Barrow Deeps'; 'Elder Tangleclaw' = 'The Barrow Deeps'; 'Blackmaw Behemoth' = 'Blackmaw Hold'
+# Drops that only Wowhead's item tooltip names ("Dropped by: Elder Minderel") come without an NPC id, and the new
+# WoW Forever bosses are not on Warcraft Wiki. Find them through Wowhead Forever itself (user 2026-12-12: "wowhead
+# forever clearly notes where items are dropped"): its search gives the NPC id, the NPC tooltip the zone, the zone
+# tooltip whether it is a raid or dungeon. They are saved in the library like any NPC. Returns how many were added.
+# where Wowhead's search or NPC tooltip falls short (checked on wowhead.com/forever 2026-12-12): the search misses
+# Kathris and Tracker Stillwind (their tooltips have the zone once the id is known); Gharalis and Nythus have no map
+# but are criteria of Wowhead's "Defeat the following encounters in Hyjal Summit"; Blackmaw Behemoth is the boss of
+# Wowhead's "New Dungeon in WoW: Forever" Blackmaw Hold
+$WhNpcHints = @{
+    'Kathris' = @{ id = 250077 }; 'Tracker Stillwind' = @{ id = 250074 }
+    'Gharalis the Abyssal' = @{ id = 250075; zone = 'Hyjal Summit'; type = 'raid' }; 'Nythus the Dreambound' = @{ id = 250078; zone = 'Hyjal Summit'; type = 'raid' }
+    'Blackmaw Behemoth' = @{ id = 247207; zone = 'Blackmaw Hold'; type = 'dungeon' }
+}
+function Update-IdlessDropNpcs($lib, [scriptblock]$Log = {}) {
+    $known = @{}; foreach ($k in @($lib.npcs.Keys)) { $known["$($lib.npcs[$k].name)"] = 1 }
+    $names = @{}; foreach ($k in @($lib.items.Keys)) { foreach ($s in @($lib.items[$k].sources)) { if ($s -and $s.type -eq 'drop' -and -not $s.npcId -and $s.npc -and -not $known.ContainsKey("$($s.npc)")) { $names["$($s.npc)"] = 1 } } }
+    $added = 0
+    foreach ($nm in $names.Keys) {
+        try { $sr = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "https://www.wowhead.com/forever/search/suggestions-template?q=$([uri]::EscapeDataString($nm))").Content | ConvertFrom-Json } catch { $sr = $null; if (-not $WhNpcHints[$nm]) { & $Log "    Wowhead search failed for $nm"; continue } }
+        $best = $null; $hint = $WhNpcHints[$nm]
+        $cands = @($sr.results | Where-Object { $_.type -eq 1 -and $_.name -eq $nm })
+        if ($hint -and -not @($cands | Where-Object { $_.id -eq $hint.id }).Count) { $cands += [pscustomobject]@{ id = $hint.id; name = $nm } }
+        foreach ($c in $cands) {
+            try { $w = Parse-WhNpc (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "https://nether.wowhead.com/forever/tooltip/npc/$($c.id)").Content } catch { continue }
+            if (-not $w -or -not $w.zoneId) { continue }
+            if (-not $lib.zones.Contains("$($w.zoneId)")) { try { $z = Parse-WhZone (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "https://nether.wowhead.com/forever/tooltip/zone/$($w.zoneId)").Content; if ($z) { $lib.zones["$($w.zoneId)"] = $z } } catch {} }
+            $z = $lib.zones["$($w.zoneId)"]; if (-not $z) { continue }
+            $t = if ($z.type -match 'Raid' -or $RaidZones -contains $z.name) { 'raid' } elseif ($z.type -match 'Dungeon|Instance' -or $InstanceInfo.Contains($z.name)) { 'dungeon' } else { 'zone' }
+            $cand = @{ id = "$($c.id)"; zoneId = $w.zoneId; zone = $z.name; type = $t }
+            # several NPCs of that name: the one inside a raid / dungeon wins
+            if (-not $best -or ($best.type -eq 'zone' -and $t -ne 'zone')) { $best = $cand }
+        }
+        if (-not $best -and $hint -and $hint.zone) { $best = @{ id = "$($hint.id)"; zoneId = $null; zone = $hint.zone; type = $hint.type } }
+        if (-not $best) { & $Log "    no Wowhead location for $nm"; continue }
+        $e = [ordered]@{ name = $nm; zoneId = $best.zoneId; zone = $best.zone; instance = $best.zone; type = $best.type; status = 'verified'
+                         evidence = [ordered]@{ wowhead = "$($best.zone) (search + NPC tooltip)" }; notes = @('Forever-only NPC: id and location from Wowhead (Forever)'); checked = (Get-Date).ToString('yyyy-MM-dd'); byName = 1 }
+        if ($best.type -ne 'zone') { $e.short = Get-Short $best.zone }
+        $lib.npcs[$best.id] = $e; $added++; & $Log "    $nm -> $($best.zone) ($($best.type)), Wowhead NPC $($best.id)"
+    }
+    $script:NpcByNameIdx = $null
+    return $added
 }
 # Tier 1 tokens (Wowhead WoW Forever, checked 2026-12-12): a boss drops a Corrupted token per slot and class group,
 # which a Mount Hyjal quest turns into the Tier 1 piece. Gloves and leggings tokens: no drop recorded yet.
@@ -887,9 +922,11 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     $src = [ordered]@{ type = 'other'; label = $guideText; instance = ''; short = ''; boss = ''; chance = $null; faction = ''; also = @(); status = $it.status }
     $drops = @($it.sources | Where-Object { $_.type -eq 'drop' } | ForEach-Object {
         $n = if ($_.npcId) { $lib.npcs["$($_.npcId)"] } else { $null }
-        # a boss drop listed without its NPC id: the raid / dungeon from the known-boss table
-        if (-not $n -and $BossInstance.ContainsKey("$($_.npc)")) { $bi = $BossInstance["$($_.npc)"]
-            $n = @{ instance = $bi; type = $(if ($RaidZones -contains $bi) { 'raid' } else { 'dungeon' }); short = (Get-Short $bi); status = 'manual' } }
+        # a boss drop listed without its NPC id: the NPC of that name (found on Wowhead by Update-IdlessDropNpcs)
+        if (-not $n -and $_.npc) {
+            if (-not $script:NpcByNameIdx) { $script:NpcByNameIdx = @{}; foreach ($k in @($lib.npcs.Keys)) { $x = $lib.npcs[$k]; $nn = "$($x.name)"
+                if (-not $script:NpcByNameIdx.ContainsKey($nn) -or ($script:NpcByNameIdx[$nn].type -eq 'zone' -and $x.type -ne 'zone')) { $script:NpcByNameIdx[$nn] = $x } } }
+            $n = $script:NpcByNameIdx["$($_.npc)"] }
         [ordered]@{ npc = $_.npc; chance = $_.chance; inst = $(if ($n) { $n.instance } else { '' }); itype = $(if ($n) { $n.type } else { '' }); short = $(if ($n) { $n.short } else { '' }); nstatus = $(if ($n) { $n.status } else { 'unverified' }) }
     } | Sort-Object { - [double]$_.chance })
     $inst = @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' -and ($_.chance -ge 1 -or $null -eq $_.chance) })   # no rate known = e.g. a tribute chest

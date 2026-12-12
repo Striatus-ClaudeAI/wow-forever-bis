@@ -68,6 +68,12 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 .preset.custom-row .cst{font-size:10px;font-weight:700;color:var(--faint);align-self:center}
 .preset.custom-row.on{border-color:var(--accent);background:var(--panel2)}
 .preset.custom-row.on .cst{color:var(--accent)}
+.ihide{position:absolute;top:-6px;left:-6px;width:15px;height:15px;border-radius:50%;background:#262a33;border:1px solid var(--dim);color:var(--text);font-size:11px;line-height:13px;text-align:center;z-index:3;display:none;cursor:pointer}
+a.it:hover .ihide{display:block}
+.ihide:hover{background:#3a1d1d;border-color:var(--bad);color:var(--bad)}
+.chip.hid{border-style:dashed}
+#undoHide{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--dim);z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#undoHide button{margin-left:8px}
 .cx{position:absolute;top:-6px;right:-6px;width:15px;height:15px;border-radius:50%;background:#3a1d1d;border:1px solid var(--bad);color:var(--bad);font-size:9px;line-height:13px;text-align:center;z-index:3;opacity:.85}
 .cx:hover{background:var(--bad);color:#111;opacity:1}
 .addbig{width:36px;height:36px;flex:none;border-radius:7px;border:1.5px dashed var(--accent);background:none;color:var(--accent);font-size:20px;line-height:1;cursor:pointer}
@@ -608,7 +614,7 @@ const pvpOn = () => !!(filt && filt.pvp === 'on');
 /* a filter's state ('show' was saved while battlegrounds were hidden by default: it means shown) */
 const fv = k => filt[k] === 'show' ? undefined : filt[k];
 function setFv(k, v){ if(v) filt[k] = v; else delete filt[k]; }
-const hiddenWith = (id, f) => f[cat(id)] === 'hide' || (f[cat(id)] === 'hideEpic' && (item(id).q || 0) >= 4) || (seasonal(id) && f.seasonal === 'hide') || (pvpOf(id) && f.pvp !== 'on') || (repOf(id) && f['rep:' + repOf(id)] === 'hide');
+const hiddenWith = (id, f) => f[cat(id)] === 'hide' || (f[cat(id)] === 'hideEpic' && (item(id).q || 0) >= 4) || (seasonal(id) && f.seasonal === 'hide') || (pvpOf(id) && f.pvp !== 'on') || (repOf(id) && f['rep:' + repOf(id)] === 'hide') || f['item:' + id] === 'hide';
 const hidden = id => hiddenWith(id, filt || {});
 const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
 
@@ -763,9 +769,10 @@ function icon(e, size, ctx){
   // alternatives: their points sit on the icon's bottom edge (no extra height)
   const apt = size === 'sm' && e.st != null && !e.custom ? `<span class="apt" title="Forever Leveling BiS points">${e.st}</span>` : '';
   const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, st:e.st, sr:e.sr, oh:e.oh, swapOf:e.swapOf, custom:e.custom}, ctx);
+  const ih = !customOn && ctx && ctx.slot && !e.plus ? `<span class="ihide" data-ihide="${key}" title="Hide this item: saved with these filters (bring it back from Hidden in the Sources bar)">&#8856;</span>` : '';
   const cx = customOn && editMode && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
-         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${apt}</span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}</a>`;
+         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${apt}</span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}${ih}</a>`;
 }
 function cell(e, role, slot){
   if(!e) return `<div class="cell"><span class="empty">–</span></div>`;
@@ -984,7 +991,7 @@ function farmHTML(T){
 const CATNAME = Object.fromEntries(CATS);
 const normF = f => JSON.stringify(Object.keys(f||{}).sort().map(k => [k, f[k]]));
 function filtSummary(f, fo){
-  const nm = k => k.startsWith('rep:') ? k.slice(4).replace(/^The /,'') : (CATNAME[k] || k);
+  const nm = k => k.startsWith('item:') ? item(k.slice(5)).name : k.startsWith('rep:') ? k.slice(4).replace(/^The /,'') : (CATNAME[k] || k);
   const hide = Object.keys(f||{}).filter(k => f[k] === 'hide').map(nm).concat(Object.keys(f||{}).filter(k => f[k] === 'hideEpic').map(k => nm(k) + ' (epic)')), hi = Object.keys(f||{}).filter(k => f[k] === 'hi').map(nm);
   const p = [];
   if(hide.length) p.push('Hide: ' + hide.join(', '));
@@ -1049,6 +1056,7 @@ function renderFilters(){
     (((tb => tb.pvp || Object.values(tb.ranked || {}).some(l => l.some(e => pvpOf(e.id))))(tierBase() || {})) ? `<span class="sep"></span><button class="chip pvp${pvpOn() ? ' on' : ''}" data-pvp title="Include PvP rank items (honor gear such as Premier Grand Marshal's). Off by default. On: Best in slot is Forever Leveling BiS's set with them (its PvP source with Honor on). Battleground reputation rewards (Warsong Gulch, Arathi Basin, Alterac Valley) count like any other item either way (in-game: PvP on, Honor off)."><i class="dot" style="background:var(--bad)"></i>PvP Rank Items <span class="st">${pvpOn() ? 'included' : 'off'}</span></button>` : '') +
     (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
       return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
+    ((hid => hid.length ? `<span class="sep"></span><span class="lbl" title="Items you hid with the button on the item. Click one to bring it back">Hidden</span>` + hid.map(k => `<button class="chip hid" data-unhide="${esc(k)}" title="Bring back">&#8634; ${esc(item(k.slice(5)).name)}</button>`).join('') + (hid.length > 1 ? `<button class="reset" data-unhide="*">bring all back</button>` : '') : '')(Object.keys(filt).filter(k => k.startsWith('item:') && filt[k] === 'hide'))) +
     (Object.keys(filt).some(k => k !== 'pvp') ? `<button class="reset" data-reset>reset</button>` : '');
 }
 
@@ -1375,9 +1383,17 @@ function addDialog(slot, at){
   };
   $('#srchQ').addEventListener('input', draw); draw();
 }
+/* a few seconds to take back a hide */
+function undoHide(k){ let u = $('#undoHide'); if(u) u.remove(); clearTimeout(undoHide.t);
+  u = document.createElement('div'); u.id = 'undoHide'; u.innerHTML = `<b>${esc(item(k.slice(5)).name)}</b> hidden<button class="reset" data-unhide="${esc(k)}">Undo</button>`;
+  document.body.appendChild(u); undoHide.t = setTimeout(() => u.remove(), 6000); }
 function toggleOwned(id){ owned.has(id) ? owned.delete(id) : owned.add(id); saveOwned(); render(); }
 document.addEventListener('click', e => {
   // left click on an item = its link opens Wowhead; right click = collected on/off (contextmenu handler)
+  const ihb = e.target.closest('[data-ihide]');
+  if(ihb){ e.preventDefault(); e.stopPropagation(); const k = 'item:' + ihb.dataset.ihide; needEdit(() => { filt[k] = 'hide'; store.set('filters', filt); render(); undoHide(k); }); return; }
+  const unb = e.target.closest('[data-unhide]');
+  if(unb){ const k = unb.dataset.unhide; needEdit(() => { Object.keys(filt).filter(x => k === '*' ? x.startsWith('item:') : x === k).forEach(x => delete filt[x]); store.set('filters', filt); render(); const u = $('#undoHide'); if(u) u.remove(); }); return; }
   const cxb = e.target.closest('[data-cx]');
   if(cxb){ e.preventDefault(); e.stopPropagation(); const [slot, i] = cxb.dataset.cx.split('|'); needEdit(() => customRemove(slot, +i)); return; }
   const ad = e.target.closest('[data-add]');

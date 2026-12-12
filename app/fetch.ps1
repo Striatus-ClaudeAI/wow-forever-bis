@@ -193,6 +193,8 @@ if ($new.Count) {
     if ($n -gt 0) { $libChanged = $true }
 }
 Apply-Overrides $lib
+# bosses Wowhead names without an NPC id: their raid / dungeon from Wowhead Forever's search and NPC tooltip
+if ((Update-IdlessDropNpcs $lib -Log { param($m) Say $m }) -gt 0) { $libChanged = $true }
 foreach ($s in $mSlugs) { Apply-MethodHints $lib $mParsed[$s] }
 # item sets, full stats and every reputation requirement, from the Wowhead tooltip
 # (once per item; a failed download is tried again next run)
