@@ -72,6 +72,16 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 a.it:hover .ihide{display:block}
 .ihide:hover{background:#3a1d1d;border-color:var(--bad);color:var(--bad)}
 .chip.hid{border-style:dashed}
+.hdd{position:relative;display:inline-block}
+.hmenu{display:none;position:absolute;top:100%;left:0;z-index:40;min-width:240px;max-height:320px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.hdd:hover .hmenu,.hdd.open .hmenu{display:block}
+.hrow{display:flex;align-items:center;gap:7px;width:100%;padding:4px 6px;border-radius:5px;font-size:12px;text-decoration:none;background:none;border:0;color:var(--dim);cursor:pointer;text-align:left}
+.hrow:hover{background:var(--panel2)}
+.hrow img{width:20px;height:20px;border-radius:3px;flex-shrink:0}
+.hrow .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .hb{font-size:11px;opacity:.6}
+.hrow:hover .hb{opacity:1;color:var(--ok)}
+.hall{justify-content:center;border-top:1px solid var(--line);border-radius:0 0 5px 5px;margin-top:2px}
 #undoHide{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--dim);z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 #undoHide button{margin-left:8px}
 .cx{position:absolute;top:-6px;right:-6px;width:15px;height:15px;border-radius:50%;background:#3a1d1d;border:1px solid var(--bad);color:var(--bad);font-size:9px;line-height:13px;text-align:center;z-index:3;opacity:.85}
@@ -1056,7 +1066,10 @@ function renderFilters(){
     (((tb => tb.pvp || Object.values(tb.ranked || {}).some(l => l.some(e => pvpOf(e.id))))(tierBase() || {})) ? `<span class="sep"></span><button class="chip pvp${pvpOn() ? ' on' : ''}" data-pvp title="Include PvP rank items (honor gear such as Premier Grand Marshal's). Off by default. On: Best in slot is Forever Leveling BiS's set with them (its PvP source with Honor on). Battleground reputation rewards (Warsong Gulch, Arathi Basin, Alterac Valley) count like any other item either way (in-game: PvP on, Honor off)."><i class="dot" style="background:var(--bad)"></i>PvP Rank Items <span class="st">${pvpOn() ? 'included' : 'off'}</span></button>` : '') +
     (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
       return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
-    ((hid => hid.length ? `<span class="sep"></span><span class="lbl" title="Items you hid with the button on the item. Click one to bring it back">Hidden</span>` + hid.map(k => `<button class="chip hid" data-unhide="${esc(k)}" title="Bring back">&#8634; ${esc(item(k.slice(5)).name)}</button>`).join('') + (hid.length > 1 ? `<button class="reset" data-unhide="*">bring all back</button>` : '') : '')(Object.keys(filt).filter(k => k.startsWith('item:') && filt[k] === 'hide'))) +
+    /* hidden items (user 2026-12-12): one dropdown, open on hover or click; each item has its Wowhead tooltip on hover, a click brings it back */
+    ((hid => hid.length ? `<span class="sep"></span><span class="hdd"><button class="chip hid" data-hdd title="Items you hid with the button on an item">Hidden (${hid.length}) &#9662;</button><div class="hmenu">` +
+      hid.map(k => { const id = k.slice(5), it = item(id); return `<a class="hrow" href="https://www.wowhead.com/forever/item=${esc(id)}" target="_blank" rel="noopener" data-unhide="${esc(k)}"><img src="${esc(it.icon)}" alt=""><span class="nm q${it.q}">${esc(it.name)}</span><span class="hb">&#8634; return</span></a>`; }).join('') +
+      (hid.length > 1 ? `<button class="hrow hall" data-unhide="*">&#8634; bring all back</button>` : '') + `</div></span>` : '')(Object.keys(filt).filter(k => k.startsWith('item:') && filt[k] === 'hide'))) +
     (Object.keys(filt).some(k => k !== 'pvp') ? `<button class="reset" data-reset>reset</button>` : '');
 }
 
@@ -1393,7 +1406,10 @@ document.addEventListener('click', e => {
   const ihb = e.target.closest('[data-ihide]');
   if(ihb){ e.preventDefault(); e.stopPropagation(); const k = 'item:' + ihb.dataset.ihide; needEdit(() => { filt[k] = 'hide'; store.set('filters', filt); render(); undoHide(k); }); return; }
   const unb = e.target.closest('[data-unhide]');
-  if(unb){ const k = unb.dataset.unhide; needEdit(() => { Object.keys(filt).filter(x => k === '*' ? x.startsWith('item:') : x === k).forEach(x => delete filt[x]); store.set('filters', filt); render(); const u = $('#undoHide'); if(u) u.remove(); }); return; }
+  const hdd = e.target.closest('[data-hdd]');
+  if(hdd){ hdd.parentElement.classList.toggle('open'); return; }
+  if(!e.target.closest('.hdd')) document.querySelectorAll('.hdd.open').forEach(x => x.classList.remove('open'));
+  if(unb){ e.preventDefault(); const k = unb.dataset.unhide; needEdit(() => { Object.keys(filt).filter(x => k === '*' ? x.startsWith('item:') : x === k).forEach(x => delete filt[x]); store.set('filters', filt); render(); const u = $('#undoHide'); if(u) u.remove(); }); return; }
   const cxb = e.target.closest('[data-cx]');
   if(cxb){ e.preventDefault(); e.stopPropagation(); const [slot, i] = cxb.dataset.cx.split('|'); needEdit(() => customRemove(slot, +i)); return; }
   const ad = e.target.closest('[data-add]');
