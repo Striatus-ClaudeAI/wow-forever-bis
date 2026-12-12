@@ -742,6 +742,47 @@ local function CreateCenter()
     w.credit:SetWidth(CENTER_W - 16)
     w.credit:SetWordWrap(true)
     w.credit:SetText("Lists: the Forever Leveling BiS addon by Thunder.")
+    -- the hit bar (like the site's): the whole bar is the hit cap; inside it the BiS row's hit
+    -- (darker grey) and the collected items' hit (lighter grey) on top
+    local hb = CreateFrame("Frame", nil, center)
+    hb:SetSize(CENTER_W - 16, 16)
+    hb:SetPoint("TOPLEFT", center.web, "BOTTOMLEFT", 0, -10)
+    hb:EnableMouse(true)
+    hb.label = Text(hb, 12, C.dim)
+    hb.label:SetPoint("LEFT", 0, 0)
+    hb.label:SetText("Hit")
+    hb.num = Text(hb, 11, C.text)
+    hb.num:SetPoint("RIGHT", 0, 0)
+    hb.track = CreateFrame("Frame", nil, hb, BT)
+    Paint(hb.track, "2a2e38", "4a5060")
+    hb.track:SetHeight(9)
+    hb.track:SetPoint("LEFT", hb.label, "RIGHT", 8, 0)
+    hb.track:SetPoint("RIGHT", hb.num, "LEFT", -8, 0)
+    hb.bis = Rect(hb.track, "ARTWORK", "6d7383", 1)
+    hb.bis:SetPoint("TOPLEFT", 1, -1)
+    hb.bis:SetPoint("BOTTOMLEFT", 1, 1)
+    hb.got = Rect(hb.track, "OVERLAY", "c4c8d2", 1)
+    hb.got:SetPoint("TOPLEFT", 1, -1)
+    hb.got:SetPoint("BOTTOMLEFT", 1, 1)
+    hb:SetScript("OnEnter", function(self) if self.tip then Tip(self, "Hit", self.tip) end end)
+    hb:SetScript("OnLeave", HideTip)
+    center.hb = hb
+end
+
+-- returns the hit bar's height (0 when the tier has no hit cap)
+local function FillHitBar(V)
+    local hb, x = center.hb, ns.HitBar(V)
+    if not x then hb:Hide() return 0 end
+    local function F(v) return (math.floor(v * 10 + 0.5) / 10) .. "%" end
+    hb.num:SetText(Cc("c4c8d2", F(x.got)) .. Cc(C.dim, " / ") .. Cc("6d7383", F(x.bis)) .. Cc(C.dim, " / ") .. Cc("ffffff", F(x.cap)))
+    local tw = (CENTER_W - 16) - ((hb.label:GetStringWidth() or 20) + 8) - ((hb.num:GetStringWidth() or 90) + 8) - 2
+    local function W(v) return math.max(0.01, tw * math.min(1, v / x.cap)) end
+    hb.bis:SetWidth(W(x.bis)) hb.bis:SetShown(x.bis > 0)
+    hb.got:SetWidth(W(x.got)) hb.got:SetShown(x.got > 0)
+    hb.tip = { string.format("Hit cap %s (whole bar). Your BiS list as filtered gives %.1f%%, your collected items %.1f%% (both with %s from talents and any hit from set bonuses).",
+        F(x.cap), x.bis, x.got, F(x.tl)) }
+    hb:Show()
+    return 16 + 10
 end
 
 local function InfoLine(i)
@@ -800,7 +841,7 @@ local function FillCenter(V)
     local wh = 10 + 5 + (w.when:GetStringHeight() or 13) + 3 + (w.summary:GetStringHeight() or 13) + 4
         + (w.how:GetStringHeight() or 26) + 8 + 22 + 5 + 22 + 8 + (w.ver:GetStringHeight() or 13) + 3 + (w.credit:GetStringHeight() or 13)
     w:SetHeight(wh)
-    local h = 8 + y + 5 + 10 + wh + 10
+    local h = 8 + y + 5 + 10 + wh + FillHitBar(V) + 10
     center:SetHeight(h)
     return h
 end

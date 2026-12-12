@@ -388,6 +388,78 @@ end
 -- goes first. BiS = the first items still shown, 2nd best = the next ones,
 -- alternatives the rest. worse: items ranked below what you own (no
 -- upgrade); better: how many shown items are ranked above your owned ones.
+-- The hit bar (the site's hitBarHTML(), user 2026-12-12): the hit cap, the hit the BiS row gives
+-- (as the filters show it) and the hit the collected items give. Both: talent hit + each item's
+-- hit (hh, only items in that slot's list) + set bonuses with hit (the highest step the worn
+-- pieces reach, summed over sets). Weapons: the two-hander or main + off hand, whichever gives
+-- more hit. Collected: per slot the best-ranked items this character has (2 rings / trinkets).
+-- { cap, bis, got, tl } or nil when the tier has no hit cap.
+function ns.HitBar(V)
+    local T = V.T
+    local h = ns.Hit(T)
+    if not h or not h.c or h.c <= 0 then return nil end
+    local hh, inList = (T and T.hh) or {}, {}
+    local function InList(slot)
+        if not inList[slot] then
+            local s, raw = {}, ns.RawList(T, slot)
+            for i = 1, #raw, 2 do s[raw[i]] = true end
+            inList[slot] = s
+        end
+        return inList[slot]
+    end
+    local function Sum(slot, ids)
+        local n, s = 0, InList(slot)
+        for _, id in ipairs(ids) do if s[id] then n = n + (hh[id] or 0) end end
+        return n
+    end
+    local function BisIds(slot)
+        local out = {}
+        for _, r in ipairs(V.m[slot].rows) do if r.bis and r.bis.id and not r.bis.plus then out[#out + 1] = r.bis.id end end
+        return out
+    end
+    local function OwnIds(slot)
+        local out, raw, n = {}, ns.RawList(T, slot), ns.PER[slot] or 1
+        for i = 1, #raw, 2 do
+            if #out >= n then break end
+            if ns.char.owned[raw[i]] then out[#out + 1] = raw[i] end
+        end
+        return out
+    end
+    local sets = ns.Spec().hs or {}
+    local function SetHit(worn)
+        local total = 0
+        for _, st in ipairs(sets) do
+            local n, b = 0, 0
+            for _, id in ipairs(st.items) do if worn[id] then n = n + 1 end end
+            for k, v in pairs(st.at) do if n >= tonumber(k) and v > b then b = v end end
+            total = total + b
+        end
+        return total
+    end
+    local function Total(pick)
+        local two, mh, oh = pick("twohand"), pick("mainhand"), pick("offhand")
+        local useTwo = Sum("twohand", two) >= Sum("mainhand", mh) + Sum("offhand", oh)
+        local n, worn = (h.tl or 0), {}
+        if useTwo then
+            n = n + Sum("twohand", two)
+            for _, id in ipairs(two) do worn[id] = true end
+        else
+            n = n + Sum("mainhand", mh) + Sum("offhand", oh)
+            for _, id in ipairs(mh) do worn[id] = true end
+            for _, id in ipairs(oh) do worn[id] = true end
+        end
+        for _, slot in ipairs(ns.SLOTS) do
+            if slot ~= "twohand" and slot ~= "mainhand" and slot ~= "offhand" then
+                local ids = pick(slot)
+                n = n + Sum(slot, ids)
+                for _, id in ipairs(ids) do worn[id] = true end
+            end
+        end
+        return n + SetHit(worn)
+    end
+    return { cap = h.c, bis = Total(BisIds), got = Total(OwnIds), tl = h.tl or 0 }
+end
+
 -- The weapon setup that loses (Forever Leveling BiS's whole-set totals, e.g. the two-hander for
 -- Balance Druids): the lists show it as usual, but in the Dungeons / Raids overview its BiS and
 -- 2nd best are only alternatives (the site's offSetup(), user 2026-12-12). Not for a Custom list,

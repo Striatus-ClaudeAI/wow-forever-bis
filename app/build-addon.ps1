@@ -120,7 +120,24 @@ function SetupsOf($S) {
     $parts = foreach ($x in @($S)) { if ($x) { '{k=' + (Q $x.key) + ',l=' + (Q $x.label) + ',t=' + (Num $x.total) + ',w=' + (Num $x.weapons) + '}' } }
     return '{' + ($parts -join ',') + '}'
 }
-function HitOf($h) { return '{t=' + (Num $h.total) + ',c=' + (Num $h.cap) + '}' }
+function HitOf($h) { $s = '{t=' + (Num $h.total) + ',c=' + (Num $h.cap); if ($null -ne $h.talents) { $s += ',tl=' + (Num $h.talents) }; return $s + '}' }
+# ---- each item's hit as Forever Leveling BiS counts it (entry.h), for the hit bar: { [itemId] = hit }
+function HitMap($t) {
+    $hm = [ordered]@{}
+    $all = @(); if ($t.ranked) { foreach ($s in $t.ranked.PSObject.Properties) { $all += @($s.Value) } }
+    if ($t.pvp -and $t.pvp.slots) { foreach ($s in $t.pvp.slots.PSObject.Properties) { $all += @($s.Value) } }
+    foreach ($e in $all) { if ($e -and $e.h -and -not $hm.Contains("$($e.id)")) { $hm["$($e.id)"] = Num $e.h } }
+    if (-not $hm.Count) { return '' }
+    return ',hh={' + (($hm.Keys | ForEach-Object { '[' + $_ + ']=' + $hm[$_] }) -join ',') + '}'
+}
+# ---- a spec's set bonuses with hit: { { items = { ids }, at = { [pieces] = hit, ... } } } (each step includes the lower ones)
+function HitSets($hs) {
+    $parts = foreach ($x in @($hs)) { if ($x -and $x.items) {
+        $at = foreach ($p in $x.at.PSObject.Properties) { '[' + $p.Name + ']=' + (Num $p.Value) }
+        '{items={' + ((@($x.items) | ForEach-Object { [int]$_ }) -join ',') + '},at={' + ($at -join ',') + '}}' } }
+    if (-not $parts) { return '' }
+    return ',hs={' + ($parts -join ',') + '}'
+}
 
 # ---- a slot's list as the site uses it: in order, without items that score 0 points ("scored")
 function ListOf($l) {
@@ -149,7 +166,8 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("-- p = the lists with PvP rank items on (only slots that differ; pv = the tier has such a plan).`n")
 [void]$sb.Append("-- g = the guides' BiS picks per slot (iv = Icy Veins, method = Method; for the website's Guides disagree choice),`n")
 [void]$sb.Append("-- gk = the guides behind this tier, dis = slots where they disagree, su / psu = whole-set totals per weapon setup,`n")
-[void]$sb.Append("-- hit / phit = hit and cap (p...: with PvP rank items on), en = enchant per item, none = no lists published yet.`n")
+[void]$sb.Append("-- hit / phit = hit, cap and talent hit (tl; p...: with PvP rank items on), hh = each item's hit, en = enchant per item,`n")
+[void]$sb.Append("-- none = no lists published yet. Specs: hs = set bonuses with hit { items, at = { [pieces] = hit } }.`n")
 [void]$sb.Append("-- I: items { name, quality, icon, source line (Alliance), h = Horde source line if different, p = 1 PvP rank item,`n")
 [void]$sb.Append("--   c / ch = source filter (index in CATS, Alliance / Horde; none = world drop), s / sh = seasonal,`n")
 [void]$sb.Append("--   r / rh = reputation needed (index in R), rs / rsh = standing, o / oh = where it comes from (see SrcStruct) }.`n")
@@ -198,6 +216,7 @@ foreach ($sp in $D.specs.PSObject.Properties) {
             if ($t.hit) { $tier += ',hit=' + (HitOf $t.hit) }
             if ($t.pvp -and @($t.pvp.setups).Count) { $tier += ',psu=' + (SetupsOf $t.pvp.setups) }
             if ($t.pvp -and $t.pvp.hit) { $tier += ',phit=' + (HitOf $t.pvp.hit) }
+            $tier += HitMap $t
             if ($ench.Count) {
                 $tier += ',en={' + (($ench.Keys | ForEach-Object { $used[$ench[$_]] = 1; '[' + $_ + ']=' + $ench[$_] }) -join ',') + '}'
             }
@@ -232,7 +251,7 @@ foreach ($sp in $D.specs.PSObject.Properties) {
         if ($tierParts.Count) { [void]$facParts.Add($f.Name + '={' + ($tierParts -join ",`n  ") + '}') }
     }
     $relic = if ($v.relic) { Q $v.relic } else { 'nil' }
-    [void]$sb.Append('S[#S+1]={k=' + (Q $sp.Name) + ',c=' + (Q $v.cls) + ',n=' + (Q $v.spec) + ',t=' + (Q $v.title) + ',r=' + $relic + ",f={`n  " + ($facParts -join ",`n  ") + "}}`n")
+    [void]$sb.Append('S[#S+1]={k=' + (Q $sp.Name) + ',c=' + (Q $v.cls) + ',n=' + (Q $v.spec) + ',t=' + (Q $v.title) + ',r=' + $relic + (HitSets $v.hitSets) + ",f={`n  " + ($facParts -join ",`n  ") + "}}`n")
     $specCount++
 }
 
