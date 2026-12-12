@@ -863,6 +863,13 @@ function Get-RepSide($reps) {
 function Get-SvKey($sv) { if (-not $sv) { return '' }; return (@($sv.Keys | Sort-Object | ForEach-Object { "$_=$($sv[$_])" }) -join ';') }
 $OtherFaction  = 'Horde'
 
+# bosses whose drops come without an NPC id (Wowhead WoW Forever drop lists, checked 2026-12-12; user: Dreamsap
+# Wristguards showed as a rare / outdoor boss although Elder Minderel is a Hyjal Summit boss)
+$BossInstance = @{
+    'Elder Minderel' = 'Hyjal Summit'; 'Sylvestris Dusksong' = 'Hyjal Summit'; 'Kathris' = 'Hyjal Summit'; 'Tracker Stillwind' = 'Hyjal Summit'
+    'Gharalis the Abyssal' = 'Hyjal Summit'; 'Vaelorian' = 'Hyjal Summit'; 'Nythus the Dreambound' = 'Hyjal Summit'; 'Valdrus Blackthorne' = 'Hyjal Summit'
+    'Well of Sorrow' = 'The Barrow Deeps'; 'Elder Tangleclaw' = 'The Barrow Deeps'; 'Blackmaw Behemoth' = 'Blackmaw Hold'
+}
 # Tier 1 tokens (Wowhead WoW Forever, checked 2026-12-12): a boss drops a Corrupted token per slot and class group,
 # which a Mount Hyjal quest turns into the Tier 1 piece. Gloves and leggings tokens: no drop recorded yet.
 $Tier1Groups = [ordered]@{ Warden = @('Hunter', 'Mage', 'Druid'); Sentinel = @('Paladin', 'Rogue', 'Priest'); Harbinger = @('Warrior', 'Shaman', 'Warlock') }
@@ -880,6 +887,9 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     $src = [ordered]@{ type = 'other'; label = $guideText; instance = ''; short = ''; boss = ''; chance = $null; faction = ''; also = @(); status = $it.status }
     $drops = @($it.sources | Where-Object { $_.type -eq 'drop' } | ForEach-Object {
         $n = if ($_.npcId) { $lib.npcs["$($_.npcId)"] } else { $null }
+        # a boss drop listed without its NPC id: the raid / dungeon from the known-boss table
+        if (-not $n -and $BossInstance.ContainsKey("$($_.npc)")) { $bi = $BossInstance["$($_.npc)"]
+            $n = @{ instance = $bi; type = $(if ($RaidZones -contains $bi) { 'raid' } else { 'dungeon' }); short = (Get-Short $bi); status = 'manual' } }
         [ordered]@{ npc = $_.npc; chance = $_.chance; inst = $(if ($n) { $n.instance } else { '' }); itype = $(if ($n) { $n.type } else { '' }); short = $(if ($n) { $n.short } else { '' }); nstatus = $(if ($n) { $n.status } else { 'unverified' }) }
     } | Sort-Object { - [double]$_.chance })
     $inst = @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' -and ($_.chance -ge 1 -or $null -eq $_.chance) })   # no rate known = e.g. a tribute chest
