@@ -151,7 +151,7 @@ a.it:hover .ihide{display:block}
 
 main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) minmax(400px,1fr);gap:10px;padding:10px 14px;max-width:1600px;margin:0 auto}
 .col{display:flex;flex-direction:column;gap:5px;min-width:0}
-@media (max-width:1560px){ main{grid-template-columns:minmax(380px,1fr) 250px minmax(380px,1fr);gap:8px;padding:10px 8px} .tile,.colhead{grid-template-columns:50px minmax(0,1fr) minmax(0,1fr) 162px;gap:6px} .alts{gap:6px 5px} }
+@media (max-width:1560px){ main{grid-template-columns:minmax(380px,1fr) 250px minmax(380px,1fr);gap:8px;padding:10px 8px} .tile,.colhead{grid-template-columns:50px 26px minmax(0,1fr) minmax(0,1fr) 162px;gap:6px} .alts{gap:6px 5px} }
 /* saved filters sidebar */
 .layout{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:start}
 .layout.collapsed{grid-template-columns:34px minmax(0,1fr)}
@@ -223,16 +223,22 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 @media (max-width:860px){ main{grid-template-columns:1fr;padding:8px} .status{margin-left:0} .layout,.layout.collapsed{grid-template-columns:minmax(0,1fr)} #side{position:static;max-height:none;padding:8px 8px 0} .side-closed{writing-mode:horizontal-tb;transform:none;width:100%} }
 
 /* column headings */
-.colhead{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 164px;gap:8px;padding:0 8px;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint)}
-.colhead span:nth-child(2){color:var(--accent)}
-.colhead span:nth-child(3){color:var(--ok)}
+.colhead{display:grid;grid-template-columns:52px 28px minmax(0,1fr) minmax(0,1fr) 164px;gap:8px;padding:0 8px;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint)}
+.colhead span:nth-child(3){color:var(--accent)}
+.colhead .eh{color:var(--q2);text-align:center;letter-spacing:0}
+.colhead span:nth-child(4){color:var(--ok)}
 
 /* slot tile */
-.tile{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 164px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;transition:opacity .15s,border-color .15s}
-.slot-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--faint);line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.tile{display:grid;grid-template-columns:52px 28px minmax(0,1fr) minmax(0,1fr) 164px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;transition:opacity .15s,border-color .15s}
+.slot-lbl{font-size:10.5px;letter-spacing:0;font-weight:600;color:var(--faint);line-height:1.2;min-width:0;overflow-wrap:anywhere}
 .flag{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;line-height:1.15;cursor:help}
 .flag.hid{color:var(--bad)} .flag.seas{color:var(--s-seasonal)} .flag.oh{color:var(--accent)}
 .cellcol{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ecol{align-self:stretch;display:grid;grid-auto-rows:1fr;gap:5px;align-items:center;justify-items:center}
+.ecell{display:block;width:24px;height:24px;border-radius:5px;border:1px solid var(--q2);overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.ecell img{width:100%;height:100%;display:block}
+.ecell:hover{border-color:#fff}
+.ecell.none{border:0;background:none;box-shadow:none}
 /* soft separation: BiS | 2nd best | alternatives */
 .tile > .cellcol,.tile > .alts{align-self:center;border-radius:6px;padding:1px 4px 1px 5px;justify-content:center}
 .tile > .cellcol.cb{background:rgba(255,211,107,.05);box-shadow:inset 2px 0 0 rgba(255,211,107,.35)}
@@ -774,7 +780,7 @@ function icon(e, size, ctx){
   if(owned.has(key)) cls.push('owned');
   else if(WORSE.has(key)) cls.push('worse');
   const tag = size === 'sm' ? `<span class="tag" style="--c:${color(s)}">${esc(tagText(s))}</span>` : '';
-  const ench = e.ench ? `<span class="ench"><img src="${esc(item(e.ench).icon)}" alt=""></span>` : '';
+  const ench = '';   /* the enchant has its own column now (user 2026-12-13) */
   const badge = newSet.has(key) ? '<span class="badge">NEW</span>' : '';
   let vm = '';
   if(it.status === 'corrected') vm = '<span class="vmark fix" title="Guide info corrected">i</span>';
@@ -824,9 +830,23 @@ function tileParts(T, slot, maxAlts = MAX_ALTS){
                (customOn && editMode ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
   return {m, flags, hasHit, alts: alts || '<span class="empty">none</span>'};
 }
+/* the Enchant column: the BiS enchant for the item in that row, its Wowhead tooltip on hover */
+function enchOf(T, slot, e){
+  if(!e || e.plus) return null;
+  if(e.ench) return e.ench;
+  const r = ((T.ranked || {})[slot] || []).find(x => String(x.id) === String(e.id));
+  return r && r.ench ? r.ench : null;
+}
+function enchCell(T, slot, e){
+  const id = enchOf(T, slot, e);
+  if(!id) return `<span class="ecell none"></span>`;
+  const it = item(id);
+  return `<a class="ecell" href="https://www.wowhead.com/forever/item=${esc(id)}" target="_blank" rel="noopener"><img src="${esc(it.icon)}" alt="${esc(it.name)}"></a>`;
+}
 function tile(T, slot){
   const p = tileParts(T, slot), m = p.m;
   return `<div class="tile${p.hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${setupFlag(T, slot)}${p.flags}</div>` +
+         `<div class="ecol">${m.rows.map(r => enchCell(T, slot, r.bis)).join('')}</div>` +
          `<div class="cellcol cb">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
          `<div class="cellcol co">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
          `<div class="alts">${p.alts}</div></div>`;
@@ -838,6 +858,7 @@ function weaponTile(T){
   const am = nA('mainhand'), ao = nA('offhand'), km = Math.max(half, MAX_ALTS - Math.min(ao, half)), ko = MAX_ALTS - Math.min(am, km);
   const a = tileParts(T, 'mainhand', km), b = tileParts(T, 'offhand', ko), ra = a.m.rows[0], rb = b.m.rows[0];
   return `<div class="tile${a.hasHit || b.hasHit ? ' hasHit' : ''}"><div class="slot-lbl">Main Hand<br>+ Off Hand${setupFlag(T, 'weapons')}${a.flags}${b.flags}</div>` +
+         `<div class="ecol">${enchCell(T, 'mainhand', ra.bis)}${enchCell(T, 'offhand', rb.bis)}</div>` +
          `<div class="cellcol cb">${cell(ra.bis, 'BiS', 'mainhand')}${cell(rb.bis, 'BiS', 'offhand')}</div>` +
          `<div class="cellcol co">${cell(ra.obt, '2nd best', 'mainhand')}${cell(rb.obt, '2nd best', 'offhand')}</div>` +
          `<div class="alts two"><div class="altl">${a.alts}</div><div class="altl">${b.alts}</div></div></div>`;
@@ -1192,7 +1213,7 @@ function render(){
   const T = tier();
   document.body.classList.toggle('focus', !!focus);
   if(!T || !T.bis.length){ $('#main').innerHTML = '<div class="msg">The guides have no items yet.</div>'; return; }
-  const head = `<div class="colhead"><span></span><span>BiS</span><span>2nd best</span><span>Alternatives</span></div>`;
+  const head = `<div class="colhead"><span></span><span class="eh">Ench.</span><span>BiS</span><span>2nd best</span><span>Alternatives</span></div>`;
   $('#main').innerHTML =
     `<div class="col">${head}${leftTiles(T)}</div>` +
     `<div id="center">${infoHTML()}${hitBarHTML(T)}</div>` +
