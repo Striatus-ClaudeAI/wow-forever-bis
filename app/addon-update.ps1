@@ -52,7 +52,7 @@ try {
         git checkout -- data addon app/flb-weights.json app/flb-items.json; exit 1
     }
     if ($DryRun) { Write-Log "dry run OK: $newSpecs specs, no problems (not saved)"; git checkout -- data addon app/flb-weights.json app/flb-items.json; exit 0 }
-    git add data addon app/flb-weights.json app/flb-items.json
+    git add data addon app/flb-weights.json app/flb-items.json app/flb-enchants.json
     git commit -q -m "Forever Leveling BiS $installed imported (automatic)"
     git push -q
     if ($LASTEXITCODE) { git pull -q --rebase --autostash; git push -q }
