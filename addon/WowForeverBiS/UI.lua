@@ -50,15 +50,17 @@ local CW = W - 2 * PAD - SCROLLBAR                      -- the scrolling part's 
 local CENTER_W, GAP = 220, 8
 local ICW = math.floor((CW - CENTER_W - 2 * GAP) / 2)   -- one column of slots
 local TP = 5                                            -- tile padding
-local LABEL_W = 58
+local LABEL_W = 52
+local ENCH_W, ENCH_ICON = 30, 26                        -- the Ench. column: the BiS enchant for each row
 local BIG, SMALL = 34, 30
 local ALT_GAP = 4
 local ALTS_W = 4 * SMALL + 3 * ALT_GAP + 10
 local CG = 6                                            -- gap between a tile's columns
-local CELL_W = math.floor((ICW - 2 - 2 * TP - LABEL_W - ALTS_W - 3 * CG) / 2)
+local CELL_W = math.floor((ICW - 2 - 2 * TP - LABEL_W - ENCH_W - ALTS_W - 4 * CG) / 2)
 local CELL_H, ROW_GAP, TILE_GAP = 40, 4, 5
 local LBL_X = 1 + TP
-local BIS_X = LBL_X + LABEL_W + CG
+local ENCH_X = LBL_X + LABEL_W + CG
+local BIS_X = ENCH_X + ENCH_W + CG
 local OBT_X = BIS_X + CELL_W + CG
 local ALT_X = OBT_X + CELL_W + CG
 local TEXT_W = CELL_W - 9 - BIG - 7
@@ -284,7 +286,11 @@ local function ItemTip(self)
     end
     if self.custom then GameTooltip:AddLine("Added to your Custom list on the website.", 0.55, 0.57, 0.64) end
     if self.slot == "twohand" then GameTooltip:AddLine("Two-hander: replaces main hand + off hand", Hex(C.accent)) end
-    if self.enchId then GameTooltip:AddLine("Enchant: " .. ns.Item(self.enchId).name, Hex(C.q2)) end
+    if self.enchId then
+        local en = ns.Item(self.enchId)
+        local ic = en.icon and ("|T" .. en.icon .. ":14:14:0:0:64:64:5:59:5:59|t ") or ""
+        GameTooltip:AddLine("BiS enchant: " .. ic .. en.name, Hex(C.q2))
+    end
     for _, l in ipairs(ns.SourceLines(self.id)) do
         local r, g, b = Hex(l[2] and SRC[l[2]] or C.dim)
         if not l[2] then r, g, b = 0.8, 0.8, 0.8 end
@@ -370,16 +376,6 @@ local function NewIcon(parent, size, small)
         b.check:SetSize(22, 22)
         b.check:SetPoint("CENTER")
         -- the enchant to put on it (a small icon in the corner)
-        b.ench = CreateFrame("Frame", nil, b, BT)
-        b.ench:SetSize(16, 16)
-        b.ench:SetPoint("BOTTOMRIGHT", 5, -5)
-        b.ench:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-        b.ench:SetBackdropColor(0, 0, 0, 1)
-        b.ench:SetBackdropBorderColor(Hex(C.q2))
-        b.ench.tex = b.ench:CreateTexture(nil, "ARTWORK")
-        b.ench.tex:SetPoint("TOPLEFT", 1, -1)
-        b.ench.tex:SetPoint("BOTTOMRIGHT", -1, 1)
-        b.ench.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     end
     -- "2H" (two-handers) and "S" (seasonal) badges
     b.v2h = Rect(b, "OVERLAY", C.panel2, 1, 4)
@@ -441,10 +437,6 @@ local function FillIcon(b, e, o)
         b.tagLine:SetShown(b.tag:GetText() ~= "")
     end
     b.enchId = o.ench
-    if b.ench then
-        if o.ench then b.ench.tex:SetTexture(ns.Item(o.ench).icon) b.ench:Show() else b.ench:Hide() end
-        b.ench:SetAlpha(dimmed)
-    end
     b:Show()
 end
 
@@ -524,6 +516,43 @@ local function PlaceBand(t, band, h)
     band.line:SetHeight(h)
 end
 
+-- the Ench. column's icon: the BiS enchant for the row's item; hover shows the enchant's item tooltip
+local function NewEnch(parent)
+    local b = CreateFrame("Button", nil, parent, BT)
+    b:SetSize(ENCH_ICON, ENCH_ICON)
+    b:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+    b:SetBackdropColor(0, 0, 0, 1)
+    b:SetBackdropBorderColor(Hex(C.q2))
+    b.tex = b:CreateTexture(nil, "ARTWORK")
+    b.tex:SetPoint("TOPLEFT", 1, -1)
+    b.tex:SetPoint("BOTTOMRIGHT", -1, 1)
+    b.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    b:SetScript("OnEnter", function(self)
+        if not self.id then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        local sp = ns.SpellOf(self.id)
+        local ok = pcall(GameTooltip.SetHyperlink, GameTooltip, (sp and "spell:" .. sp or "item:" .. self.id))
+        if not ok or GameTooltip:NumLines() == 0 then
+            local en = ns.Item(self.id)
+            GameTooltip:AddLine(en.name, Hex(C.q2))
+            if sp then GameTooltip:AddLine("Enchanting (spell " .. sp .. ")", 0.8, 0.8, 0.8) end
+        end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("BiS enchant for " .. (self.forName or "this item"), Hex(C.q2))
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", HideTip)
+    b:SetScript("OnClick", function(self)
+        if self.id and IsModifiedClick and IsModifiedClick("CHATLINK") then
+            local sp = ns.SpellOf(self.id)
+            local link
+            if sp then link = GetSpellLink and GetSpellLink(sp) else link = select(2, GetItemInfo(self.id)) end
+            if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+        end
+    end)
+    return b
+end
+
 local function NewTile()
     local t = CreateFrame("Frame", nil, content, BT)
     Paint(t, C.panel, C.line)
@@ -545,13 +574,14 @@ local function NewTile()
     t.label:SetSpacing(2)
     -- soft columns: BiS | 2nd best | alternatives
     t.bands = {
+        Band(t, ENCH_X, ENCH_W, C.q2, 0.03, C.q2, 0.22),
         Band(t, BIS_X, CELL_W, C.accent, 0.05, C.accent, 0.35),
         Band(t, OBT_X, CELL_W, C.ok, 0.035, C.ok, 0.28),
         Band(t, ALT_X, ALTS_W, "ffffff", 0.02, C.line, 1),
     }
     t.cells = {}
     for r = 1, 2 do
-        t.cells[r] = { bis = NewCell(t), obt = NewCell(t) }
+        t.cells[r] = { bis = NewCell(t), obt = NewCell(t), ench = NewEnch(t) }
     end
     t.alines = {}
     for r = 1, 2 do
@@ -585,14 +615,9 @@ local function Flags(V, slot, m, setup)
             for _, e in ipairs(mm.trueTop) do names[#names + 1] = ns.Item(e.id).name end
             tips[#tips + 1] = { "Hidden by the filters: " .. table.concat(names, ", "), C.bad }
         end
-        if mm.ownCount > 0 then
-            if mm.better == 0 and mm.ownCount >= mm.n then
-                parts[#parts + 1] = Cc(C.ok, "done")
-                tips[#tips + 1] = { "This character has the best item(s) for this slot.", C.ok }
-            else
-                parts[#parts + 1] = Cc(C.ok, (mm.better or 0) .. " better")
-                tips[#tips + 1] = { "Items ranked above what this character has (faded ones are worse).", C.ok }
-            end
+        if mm.ownCount > 0 and mm.better == 0 and mm.ownCount >= mm.n then
+            parts[#parts + 1] = Cc(C.ok, "|T" .. CHECK .. ":10:10:0:0|t done")
+            tips[#tips + 1] = { "This character has the best item(s) for this slot.", C.ok }
         end
     end
     return parts, tips
@@ -654,10 +679,23 @@ local function FillTile(t, V, slot, side, y, x)
             FillCell(cells.bis, rows[r].bis, O(rows[r].bis, "BiS", rows[r].slot))
             FillCell(cells.obt, rows[r].obt, O(rows[r].obt, "2nd best", rows[r].slot))
             cells.bis:Show() cells.obt:Show()
+            -- the row's enchant: the one for its BiS (or, with no BiS, its 2nd best)
+            local src = (rows[r].bis and rows[r].bis.id) and rows[r].bis or rows[r].obt
+            local eid = src and src.id and T.en and T.en[src.id]
+            local eb = cells.ench
+            eb.id, eb.forName = eid, eid and ns.Item(src.id).name
+            if eid then
+                eb.tex:SetTexture(ns.Item(eid).icon)
+                eb:ClearAllPoints()
+                eb:SetPoint("TOPLEFT", t, "TOPLEFT", ENCH_X + math.floor((ENCH_W - ENCH_ICON) / 2), ry - math.floor((CELL_H - ENCH_ICON) / 2))
+                eb:Show()
+            else
+                eb:Hide()
+            end
             if rows[r].bis and rows[r].bis.id then Track(cells.bis.icon) end
             if rows[r].obt and rows[r].obt.id then Track(cells.obt.icon) end
         else
-            cells.bis:Hide() cells.obt:Hide()
+            cells.bis:Hide() cells.obt:Hide() cells.ench:Hide()
         end
     end
     for r = 1, 2 do
@@ -697,7 +735,7 @@ local function FillTile(t, V, slot, side, y, x)
     end
     -- the label and flags
     local parts, tips = Flags(V, slot, models, setup)
-    local text = label:upper()
+    local text = label
     if #parts > 0 then text = text .. "\n" .. table.concat(parts, "\n") end
     t.label:SetText(text)
     t.lbl.tipTitle = #tips > 0 and SlotLabel(slot) or nil
@@ -1661,7 +1699,7 @@ local function Create()
     scroll:SetScrollChild(content)
     content.heads = {}
     for i, x in ipairs({ 0, ICW + GAP + CENTER_W + GAP }) do
-        for _, h in ipairs({ { "BIS", BIS_X, C.accent }, { "2ND BEST", OBT_X, C.ok }, { "ALTERNATIVES", ALT_X, C.faint } }) do
+        for _, h in ipairs({ { "ENCH.", ENCH_X - 4, C.q2 }, { "BIS", BIS_X, C.accent }, { "2ND BEST", OBT_X, C.ok }, { "ALTERNATIVES", ALT_X, C.faint } }) do
             local fs = Text(content, 9, h[3])
             fs:SetPoint("TOPLEFT", content, "TOPLEFT", x + h[2] + 5, -1)
             fs:SetText(h[1])

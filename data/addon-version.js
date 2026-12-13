@@ -1,2 +1,2 @@
-window.BIS_ADDON_VERSION = "1.09";
-window.BIS_ADDON_ZIP = "WowForeverBiS-1.09.zip";
+window.BIS_ADDON_VERSION = "1.10";
+window.BIS_ADDON_ZIP = "WowForeverBiS-1.10.zip";

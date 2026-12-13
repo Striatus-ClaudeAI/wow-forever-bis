@@ -19,6 +19,9 @@ function Say([string]$m) { if (-not $Quiet) { Write-Host $m } }
 $D = ([IO.File]::ReadAllText($DataFile, [Text.Encoding]::UTF8) -replace '^\s*window\.BIS_DATA\s*=\s*', '' -replace ';\s*$', '') | ConvertFrom-Json
 
 # ---- Lua helpers
+# an enchant: an item id (applied item) or "s<spellId>" (an enchanter's enchant, a quoted Lua key)
+function EnchVal([string]$v) { if ($v -match '^\d+$') { $v } else { Q $v } }
+
 function Q([string]$s) {
     if ($null -eq $s) { return '""' }
     return '"' + ($s -replace '\\', '\\' -replace '"', '\"' -replace "`r", '' -replace "`n", '\n') + '"'
@@ -166,7 +169,7 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("-- p = the lists with PvP rank items on (only slots that differ; pv = the tier has such a plan).`n")
 [void]$sb.Append("-- g = the guides' BiS picks per slot (iv = Icy Veins, method = Method; for the website's Guides disagree choice),`n")
 [void]$sb.Append("-- gk = the guides behind this tier, dis = slots where they disagree, su / psu = whole-set totals per weapon setup,`n")
-[void]$sb.Append("-- hit / phit = hit, cap and talent hit (tl; p...: with PvP rank items on), hh = each item's hit, en = enchant per item,`n")
+[void]$sb.Append("-- hit / phit = hit, cap and talent hit (tl; p...: with PvP rank items on), hh = each item's hit, en = enchant per item (item id, or s<spellId> for an enchanter's enchant),`n")
 [void]$sb.Append("-- none = no lists published yet. Specs: hs = set bonuses with hit { items, at = { [pieces] = hit } }.`n")
 [void]$sb.Append("-- I: items { name, quality, icon, source line (Alliance), h = Horde source line if different, p = 1 PvP rank item,`n")
 [void]$sb.Append("--   c / ch = source filter (index in CATS, Alliance / Horde; none = world drop), s / sh = seasonal,`n")
@@ -218,7 +221,7 @@ foreach ($sp in $D.specs.PSObject.Properties) {
             if ($t.pvp -and $t.pvp.hit) { $tier += ',phit=' + (HitOf $t.pvp.hit) }
             $tier += HitMap $t
             if ($ench.Count) {
-                $tier += ',en={' + (($ench.Keys | ForEach-Object { $used[$ench[$_]] = 1; '[' + $_ + ']=' + $ench[$_] }) -join ',') + '}'
+                $tier += ',en={' + (($ench.Keys | ForEach-Object { $used[$ench[$_]] = 1; '[' + $_ + ']=' + (EnchVal $ench[$_]) }) -join ',') + '}'
             }
             if ($t.pvp -and $t.pvp.slots) {
                 $pParts = New-Object System.Collections.ArrayList
@@ -256,14 +259,15 @@ foreach ($sp in $D.specs.PSObject.Properties) {
 }
 
 $itemCount = 0
-foreach ($id in ($used.Keys | Sort-Object { [int]$_ })) {
+foreach ($id in ($used.Keys | Sort-Object { if ("$_" -match '^\d+$') { [int64]$_ } else { [int64]::MaxValue } }, { "$_" })) {
     $it = $D.items.$id
-    if (-not $it) { [void]$sb.Append("I[$id]={" + (Q "Item $id") + ",1,`"`",`"`"}`n"); continue }
+    $key = EnchVal $id
+    if (-not $it) { [void]$sb.Append("I[$key]={" + (Q "Item $id") + ",1,`"`",`"`"}`n"); continue }
     $icon = ''
-    if ($it.icon) { $icon = ([string]$it.icon -replace '^.*/', '' -replace '\.(jpg|png)$', '') }
-    $q = if ($null -ne $it.q) { [int]$it.q } else { 1 }
+    if ($it.icon) { $icon = ([string]$it.icon -replace '^.*/', '' -replace '\.(jpg|png|webp)$', '') }
+    $q = if ($null -ne $it.q -and [int]$it.q -ge 0) { [int]$it.q } else { 1 }
     $srcA = SrcLine $it.src
-    $line = "I[$id]={" + (Q $it.name) + ",$q," + (Q $icon) + ',' + (Q $srcA)
+    $line = "I[$key]={" + (Q $it.name) + ",$q," + (Q $icon) + ',' + (Q $srcA)
     if ($it.srcH) { $srcH = SrcLine $it.srcH; if ($srcH -ne $srcA) { $line += ',h=' + (Q $srcH) } }
     if ($it.pvp) { $line += ',p=1' }
     $srcHo = if ($it.srcH) { $it.srcH } else { $it.src }

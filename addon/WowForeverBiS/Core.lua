@@ -54,7 +54,25 @@ end
 local Info = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local IconOf = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
 
+-- an enchanter's enchant is a spell: its key is "s<spellId>" (applied enchants are item ids)
+function ns.SpellOf(id)
+    return type(id) == "string" and tonumber(id:match("^s(%d+)$")) or nil
+end
+
 function ns.Item(id)
+    local sp = ns.SpellOf(id)
+    if sp then
+        local d = D.items[id] or { "Enchant " .. sp, 1, "", "" }
+        local name, _, tex = nil, nil, nil
+        if GetSpellInfo then local ok, n, r, t = pcall(GetSpellInfo, sp) if ok then name, tex = n, t end
+        elseif C_Spell and C_Spell.GetSpellInfo then
+            local ok, i = pcall(C_Spell.GetSpellInfo, sp)
+            if ok and i then name, tex = i.name, i.iconID end
+        end
+        if not tex and d[3] ~= "" then tex = tonumber(d[3]) or ("Interface\\Icons\\" .. d[3]) end
+        return { id = id, spell = sp, name = name or d[1], q = d[2] or 1,
+                 icon = tex or "Interface\\Icons\\INV_Misc_QuestionMark", src = "", pvp = false }
+    end
     local d = D.items[id] or { "Item " .. id, 1, "", "" }
     local name, link, q, tex
     if Info then
@@ -63,7 +81,7 @@ function ns.Item(id)
     end
     if not name and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
     if not tex and IconOf then tex = IconOf(id) end
-    if not tex and d[3] ~= "" then tex = "Interface\\Icons\\" .. d[3] end
+    if not tex and d[3] ~= "" then tex = tonumber(d[3]) or ("Interface\\Icons\\" .. d[3]) end
     return {
         id = id,
         name = name or d[1],
