@@ -12,7 +12,7 @@
 -- N: instances { name, short name, type }.
 local _, ns = ...
 local S, I, R = {}, {}, {}
-ns.Data = { date = "2026-12-13 19:43", rv = 17, specs = S, items = I, reps = R,
+ns.Data = { date = "2026-12-13 20:15", rv = 17, specs = S, items = I, reps = R,
   cats = { "dungeon", "upgrade", "quest", "vendor", "craft", "rep", "world", "tier1" },
   inst = {
   {"Alcaz Prison","AP","dungeon"},
@@ -1038,8 +1038,8 @@ I[22311]={"Ironweave Boots",3,"inv_boots_cloth_05","UBRS · The Beast 20%",c=1,o
 I[22313]={"Ironweave Bracers",3,"inv_bracer_13","LBRS · Halycon 24%",c=1,o={t="dungeon",i="Lower Blackrock Spire",b="Halycon",x=23.62}}
 I[22314]={"Huntsman's Harpoon",3,"inv_spear_06","DM East · Isalien 13%",c=1,o={t="dungeon",i="Dire Maul East",b="Isalien",x=12.5}}
 I[22315]={"Hammer of Revitalization",3,"inv_hammer_02","DM East · Isalien 11%",c=1,o={t="dungeon",i="Dire Maul East",b="Isalien",x=10.58}}
-I[22317]={"Lefty's Brass Knuckle",3,"inv_gauntlets_11","Dropped by Theldren in Blackrock Depths ",o={t="other",l="Dropped by Theldren in Blackrock Depths "}}
-I[22318]={"Malgen's Long Bow",3,"inv_weapon_bow_12","Dropped by Theldren in Blackrock Depths ",o={t="other",l="Dropped by Theldren in Blackrock Depths "}}
+I[22317]={"Lefty's Brass Knuckle",3,"inv_gauntlets_11","BRD · Theldren",c=1,o={t="dungeon",i="Blackrock Depths",b="Theldren"}}
+I[22318]={"Malgen's Long Bow",3,"inv_weapon_bow_12","BRD · Theldren",c=1,o={t="dungeon",i="Blackrock Depths",b="Theldren"}}
 I[22319]={"Tome of Divine Right",3,"inv_misc_book_07","LBRS · Mor Grayhoof 22%",c=1,o={t="dungeon",i="Lower Blackrock Spire",b="Mor Grayhoof",x=21.52}}
 I[22321]={"Heart of Wyrmthalak",3,"inv_misc_gem_bloodstone_01","LBRS · Overlord Wyrmthalak 16%",c=1,o={t="dungeon",i="Lower Blackrock Spire",b="Overlord Wyrmthalak",x=16.24}}
 I[22322]={"The Jaw Breaker",3,"inv_mace_15","LBRS · Mor Grayhoof 18%",c=1,o={t="dungeon",i="Lower Blackrock Spire",b="Mor Grayhoof",x=17.94}}
@@ -1048,7 +1048,7 @@ I[22326]={"Amalgam's Band",3,"inv_jewelry_ring_19","Scholo · Kormok 21%",c=1,o=
 I[22327]={"Amulet of the Redeemed",3,"inv_jewelry_necklace_08","Other",o={t="other"}}
 I[22328]={"Legplates of Vigilance",3,"inv_pants_04","Other",o={t="other"}}
 I[22329]={"Scepter of Interminable Focus",3,"inv_wand_07","Dropped by Sothos in Stratholme - Living. ",o={t="other",l="Dropped by Sothos in Stratholme - Living. "}}
-I[22330]={"Shroud of Arcane Mastery",3,"inv_misc_cape_16","Other",o={t="other"}}
+I[22330]={"Shroud of Arcane Mastery",3,"inv_misc_cape_16","BRD · Theldren",c=1,o={t="dungeon",i="Blackrock Depths",b="Theldren"}}
 I[22331]={"Band of the Steadfast Hero",3,"inv_jewelry_ring_33","Scholo · Kormok 17%",c=1,o={t="dungeon",i="Scholomance",b="Kormok",x=17.16}}
 I[22332]={"Blade of Necromancy",3,"inv_sword_25","Scholo · Kormok 25%",c=1,o={t="dungeon",i="Scholomance",b="Kormok",x=25.44}}
 I[22333]={"Hammer of Divine Might",3,"inv_hammer_04","Scholo · Kormok 15%",c=1,o={t="dungeon",i="Scholomance",b="Kormok",x=14.79}}
@@ -1649,7 +1649,7 @@ I[278240]={"Rootbound Girdle",4,"inv_belt_35","Hyjal · Ancient of Decay 20%",c=
 I[278247]={"Hood of Twisted Renewal",4,"inv_helmet_06","Hyjal · Ancient of Decay 17%",c=1,o={t="raid",i="Hyjal Summit",b="Ancient of Decay",x=17.14}}
 I[278248]={"Leggings of Forgotten Duty",4,"inv_pants_09","Hyjal · Ancient of Decay 5.7%",c=1,o={t="raid",i="Hyjal Summit",b="Ancient of Decay",x=5.71}}
 I[278253]={"Fallen Grove Sabatons",4,"inv_boots_plate_05","Hyjal · Ancient of Decay 20%",c=1,o={t="raid",i="Hyjal Summit",b="Ancient of Decay",x=20}}
-I[278254]={"Footwraps of the Fallen Watch",4,"inv_boots_cloth_19","Other",o={t="other"}}
+I[278254]={"Footwraps of the Fallen Watch",4,"inv_boots_cloth_19","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
 I[278255]={"Echoesworn Brigandine",4,"inv_chest_plate06","Hyjal · Vaelorian 9.4%",c=1,o={t="raid",i="Hyjal Summit",b="Vaelorian",x=9.38}}
 I[278256]={"Belt of Endless Marches",4,"inv_belt_mail_raidhunterhyjalc60_d_01","Hyjal · Vaelorian 15%",c=1,o={t="raid",i="Hyjal Summit",b="Vaelorian",x=15.38}}
 I[278257]={"Spiritbound Wristguards",4,"inv_bracer_06","Hyjal · Vaelorian 7.7%",c=1,o={t="raid",i="Hyjal Summit",b="Vaelorian",x=7.69}}
@@ -1721,7 +1721,7 @@ I[278436]={"Leggings of Borrowed Flesh",4,"inv_pants_03","Hyjal · Gharalis the 
 I[278438]={"Soulwake Gauntlets",4,"inv_misc_desecrated_mailglove","Hyjal · Gharalis the Abyssal 15%",c=1,o={t="raid",i="Hyjal Summit",b="Gharalis the Abyssal",x=14.81}}
 I[278439]={"Monolith Sabatons",4,"inv_boots_plate_09","Hyjal · Gharalis the Abyssal 13%",c=1,o={t="raid",i="Hyjal Summit",b="Gharalis the Abyssal",x=12.5}}
 I[278442]={"Sunken Spaulders",4,"inv_shoulder_01","Hyjal · Gharalis the Abyssal 38%",c=1,o={t="raid",i="Hyjal Summit",b="Gharalis the Abyssal",x=37.5}}
-I[278443]={"Leggings of Ancient Council",4,"inv_pants_mail_06","Other",o={t="other"}}
+I[278443]={"Leggings of Ancient Council",4,"inv_pants_mail_06","Hyjal · Elder Sendariel",c=1,o={t="raid",i="Hyjal Summit",b="Elder Sendariel"}}
 I[278445]={"Vambraces of Bound Spirit",4,"inv_bracer_19","Hyjal · Kathris 6.7%",c=1,o={t="raid",i="Hyjal Summit",b="Kathris",x=6.67}}
 I[278449]={"Tunic of the Restless",4,"inv_chest_leather_03","Hyjal · Kathris 27%",c=1,o={t="raid",i="Hyjal Summit",b="Kathris",x=26.67}}
 I[278450]={"Phantomspeaker Mask",4,"inv_helmet_56","Hyjal · Kathris",c=1,o={t="raid",i="Hyjal Summit",b="Kathris"}}
@@ -1746,7 +1746,7 @@ I[278510]={"Thunderwake Handguards",4,"inv_gauntlets_09","Hyjal · Old Gloomlurk
 I[278513]={"Belt of Fallen Kingdoms",4,"inv_belt_33","Hyjal · Bandalar, Summit Guardian 9.4%",c=1,o={t="raid",i="Hyjal Summit",b="Bandalar, Summit Guardian",x=9.4}}
 I[278514]={"Shroud of Bygone Thrones",4,"inv_cape_mail_raidshamanhyjalc60_d_01","Hyjal · Old Gloomlurker 22%",c=1,o={t="raid",i="Hyjal Summit",b="Old Gloomlurker",x=22.41}}
 I[278519]={"Votive Ring",4,"inv_jewelry_ring_56","Hyjal · Bandalar, Summit Guardian 10%",c=1,o={t="raid",i="Hyjal Summit",b="Bandalar, Summit Guardian",x=10.26}}
-I[278520]={"Moonscribe Trousers",4,"inv_pants_cloth_12","Other",o={t="other"}}
+I[278520]={"Moonscribe Trousers",4,"inv_pants_cloth_12","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
 I[278524]={"Moon Guard Warhelm",4,"inv_helmet_43","Hyjal · Anara Chillwind",c=1,o={t="raid",i="Hyjal Summit",b="Anara Chillwind"}}
 I[278537]={"Great-Horn Gauntlets",4,"inv_gauntlets_31","Hyjal · Sylvestris Dusksong 27%",c=1,o={t="raid",i="Hyjal Summit",b="Sylvestris Dusksong",x=26.92}}
 I[278538]={"Oath of Elune",4,"inv_jewelry_necklace_11","Hyjal · Anara Chillwind 9.4%",c=1,o={t="raid",i="Hyjal Summit",b="Anara Chillwind",x=9.38}}
@@ -1905,72 +1905,72 @@ I[280085]={"Tunnelweb Pincer",3,"inv_sword_13","BH · Tunnelweb Matriarch 52%",c
 I[280086]={"Octofinger Gauntlets",3,"inv_gauntlets_21","BH · Tunnelweb Matriarch 45%",c=1,o={t="dungeon",i="Blackmaw Hold",b="Tunnelweb Matriarch",x=44.57}}
 I[280206]={"Abysswalker Greathammer",4,"inv_mace_2h_raidbarrowc60_d_01","Hyjal · Gharalis the Abyssal 13%",c=1,o={t="raid",i="Hyjal Summit",b="Gharalis the Abyssal",x=12.5}}
 I[280213]={"Darkened Apotheosis Signet",4,"inv_jewelry_ring_45","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
-I[280450]={"Manaflare Robes",4,"inv_chest_cloth_raidmagehyjalc60_d_01","Other",o={t="other"}}
-I[280452]={"Manaflare Boots",4,"inv_boot_cloth_raidmagehyjalc60_d_01","Other",o={t="other"}}
-I[280454]={"Manaflare Mantle",4,"inv_shoulder_cloth_raidmagehyjalc60_d_01","Other",o={t="other"}}
-I[280455]={"Manaflare Crown",4,"inv_helm_cloth_raidmagehyjalc60_d_01","Other",o={t="other"}}
-I[280876]={"Grimstitch Spaulders",4,"inv_shoulder_leather_raidroguehyjalc60_d_01","Other",o={t="other"}}
-I[280877]={"Grimstitch Mask",4,"inv_helm_leather_raidroguehyjalc60_d_01","Other",o={t="other"}}
-I[280878]={"Grimstitch Boots",4,"inv_boot_leather_raidroguehyjalc60_d_01","Other",o={t="other"}}
-I[280879]={"Grimstitch Chestpiece",4,"inv_robe_leather_raidroguehyjalc60_d_01","Other",o={t="other"}}
-I[280882]={"Demonheart Spaulders",4,"inv_shoulder_cloth_raidwarlockhyjalc60_d_01","Other",o={t="other"}}
-I[280883]={"Demonheart Robes",4,"inv_chest_cloth_raidwarlockhyjalc60_d_01","Other",o={t="other"}}
-I[280887]={"Demonheart Skullcap",4,"inv_helm_cloth_raidwarlockhyjalc60_d_01","Other",o={t="other"}}
-I[280889]={"Demonheart Boots",4,"inv_boot_cloth_raidwarlockhyjalc60_d_01","Other",o={t="other"}}
-I[280894]={"Wildstalker's Greaves",4,"inv_boot_mail_raidhunterhyjalc60_d_01","Other",o={t="other"}}
-I[280896]={"Wildstalker's Breastplate",4,"inv_chest_mail_raidhunterhyjalc60_d_01","Other",o={t="other"}}
-I[280897]={"Wildstalker's Spaulders",4,"inv_shoulder_l_mail_raidhunterhyjalc60_d_01","Other",o={t="other"}}
-I[280898]={"Wildstalker's Helm",4,"inv_helm_mail_raidhunterhyjalc60_d_01","Other",o={t="other"}}
-I[280900]={"Greaves of Glory",4,"inv_boot_plate_raidwarriorhyjalc60_d_01","Other",o={t="other"}}
-I[280902]={"Breastplate of Glory",4,"inv_chest_plate_raidwarriorhyjalc60_d_01","Other",o={t="other"}}
-I[280903]={"Shoulders of Glory",4,"inv_shoulder_plate_raidwarriorhyjalc60_d_01","Other",o={t="other"}}
-I[280904]={"Helm of Glory",4,"inv_helm_plate_raidwarriorhyjalc60_d_01","Other",o={t="other"}}
-I[280906]={"Sabatons of Glory",4,"inv_boot_plate_raidwarriorhyjalc60_d_01","Other",o={t="other"}}
-I[280908]={"Chestguard of Glory",4,"inv_chest_plate_raidwarriorhyjalc60_d_01","Other",o={t="other"}}
-I[280909]={"Pauldrons of Glory",4,"inv_shoulder_plate_raidwarriorhyjalc60_d_01","Other",o={t="other"}}
-I[280910]={"Greathelm of Glory",4,"inv_helm_plate_raidwarriorhyjalc60_d_01","Other",o={t="other"}}
-I[280912]={"Robes of Conviction",4,"inv_robe_cloth_raidpriesthyjalc60_d_01","Other",o={t="other"}}
-I[280914]={"Boots of Conviction",4,"inv_boot_cloth_raidpriesthyjalc60_d_01","Other",o={t="other"}}
-I[280917]={"Pauldrons of Conviction",4,"inv_shoulder_r_cloth_raidpriesthyjalc60_d_01","Other",o={t="other"}}
-I[280918]={"Halo of Conviction",4,"inv_helm_cloth_raidpriesthyjalc60_d_01","Other",o={t="other"}}
-I[280919]={"Garb of Conviction",4,"inv_robe_cloth_raidpriesthyjalc60_d_01","Other",o={t="other"}}
-I[280921]={"Treads of Conviction",4,"inv_boot_cloth_raidpriesthyjalc60_d_01","Other",o={t="other"}}
-I[280923]={"Mantle of Conviction",4,"inv_shoulder_r_cloth_raidpriesthyjalc60_d_01","Other",o={t="other"}}
-I[280924]={"Crown of Conviction",4,"inv_helm_cloth_raidpriesthyjalc60_d_01","Other",o={t="other"}}
-I[280926]={"Justice Greaves",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280928]={"Justice Breastplate",4,"inv_chest_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280929]={"Justice Spaulders",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280932]={"Justice Treads",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280934]={"Justice Tunic",4,"inv_chest_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280935]={"Justice Epaulets",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280936]={"Justice Headpiece",4,"inv_helm_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280937]={"Justice Greathelm",4,"inv_helm_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280939]={"Justice Sabatons",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280941]={"Justice Chestguard",4,"inv_chest_plate_raidpaladinhyjalc60_d_01","Other",o={t="other"}}
-I[280944]={"Spiritcaller Epaulets",4,"inv_shoulder_mail_raidshamanhyjalc60_d_01","Other",o={t="other"}}
-I[280945]={"Spiritcaller Greaves",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Other",o={t="other"}}
-I[280950]={"Spiritcaller Breastplate",4,"inv_chest_mail_raidshamanhyjalc60_d_01","Other",o={t="other"}}
-I[280951]={"Spiritcaller Helmet",4,"inv_helm_mail_raidshamanhyjalc60_d_01","Other",o={t="other"}}
-I[280953]={"Spiritcaller Treads",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Other",o={t="other"}}
-I[280959]={"Spiritcaller Boots",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Other",o={t="other"}}
-I[280961]={"Spiritcaller Embrace",4,"inv_chest_mail_raidshamanhyjalc60_d_01","Other",o={t="other"}}
-I[280962]={"Spiritcaller Mantle",4,"inv_shoulder_mail_raidshamanhyjalc60_d_01","Other",o={t="other"}}
-I[280963]={"Spiritcaller Headdress",4,"inv_helm_mail_raidshamanhyjalc60_d_01","Other",o={t="other"}}
-I[280974]={"Grovekeeper Chestguard",4,"inv_robe_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280976]={"Grovekeeper Pauldrons",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280977]={"Grovekeeper Cover",4,"inv_helm_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280986]={"Grovekeeper Headdress",4,"inv_helm_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280987]={"Grovekeeper Spaulders",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280988]={"Grovekeeper Armor",4,"inv_robe_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280990]={"Grovekeeper Treads",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280992]={"Grovekeeper Antlers",4,"inv_helm_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280993]={"Grovekeeper Mantle",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280994]={"Grovekeeper Leathers",4,"inv_robe_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280996]={"Grovekeeper Sandals",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280998]={"Grovekeeper Cowl",4,"inv_helm_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[280999]={"Grovekeeper Shoulderpads",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[281000]={"Grovekeeper Vest",4,"inv_robe_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
-I[281002]={"Grovekeeper Stompers",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Other",o={t="other"}}
+I[280450]={"Manaflare Robes",4,"inv_chest_cloth_raidmagehyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280452]={"Manaflare Boots",4,"inv_boot_cloth_raidmagehyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280454]={"Manaflare Mantle",4,"inv_shoulder_cloth_raidmagehyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280455]={"Manaflare Crown",4,"inv_helm_cloth_raidmagehyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280876]={"Grimstitch Spaulders",4,"inv_shoulder_leather_raidroguehyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280877]={"Grimstitch Mask",4,"inv_helm_leather_raidroguehyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280878]={"Grimstitch Boots",4,"inv_boot_leather_raidroguehyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280879]={"Grimstitch Chestpiece",4,"inv_robe_leather_raidroguehyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280882]={"Demonheart Spaulders",4,"inv_shoulder_cloth_raidwarlockhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280883]={"Demonheart Robes",4,"inv_chest_cloth_raidwarlockhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280887]={"Demonheart Skullcap",4,"inv_helm_cloth_raidwarlockhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280889]={"Demonheart Boots",4,"inv_boot_cloth_raidwarlockhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280894]={"Wildstalker's Greaves",4,"inv_boot_mail_raidhunterhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280896]={"Wildstalker's Breastplate",4,"inv_chest_mail_raidhunterhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280897]={"Wildstalker's Spaulders",4,"inv_shoulder_l_mail_raidhunterhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280898]={"Wildstalker's Helm",4,"inv_helm_mail_raidhunterhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280900]={"Greaves of Glory",4,"inv_boot_plate_raidwarriorhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280902]={"Breastplate of Glory",4,"inv_chest_plate_raidwarriorhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280903]={"Shoulders of Glory",4,"inv_shoulder_plate_raidwarriorhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280904]={"Helm of Glory",4,"inv_helm_plate_raidwarriorhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280906]={"Sabatons of Glory",4,"inv_boot_plate_raidwarriorhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280908]={"Chestguard of Glory",4,"inv_chest_plate_raidwarriorhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280909]={"Pauldrons of Glory",4,"inv_shoulder_plate_raidwarriorhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280910]={"Greathelm of Glory",4,"inv_helm_plate_raidwarriorhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280912]={"Robes of Conviction",4,"inv_robe_cloth_raidpriesthyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280914]={"Boots of Conviction",4,"inv_boot_cloth_raidpriesthyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280917]={"Pauldrons of Conviction",4,"inv_shoulder_r_cloth_raidpriesthyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280918]={"Halo of Conviction",4,"inv_helm_cloth_raidpriesthyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280919]={"Garb of Conviction",4,"inv_robe_cloth_raidpriesthyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280921]={"Treads of Conviction",4,"inv_boot_cloth_raidpriesthyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280923]={"Mantle of Conviction",4,"inv_shoulder_r_cloth_raidpriesthyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280924]={"Crown of Conviction",4,"inv_helm_cloth_raidpriesthyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280926]={"Justice Greaves",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280928]={"Justice Breastplate",4,"inv_chest_plate_raidpaladinhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280929]={"Justice Spaulders",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280932]={"Justice Treads",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280934]={"Justice Tunic",4,"inv_chest_plate_raidpaladinhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280935]={"Justice Epaulets",4,"inv_shoulder_plate_raidpaladinhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280936]={"Justice Headpiece",4,"inv_helm_plate_raidpaladinhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280937]={"Justice Greathelm",4,"inv_helm_plate_raidpaladinhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280939]={"Justice Sabatons",4,"inv_boot_plate_raidpaladinhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280941]={"Justice Chestguard",4,"inv_chest_plate_raidpaladinhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280944]={"Spiritcaller Epaulets",4,"inv_shoulder_mail_raidshamanhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280945]={"Spiritcaller Greaves",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280950]={"Spiritcaller Breastplate",4,"inv_chest_mail_raidshamanhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280951]={"Spiritcaller Helmet",4,"inv_helm_mail_raidshamanhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280953]={"Spiritcaller Treads",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280959]={"Spiritcaller Boots",4,"inv_boot_mail_raidshamanhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280961]={"Spiritcaller Embrace",4,"inv_chest_mail_raidshamanhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280962]={"Spiritcaller Mantle",4,"inv_shoulder_mail_raidshamanhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280963]={"Spiritcaller Headdress",4,"inv_helm_mail_raidshamanhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280974]={"Grovekeeper Chestguard",4,"inv_robe_leather_raiddruidhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280976]={"Grovekeeper Pauldrons",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280977]={"Grovekeeper Cover",4,"inv_helm_leather_raiddruidhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280986]={"Grovekeeper Headdress",4,"inv_helm_leather_raiddruidhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280987]={"Grovekeeper Spaulders",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280988]={"Grovekeeper Armor",4,"inv_robe_leather_raiddruidhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280990]={"Grovekeeper Treads",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280992]={"Grovekeeper Antlers",4,"inv_helm_leather_raiddruidhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280993]={"Grovekeeper Mantle",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[280994]={"Grovekeeper Leathers",4,"inv_robe_leather_raiddruidhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[280996]={"Grovekeeper Sandals",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
+I[280998]={"Grovekeeper Cowl",4,"inv_helm_leather_raiddruidhyjalc60_d_01","Ony · Onyxia",c=1,o={t="raid",i="Onyxia's Lair",b="Onyxia"}}
+I[280999]={"Grovekeeper Shoulderpads",4,"inv_shoulder_leather_raiddruidhyjalc60_d_01","Hyjal · Kathris the Haunted",c=1,o={t="raid",i="Hyjal Summit",b="Kathris the Haunted"}}
+I[281000]={"Grovekeeper Vest",4,"inv_robe_leather_raiddruidhyjalc60_d_01","World drop (BoE / Auction House)",o={t="world",l="World drop (BoE / Auction House)"}}
+I[281002]={"Grovekeeper Stompers",4,"inv_boot_leather_raiddruidhyjalc60_d_01","Hyjal · Tracker Stillwind",c=1,o={t="raid",i="Hyjal Summit",b="Tracker Stillwind"}}
 I[281586]={"Elderwild Construction Hammer",3,"inv_hammer_08","Head Scratcher",c=3,o={t="quest",l="Head Scratcher"}}
 I[281588]={"Nature's Cull",3,"inv_weapon_halberd_02","Head Scratcher",c=3,o={t="quest",l="Head Scratcher"}}
 I[281636]={"Museum Keeper's Chain",3,"trade_archaeology_mithrilnecklace","Greater Friend of the Library (Lvl 58)",c=3,o={t="quest",l="Greater Friend of the Library (Lvl 58)"}}
