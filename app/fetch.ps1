@@ -10,6 +10,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib.ps1')
 . (Join-Path $PSScriptRoot 'statweights.ps1')
 . (Join-Path $PSScriptRoot 'flb-rank.ps1')
+$flbEnchUsed = @{}
+function Get-FlbEnchKey($id) { $en = $FlbE.enchants."$id"; if ($en -and $en.item) { return "$($en.item)" }; return "s$id" }
 
 # ---------------------------------------------------------------------------
 # Specs. iv = Icy Veins gear page slug, set = which gear set on pages with several,
@@ -333,6 +335,7 @@ foreach ($sp in $Specs) {
             if ($why) { $tw = Get-Twin $fac $k; $exWhy[$k] = $(if ($tw) { "$why - the $fac copy $($lib.items["$tw"].name) (same stats) is ranked in its place" } else { $why }) } } }
         $outTiers = @(); $first = $true
         $flbR = $FlbRes["$($sp.key)|$fac"]
+        $enchSlAll = @{}   # a later tier with no guide enchants (Phase I) keeps the earlier tier's enchant per slot
         foreach ($t in $tiers) {
             $ranked = [ordered]@{}; $bis = @(); $obt = @(); $hit = $null; $setups = $null; $pvp = $null
             # the guides' BiS picks per slot (this faction's copy; items it cannot get are left out)
@@ -345,6 +348,7 @@ foreach ($sp in $Specs) {
                 if ($gb[$sl][$guide] -notcontains [int]$id) { $gb[$sl][$guide] += [int]$id } }
             $enchSl = @{}
             foreach ($e in $t.items) { $s2 = Get-ItemSlot $lib $e.item.id $e.slot; & $addG $s2[0] $e.item.id 'iv'; if ($e.enchant) { $ench["$($e.item.id)"] = $e.enchant.id; if (-not $enchSl[$s2[0]]) { $enchSl[$s2[0]] = @() }; $enchSl[$s2[0]] += $e.enchant } }
+            foreach ($k in @($enchSlAll.Keys)) { if (-not $enchSl[$k]) { $enchSl[$k] = $enchSlAll[$k] } }; foreach ($k in @($enchSl.Keys)) { $enchSlAll[$k] = $enchSl[$k] }
             # the guide's enchant for a slot goes on whatever item ranks there (user 2026-12-13), when it fits that item
             $enchFor = { param($id, $sl) $id = "$id"; if ($ench[$id]) { return $ench[$id] }
                 $it = $lib.items[$id]; if (-not $it) { return $null }
@@ -362,7 +366,7 @@ foreach ($sp in $Specs) {
             if ($flbT) {
                 # Forever Leveling BiS: its score decides everything (BiS, 2nd best, the 4 best alternatives)
                 # an entry: random-suffix items carry their best suffix as the variant shown beside the name
-                $entry = { param($e, [int]$i, $sl) $x = [ordered]@{ id = [int]$e.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$e.twoHand; ench = (& $enchFor $e.id $sl); st = $e.st; sr = $i }
+                $entry = { param($e, [int]$i, $sl) $x = [ordered]@{ id = [int]$e.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$e.twoHand; ench = $(if ($e.ench) { $flbEnchUsed["$($e.ench)"] = 1; Get-FlbEnchKey $e.ench } else { $null }); st = $e.st; sr = $i }
                     if ($e.plan) { $x.plan = 1 }; if ($e.sfx) { $x.variant = $e.sfx }; if ($e.h) { $x.h = $e.h }; $x }
                 foreach ($sl in $SlotOrder) {
                     $i = 0
@@ -492,6 +496,16 @@ foreach ($k in $out.specs.Keys) { foreach ($fac in $Factions) {
     foreach ($c in $fo.changes) { foreach ($r in @($c.removed) + @($c.added)) { if ($r) { $ids["$r"] = 1 } } }
     foreach ($t in $fo.tiers) { foreach ($sl in $t.guides.Keys) { foreach ($r in @($t.guides[$sl].iv) + @($t.guides[$sl].method)) { if ($r) { $ids["$r"] = 1 } } } }
 } }
+# Forever Leveling BiS's BiS enchants: name from its data, icon and quality from Wowhead (cached in data/enchant-icons.json);
+# an applied item (kit, arcanum, scope) is shown as that item, an enchanter's enchant as its spell ("s" + spell id)
+$eiFile = Join-Path $DataDir 'enchant-icons.json'
+$eic = [ordered]@{}; if (Test-Path $eiFile) { foreach ($p in ([IO.File]::ReadAllText($eiFile) | ConvertFrom-Json).PSObject.Properties) { $eic[$p.Name] = $p.Value } }
+$need = @{}; foreach ($k in @($flbEnchUsed.Keys)) { $key = Get-FlbEnchKey $k; if (-not $eic.Contains($key)) { $need[$key] = "https://nether.wowhead.com/forever/tooltip/$(if ($key -like 's*') { 'spell/' + $key.Substring(1) } else { 'item/' + $key })" } }
+if ($need.Count) { $pg = Get-Texts $need; foreach ($key in $need.Keys) { try { $j = $pg[$key] | ConvertFrom-Json; if ($j.icon) { $eic[$key] = [ordered]@{ icon = "$($j.icon)"; q = $(if ($null -ne $j.quality) { [int]$j.quality } else { 1 }) } } } catch {} }
+    [IO.File]::WriteAllText($eiFile, ($eic | ConvertTo-Json -Depth 4 -Compress), (New-Object Text.UTF8Encoding $false)) }
+foreach ($k in @($flbEnchUsed.Keys)) { $en = $FlbE.enchants."$k"; $key = Get-FlbEnchKey $k; $ic = $eic[$key]
+    $out.items[$key] = [ordered]@{ name = $en.name; q = $(if ($ic) { $ic.q } else { 1 }); icon = $(if ($ic) { "https://wow.zamimg.com/images/wow/icons/large/$($ic.icon).jpg" } else { 'https://wow.zamimg.com/images/wow/icons/large/inv_misc_questionmark.jpg' }); enchant = $true
+                                   wh = $(if ($key -like 's*') { 'spell=' + $key.Substring(1) } else { 'item=' + $key }) } }
 # keep every item listed before: profiles' custom lists and collected items point at item ids
 if ($prev -and $prev.items) { foreach ($p in $prev.items.PSObject.Properties) { if (-not $p.Value.enchant) { $ids[$p.Name] = 1 } } }
 $used = @{}

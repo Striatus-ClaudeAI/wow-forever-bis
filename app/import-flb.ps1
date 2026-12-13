@@ -178,3 +178,27 @@ $doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder, used with
                    items = $items; effects = $effects; weaponProf = $weaponProf; armorProf = $armorProf; suffixes = $suffixes; trees = $trees; budget = $budget }
 [IO.File]::WriteAllText($outItems, ($doc | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
 Write-Host "Saved $($items.Count) items and $($effects.Count) item effects to $outItems"
+
+# enchants (Data/Enchants.lua: an enchanter's enchants and the kits, scopes, spikes and arcanums you apply) and what
+# the proc ones are worth per spec (Data/EnchantEffects.lua): fetch.ps1 picks each slot's best enchant with the
+# spec's weights, as the addon's Enchants.lua does (user 2026-12-13: the BiS enchant from Forever Leveling BiS)
+$outEnch = Join-Path $PSScriptRoot 'flb-enchants.json'
+$ench = [ordered]@{}
+foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Enchants.lua'))) {
+    if ($line -notmatch '^\[(\d+)\]=\{') { continue }
+    $id = $Matches[1]; $e = [ordered]@{}
+    foreach ($k in 'effect', 'skill', 'reqLevel', 'itemLevel', 'item') { if ($line -match "[{,]$k=(\d+)") { $e[$k] = [int]$Matches[1] } }
+    $e.name = [regex]::Match($line, 'name="([^"]*)"').Groups[1].Value
+    $e.slots = @([regex]::Matches([regex]::Match($line, 'slots=\{([^}]*)\}').Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value })
+    $st = [regex]::Match($line, '[{,]stats=\{([^}]*)\}'); if ($st.Success) { $e.stats = Read-Stats $st.Groups[1].Value }
+    if ($line -match '[{,]hand="(\w+)"') { $e.hand = $Matches[1] }
+    $cl = [regex]::Match($line, '[{,]classes=\{([^}]*)\}'); if ($cl.Success) { $e.classes = @([regex]::Matches($cl.Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) }
+    $ench[$id] = $e
+}
+$fx = [IO.File]::ReadAllText((Join-Path $AddOn 'Data\EnchantEffects.lua'))
+$body = [regex]::Match($fx, '(?s)ns\.EnchantEffects = (\{.*\})').Groups[1].Value
+$body = $body -replace '--[^\n]*', '' -replace '\[(\d+)\]\s*=', '"$1":' -replace '\b([A-Za-z_]\w*)\s*=', '"$1":' -replace ',(\s*\})', '$1'
+$enchFx = $body | ConvertFrom-Json
+if ($ench.Count -lt 100 -or @($enchFx.PSObject.Properties).Count -lt 15) { throw "Read only $($ench.Count) enchants / $(@($enchFx.PSObject.Properties).Count) enchant effects - not saving." }
+[IO.File]::WriteAllText($outEnch, ([ordered]@{ source = "Forever Leveling BiS $version by Thunder, used with permission"; enchants = $ench; effects = $enchFx } | ConvertTo-Json -Depth 10 -Compress), (New-Object Text.UTF8Encoding $false))
+Write-Host "Saved $($ench.Count) enchants and $(@($enchFx.PSObject.Properties).Count) enchant effects to $outEnch"

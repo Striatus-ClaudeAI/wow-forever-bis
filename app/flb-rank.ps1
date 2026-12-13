@@ -1,4 +1,4 @@
-# The BiS lists exactly as the "Forever Leveling BiS" addon (by Thunder, used with permission) makes them at level 60:
+﻿# The BiS lists exactly as the "Forever Leveling BiS" addon (by Thunder, used with permission) makes them at level 60:
 #   * every item gets its points the addon's way (Scoring.lua ScoreParts): its stats times the spec's weights, what its
 #     effect is worth (Data/ItemEffects.lua + ModelEffects.lua), weapon DPS and speed, and its hit priced against the
 #     hit cap on top of the hit the spec has from talents (Hit.lua). These are the numbers the addon's lists show.
@@ -16,6 +16,8 @@
 $FlbI = $null
 $flbItemsFile = Join-Path $PSScriptRoot 'flb-items.json'
 if (Test-Path $flbItemsFile) { $FlbI = [IO.File]::ReadAllText($flbItemsFile) | ConvertFrom-Json }
+$FlbE = $null; $flbEnchFile = Join-Path $PSScriptRoot 'flb-enchants.json'
+if (Test-Path $flbEnchFile) { $FlbE = [IO.File]::ReadAllText($flbEnchFile) | ConvertFrom-Json }
 
 $FlbClassId = @{ WARRIOR = 1; PALADIN = 2; HUNTER = 3; ROGUE = 4; PRIEST = 5; SHAMAN = 7; MAGE = 8; WARLOCK = 9; DRUID = 11 }
 # the setups each spec may use, default first (Scoring.lua SPEC_SETUPS)
@@ -177,6 +179,79 @@ function Get-FlbStatScore($stats, $X) {
     $capped = $X.caps.Length -gt 0; $s = 0.0
     foreach ($k in @($stats.Keys)) { if ($capped -and $k -in 'hitPct', 'rhitPct') { continue }; $s += [double]$stats[$k] * (Get-FlbW $X $k) }
     return $s
+}
+# ---- the BiS enchant (Enchants.lua, level 60): every enchant that fits the slot and the item there, priced with the
+# spec's weights; procs from EnchantEffects (wowsims). The best one, a tie going to the lower level, then the lower id.
+$FlbRole = @{ 'WARRIOR.protection' = 'tank'; 'PALADIN.protection' = 'tank'; 'PALADIN.holy' = 'healer'; 'HUNTER.beastmastery' = 'ranged'; 'HUNTER.marksmanship' = 'ranged'; 'HUNTER.survival' = 'ranged'
+              'PRIEST.discipline' = 'healer'; 'PRIEST.holy' = 'healer'; 'PRIEST.shadow' = 'caster'; 'SHAMAN.elemental' = 'caster'; 'SHAMAN.restoration' = 'healer'
+              'MAGE.arcane' = 'caster'; 'MAGE.fire' = 'caster'; 'MAGE.frost' = 'caster'; 'WARLOCK.affliction' = 'caster'; 'WARLOCK.demonology' = 'caster'; 'WARLOCK.destruction' = 'caster'
+              'DRUID.balance' = 'caster'; 'DRUID.bear' = 'tank'; 'DRUID.restoration' = 'healer' }
+$FlbEnchSpecial = @('wpndmg', 'hastePct', 'atkSpeedPct', 'meleeSpeedPct', 'rcritPct', 'health')
+$FlbEnchSlot = @{ shoulders = 'shoulder'; mainhand = 'weapon'; offhand = 'weapon'; twohand = 'weapon'; relic = 'ranged' }
+$FlbEnchCache = @{}
+function Get-FlbEnchKind([string]$gk, $it) {
+    if ($gk -in 'mainhand', 'offhand', 'twohand') {
+        if ([int]$it.slot -eq 17) { return 'twohand' }; if ([int]$it.slot -eq 14) { return 'shield' }; if ([int]$it.slot -eq 23) { return 'held' }
+        if ([int]$it.cls -eq 2) { return 'onehand' }; return $null }
+    if ($gk -eq 'relic') { if ([int]$it.cls -eq 2 -and [int]$it.sub -in 2, 3, 18) { return 'scoped' }; return $null }
+    return ''
+}
+function Get-FlbEnchSpecial([string]$stat, [double]$v, $X, [string]$gk, [string]$kind, $it) {
+    $w = $X.w; $role = $FlbRole["$($X.cls).$($X.spec)"]; if (-not $role) { $role = 'melee' }
+    switch ($stat) {
+        'wpndmg' { if ($X.cls -eq 'DRUID' -and $X.spec -in 'feral', 'bear') { return 0.0 }
+            $ww = $(if ($gk -eq 'relic') { [double]$w['rangedDps'] } elseif ($gk -eq 'offhand') { $(if ($w.ContainsKey('ohDps')) { [double]$w['ohDps'] } else { 0.5 * [double]$w['dps'] }) } else { [double]$w['dps'] })
+            $sp = [double]$it.speed
+            if (-not ($sp -gt 0)) { $sp = $(if ($gk -eq 'relic') { $(if ($w.rangedSpeedRef) { $w.rangedSpeedRef } else { 2.8 }) } elseif ($gk -eq 'offhand') { $(if ($w.ohSpeedRef) { $w.ohSpeedRef } else { 2.4 }) } elseif ($w.speedRef) { $w.speedRef } elseif ($kind -eq 'twohand') { 3.3 } else { 2.4 }) }
+            return $v * $ww / $sp }
+        'rcritPct' { if ($role -eq 'ranged') { return $v * [double]$X.pct.critPct }; return 0.0 }
+        'health' { $per = 15 * 1.1; if ($X.cls -eq 'DRUID' -and $X.spec -eq 'bear') { $per *= 1.2 }; return $v * [double]$w['sta'] / $per }
+    }
+    $spells = $role -in 'caster', 'healer'
+    if (($stat -eq 'atkSpeedPct' -and $spells) -or ($stat -eq 'meleeSpeedPct' -and ($spells -or $role -eq 'ranged'))) { return 0.0 }
+    $share = 1.0; $ap = [double]$w['atkpwr']; $rap = [double]$w['rgdatkpwr']
+    if ($stat -eq 'meleeSpeedPct' -and $X.cls -eq 'HUNTER' -and $ap -gt 0) { $share = [Math]::Max(0, $ap - $rap) / $ap }
+    return $v * [double]$w['hastePct'] * $share
+}
+function Get-FlbEnchStats($stats, $X, [string]$gk, [string]$kind, $it) {
+    $s = 0.0
+    foreach ($p in $stats.PSObject.Properties) { if ($p.Value -isnot [ValueType]) { continue }
+        if ($FlbEnchSpecial -contains $p.Name) { $s += Get-FlbEnchSpecial $p.Name ([double]$p.Value) $X $gk $kind $it } else { $s += [double]$p.Value * (Get-FlbW $X $p.Name) } }
+    return $s
+}
+function Get-FlbEnchEffect([string]$effect, $X, [string]$gk, [string]$kind, $it) {
+    $t = $FlbE.effects.$effect; if (-not $t) { return $null }
+    if ($t.all) { return Get-FlbEnchStats $t.all $X $gk $kind $it }
+    $row = $t.($X.cls).($X.spec); if (-not $row) { return 0.0 }
+    if ($gk -eq 'offhand' -and $row.offHand) { $row = $row.offHand }
+    $v = Get-FlbEnchStats $row $X $gk $kind $it
+    if ($t.cap) { $o = Get-FlbEnchEffect "$($t.cap.effect)" $X $gk $kind $it; if ($null -ne $o) { $v = [Math]::Min($v, $o * [double]$t.cap.share) } }
+    return $v
+}
+function Get-FlbEnchLevel($e) { if ($e.skill) { return [Math]::Ceiling($e.skill / 5) }; if ($e.reqLevel) { return [int]$e.reqLevel }; return [Math]::Max(0, [int]$e.itemLevel - 10) }
+# the best enchant's id (Enchants.lua key) for item $it in slot group $gk, or $null
+function Get-FlbEnchant($X, [string]$gk, $it) {
+    if (-not $FlbE -or -not $it) { return $null }
+    $ds = $FlbEnchSlot[$gk]; if (-not $ds) { $ds = $gk }
+    $kind = Get-FlbEnchKind $gk $it; if ($null -eq $kind) { return $null }
+    $ck = "$($X.cls).$($X.spec).$($X.setup)|$gk|$kind|$(if ($gk -in 'mainhand', 'offhand', 'twohand', 'relic') { $it.speed })"
+    if ($FlbEnchCache.ContainsKey($ck)) { return $FlbEnchCache[$ck] }
+    $best = $null; $bs = 0.0; $bl = 0; $bid = 0
+    foreach ($p in $FlbE.enchants.PSObject.Properties) { $e = $p.Value
+        if ($e.slots -notcontains $ds) { continue }
+        if ($e.classes -and $e.classes -notcontains $X.cls) { continue }
+        if ($ds -eq 'weapon') { if ($e.hand) { if ($e.hand -ne $kind) { continue } } elseif ($kind -notin 'onehand', 'twohand') { continue } }
+        if ($e.stats) {
+            $sc = 0.0; $unknown = $false
+            foreach ($q in $e.stats.PSObject.Properties) {
+                if ($FlbEnchSpecial -contains $q.Name) { $sc += Get-FlbEnchSpecial $q.Name ([double]$q.Value) $X $gk $kind $it } else { $sc += [double]$q.Value * (Get-FlbW $X $q.Name) } }
+        } else { $sc = Get-FlbEnchEffect "$($e.effect)" $X $gk $kind $it; if ($null -eq $sc) { continue } }
+        if (-not ($sc -gt 0.0001)) { continue }
+        $lv = Get-FlbEnchLevel $e; $id = [int]$p.Name
+        if (-not $best -or $sc -gt $bs + 1e-9 -or ([Math]::Abs($sc - $bs) -le 1e-9 -and ($lv -lt $bl -or ($lv -eq $bl -and $id -lt $bid)))) { $best = $p.Name; $bs = $sc; $bl = $lv; $bid = $id }
+    }
+    $FlbEnchCache[$ck] = $best
+    return $best
 }
 # random suffixes (Scoring.lua ItemSuffixes / BestSuffixes / BestSuffix): a suffix's stats are shares (/ 10000)
 # of the item's stat budget (item level, quality, slot type); per suffix tree the 5 best plain and 5 best caster
@@ -427,15 +502,17 @@ function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
         $seen = @{}; foreach ($c in $ps) { $seen[$c.it.name] = 1 }
         $rest = @($rest | Where-Object { if ($seen[$_.it.name]) { $false } else { $seen[$_.it.name] = 1; $true } })
         @(@($ps | ForEach-Object { & $mk $_ $true }) + @($rest | Select-Object -First (2 * $n + $keep - $ps.Count) | ForEach-Object { & $mk $_ $false })) }
-    foreach ($gk in $FlbGroupOrder) { if ($bestP.groups.Contains($gk)) { $out[$gk] = & $list $bestP.groups[$gk].cands $bestP.$which.picks[$gk] $bestP.groups[$gk].n } }
+    # each entry's BiS enchant, priced with the weights of the setup the row comes from
+    $addE = { param($rows, $X, [string]$gk) foreach ($e in @($rows)) { if ($e) { $en = Get-FlbEnchant $X $gk $FlbI.items."$($e.id)"; if ($en) { $e.ench = [int]$en } } }; $rows }
+    foreach ($gk in $FlbGroupOrder) { if ($bestP.groups.Contains($gk)) { $out[$gk] = & $addE (& $list $bestP.groups[$gk].cands $bestP.$which.picks[$gk] $bestP.groups[$gk].n) $bestP.X $gk } }
     # the weapons: a two-hand row from the two-hander's plan, main hand + off hand rows from the one-hand setup's
     $sOut = @()
     foreach ($p in $plans) {
         $wp = @($p.$which.picks['weapons'])
-        if ($p.key -eq 'twohand') { $out['twohand'] = & $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1 }
+        if ($p.key -eq 'twohand') { $out['twohand'] = & $addE (& $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1) $p.X 'twohand' }
         else {
-            $out['mainhand'] = & $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1
-            if ($p.off.Count) { $out['offhand'] = & $list $p.off $(if ($wp.Count -gt 1) { @($wp[1]) } else { @() }) 1 }
+            $out['mainhand'] = & $addE (& $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1) $p.X 'mainhand'
+            if ($p.off.Count) { $out['offhand'] = & $addE (& $list $p.off $(if ($wp.Count -gt 1) { @($wp[1]) } else { @() }) 1) $p.X 'offhand' }
         }
         $sOut += [ordered]@{ key = $p.key; label = $FlbSetupLabel[$p.key]; total = [Math]::Round($p.$which.total, 1)
                              weapons = [Math]::Round((@($wp | ForEach-Object { $_.score }) | Measure-Object -Sum).Sum, 1) }

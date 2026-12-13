@@ -824,7 +824,7 @@ function tileParts(T, slot, maxAlts = MAX_ALTS){
     }
   }
   if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
-  if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : `<span class="flag own" title="Items ranked above what you own (faded ones are worse)">` + (m.better || 0) + ' better</span>'; }
+  if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : ''; }   /* no "x better" count (user 2026-12-13) */
   const alts = shown.filter(a => editMode || !a.plus).map((a,i) => a.plus ? `<button class="addsm" data-add="${slot}|${a.idx}" title="Empty spot - put an item here">+</button>` : icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
                (customOn && m.alts.length > maxAlts ? `<button class="more" data-more="${slot}">${open ? '−' : '+' + (m.alts.length - maxAlts)}</button>` : '') +
                (customOn && editMode ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
@@ -841,7 +841,7 @@ function enchCell(T, slot, e){
   const id = enchOf(T, slot, e);
   if(!id) return `<span class="ecell none"></span>`;
   const it = item(id);
-  return `<a class="ecell" href="https://www.wowhead.com/forever/item=${esc(id)}" target="_blank" rel="noopener"><img src="${esc(it.icon)}" alt="${esc(it.name)}"></a>`;
+  return `<a class="ecell" href="https://www.wowhead.com/forever/${esc(it.wh || 'item=' + id)}" target="_blank" rel="noopener"><img src="${esc(it.icon)}" alt="${esc(it.name)}"></a>`;
 }
 function tile(T, slot){
   const p = tileParts(T, slot), m = p.m;
