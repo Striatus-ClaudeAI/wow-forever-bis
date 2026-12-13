@@ -193,6 +193,8 @@ if ($new.Count) {
     if ($n -gt 0) { $libChanged = $true }
 }
 Apply-Overrides $lib
+# items only Forever Leveling BiS gives a boss for (Forever's own raid bosses)
+if ((Add-FlbDropSources $lib) -gt 0) { $libChanged = $true }
 # bosses Wowhead names without an NPC id: their raid / dungeon from Wowhead Forever's search and NPC tooltip
 if ((Update-IdlessDropNpcs $lib -Log { param($m) Say $m }) -gt 0) { $libChanged = $true }
 foreach ($s in $mSlugs) { Apply-MethodHints $lib $mParsed[$s] }
@@ -269,7 +271,7 @@ if ($todo.Count) {
     }
     # verify the copies like any guide item, then check the other faction really can get them
     $newT = @($found.Values | Sort-Object -Unique | Where-Object { -not $lib.items.Contains($_) } | ForEach-Object { @{ id = [int]$_; name = $cand[$_].name; text = '' } })
-    if ($newT.Count) { if ((Update-Library $lib $newT -Log { param($m) Say $m }) -gt 0) { $libChanged = $true }; Apply-Overrides $lib; Update-Tooltips }
+    if ($newT.Count) { if ((Update-Library $lib $newT -Log { param($m) Say $m }) -gt 0) { $libChanged = $true }; Apply-Overrides $lib; [void](Add-FlbDropSources $lib); [void](Update-IdlessDropNpcs $lib -Log { param($m) Say $m }); Update-Tooltips }
     foreach ($k in $found.Keys) {
         $c = $found[$k]; $ok = $lib.items.Contains($c) -and -not (Test-OtherFaction $locked[$k] $c $methodFacAll)
         $lib.items[$k].twinCk = 1; $lib.items[$k].twin = $(if ($ok) { [int]$c } else { 0 }); $libChanged = $true

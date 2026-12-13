@@ -8939,6 +8939,23 @@
                                 "checked":  "2026-12-13",
                                 "byName":  1,
                                 "short":  "Hyjal"
+                            },
+                 "250082":  {
+                                "name":  "Elder Sendariel",
+                                "zoneId":  16597,
+                                "zone":  "Hyjal Summit",
+                                "instance":  "Hyjal Summit",
+                                "type":  "raid",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Hyjal Summit (search + NPC tooltip)"
+                                             },
+                                "notes":  [
+                                              "Forever-only NPC: id and location from Wowhead (Forever)"
+                                          ],
+                                "checked":  "2026-12-13",
+                                "byName":  1,
+                                "short":  "Hyjal"
                             }
              },
     "quests":  {
@@ -43421,16 +43438,24 @@
                                                 "Equip: + 18 Attack Power."
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  16059,
+                                                    "npc":  "Theldren",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: Dropped by Theldren in Blackrock Depths)"
-                                               },
-                                               {
                                                    "s":  "fix",
                                                    "t":  "Guide says \u0027Dropped by Theldren in Blackrock Depths\u0027, but the databases list it as: "
+                                               },
+                                               {
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: dropped by Theldren"
                                                }
                                            ],
                                 "status":  "corrected",
@@ -66577,16 +66602,24 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  16059,
+                                                    "npc":  "Theldren",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: Dropped by Theldren in Blackrock Depths)"
-                                               },
-                                               {
                                                    "s":  "fix",
                                                    "t":  "Guide says \u0027Dropped by Theldren in Blackrock Depths\u0027, but the databases list it as: "
+                                               },
+                                               {
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: dropped by Theldren"
                                                }
                                            ],
                                 "status":  "corrected",
@@ -161817,12 +161850,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 26"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  263564,
+                                                     "npc":  "Time-Lost Battalion",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Time-Lost Battalion"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -162070,12 +162111,20 @@
                                                  "Equip: Increases damage done to Undead by magical spells and effects by up to 19."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  263564,
+                                                     "npc":  "Time-Lost Battalion",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Time-Lost Battalion"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -167946,12 +167995,20 @@
                                                 "Equip: Your spells pierce 4 Magical Resistance."
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  16059,
+                                                    "npc":  "Theldren",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: dropped by Theldren"
                                                }
                                            ],
                                 "status":  "partial",
@@ -170118,12 +170175,20 @@
                                                  "Equip: Increases your chance to Dodge an attack by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -170165,12 +170230,20 @@
 
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -170316,12 +170389,20 @@
                                                  "Equip: Increased Defense + 8."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -170363,12 +170444,20 @@
 
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -170411,12 +170500,20 @@
                                                  "Equip: Increased Feral Combat +1."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -170458,12 +170555,20 @@
 
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -170612,12 +170717,20 @@
                                                  "Equip: Improves your chance to hit by 0.8%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -170709,12 +170822,20 @@
 
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -170976,12 +171097,20 @@
                                                  "Equip: Improves your chance to hit by 1.6%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171023,12 +171152,20 @@
                                                  "Equip: Improves your chance to get a critical strike by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171071,12 +171208,20 @@
                                                  "Equip: Improves your chance to get a critical strike by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171117,12 +171262,20 @@
                                                  "Equip: Improves your chance to hit by 1.2%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171215,12 +171368,20 @@
                                                  "Equip: Improves your chance to get a critical strike by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171262,12 +171423,20 @@
                                                  "Equip: Improves your chance to get a critical strike by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171420,12 +171589,20 @@
                                                  "Equip: Improves your chance to get a critical strike by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171578,12 +171755,20 @@
                                                  "Equip: Improves your chance to hit by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171687,12 +171872,20 @@
                                                  "Equip: Your spells pierce 5 Magical Resistance."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171735,12 +171928,20 @@
                                                  "Equip: Increases healing done by up to 33"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171836,12 +172037,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 13"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -171997,12 +172206,20 @@
                                                  "Equip: Increases damage done by Nature spells and effects by up to 23."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -172153,12 +172370,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 23"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250082,
+                                                     "npc":  "Elder Sendariel",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Elder Sendariel"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -172199,12 +172424,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 27"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -172348,12 +172581,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 14"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -172662,12 +172903,20 @@
                                                  "Equip: Increases healing done by up to 26"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -172762,12 +173011,20 @@
                                                  "Equip: Increases healing done by up to 35"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -172916,12 +173173,20 @@
                                                  "Equip: Increases healing done by up to 37"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173019,12 +173284,20 @@
                                                  "Equip: Reduces chance to be Dodged or Parried by 1.2%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173066,12 +173339,20 @@
                                                  "Equip: Increases your attack speed and casting speed by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173112,12 +173393,20 @@
                                                  "Equip: Reduces chance to be Dodged or Parried by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173158,12 +173447,20 @@
                                                  "Equip: Reduces chance to be Dodged or Parried by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173261,12 +173558,20 @@
                                                  "Equip: Reduces chance to be Dodged or Parried by 1.6%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173310,12 +173615,20 @@
                                                  "Equip: Improves your chance to hit by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173571,12 +173884,20 @@
                                                  "Equip: Reduces chance to be Dodged or Parried by 0.8%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173617,12 +173938,20 @@
                                                  "Equip: Improves your chance to get a critical strike by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173714,12 +174043,20 @@
                                                  "Equip: Your spells pierce 4 Magical Resistance."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173766,12 +174103,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 14"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173816,12 +174161,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 20"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -173914,12 +174267,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 18"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174013,12 +174374,20 @@
                                                  "Equip: Increases healing done by up to 40"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174062,12 +174431,20 @@
                                                  "Equip: Increases healing done by up to 22"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174111,12 +174488,20 @@
                                                  "Equip: Increases healing done by up to 35"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174264,12 +174649,20 @@
                                                  "Equip: Increases healing done by up to 20"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174311,12 +174704,20 @@
                                                  "Equip: Increases healing done by up to 40"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174358,12 +174759,20 @@
                                                  "Equip: Increases healing done by up to 35"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174407,12 +174816,20 @@
                                                  "Equip: Increases healing done by up to 37"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174454,12 +174871,20 @@
                                                  "Equip: Increases healing done by up to 26"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174503,12 +174928,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 18"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174552,12 +174985,20 @@
                                                  "Equip: Your spells pierce 5 Magical Resistance."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174602,12 +175043,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 18"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174653,12 +175102,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 14"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174704,12 +175161,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 20"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174755,12 +175220,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 11"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174805,12 +175278,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 14"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174856,12 +175337,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 15"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -174907,12 +175396,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 11"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175010,12 +175507,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 27"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175060,12 +175565,20 @@
                                                  "Equip: Your spells pierce 4 Magical Resistance."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175112,12 +175625,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 20"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175160,12 +175681,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 27"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175206,12 +175735,20 @@
                                                  "Equip: Increases healing done by up to 33"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175253,12 +175790,20 @@
                                                  "Equip: Increases healing done by up to 26"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175300,12 +175845,20 @@
                                                  "Equip: Increases healing done by up to 35"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175504,12 +176057,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 27"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175553,12 +176114,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 14"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175602,12 +176171,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 23"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  256466,
+                                                     "npc":  "The Wild King",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by The Wild King"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175652,12 +176229,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 14"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -175757,12 +176342,20 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 13"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250074,
+                                                     "npc":  "Tracker Stillwind",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Tracker Stillwind"
                                                 }
                                             ],
                                  "status":  "partial",

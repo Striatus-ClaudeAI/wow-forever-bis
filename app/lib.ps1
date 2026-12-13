@@ -876,15 +876,34 @@ $WhNpcHints = @{
     'Gharalis the Abyssal' = @{ id = 250075; zone = 'Hyjal Summit'; type = 'raid' }; 'Nythus the Dreambound' = @{ id = 250078; zone = 'Hyjal Summit'; type = 'raid' }
     'Blackmaw Behemoth' = @{ id = 247207; zone = 'Blackmaw Hold'; type = 'dungeon' }
 }
+# Items the databases give no source for, but Forever Leveling BiS names the boss that drops them (v1.16.2 added
+# Grovekeeper etc. pieces dropped straight from Hyjal Summit bosses): use that boss (its NPC id is checked on Wowhead)
+function Add-FlbDropSources($lib) {
+    if (-not $FlbI) { return 0 }
+    $n = 0
+    foreach ($k in @($lib.items.Keys)) {
+        $it = $lib.items[$k]; if (@($it.sources | Where-Object { $_ }).Count) { continue }
+        $d = @(@($FlbI.items.$k.src) | Where-Object { $_ -and $_.t -eq 'drop' -and $_.npc -and $_.nm -and $_.nm -ne 'Trash' })
+        if (-not $d.Count) { continue }
+        $it.sources = @($d | ForEach-Object { [ordered]@{ type = 'drop'; npcId = [int]$_.npc; npc = $_.nm; chance = $null; by = @('flb') } })
+        $it.checks = @(@($it.checks) | Where-Object { $_ -and $_.t -notmatch '^No source found' }) + @(@{ s = 'info'; t = "Source from Forever Leveling BiS: dropped by $(($d | ForEach-Object { $_.nm }) -join ', ')" })
+        $n++
+    }
+    return $n
+}
 function Update-IdlessDropNpcs($lib, [scriptblock]$Log = {}) {
     $known = @{}; foreach ($k in @($lib.npcs.Keys)) { $known["$($lib.npcs[$k].name)"] = 1 }
-    $names = @{}; foreach ($k in @($lib.items.Keys)) { foreach ($s in @($lib.items[$k].sources)) { if ($s -and $s.type -eq 'drop' -and -not $s.npcId -and $s.npc -and -not $known.ContainsKey("$($s.npc)")) { $names["$($s.npc)"] = 1 } } }
+    $names = @{}; foreach ($k in @($lib.items.Keys)) { foreach ($s in @($lib.items[$k].sources)) { if ($s -and $s.type -eq 'drop' -and -not $s.npcId -and $s.npc -and -not $known.ContainsKey("$($s.npc)")) { $names["$($s.npc)"] = 0 } } }
+    # a boss Forever Leveling BiS names with its NPC id that the library does not know yet: look that id up
+    foreach ($k in @($lib.items.Keys)) { foreach ($s in @($lib.items[$k].sources)) { if ($s -and $s.type -eq 'drop' -and $s.npcId -and $s.npc -and @($s.by) -contains 'flb' -and -not $lib.npcs.Contains("$($s.npcId)")) { $names["$($s.npc)"] = [int]$s.npcId } } }
     $added = 0
-    foreach ($nm in $names.Keys) {
-        try { $sr = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "https://www.wowhead.com/forever/search/suggestions-template?q=$([uri]::EscapeDataString($nm))").Content | ConvertFrom-Json } catch { $sr = $null; if (-not $WhNpcHints[$nm]) { & $Log "    Wowhead search failed for $nm"; continue } }
+    foreach ($nm in @($names.Keys)) {
+        $flbId = $names[$nm]; $sr = $null
+        if (-not $flbId) { try { $sr = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "https://www.wowhead.com/forever/search/suggestions-template?q=$([uri]::EscapeDataString($nm))").Content | ConvertFrom-Json } catch { $sr = $null; if (-not $WhNpcHints[$nm]) { & $Log "    Wowhead search failed for $nm"; continue } } }
         $best = $null; $hint = $WhNpcHints[$nm]
-        $cands = @($sr.results | Where-Object { $_.type -eq 1 -and $_.name -eq $nm })
-        if ($hint -and -not @($cands | Where-Object { $_.id -eq $hint.id }).Count) { $cands += [pscustomobject]@{ id = $hint.id; name = $nm } }
+        $cands = @($sr.results | Where-Object { $_ -and $_.type -eq 1 -and $_.name -eq $nm })
+        if ($flbId) { $cands = @([pscustomobject]@{ id = $flbId; name = $nm }) }
+        elseif ($hint -and -not @($cands | Where-Object { $_.id -eq $hint.id }).Count) { $cands += [pscustomobject]@{ id = $hint.id; name = $nm } }
         foreach ($c in $cands) {
             try { $w = Parse-WhNpc (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "https://nether.wowhead.com/forever/tooltip/npc/$($c.id)").Content } catch { continue }
             if (-not $w -or -not $w.zoneId) { continue }

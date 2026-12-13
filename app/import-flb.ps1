@@ -125,6 +125,8 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
             if ($chunk -match '[{,]reqClass=(\d+)') { $s.rc = [int]$Matches[1] }
             if ($chunk -match '[{,]reqRace=(\d+)') { $s.rr = [long]$Matches[1] }
             # a dungeon in one faction's land (Hall of Thanes, the Stockade: Alliance; Ragefire Chasm: Horde)
+            # the boss that drops it (used when the databases know no source, e.g. Forever's own raid bosses)
+            if ($t -eq 'drop' -and $npc -and $chunk -match '[{,]npc="([^"]+)"') { $s.npc = $npc; $s.nm = $Matches[1] }
             if ($t -eq 'drop' -and $chunk -match '[{,]zoneId=(\d+)') { $z = [int]$Matches[1]; if ($z -in 16919, 717) { $s.side = 1 } elseif ($z -eq 2437) { $s.side = 2 } }
             $srcs += $s
         }
