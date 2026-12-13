@@ -176543,7 +176543,307 @@
 
                                          ],
                                 "svVer":  3
-                            }
+                            },
+                  "274250":  {
+                                 "name":  "Premier Champion\u0027s Lamellar Gloves",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_29.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  28,
+                                               "Intellect":  12
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 26",
+                                                 "Equip: Increases the critical strike chance of your Flash of Light by 2%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Rank 12 PvP)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Rank 12 PvP\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-13",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2083,
+                                 "sv":  {
+                                            "Armor":  461,
+                                            "Sta":  28,
+                                            "Healing":  26,
+                                            "SpellDmg":  8
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases the critical strike chance of your Flash of Light by 2%"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280933":  {
+                                 "name":  "Justice Legplates",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pant_plate_raidpaladinhyjalc60_d_01.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  20,
+                                               "Intellect":  17,
+                                               "Spirit":  15,
+                                               "Crit":  1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Increases healing done by up to 33"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-13",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2107,
+                                 "sv":  {
+                                            "Armor":  646,
+                                            "Sta":  20,
+                                            "Int":  17,
+                                            "Spi":  15,
+                                            "Crit":  1,
+                                            "Healing":  33,
+                                            "SpellDmg":  11
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "274255":  {
+                                 "name":  "Premier General\u0027s Lamellar Pauldrons",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_20.jpg",
+                                 "slot":  "Shoulder",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  26,
+                                               "Intellect":  12
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 24"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Purchasable at Rank 12 in PvP)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Purchasable at Rank 12 in PvP\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-13",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2083,
+                                 "sv":  {
+                                            "Armor":  553,
+                                            "Sta":  26,
+                                            "Int":  12,
+                                            "Healing":  24,
+                                            "SpellDmg":  8
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280931":  {
+                                 "name":  "Justice Gloves",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_plate_raidpaladinhyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  16,
+                                               "Intellect":  23
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 26"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Dropped by Unknown in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Dropped by Unknown in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-13",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2107,
+                                 "sv":  {
+                                            "Armor":  461,
+                                            "Sta":  16,
+                                            "Int":  23,
+                                            "Healing":  26,
+                                            "SpellDmg":  9
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280915":  {
+                                 "name":  "Leggings of Conviction",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pant_cloth_raidpriesthyjalc60_d_01.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Cloth",
+                                 "classes":  "Priest",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  20,
+                                               "Intellect":  17,
+                                               "Spirit":  21
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 35"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Crafted by Tailoring)"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-13",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2104,
+                                 "sv":  {
+                                            "Armor":  88,
+                                            "Sta":  20,
+                                            "Int":  17,
+                                            "Spi":  21,
+                                            "Healing":  35,
+                                            "SpellDmg":  12
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278498":  {
+                                 "name":  "Astraea\u0027s Promise",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_31.jpg",
+                                 "slot":  "Finger",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  10,
+                                               "Spirit":  19
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 40"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250081,
+                                                     "npc":  "Vaelorian",
+                                                     "chance":  3.12,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Guide says Time-Lost Battalion Controller in Hyjal Summit, but the databases do not list that NPC as a source"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2026-12-13",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Sta":  10,
+                                            "Spi":  19,
+                                            "Healing":  40,
+                                            "SpellDmg":  13
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             }
               },
     "sets":  {
                  "1667":  {
@@ -182623,6 +182923,62 @@
                                               {
                                                   "n":  5,
                                                   "text":  "Reduces the cooldown of your Holy Shock spell by 1 sec."
+                                              }
+                                          ]
+                          },
+                 "2083":  {
+                              "name":  "Warlord\u0027s Aegis",
+                              "size":  6,
+                              "pieces":  [
+                                             {
+                                                 "name":  "Premier Champion\u0027s Lamellar Gloves",
+                                                 "ids":  [
+                                                             274250
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Centurion\u0027s Lamellar Boots",
+                                                 "ids":  [
+                                                             274251
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier General\u0027s Lamellar Legplates",
+                                                 "ids":  [
+                                                             274254
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Warlord\u0027s Lamellar Chestplate",
+                                                 "ids":  [
+                                                             274252
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier General\u0027s Lamellar Pauldrons",
+                                                 "ids":  [
+                                                             274255
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Warlord\u0027s Lamellar Faceguard",
+                                                 "ids":  [
+                                                             274253
+                                                         ]
+                                             }
+                                         ],
+                              "bonuses":  [
+                                              {
+                                                  "n":  2,
+                                                  "text":  "+20 Stamina."
+                                              },
+                                              {
+                                                  "n":  3,
+                                                  "text":  "Reduces the cooldown of your Hammer of Justice by 10 sec."
+                                              },
+                                              {
+                                                  "n":  6,
+                                                  "text":  "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects."
                                               }
                                           ]
                           }

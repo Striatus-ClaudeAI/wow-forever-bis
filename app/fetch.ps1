@@ -343,24 +343,36 @@ foreach ($sp in $Specs) {
                 if ((Get-Src $fac $id).seasonal) { return }   # seasonal picks (Darkmoon Faire ...) never count as a disagreement
                 if (-not $gb.Contains($sl)) { $gb[$sl] = [ordered]@{ iv = @(); method = @() } }
                 if ($gb[$sl][$guide] -notcontains [int]$id) { $gb[$sl][$guide] += [int]$id } }
-            foreach ($e in $t.items) { $s2 = Get-ItemSlot $lib $e.item.id $e.slot; & $addG $s2[0] $e.item.id 'iv'; if ($e.enchant) { $ench["$($e.item.id)"] = $e.enchant.id } }
+            $enchSl = @{}
+            foreach ($e in $t.items) { $s2 = Get-ItemSlot $lib $e.item.id $e.slot; & $addG $s2[0] $e.item.id 'iv'; if ($e.enchant) { $ench["$($e.item.id)"] = $e.enchant.id; if (-not $enchSl[$s2[0]]) { $enchSl[$s2[0]] = @() }; $enchSl[$s2[0]] += $e.enchant } }
+            # the guide's enchant for a slot goes on whatever item ranks there (user 2026-12-13), when it fits that item
+            $enchFor = { param($id, $sl) $id = "$id"; if ($ench[$id]) { return $ench[$id] }
+                $it = $lib.items[$id]; if (-not $it) { return $null }
+                foreach ($en in @($enchSl[$sl])) { if (-not $en) { continue }; $nm = "$($en.name)"
+                    if ($nm -match '2H Weapon' -and "$($it.slot)" -ne 'Two-Hand') { continue }
+                    if ($nm -match 'Shield' -and "$($it.armor)" -ne 'Shield') { continue }
+                    if ($nm -match 'Off-Hand' -and "$($it.slot)" -ne 'Held In Off-hand') { continue }
+                    if ($nm -match 'Scope' -and "$($it.armor)" -notin 'Bow', 'Gun', 'Crossbow') { continue }
+                    if ($nm -match 'Weapon' -and "$($it.slot)" -in 'Held In Off-hand', 'Off Hand', 'Ranged', 'Relic') { continue }
+                    return $en.id }
+                $null }
             if ($first -and $mg) { foreach ($e in $mg.main) { if ($e.rank -eq 0) { $s2 = Get-ItemSlot $lib $e.id $e.slot; & $addG $s2[0] $e.id 'method' } } }
 
             $flbT = $(if (-not $flbR) { $null } elseif ($t.phase) { $flbR.($t.phase) } elseif ($first) { $flbR } else { $null })
             if ($flbT) {
                 # Forever Leveling BiS: its score decides everything (BiS, 2nd best, the 4 best alternatives)
                 # an entry: random-suffix items carry their best suffix as the variant shown beside the name
-                $entry = { param($e, [int]$i) $x = [ordered]@{ id = [int]$e.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$e.twoHand; ench = $ench["$($e.id)"]; st = $e.st; sr = $i }
+                $entry = { param($e, [int]$i, $sl) $x = [ordered]@{ id = [int]$e.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$e.twoHand; ench = (& $enchFor $e.id $sl); st = $e.st; sr = $i }
                     if ($e.plan) { $x.plan = 1 }; if ($e.sfx) { $x.variant = $e.sfx }; if ($e.h) { $x.h = $e.h }; $x }
                 foreach ($sl in $SlotOrder) {
                     $i = 0
-                    $lst = @(@($flbT.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++; & $entry $_ $i })
+                    $lst = @(@($flbT.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++; & $entry $_ $i $sl })
                     if ($lst.Count) { $ranked[$sl] = $lst }
                 }
                 $hit = $flbT.hit; $setups = $flbT.setups
                 # with PvP rank items (the "PvP Rank Items" switch): its own lists, picks and totals
                 if ($flbT.pvp) { $pvp = [ordered]@{ setups = $flbT.pvp.setups; hit = $flbT.pvp.hit; slots = [ordered]@{} }
-                    foreach ($sl in $SlotOrder) { $i = 0; $lst = @(@($flbT.pvp.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++; & $entry $_ $i }); if ($lst.Count) { $pvp.slots[$sl] = $lst } } }
+                    foreach ($sl in $SlotOrder) { $i = 0; $lst = @(@($flbT.pvp.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++; & $entry $_ $i $sl }); if ($lst.Count) { $pvp.slots[$sl] = $lst } } }
             }
             elseif (@($t.items).Count) {
                 # no Forever Leveling BiS model for this spec (or a later tier): the guides' items, ordered by stat score
@@ -386,7 +398,7 @@ foreach ($sp in $Specs) {
                     }
                     $i = 0
                     $ranked[$sl] = @($list | Sort-Object @{ e = { $_.key }; Descending = $true } | Select-Object -First (2 * $n + 10) | ForEach-Object { $i++
-                        $x = [ordered]@{ id = [int]$_.id; refs = @($_.refs | Sort-Object -Unique); twoHand = [bool]$_.twoHand; ench = $ench["$($_.id)"]; st = [Math]::Round($_.key); sr = $i }
+                        $x = [ordered]@{ id = [int]$_.id; refs = @($_.refs | Sort-Object -Unique); twoHand = [bool]$_.twoHand; ench = (& $enchFor $_.id $sl); st = [Math]::Round($_.key); sr = $i }
                         if ($_.oh) { $x.oh = [Math]::Round($ohBest) }
                         $f = & $fit $x.id $_.variant; if ($f.why) { $x.fit = $f.why }; $x })
                 }
