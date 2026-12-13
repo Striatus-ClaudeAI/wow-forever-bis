@@ -853,7 +853,7 @@ local function FillCenter(V)
     if ns.db.siteAt then
         w.when:SetText(Cc(C.dim, "Settings of ") .. ns.db.siteAt)
         local sum = ns.ViewSummary(T)
-        w.summary:SetText(sum ~= "" and (sum:sub(1, 1):upper() .. sum:sub(2)) or "The guide's full list (no filters).")
+        w.summary:SetText(sum ~= "" and (sum:gsub(", ", " \194\183 ")) or "Full list (no filters).")
     else
         w.when:SetText(Cc(C.dim, "No settings yet."))
         w.summary:SetText("On the site click Copy to addon, then Paste from website here.")
@@ -1484,7 +1484,12 @@ local function RefreshChips(V)
                               { text = "Guide BIS", checked = cur == -1, func = Pick(-1) } }
             if ns.HasCustom(T2) then entries[#entries + 1] = { text = "Custom list", checked = cur == "custom", func = Pick("custom") } end
             local ps = ns.Presets(T2)
-            for i, p in ipairs(ps) do entries[#entries + 1] = { text = p.n, checked = cur == i, func = Pick(i) } end
+            for i, p in ipairs(ps) do
+                -- its name and, small and dim, what it does at a glance (the site's badges)
+                local b = ns.FilterBadges(p.f, p.h)
+                entries[#entries + 1] = { text = p.n .. "  " .. Cc(C.faint, #b > 0 and table.concat(b, " \194\183 ") or "Full list"),
+                                          checked = cur == i, func = Pick(i) }
+            end
             if #ps == 0 then entries[#entries + 1] = { header = "Save filters on the website first" } end
             ShowMenu(self, entries)
         end)

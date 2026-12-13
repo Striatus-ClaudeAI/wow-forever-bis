@@ -665,23 +665,38 @@ function ns.SetupFlag(T, which)
     return { text = tostring(me.t) .. " (" .. string.format("%.1f", me.t - best.t) .. ")", best = false, tip = tip }
 end
 
+-- A filter set at a glance (the site's filtBadges(), user 2026-12-13: no list of what is hidden,
+-- just counts): "3 sources hidden", "2 items hidden", "1 highlighted", "PvP", the highlighted
+-- dungeon. Returns { text, ... } (empty when nothing is set: the site says "Full list").
+function ns.FilterBadges(f, focus)
+    local src, items, hi = 0, 0, 0
+    for k, v in pairs(f or {}) do
+        local isItem = tostring(k):match("^item:") ~= nil
+        if isItem and v == "hide" then items = items + 1
+        elseif not isItem and (v == "hide" or v == "hideEpic") then src = src + 1 end
+        if v == "hi" then hi = hi + 1 end
+    end
+    local b = {}
+    if src > 0 then b[#b + 1] = src .. " source" .. (src > 1 and "s" or "") .. " hidden" end
+    if items > 0 then b[#b + 1] = items .. " item" .. (items > 1 and "s" or "") .. " hidden" end
+    if hi > 0 then b[#b + 1] = hi .. " highlighted" end
+    if f and f.pvp == "on" then b[#b + 1] = "PvP" end
+    if focus then
+        local t = focus:match("^type:(.+)$")
+        local short
+        for _, i in ipairs(D.inst or {}) do if i[1] == focus and i[2] ~= "" then short = i[2] end end
+        b[#b + 1] = t and (ns.TYPE[t] or t) or short or focus
+    end
+    return b
+end
+
 -- What the website's settings do to this tier, in a few words ("" if nothing).
-local CAT_NAME = { dungeon = "Dungeon / raid", upgrade = "T0.5 upgrade", tier1 = "Tier 1", quest = "Quest", vendor = "Vendor",
-                   craft = "Crafted", rep = "Reputation", world = "World drop", seasonal = "Seasonal" }
-local STATE = { hi = "highlighted", hide = "hidden", hideEpic = "epics hidden" }
 function ns.ViewSummary(T)
     local s = ns.Sheet(T)
     if not s then return "" end
     local parts = {}
     if s.c then parts[#parts + 1] = "Custom list" end
-    local keys = {}
-    for k, v in pairs(s.f or {}) do if STATE[v] then keys[#keys + 1] = k end end
-    table.sort(keys)
-    for _, k in ipairs(keys) do
-        local iid = tonumber(k:match("^item:(%d+)$") or "")
-        local name = CAT_NAME[k] or (k:match("^rep:(.+)$")) or (iid and ns.Item(iid).name) or k
-        parts[#parts + 1] = name .. " " .. STATE[s.f[k]]
-    end
+    for _, x in ipairs(ns.FilterBadges(s.f)) do parts[#parts + 1] = x end
     local g = 0
     for _ in pairs(s.g or {}) do g = g + 1 end
     if g > 0 and not s.c then parts[#parts + 1] = "guide's BiS first in " .. g .. " slot" .. (g == 1 and "" or "s") end
