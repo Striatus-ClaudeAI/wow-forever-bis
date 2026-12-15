@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updated":  "2026-12-13",
+    "updated":  "2026-12-15",
     "zones":  {
                   "45":  {
                              "name":  "Arathi Highlands",
@@ -176835,6 +176835,63 @@
                                             "Spi":  19,
                                             "Healing":  40,
                                             "SpellDmg":  13
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280942":  {
+                                 "name":  "Justice Pauldrons",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_plate_raidpaladinhyjalc60_d_01.jpg",
+                                 "slot":  "Shoulder",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  22,
+                                               "Intellect":  15,
+                                               "Defense":  6,
+                                               "SpellPower":  12
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 6.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 12"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250077,
+                                                     "npc":  "Kathris the Haunted",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Kathris the Haunted"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-15",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2108,
+                                 "sv":  {
+                                            "Armor":  594,
+                                            "Sta":  22,
+                                            "Int":  15,
+                                            "Defense":  6,
+                                            "SpellDmg":  12,
+                                            "Healing":  12
                                         },
                                  "fx":  [
 
