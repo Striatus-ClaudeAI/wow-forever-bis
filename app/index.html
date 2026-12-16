@@ -367,7 +367,7 @@ body.focus .tile.hasHit{border-color:var(--accent)}
 body.focus .tile:not(.hasHit){opacity:.5}
 
 /* centre */
-#center{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:stretch;min-height:0;position:sticky;top:10px}   /* sticky: the Wowhead tooltip docks over it, so the click help stays */
+#center{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:start;min-height:0;position:sticky;top:10px;overflow:hidden}   /* sticky: the Wowhead tooltip docks over it, so the click help stays */
 #center>*{flex-shrink:0}
 /* wish list: fills what the middle has left, scrolls inside, never makes the row taller */
 #center>.wpanel.open{flex:1 1 0;min-height:140px;display:flex;flex-direction:column}
@@ -387,7 +387,7 @@ body.focus .tile:not(.hasHit){opacity:.5}
 .hitbar .hbn b{color:var(--text);font-weight:600}
 .hitbar .hbn .n-got{color:#c4c8d2}
 .hitbar .hbn .n-bis{color:#8a90a0}
-#farm{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:12px;min-width:0}
+#farm{grid-column:1/-1;position:relative;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 #farm h2{margin-top:0}
 #farm h2.fh{justify-content:flex-start;gap:10px}
 #farm .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
@@ -997,6 +997,9 @@ function alignRows(){
   // every row the same height (user 2026-12-17: "make all rows the same size"), in both views
   const all = [...document.querySelectorAll('#main .tile')]; all.forEach(t => t.style.minHeight = '');
   const h = Math.max(0, ...all.map(t => t.offsetHeight)); if(h) all.forEach(t => t.style.minHeight = h + 'px');
+  // the middle panel stays on screen while scrolling (sticky): as tall as the item columns, but never taller than the window
+  const c = $('#center'), cols = [...document.querySelectorAll('#main > .col')];
+  if(c){ const colH = Math.max(0, ...cols.map(x => x.offsetHeight)); c.style.height = colH ? Math.min(colH, window.innerHeight - 20) + 'px' : ''; }
 }
 let alignT = 0; window.addEventListener('resize', () => { clearTimeout(alignT); alignT = setTimeout(alignRows, 120); });
 /* BiS progress: points of the BiS items you have collected / points of the whole BiS row, as the filters
