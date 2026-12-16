@@ -1223,12 +1223,13 @@ function renderFilters(){
      (Crafted: shown → blues only → hidden); reputations sit in one dropdown */
   const tip = (k, n) => fv(k) === 'hide' ? 'Hidden - click to show' : k === 'craft' && fv(k) === 'hideEpic' ? 'Blues only - click to hide all crafted items' : n + ' item(s) - click to ' + (k === 'craft' ? 'hide the epics' : 'hide');
   const chip = (k, name) => `<button class="chip ${fv(k)||''}" data-chip="${esc(k)}" title="${tip(k, cnt[k] || 0)}"><i class="dot" style="background:var(--s-${k})"></i>${esc(name)}${fv(k) === 'hideEpic' ? ' <span class="st">blues only</span>' : ''}</button>`;
-  const repKeys = [...reps.keys()].map(r => 'rep:' + r), repOff = (fv('rep') === 'hide' ? 1 : 0) + repKeys.filter(k => fv(k) === 'hide').length;
+  const repKeys = [...reps.keys()].map(r => 'rep:' + r), repAll = fv('rep') === 'hide' || (repKeys.length > 0 && repKeys.every(k => fv(k) === 'hide')),
+    repOff = repAll ? 0 : repKeys.filter(k => fv(k) === 'hide').length;   // all hidden: struck through like any hidden source (user 2026-12-17)
   $('#filters').innerHTML = `<span class="lbl" title="Click a source to hide or show its items">Show</span>` +
     CATS.filter(([k]) => cnt[k] && k !== 'rep').map(([k, name]) => chip(k, name)).join('') +
-    (cnt.rep || reps.size ? `<span class="hdd"><button class="chip${repOff ? ' part' : ''}" data-hdd title="Reputation rewards: show or hide them all, or one faction"><i class="dot" style="background:var(--s-rep)"></i>Reputation${repOff ? ` <span class="st">${repOff} hidden</span>` : ''} &#9662;</button><div class="hmenu">` +
+    (cnt.rep || reps.size ? `<span class="hdd"><button class="chip${repAll ? ' hide' : repOff ? ' part' : ''}" data-hdd title="Reputation rewards: show or hide them all, or one faction"><i class="dot" style="background:var(--s-rep)"></i>Reputation${repOff ? ` <span class="st">${repOff} hidden</span>` : ''} &#9662;</button><div class="hmenu">` +
       (cnt.rep ? `<button class="hrow rrow${fv('rep') === 'hide' ? ' off' : ''}" data-chip="rep"><span class="ck">${fv('rep') === 'hide' ? '' : '✓'}</span><span class="nm">All reputation items</span><span class="hb">${cnt.rep}</span></button>` : '') +
-      [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r, off = fv(k) === 'hide';
+      [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r, off = fv(k) === 'hide' || fv('rep') === 'hide';
         return `<button class="hrow rrow${off ? ' off' : ''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><span class="ck">${off ? '' : '✓'}</span><span class="nm">${esc(r.replace(/^The /,''))}</span><span class="hb">${esc([...rs].join(' / '))}</span></button>`; }).join('') +
       `</div></span>` : '') +
     (((tb => tb.pvp || Object.values(tb.ranked || {}).some(l => l.some(e => pvpOf(e.id))))(tierBase() || {})) ? `<button class="chip pvp${pvpOn() ? ' on' : ' off'}" data-pvp title="Include PvP rank items (honor gear such as Premier Grand Marshal's). Off by default. On: Best in slot is Forever Leveling BiS's set with them (its PvP source with Honor on). Battleground reputation rewards (Warsong Gulch, Arathi Basin, Alterac Valley) count like any other item either way (in-game: PvP on, Honor off)."><i class="dot" style="background:var(--bad)"></i>PvP rank items</button>` : '') +
