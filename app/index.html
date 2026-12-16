@@ -210,10 +210,6 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .addon-box .ab-ver{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.5}
 .addon-box .ab-ver b{color:var(--text);font-weight:600}
 .addon-box .ab-msg:empty{display:none}
-.guide-box{margin-top:8px}
-.guide-box .gl{display:flex;flex-wrap:wrap;gap:4px 10px}
-.guide-box .gl a{color:var(--accent);font-size:12px;text-decoration:none}
-.guide-box .gl a:hover{text-decoration:underline}
 .side-new input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:12px;padding:3px 6px}
 .side-new button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--accent);cursor:pointer;font-size:12px;padding:2px 8px}
 .side-new button:disabled{opacity:.4;cursor:default}
@@ -1188,7 +1184,7 @@ function renderSide(){
   const cs = custom[specKey] && tierName && custom[specKey][tierName], nSlots = cs ? Object.keys(cs).length : 0;
   h += `<div class="preset custom-row${customOn ? ' on' : ''}" data-custom title="Your own version of the ${esc(spec().title)} list - remove items with ✕, add with +">` +
        `<span class="key nokey"></span><span class="pn">Custom list</span>${customOn ? `<button class="cedit${editMode ? ' on' : ''}" data-cedit title="${editMode ? 'Stop editing' : 'Remove and add items'}">${editMode ? '✓ Done' : '✎ Edit'}</button>` : '<span></span>'}` +
-       `<span class="ps">${nSlots ? nSlots + ' slot' + (nSlots === 1 ? '' : 's') + ' changed in your BiS list' : 'Your own BiS list - remove and add items'}</span></div>`;
+       (nSlots ? `<span class="ps">${nSlots} slot${nSlots === 1 ? '' : 's'} changed in your BiS list</span>` : '') + `</div>`;   /* no "Your own BiS list..." line (user 2026-12-17) */
   if(customOn && editMode) h += `<div class="edit-tools"><button class="cclear" data-cclear title="Empty every slot of this Custom list">Clear everything</button><button class="cclear" data-cguide title="Undo all your changes">↺ Guides' list</button></div>`;
   presets.forEach((p, i) => h += row(i, p, i < 9 ? String(i + 1) : ''));
 
@@ -1196,11 +1192,6 @@ function renderSide(){
   h += `<div class="side-new"><input id="presetName" maxlength="40" placeholder="Name current filters" aria-label="Preset name"><button data-preset-save title="Save the current filters and highlighted dungeon. Keys 1-9 apply a saved one, 0 shows everything.">Save</button></div></div>`;
 
   h += addonBoxHTML();
-  // the guides behind these lists (moved here from the header, user 2026-12-17)
-  { const sp = spec(), srcs = (sp.sources || [sp.source]).filter(x => x && x.url);
-    h += `<div class="side-box guide-box"><h2><span>Guides</span></h2><div class="gl">` +
-      srcs.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.name)} updated ${esc(x.updated || '?')}">${esc(x.name)} ↗</a>`).join('') +
-      (sp.statSrc ? `<a href="https://www.curseforge.com/wow/addons/forever-leveling-bis" target="_blank" rel="noopener" title="${esc(sp.statSrc)} - checked ${esc(D.fetchedAt)}">Forever Leveling BiS ↗</a>` : '') + `</div></div>`; }
   $('#sideBody').innerHTML = h;
 }
 function applyPreset(i){
