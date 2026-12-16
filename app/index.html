@@ -1737,7 +1737,7 @@ function renderProfileBar(){
   sel.value = P.id || '';
   const b = $('#lockBtn'), ed = canEdit();
   b.className = ed ? 'unlocked' : 'locked';
-  b.textContent = ed ? '🔓 Editing' : '🔒 View only';
+  b.textContent = ed ? '🔓 Editing' : '🔒 Locked';
   b.title = !P.id ? 'Create a profile to save your own items and filters'
           : ed ? `You can change ${P.name}'s profile. Click to lock it again.` : `Looking at ${P.name}'s profile. Click and enter the 4-digit code to make changes.`;
   document.body.classList.toggle('readonly', !ed);
