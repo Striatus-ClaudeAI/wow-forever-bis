@@ -683,7 +683,7 @@ function srcLine(s){
 /* does this item belong to the focused dungeon / source type? Only upgrades count: an item you own,
    or one ranked below what you own in its slot (faded), is never highlighted */
 function hits(id){
-  if(!focus || owned.has(String(id)) || WORSE.has(String(id)) || (FARM && !FARM.has(String(id)))) return false;
+  if(!focus || have(id) || WORSE.has(String(id)) || (FARM && !FARM.has(String(id)))) return false;
   const s = item(id).src; if(!s) return false;
   if(focus.startsWith('type:')) return !s.instance && s.type === focus.slice(5);
   return s.instance === focus || (s.also||[]).some(a => a.instance === focus && !farmSkip(a));
@@ -756,9 +756,36 @@ function slotModel(T, slot){
   const ownedE = all.filter(e => !e.plus && owned.has(String(e.id))).sort((a, b) => rk(a) - rk(b));
   const worse = new Set();
   if(ownedE.length >= n){ const cut = rk(ownedE[n-1]); all.forEach(e => { if(rk(e) > cut && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
-  const better = ownedE.length ? (() => { const cut = rk(ownedE[Math.min(n, ownedE.length) - 1]); return all.filter(e => rk(e) < cut && !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length; })() : null;
-  return {rows, alts, trueTop, all, worse, better, ownCount: ownedE.length, split, gp};
+  let better = ownedE.length ? (() => { const cut = rk(ownedE[Math.min(n, ownedE.length) - 1]); return all.filter(e => rk(e) < cut && !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length; })() : null;
+  // items you have from another tier's list (user 2026-12-16: Phase I gear while looking at Pre-Raid): by their Forever
+  // Leveling BiS points they can beat this list - the BiS they beat counts as collected and what they beat fades
+  const ext = ownedElsewhere(T, slot, all), cover = new Map();
+  if(ext.length){
+    const sc = e => e && !e.plus && e.st != null ? +e.st : null, mine = e => owned.has(String(e.id));
+    // the BiS spots you have no item for, strongest first: each takes the best item you have elsewhere that beats it
+    const open = bis.filter(e => sc(e) != null && !mine(e)).sort((a, b) => sc(b) - sc(a));
+    let j = 0; open.forEach(e => { if(ext[j] && ext[j].st >= sc(e)){ cover.set(String(e.id), ext[j]); j++; } });
+    // with as many items as the slot holds, everything scoring no more than your worst of them is no upgrade
+    const ownSc = ownedE.map(sc).filter(v => v != null).concat(ext.map(x => x.st)).sort((a, b) => b - a);
+    const cutS = ownSc[Math.min(n, ownSc.length) - 1];
+    if(ownSc.length >= n) all.forEach(e => { if(sc(e) != null && sc(e) <= cutS && !mine(e) && !cover.has(String(e.id))) worse.add(String(e.id)); });
+    better = all.filter(e => sc(e) != null && sc(e) > cutS && !mine(e) && !cover.has(String(e.id)) && !hidden(e.id)).length;
+  }
+  return {rows, alts, trueTop, all, worse, better, ownCount: ownedE.length + ext.length, split, gp, ext, cover};
 }
+/* the items you have that another tier lists for this slot but this one does not, best first, with their points there */
+function ownedElsewhere(T, slot, all){
+  if(!owned.size) return [];
+  const here = new Set(all.map(e => String(e.id))), best = {};
+  (spec().tiers || []).forEach(t => { if(!T || t.name === T.name) return;
+    const l = (pvpOn() && t.pvp ? t.pvp.slots : t.ranked) || {};
+    scored(l[slot]).forEach(e => { const id = String(e.id); if(!owned.has(id) || here.has(id) || e.st == null) return;
+      if(!best[id] || +e.st > best[id].st) best[id] = {id, st: +e.st, h: e.h, from: t.name}; }); });
+  return Object.values(best).sort((a, b) => b.st - a.st);
+}
+/* collected as shown: an item you have, or a BiS that something better you have (from another tier's list) replaces */
+let COVER = new Map();
+const have = id => owned.has(String(id)) || COVER.has(String(id));
 /* the "Replace BiS" choices for a disputed slot: each guide whose (visible) picks are not all in the BiS row;
    guides that pick the same items share one button */
 function pickOptions(T, slot){
@@ -782,7 +809,7 @@ function icon(e, size, ctx){
   const cls = ['it', size, 'q'+it.q];
   if(hits(id)) cls.push('hit');
   if(lit(id)) cls.push('hl');
-  if(owned.has(key)) cls.push('owned');
+  if(have(key)) cls.push('owned');
   else if(WORSE.has(key)) cls.push('worse');
   const tag = size === 'sm' ? `<span class="tag" style="--c:${color(s)}">${esc(tagText(s))}</span>` : '';
   const ench = '';   /* the enchant has its own column now (user 2026-12-13) */
@@ -806,7 +833,7 @@ function cell(e, role, slot){
   if(e.plus && !editMode) return `<div class="cell"><span class="empty">empty spot</span></div>`;
   if(e.plus) return `<div class="cell addcell"><button class="addbig" data-add="${slot}|${e.idx}" title="Put an item here">+</button><div class="meta"><div class="hint">Empty spot - click + to add an item</div><button class="dropspot" data-cx="${slot}|${e.idx}" title="Remove this empty spot">remove spot</button></div></div>`;
   const it = item(e.id);
-  return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${owned.has(String(e.id)) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
+  return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${have(e.id) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
          `<div class="src">${e.st != null && !e.custom ? `<span class="pts" title="Forever Leveling BiS points">${e.st}</span>` : ''}<i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div></div></div>`;
 }
 function tileParts(T, slot, maxAlts = MAX_ALTS){
@@ -881,7 +908,7 @@ function bisProgress(T){
   const pts = (slot, e) => { if(!e || e.plus) return 0; if(e.st != null) return +e.st;
     const r = ((T.ranked || {})[slot] || []).find(x => String(x.id) === String(e.id)); return r && r.st != null ? +r.st : 0; };
   const part = slot => slotModel(T, slot).rows.map(r => r.bis).filter(e => e && !e.plus)
-    .reduce((a, e) => { const p = pts(slot, e); a.tot += p; a.n++; if(owned.has(String(e.id))){ a.got += p; a.own++; } return a; }, {tot: 0, got: 0, n: 0, own: 0});
+    .reduce((a, e) => { const p = pts(slot, e); a.tot += p; a.n++; if(have(e.id)){ a.got += p; a.own++; } return a; }, {tot: 0, got: 0, n: 0, own: 0});
   const add = (a, b) => ({tot: a.tot + b.tot, got: a.got + b.got, n: a.n + b.n, own: a.own + b.own});
   const two = part('twohand'), pair = add(part('mainhand'), part('offhand'));
   let s = two.tot >= pair.tot ? two : pair;
@@ -898,11 +925,15 @@ function renderProg(T){
    (as your filters show it) gives and the hit your collected items give, talent hit included in both */
 function hitBarHTML(T){
   const h = planOf(T).hit; if(!h || !h.cap) return '';
-  const hitOf = (slot, id) => { const r = ((T.ranked || {})[slot] || []).find(x => String(x.id) === String(id)); return r && r.h ? +r.h : 0; };
+  // items you have from another tier's list count with their hit from there
+  const EXT = {}; SLOTS.forEach(s => slotModel(T, s).ext.forEach(x => EXT[s + '|' + x.id] = x));
+  const hitOf = (slot, id) => { const r = ((T.ranked || {})[slot] || []).find(x => String(x.id) === String(id)) || EXT[slot + '|' + id]; return r && r.h ? +r.h : 0; };
   const sum = (slot, ids) => ids.reduce((a, id) => a + hitOf(slot, id), 0);
   const bisIds = slot => slotModel(T, slot).rows.map(r => r.bis).filter(e => e && !e.plus).map(e => e.id);
   // what you would wear of what you have: per slot the best-ranked collected items
-  const ownIds = slot => ((T.ranked || {})[slot] || []).filter(e => owned.has(String(e.id))).slice(0, PER[slot] || 1).map(e => e.id);
+  const ownIds = slot => { const here = ((T.ranked || {})[slot] || []).filter(e => owned.has(String(e.id))), ext = Object.values(EXT).filter(x => EXT[slot + '|' + x.id] === x);
+    const l = ext.length ? here.map(e => ({id: e.id, st: +e.st || 0})).concat(ext).sort((a, b) => b.st - a.st) : here;
+    return l.slice(0, PER[slot] || 1).map(e => e.id); };
   // set bonuses with hit (Forever Leveling BiS): the highest bonus step the worn pieces reach (steps already include the lower ones)
   const setHit = ids => ((D.specs[specKey] || {}).hitSets || []).reduce((a, st) => { const n = st.items.filter(i => ids.has(String(i))).length;
     let b = 0; Object.keys(st.at).forEach(k => { if(n >= +k) b = Math.max(b, +st.at[k]); }); return a + b; }, 0);
@@ -984,14 +1015,14 @@ function farmHTML(T){
       (s.also||[]).filter(a => a.instance === focus && !farmSkip(a)).forEach(a => add(a.kind === 'quest' ? 'Quests' : a.boss, {x, chance:a.chance,
         note: a.kind === 'component' ? 'Drops ' + a.via + (s.type === 'upgrade' ? ' (also needed for the T0.5 quest)' : ' (needed for the quest)') : a.kind === 'quest' ? a.boss : 'Also drops here'}));
     });
-    const need = all.filter(x => hits(x.id) && !owned.has(x.id));
+    const need = all.filter(x => hits(x.id) && !have(x.id));
     h += `<div class="hint">Still needed here: ${need.filter(x=>x.role==='BiS').length} BiS · ${need.filter(x=>x.role==='2nd best').length} 2nd best · ${need.filter(x=>x.role.startsWith('Alt')).length} alternatives</div>`;
     h += `<div class="bosses">`;
     groups.forEach((rows, boss) => {
       h += `<div class="boss"><div class="boss-h">${esc(boss)}</div>`;
       rows.sort((a,b) => b.x.w - a.x.w).forEach(({x, chance, note}) => {
         const it = item(x.id), wh = `https://www.wowhead.com/forever/item=${x.id}`;   /* links only for the Wowhead tooltip; clicking still jumps to the item */
-        h += `<div class="loot${owned.has(x.id) ? ' owned' : ''}" data-jump="${x.id}"><a class="lwh" href="${wh}" onclick="event.preventDefault()"><img src="${esc(it.icon)}" alt=""></a>` +
+        h += `<div class="loot${have(x.id) ? ' owned' : ''}" data-jump="${x.id}"><a class="lwh" href="${wh}" onclick="event.preventDefault()"><img src="${esc(it.icon)}" alt=""></a>` +
              `<div><a class="lwh nm q${it.q}" href="${wh}" onclick="event.preventDefault()">${esc(it.name)}</a><div class="sub"><span class="k ${kcls(x.role)}">${x.role}</span>${LABEL[x.slot]}${x.variant ? ' · ' + esc(x.variant) : ''}${note ? ' · ' + esc(note) : ''}</div></div>` +
              `<div class="r">${chance ? (+chance).toFixed(1) + '%' : ''}</div></div>`;
       });
@@ -1009,7 +1040,7 @@ function farmHTML(T){
     (s.also||[]).forEach(a => { if(a.instance && !farmSkip(a)) put(by, a.instance, x); });
   });
   // the overview is what is still to farm: collected items leave it (and a place with nothing left leaves it too)
-  const need = m => [...m.values()].filter(x => !owned.has(x.id));
+  const need = m => [...m.values()].filter(x => !have(x.id));
   const score = xs => xs.reduce((n,x) => n + x.w, 0);
   const isMain = xs => xs.some(x => x.role === 'BiS' || x.role === '2nd best');
   const rows = (map, want) => [...map.entries()].map(([k, m]) => [k, need(m)]).filter(([k, xs]) => xs.length && isMain(xs) === want).sort((a,b) => score(b[1]) - score(a[1])).map(([k, xs]) => {
@@ -1153,7 +1184,7 @@ function renderHeader(){
   $('#fac').innerHTML = ['Alliance','Horde'].map(f => `<button data-fac="${f}"${f===faction?' class="on"':''}>${f}</button>`).join('');
 
   const all = collect(T), cnt = {};
-  all.filter(x => !owned.has(x.id)).forEach(x => { const s = item(x.id).src; if(!s) return; const set = new Set([s.instance, ...(s.also||[]).filter(a => !farmSkip(a)).map(a=>a.instance)].filter(Boolean)); set.forEach(i => cnt[i] = (cnt[i]||0) + 1); });
+  all.filter(x => !have(x.id)).forEach(x => { const s = item(x.id).src; if(!s) return; const set = new Set([s.instance, ...(s.also||[]).filter(a => !farmSkip(a)).map(a=>a.instance)].filter(Boolean)); set.forEach(i => cnt[i] = (cnt[i]||0) + 1); });
   const grp = t => (D.instances||[]).filter(d => d.type === t && cnt[d.name]).sort((a,b) => cnt[b.name]-cnt[a.name]).map(d => `<option value="${esc(d.name)}">${esc(d.name)} (${cnt[d.name]})</option>`).join('');
   const dg = grp('dungeon'), rd = grp('raid');
   $('#focusSel').innerHTML = `<option value="">${focus ? '← Overview (all items)' : 'Highlight a dungeon…'}</option>` + (dg ? `<optgroup label="Dungeons">${dg}</optgroup>` : '') + (rd ? `<optgroup label="Raids">${rd}</optgroup>` : '');
@@ -1178,8 +1209,8 @@ function popHTML(which){
   const sp = spec();
   if(which === 'own'){
     const T = tier(); let h = `<h2>Your progress (${esc(clsOf(specKey))})</h2><div class="hint" style="margin-bottom:8px">Right-click an item in the lists to mark it as collected. It is saved in this browser and comes back next time you open the page. Items ranked below what you own fade out, since they would not be upgrades.</div>`;
-    SLOTS.forEach(slot => { const m = slotModel(T, slot); const own = m.all.filter(e => owned.has(String(e.id)));
-      h += `<div class="chg"><b>${LABEL[slot]}</b>: ${own.length ? own.map(e => esc(item(e.id).name)).join(', ') + ` <span class="hint">(${m.better ? m.better + ' better left' : 'best owned'})</span>` : '<span class="hint">nothing owned yet</span>'}</div>`; });
+    SLOTS.forEach(slot => { const m = slotModel(T, slot); const own = m.all.filter(e => owned.has(String(e.id))).concat(m.ext);
+      h += `<div class="chg"><b>${LABEL[slot]}</b>: ${own.length ? own.map(e => esc(item(e.id).name) + (e.from ? ` <span class="hint">(${esc(e.from)})</span>` : '')).join(', ') + ` <span class="hint">(${m.better ? m.better + ' better left' : 'best owned'})</span>` : '<span class="hint">nothing owned yet</span>'}</div>`; });
     h += `<div class="bk" style="margin-top:10px"><h2>Backup</h2><div class="hint">Browsers keep this per computer. To move it or keep a copy: copy the code (collected items for every class + saved filters), and paste it back with Restore. A code from the in-game addon (Copy for website) goes here too: it marks the items that character has and unmarks the ones it no longer has.</div>` +
          `<textarea id="bkText" placeholder="Backup code or in-game addon code"></textarea><button class="clear" data-own-copy>Copy code</button><button class="clear" data-own-load>Restore from code</button><button class="clear" data-own-clear>Clear all</button><div class="hint" id="bkMsg"></div></div>`;
     return h;
@@ -1210,7 +1241,7 @@ function popHTML(which){
 
 function render(){
   newSet = newIds();
-  const T0 = tier(); WORSE = new Set(); FARM = null; if(T0) SLOTS.forEach(s => slotModel(T0, s).worse.forEach(id => WORSE.add(id)));
+  const T0 = tier(); WORSE = new Set(); COVER = new Map(); FARM = null; if(T0) SLOTS.forEach(s => { const m = slotModel(T0, s); m.worse.forEach(id => WORSE.add(id)); m.cover.forEach((x, id) => COVER.set(id, x)); });
   if(T0) FARM = new Set(collect(T0).map(x => x.id));
   renderHeader();
   renderFilters();
@@ -1235,7 +1266,7 @@ function showInfo(el){
   const T = tier() || {}, sp = D.specs[specKey] || {};
   const L = [];
   /* item stats are left to the Wowhead tooltip; this panel is about rankings, source and pairing */
-  L.push(`<div class="ih"><b class="nm q${it.q}">${esc(it.name)}</b> <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''}<span class="isl">${esc(LABEL[ctx.slot]||'')}</span></div>`);
+  L.push(`<div class="ih"><b class="nm q${it.q}">${esc(it.name)}</b> <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : COVER.has(id) ? ` <span style="color:var(--ok)">✓ collected: you have ${esc(item(COVER.get(id).id).name)} (${esc(COVER.get(id).from)}), which is better</span>` : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''}<span class="isl">${esc(LABEL[ctx.slot]||'')}</span></div>`);
 
   /* place in this slot by Forever Leveling BiS's score, and what Icy Veins / Method pick as BiS here */
   const fx = (it.fx || []).filter(x => !/^Use: /.test(x) || ctx.slot !== 'trinket');
