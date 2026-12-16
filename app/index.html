@@ -366,8 +366,14 @@ body.focus .tile.hasHit{border-color:var(--accent)}
 body.focus .tile:not(.hasHit){opacity:.5}
 
 /* centre */
-#center{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:start;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+#center{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:stretch;min-height:0}
 #center>*{flex-shrink:0}
+/* wish list: fills what the middle has left, scrolls inside, never makes the row taller */
+#center>.wpanel.open{flex:1 1 0;min-height:140px;display:flex;flex-direction:column}
+.wpanel{border-top:1px solid var(--line);padding-top:8px}
+.wph{display:flex;align-items:center;gap:5px;width:100%;background:none;border:0;color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0;text-align:left}
+.wph .wcar{color:var(--dim);width:10px} .wph .wst{color:var(--wish)} .wph .hint{margin-left:auto;font-weight:400}
+.wbody{flex:1 1 0;min-height:0;overflow:auto;margin-top:2px;padding-right:2px}
 .hitbar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);padding:0 2px;cursor:default}
 .hitbar .hb{position:relative;flex:1;height:9px;border-radius:5px;background:#2a2e38;border:1px solid #4a5060;overflow:hidden}
 .hitbar .hb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
@@ -417,7 +423,7 @@ h2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint
 .loot img{width:24px;height:24px;border-radius:4px}
 .loot .nm{font-size:12px}
 .loot a.lwh{display:block;line-height:0;text-decoration:none;cursor:pointer}
-.loot a.lwh.nm{line-height:normal}
+.loot a.lwh.nm{line-height:normal;display:inline}   /* points sit right after the name */
 .loot .sub{font-size:10.5px;color:var(--dim)}
 .loot .r{font-size:11px;color:var(--dim);text-align:right;white-space:nowrap}
 .loot.owned{opacity:.45;text-decoration:line-through}
@@ -1290,9 +1296,7 @@ function renderHeader(){
   $('#status').innerHTML =
 
     (errs.length ? `<button class="pill err" data-pop="err">Offline – saved data</button>` : '') +
-    (recent && !sp.firstFetch ? `<button class="pill hot" data-pop="chg">${ch.length} change${ch.length === 1 ? '' : 's'}</button>` : '') +
-
-    `<button class="pill${wishList().length ? ' wish' : ''}" data-pop="wish" title="Items you starred to go for, by where they drop. Star an item: hover it and click ☆ in its top-right corner">★ Wish list ${wishList().length}</button>`;
+    (recent && !sp.firstFetch ? `<button class="pill hot" data-pop="chg">${ch.length} change${ch.length === 1 ? '' : 's'}</button>` : '');   /* the wish list lives in the middle panel now (user 2026-12-17) */
 }
 
 function popHTML(which){
@@ -1342,7 +1346,7 @@ function render(){
   document.body.classList.toggle('focus', !!focus);
   if(!T || !T.bis.length){ $('#main').innerHTML = '<div class="msg">The guides have no items yet.</div>'; return; }
   const head = `<div class="colhead${customOn ? '' : ' apop'}"><span></span><span class="eh">Ench.</span><span>BiS</span><span>2nd best</span><span>${customOn ? 'Alternatives' : 'Alt.'}</span></div>`;
-  const center = `<div id="center">${infoHTML()}${hitBarHTML(T)}</div>`;
+  const center = `<div id="center">${infoHTML()}${hitBarHTML(T)}${wishPanelHTML(T)}</div>`;
   $('#main').innerHTML = compactView
     ? `<div class="col scol">${[LEFT, RIGHT].map(l => `<div class="sub"><div class="colhead h-bis"><span></span><span class="eh">Ench.</span><span>BiS</span></div>${tilesFor(T, l, 'bis')}</div>`).join('')}</div>` + center +
       `<div class="col scol">${[LEFT, RIGHT].map(l => `<div class="sub"><div class="colhead h-rest"><span></span><span>2nd best</span><span>Alt.</span></div>${tilesFor(T, l, 'rest')}</div>`).join('')}</div>` +
@@ -1602,11 +1606,39 @@ function wishHTML(){
     h += `</div>`; });
   return h;
 }
+/* wish list panel in the middle, under the hit bar: folds open / shut (remembered per browser), laid out like the
+   dungeon list at the bottom - grouped by where it drops, role badge, slot, points, drop chance (user 2026-12-17) */
+function wishPanelHTML(T){
+  const ids = wishList(), open = dev.get('wishOpen') !== false, togo = ids.filter(id => !owned.has(id)).length;
+  let h = `<div class="wpanel${open ? ' open' : ''}"><button class="wph" data-wtoggle title="${open ? 'Fold the wish list away' : 'Show the wish list'}">` +
+          `<span class="wcar">${open ? '▾' : '▸'}</span><span class="wst">★</span> Wish list<span class="hint">${ids.length ? ` ${togo} to go` + (ids.length > togo ? ` · ${ids.length - togo} collected` : '') : ''}</span></button>`;
+  if(!open) return h + `</div>`;
+  h += `<div class="wbody">`;
+  if(!ids.length) return h + `<div class="hint">Nothing on your wish list yet. Hover an item and click ☆ in its top-right corner to add it.</div></div></div>`;
+  const role = {}; collect(T).forEach(x => { if(!role[x.id]) role[x.id] = x; });
+  const where = {};
+  (spec().tiers || []).forEach(t => Object.entries(t.ranked || {}).forEach(([slot, l]) => (l || []).forEach(e => { const k = String(e.id); if(!where[k] || (t.name === tierName && where[k].tier !== tierName)) where[k] = {slot, tier: t.name, st: e.st}; })));
+  const groups = new Map();
+  ids.forEach(id => { const s = item(id).src || {}, g = s.instance || TYPE[s.type] || 'Unknown source'; if(!groups.has(g)) groups.set(g, []); groups.get(g).push(id); });
+  const left = l => l.filter(id => !owned.has(id)).length;
+  [...groups.entries()].sort((a, b) => left(b[1]) - left(a[1]) || b[1].length - a[1].length).forEach(([g, l]) => {
+    h += `<div class="boss"><div class="boss-h">${esc(g)} <span class="hint">${left(l)} to go</span></div>`;
+    l.forEach(id => { const it = item(id), s = it.src || {}, w = where[id] || {}, x = role[id], wh = `https://www.wowhead.com/forever/item=${id}`;
+      const st = x && x.st != null ? x.st : w.st;
+      const sub = (x ? `<span class="k ${kcls(x.role)}">${x.role}</span>` : '') +
+        [LABEL[(x || w).slot], w.tier && w.tier !== tierName ? w.tier : '', s.instance && s.boss ? s.boss : s.instance ? '' : srcLine(s)].filter(Boolean).map(esc).join(' · ');
+      h += `<div class="loot${owned.has(id) ? ' owned' : ''}" data-jump="${id}"><a class="lwh" href="${wh}" onclick="event.preventDefault()"><img src="${esc(it.icon)}" alt=""></a>` +
+           `<div><a class="lwh nm q${it.q}" href="${wh}" onclick="event.preventDefault()">${esc(it.name)}</a>${st != null ? `<span class="lpts" title="Forever Leveling BiS points">${st}</span>` : ''}<div class="sub">${sub}</div></div>` +
+           `<div class="r">${s.chance ? (+s.chance).toFixed(1) + '% ' : ''}<button class="wrm" data-iwish="${id}" title="Take off your wish list">★</button></div></div>`; });
+    h += `</div>`; });
+  return h + `</div></div>`;
+}
 function toggleOwned(id){ owned.has(id) ? owned.delete(id) : owned.add(id); saveOwned(); render(); }
 document.addEventListener('click', e => {
   // a click outside the open alternatives folds them back
   if(!customOn && expanded.size && !e.target.closest('.altpop, .altb, #pop, .dlg-back')){ expanded.clear(); render(); }
   // left click on an item = its link opens Wowhead; right click = collected on/off (contextmenu handler)
+  if(e.target.closest('[data-wtoggle]')){ dev.set('wishOpen', dev.get('wishOpen') === false); render(); return; }
   const iwb = e.target.closest('[data-iwish]');
   if(iwb){ e.preventDefault(); e.stopPropagation(); const id = iwb.dataset.iwish; needEdit(() => toggleWish(id)); return; }
   const ihb = e.target.closest('[data-ihide]');
