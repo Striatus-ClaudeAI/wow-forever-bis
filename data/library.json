@@ -217,7 +217,11 @@
                   "16169":  {
                                 "name":  "Ashenvale",
                                 "type":  "Raid"
-                            }
+                            },
+                  "2159":  {
+                               "name":  "Onyxia\u0027s Lair",
+                               "type":  "Zone"
+                           }
               },
     "npcs":  {
                  "10504":  {
@@ -17053,7 +17057,7 @@
                                 "faction":  "Both",
                                 "zone":  "Stormwind City",
                                 "qtype":  "quest ID: 7496 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Seek out Major Mattingly in the Valley of Heroes. Map Elwynn Forest \u003c",
-                                "instance":  "",
+                                "instance":  "Onyxia\u0027s Lair",
                                 "status":  "partial",
                                 "evidence":  {
                                                  "icyveins":  "quest ID: 7496 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Seek out Major Mattingly in the Valley of Heroes. Map Elwynn Forest \u003c / Both / Stormwind City"
@@ -17140,7 +17144,7 @@
                                 "faction":  "Both",
                                 "zone":  "Orgrimmar",
                                 "qtype":  "quest ID: 7491 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Seek out Overlord Runthak in the Valley of Strength. Map \u003cbutton type=\"button\" class=\"icydb-map__tab\" role=\"tab\" id=\"icydb-map-tab-1411\" aria-controls=\"icydb-map-panel-1411\" aria-selected=\"true\" tabindex=\"0\" dat",
-                                "instance":  "",
+                                "instance":  "Onyxia\u0027s Lair",
                                 "status":  "partial",
                                 "evidence":  {
                                                  "icyveins":  "quest ID: 7491 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Seek out Overlord Runthak in the Valley of Strength. Map \u003cbutton type=\"button\" class=\"icydb-map__tab\" role=\"tab\" id=\"icydb-map-tab-1411\" aria-controls=\"icydb-map-panel-1411\" aria-selected=\"true\" tabindex=\"0\" dat / Both / Orgrimmar"
@@ -21224,12 +21228,27 @@
                                               "Equip: Increases damage and healing done by magical spells and effects by up to 7"
                                           ],
                               "sources":  [
-
+                                              {
+                                                  "type":  "drop",
+                                                  "npc":  "Trash mobs",
+                                                  "zoneInst":  "Zul\u0027Farrak",
+                                                  "zoneType":  "dungeon",
+                                                  "chance":  null,
+                                                  "by":  [
+                                                             "flb"
+                                                         ]
+                                              },
+                                              {
+                                                  "type":  "world",
+                                                  "by":  [
+                                                             "flb"
+                                                         ]
+                                              }
                                           ],
                               "checks":  [
                                              {
-                                                 "s":  "warn",
-                                                 "t":  "No source found in the databases (guide says: Zone Drop in Zul\u0027Farrak)"
+                                                 "s":  "info",
+                                                 "t":  "Source from Forever Leveling BiS: Trash mobs in Zul\u0027Farrak, world drop"
                                              }
                                          ],
                               "status":  "partial",
@@ -24758,12 +24777,27 @@
                                                  "Equip: Your spells pierce 3 Magical Resistance."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84208,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  97450,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Saving the Best for Last"
                                                 }
                                             ],
                                  "status":  "warning",
@@ -24948,12 +24982,27 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 19"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84192,
+                                                     "quest":  "Anthion\u0027s Parting Words",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  97449,
+                                                     "quest":  "Anthion\u0027s Parting Words",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Anthion\u0027s Parting Words"
                                                 }
                                             ],
                                  "status":  "warning",
@@ -24996,12 +25045,27 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 21"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84192,
+                                                     "quest":  "Anthion\u0027s Parting Words",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  97449,
+                                                     "quest":  "Anthion\u0027s Parting Words",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Anthion\u0027s Parting Words"
                                                 }
                                             ],
                                  "status":  "warning",
@@ -26726,12 +26790,19 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 18"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "rep",
+                                                     "faction":  "The Watchers",
+                                                     "standing":  "Revered",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: The Watchers (Revered)"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -34831,16 +34902,25 @@
                                                 "Equip: Improves your chance to get a critical strike by 1.5%."
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Trash mobs",
+                                                    "zoneInst":  "Blackrock Depths",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: Drops from the Chest of The Seven in Blackrock Depths.)"
-                                               },
-                                               {
                                                    "s":  "fix",
                                                    "t":  "Guide says \u0027Drops from the Chest of The Seven in Blackrock Depths.\u0027, but the databases list it as: "
+                                               },
+                                               {
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Trash mobs in Blackrock Depths"
                                                }
                                            ],
                                 "status":  "corrected",
@@ -39111,16 +39191,25 @@
                                                 "Equip: Dying heals all party members within 40 yds for 1082 to 1270."
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Dark Coffer",
+                                                    "zoneInst":  "Blackrock Depths",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: Dropped by Doom\u0027rel in Blackrock Depths)"
-                                               },
-                                               {
                                                    "s":  "fix",
                                                    "t":  "Guide says \u0027Dropped by Doom\u0027rel in Blackrock Depths\u0027, but the databases list it as: "
+                                               },
+                                               {
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Dark Coffer in Blackrock Depths"
                                                }
                                            ],
                                 "status":  "corrected",
@@ -42247,16 +42336,25 @@
                                                 "Equip: Increases healing done by up to 9"
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Dark Coffer",
+                                                    "zoneInst":  "Blackrock Depths",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: Blackrock Depths)"
-                                               },
-                                               {
                                                    "s":  "fix",
                                                    "t":  "Guide says \u0027Blackrock Depths\u0027, but the databases list it as: "
+                                               },
+                                               {
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Dark Coffer in Blackrock Depths"
                                                }
                                            ],
                                 "status":  "corrected",
@@ -43752,12 +43850,27 @@
                                                  "Equip: Your spells pierce 5 Magical Resistance."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84208,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  97450,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: Reward from the T0.5 Quests.)"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Saving the Best for Last"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -44890,12 +45003,27 @@
                                                  "Equip: Increases healing done by up to 22"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84192,
+                                                     "quest":  "Anthion\u0027s Parting Words",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  97449,
+                                                     "quest":  "Anthion\u0027s Parting Words",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: Reward from the T0.5 Questline)"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Anthion\u0027s Parting Words"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -48955,12 +49083,27 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 26"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84199,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84206,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: T0.5 Quest Chain: Part 4)"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Saving the Best for Last"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -52501,12 +52644,27 @@
                                                  "Equip: Improves your chance to get a critical strike by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84195,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84203,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: Quest reward from the Tier 0.5 questline.)"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Saving the Best for Last"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -52860,12 +53018,27 @@
                                                  "Equip: Improves your chance to get a critical strike by 1.0%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84195,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84203,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: Quest reward from the Tier 0.5 questline.)"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Saving the Best for Last"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -64576,16 +64749,25 @@
                                                 "Equip: Improves your chance to get a critical strike by 1.0%."
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Sothos and Jarien\u0027s Heirlooms",
+                                                    "zoneInst":  "Stratholme",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: Dropped by Sothos in Stratholme - Living.)"
-                                               },
-                                               {
                                                    "s":  "fix",
                                                    "t":  "Guide says \u0027Dropped by Sothos in Stratholme - Living.\u0027, but the databases list it as: "
+                                               },
+                                               {
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Sothos and Jarien\u0027s Heirlooms in Stratholme"
                                                }
                                            ],
                                 "status":  "corrected",
@@ -67289,12 +67471,27 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 19"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84192,
+                                                     "quest":  "Anthion\u0027s Parting Words",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  97449,
+                                                     "quest":  "Anthion\u0027s Parting Words",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: Reward from the T0.5 Quests.)"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Anthion\u0027s Parting Words"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -76419,12 +76616,27 @@
                                                 "Equip: Improves your chance to get a critical strike by 1.0%."
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  7496,
+                                                    "quest":  "Celebrating Good Times",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  7491,
+                                                    "quest":  "For All To See",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: quest Celebrating Good Times, quest For All To See"
                                                }
                                            ],
                                 "status":  "partial",
@@ -80568,12 +80780,27 @@
                                                  "Equip: Increases healing done by up to 33"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84198,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  97414,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Saving the Best for Last"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -81717,12 +81944,27 @@
                                                 "Equip: Increases your chance to Parry an attack by 1.0%."
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  7496,
+                                                    "quest":  "Celebrating Good Times",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  7491,
+                                                    "quest":  "For All To See",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: quest Celebrating Good Times, quest For All To See"
                                                }
                                            ],
                                 "status":  "partial",
@@ -88370,12 +88612,17 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "world",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: world drop"
                                                }
                                            ],
                                 "status":  "partial",
@@ -89878,12 +90125,21 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Dark Coffer",
+                                                    "zoneInst":  "Blackrock Depths",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Dark Coffer in Blackrock Depths"
                                                }
                                            ],
                                 "status":  "partial",
@@ -95335,12 +95591,17 @@
                                                "Equip: Deals 7 Fire damage to anyone who strikes you with a melee attack."
                                            ],
                                "sources":  [
-
+                                               {
+                                                   "type":  "world",
+                                                   "by":  [
+                                                              "flb"
+                                                          ]
+                                               }
                                            ],
                                "checks":  [
                                               {
-                                                  "s":  "warn",
-                                                  "t":  "No source found in the databases (guide says: )"
+                                                  "s":  "info",
+                                                  "t":  "Source from Forever Leveling BiS: world drop"
                                               }
                                           ],
                                "status":  "partial",
@@ -99314,12 +99575,21 @@
                                                 "Chance on hit: Deal 138 to 212 Fire damage. Deals 3 times as much damage to Plants."
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Gordok Tribute",
+                                                    "zoneInst":  "Dire Maul",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Gordok Tribute in Dire Maul"
                                                }
                                            ],
                                 "status":  "partial",
@@ -99912,12 +100182,21 @@
                                                 "Equip: Increases healing done by up to 15"
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Sothos and Jarien\u0027s Heirlooms",
+                                                    "zoneInst":  "Stratholme",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Sothos and Jarien\u0027s Heirlooms in Stratholme"
                                                }
                                            ],
                                 "status":  "partial",
@@ -101792,12 +102071,21 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Dark Coffer",
+                                                    "zoneInst":  "Blackrock Depths",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Dark Coffer in Blackrock Depths"
                                                }
                                            ],
                                 "status":  "partial",
@@ -102328,12 +102616,21 @@
                                                 "Equip: Improves your chance to hit by 1.0%."
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Sothos and Jarien\u0027s Heirlooms",
+                                                    "zoneInst":  "Stratholme",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Sothos and Jarien\u0027s Heirlooms in Stratholme"
                                                }
                                            ],
                                 "status":  "partial",
@@ -105104,12 +105401,21 @@
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 16"
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Dark Coffer",
+                                                    "zoneInst":  "Blackrock Depths",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Dark Coffer in Blackrock Depths"
                                                }
                                            ],
                                 "status":  "partial",
@@ -105398,12 +105704,27 @@
                                                "Equip: Increases damage and healing done by magical spells and effects by up to 23"
                                            ],
                                "sources":  [
-
+                                               {
+                                                   "type":  "drop",
+                                                   "npc":  "Trash mobs",
+                                                   "zoneInst":  "Zul\u0027Farrak",
+                                                   "zoneType":  "dungeon",
+                                                   "chance":  null,
+                                                   "by":  [
+                                                              "flb"
+                                                          ]
+                                               },
+                                               {
+                                                   "type":  "world",
+                                                   "by":  [
+                                                              "flb"
+                                                          ]
+                                               }
                                            ],
                                "checks":  [
                                               {
-                                                  "s":  "warn",
-                                                  "t":  "No source found in the databases (guide says: )"
+                                                  "s":  "info",
+                                                  "t":  "Source from Forever Leveling BiS: Trash mobs in Zul\u0027Farrak, world drop"
                                               }
                                           ],
                                "status":  "partial",
@@ -107904,12 +108225,27 @@
                                                  "Equip: Increases healing done by up to 37"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  84198,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  97414,
+                                                     "quest":  "Saving the Best for Last",
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: quest Saving the Best for Last"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -120601,12 +120937,21 @@
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 66"
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "drop",
+                                                    "npc":  "Trash mobs",
+                                                    "zoneInst":  "Blackrock Depths",
+                                                    "zoneType":  "dungeon",
+                                                    "chance":  null,
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: Trash mobs in Blackrock Depths"
                                                }
                                            ],
                                 "status":  "partial",
@@ -127277,12 +127622,17 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "world",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: world drop"
                                                }
                                            ],
                                 "status":  "partial",
@@ -127770,12 +128120,17 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "world",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: world drop"
                                                }
                                            ],
                                 "status":  "partial",
@@ -133606,12 +133961,17 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "world",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: world drop"
                                                }
                                            ],
                                 "status":  "partial",
@@ -136021,12 +136381,17 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "world",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: world drop"
                                                }
                                            ],
                                 "status":  "partial",
@@ -136061,12 +136426,17 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "world",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: world drop"
                                                }
                                            ],
                                 "status":  "partial",
@@ -136939,12 +137309,17 @@
 
                                             ],
                                 "sources":  [
-
+                                                {
+                                                    "type":  "world",
+                                                    "by":  [
+                                                               "flb"
+                                                           ]
+                                                }
                                             ],
                                 "checks":  [
                                                {
-                                                   "s":  "warn",
-                                                   "t":  "No source found in the databases (guide says: )"
+                                                   "s":  "info",
+                                                   "t":  "Source from Forever Leveling BiS: world drop"
                                                }
                                            ],
                                 "status":  "partial",
@@ -178415,12 +178790,21 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 27"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npc":  "a boss (not named yet)",
+                                                     "zoneInst":  "Hyjal Summit",
+                                                     "zoneType":  "raid",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: a boss (not named yet) in Hyjal Summit"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -179590,12 +179974,21 @@
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 15"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npc":  "a boss (not named yet)",
+                                                     "zoneInst":  "Hyjal Summit",
+                                                     "zoneType":  "raid",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: a boss (not named yet) in Hyjal Summit"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -179640,12 +180033,21 @@
                                                  "Equip: Your spells pierce 5 Magical Resistance."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npc":  "a boss (not named yet)",
+                                                     "zoneInst":  "Hyjal Summit",
+                                                     "zoneType":  "raid",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: )"
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: a boss (not named yet) in Hyjal Summit"
                                                 }
                                             ],
                                  "status":  "partial",

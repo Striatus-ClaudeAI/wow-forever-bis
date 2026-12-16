@@ -129,6 +129,15 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
             # the boss that drops it (used when the databases know no source, e.g. Forever's own raid bosses)
             if ($t -eq 'drop' -and $npc -and $chunk -match '[{,]npc="([^"]+)"') { $s.npc = $npc; $s.nm = $Matches[1] }
             if ($t -eq 'drop' -and $chunk -match '[{,]zoneId=(\d+)') { $z = [int]$Matches[1]; if ($z -in 16919, 717) { $s.side = 1 } elseif ($z -eq 2437) { $s.side = 2 } }
+            # where to get it when the databases know no source (user 2026-12-16: no item may show "Other"): the zone and
+            # boss name of a drop (also "Trash", "Unknown boss"), a quest's id / name / zone, a reputation's standing
+            if ($chunk -match '[{,]zoneId=(\d+)') { $s.z = [int]$Matches[1] }
+            if ($chunk -match '[{,]zone="([^"]+)"') { $s.zn = $Matches[1] }
+            if ($chunk -match '[{,]raidZoneId=(\d+)') { $s.rz = [int]$Matches[1] }
+            if ($t -eq 'drop' -and -not $s.nm -and $chunk -match '[{,]npc="([^"]+)"') { $s.nm = $Matches[1] }
+            if ($t -eq 'quest' -and $chunk -match '[{,]id=(\d+)') { $s.q = [int]$Matches[1] }
+            if ($t -eq 'quest' -and $chunk -match '[{,]name="([^"]+)"') { $s.qn = $Matches[1] }
+            if ($chunk -match '[{,]repStanding=(\d+)') { $s.rs = [int]$Matches[1] }
             $srcs += $s
         }
     }

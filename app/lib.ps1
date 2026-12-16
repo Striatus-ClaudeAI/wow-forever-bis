@@ -906,17 +906,54 @@ function Update-StaleStats($lib, $flb, [scriptblock]$Log = { param($m) Write-Hos
     }
     return $n
 }
+# reputation names Forever Leveling BiS gives only by id (Wowhead's faction pages are not readable; add new ones here)
+$FlbRepNames = @{ 2819 = 'The Watchers' }
+$FlbStanding = @{ 4 = 'Neutral'; 5 = 'Friendly'; 6 = 'Honored'; 7 = 'Revered'; 8 = 'Exalted' }
+# Items the databases know no source for get Forever Leveling BiS's (user 2026-12-16: "i generally don't want any item
+# with a "other" as this would mean, the site doesn't show where to farm it"): its boss (with NPC id), else the
+# dungeon / raid it drops in (a chest, "Trash", or a boss it doesn't name yet), its quests, its reputation, or a world drop.
 function Add-FlbDropSources($lib) {
     if (-not $FlbI) { return 0 }
     $n = 0
+    $sideName = @{ 1 = 'Alliance'; 2 = 'Horde' }
     foreach ($k in @($lib.items.Keys)) {
         $it = $lib.items[$k]; if (@($it.sources | Where-Object { $_ }).Count) { continue }
-        $d = @(@($FlbI.items.$k.src) | Where-Object { $_ -and $_.t -eq 'drop' -and $_.npc -and $_.nm -and $_.nm -ne 'Trash' })
-        if (-not $d.Count) { continue }
-        $it.sources = @($d | ForEach-Object { [ordered]@{ type = 'drop'; npcId = [int]$_.npc; npc = $_.nm; chance = $null; by = @('flb') } })
-        $it.checks = @(@($it.checks) | Where-Object { $_ -and $_.t -notmatch '^No source found' }) + @(@{ s = 'info'; t = "Source from Forever Leveling BiS: dropped by $(($d | ForEach-Object { $_.nm }) -join ', ')" })
+        $fs = @(@($FlbI.items.$k.src) | Where-Object { $_ }); if (-not $fs.Count) { continue }
+        $out = @(); $what = @()
+        foreach ($f in $fs) {
+            $zn = $(if ($f.z -and $lib.zones.Contains("$($f.z)")) { $lib.zones["$($f.z)"].name } elseif ($f.zn) { $f.zn } else { '' })
+            $zt = $(if ($f.z -and $lib.zones.Contains("$($f.z)")) { "$($lib.zones["$($f.z)"].type)".ToLower() } elseif ($f.raid) { 'raid' } else { 'dungeon' })
+            if ($f.t -eq 'drop' -and $f.npc -and $f.nm -and $f.nm -ne 'Trash') {
+                $out += [ordered]@{ type = 'drop'; npcId = [int]$f.npc; npc = $f.nm; chance = $null; by = @('flb') }; $what += "dropped by $($f.nm)"
+            } elseif ($f.t -eq 'drop' -and $zn -and $zt -in 'dungeon', 'raid') {
+                $boss = $(if (-not $f.nm -or $f.nm -eq 'Trash') { 'Trash mobs' } elseif ($f.nm -eq 'Unknown boss') { 'a boss (not named yet)' } else { $f.nm })
+                $out += [ordered]@{ type = 'drop'; npc = $boss; zoneInst = $zn; zoneType = $zt; chance = $null; by = @('flb') }; $what += "$boss in $zn"
+            } elseif ($f.t -eq 'quest' -and $f.q) {
+                if (-not $lib.quests.Contains("$($f.q)")) {
+                    $rz = $(if ($f.rz -and $lib.zones.Contains("$($f.rz)")) { $lib.zones["$($f.rz)"].name } else { '' })
+                    $lib.quests["$($f.q)"] = [ordered]@{ name = $f.qn; faction = $(if ($sideName[[int]$f.side]) { $sideName[[int]$f.side] } else { 'Both' })
+                        zone = $(if ($f.z -and $lib.zones.Contains("$($f.z)")) { $lib.zones["$($f.z)"].name } else { '' }); qtype = ''; instance = $rz; status = 'partial'; by = @('flb') }
+                }
+                $out += [ordered]@{ type = 'quest'; questId = [int]$f.q; quest = $f.qn; by = @('flb') }; $what += "quest $($f.qn)"
+            } elseif ($f.t -eq 'vendor' -and $f.rep) {
+                $rn = $FlbRepNames[[int]$f.rep]; if (-not $rn) { continue }
+                $st = $(if ($FlbStanding[[int]$f.rs]) { $FlbStanding[[int]$f.rs] } else { 'Friendly' })
+                $out += [ordered]@{ type = 'rep'; faction = $rn; standing = $st; by = @('flb') }; $what += "$rn ($st)"
+            } elseif ($f.t -in 'boe', 'drop') {
+                $out += [ordered]@{ type = 'world'; by = @('flb') }; $what += 'world drop'
+            }
+        }
+        if (-not $out.Count) { continue }
+        $it.sources = $out
+        $it.checks = @(@($it.checks) | Where-Object { $_ -and $_.t -notmatch '^No source found' }) + @(@{ s = 'info'; t = "Source from Forever Leveling BiS: $(($what | Select-Object -Unique) -join ', ')" })
         $n++
     }
+    # a quest reward that needs a raid drop (Head of Onyxia): the quest's farm place is that raid
+    foreach ($p in $FlbI.items.PSObject.Properties) { foreach ($f in @($p.Value.src)) {
+        if (-not ($f -and $f.q -and $f.rz) -or -not $lib.quests.Contains("$($f.q)") -or $lib.quests["$($f.q)"].instance) { continue }
+        if (-not $lib.zones.Contains("$($f.rz)")) { try { $z = Parse-WhZone (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "https://nether.wowhead.com/forever/tooltip/zone/$($f.rz)").Content; if ($z) { $lib.zones["$($f.rz)"] = $z } } catch {} }
+        if ($lib.zones.Contains("$($f.rz)")) { $lib.quests["$($f.q)"].instance = $lib.zones["$($f.rz)"].name; $n++ }
+    } }
     return $n
 }
 function Update-IdlessDropNpcs($lib, [scriptblock]$Log = {}) {
@@ -974,6 +1011,8 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
             if (-not $script:NpcByNameIdx) { $script:NpcByNameIdx = @{}; foreach ($k in @($lib.npcs.Keys)) { $x = $lib.npcs[$k]; $nn = "$($x.name)"
                 if (-not $script:NpcByNameIdx.ContainsKey($nn) -or ($script:NpcByNameIdx[$nn].type -eq 'zone' -and $x.type -ne 'zone')) { $script:NpcByNameIdx[$nn] = $x } } }
             $n = $script:NpcByNameIdx["$($_.npc)"] }
+        # a drop Forever Leveling BiS knows only by its dungeon / raid (a chest, trash, an unnamed boss)
+        if (-not $n -and $_.zoneInst) { $n = [ordered]@{ instance = $_.zoneInst; type = $_.zoneType; short = (Get-Short $_.zoneInst); status = 'partial' } }
         [ordered]@{ npc = $_.npc; chance = $_.chance; inst = $(if ($n) { $n.instance } else { '' }); itype = $(if ($n) { $n.type } else { '' }); short = $(if ($n) { $n.short } else { '' }); nstatus = $(if ($n) { $n.status } else { 'unverified' }) }
     } | Sort-Object { - [double]$_.chance })
     $inst = @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' -and ($_.chance -ge 1 -or $null -eq $_.chance) })   # no rate known = e.g. a tribute chest
