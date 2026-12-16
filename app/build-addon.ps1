@@ -171,7 +171,7 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("-- gk = the guides behind this tier, dis = slots where they disagree, su / psu = whole-set totals per weapon setup,`n")
 [void]$sb.Append("-- hit / phit = hit, cap and talent hit (tl; p...: with PvP rank items on), hh = each item's hit, en = enchant per item (item id, or s<spellId> for an enchanter's enchant),`n")
 [void]$sb.Append("-- none = no lists published yet. Specs: hs = set bonuses with hit { items, at = { [pieces] = hit } }.`n")
-[void]$sb.Append("-- I: items { name, quality, icon, source line (Alliance), h = Horde source line if different, p = 1 PvP rank item,`n")
+[void]$sb.Append("-- I: items { name, quality, icon, source line (Alliance), h = Horde source line if different, p = 1 PvP rank item, wf = stats Wowhead changed after Forever Leveling BiS's data,`n")
 [void]$sb.Append("--   c / ch = source filter (index in CATS, Alliance / Horde; none = world drop), s / sh = seasonal,`n")
 [void]$sb.Append("--   r / rh = reputation needed (index in R), rs / rsh = standing, o / oh = where it comes from (see SrcStruct) }.`n")
 [void]$sb.Append("-- N: instances { name, short name, type }.`n")
@@ -280,6 +280,7 @@ foreach ($id in ($used.Keys | Sort-Object { if ("$_" -match '^\d+$') { [int64]$_
     if ($it.repH -and $it.repH -ne $it.rep) { $line += ',rh=' + (RepIndex $it.repH) }
     if ($it.repStanding) { $line += ',rs=' + (Q $it.repStanding) }
     if ($it.repStandingH -and $it.repStandingH -ne $it.repStanding) { $line += ',rsh=' + (Q $it.repStandingH) }
+    if ($it.whFix) { $line += ',wf=' + (Q $it.whFix) }
     $oA = SrcStruct $it.src
     if ($oA) { $line += ',o=' + $oA }
     if ($it.srcH) { $oH = SrcStruct $it.srcH; if ($oH -and $oH -ne $oA) { $line += ',oh=' + $oH } }

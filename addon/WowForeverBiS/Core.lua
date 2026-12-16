@@ -90,6 +90,7 @@ function ns.Item(id)
         link = link,
         src = (ns.char and ns.char.faction == "Horde" and d.h) or d[4] or "",
         pvp = d.p == 1,
+        wf = d.wf,   -- Wowhead changed its stats after Forever Leveling BiS's data (the ranking uses Wowhead's)
     }
 end
 

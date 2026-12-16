@@ -262,6 +262,7 @@ local function ItemTip(self)
     if ns.IsOwned(self.id) then GameTooltip:AddLine("Collected: this character has it", Hex(C.ok))
     elseif V and V.worse[self.id] then GameTooltip:AddLine("No upgrade over what this character has", Hex(C.dim)) end
     if self.st then GameTooltip:AddLine("Forever Leveling BiS: " .. tostring(self.st) .. " points", Hex(C.accent)) end
+    if it.wf then GameTooltip:AddLine("Stats from Wowhead (newer than Forever Leveling BiS): " .. it.wf, Hex(C.accent)) end
     local m = V and self.slot and V.m[self.slot]
     if m and not m.custom then
         local picks = ns.GuidePicks(V.T, self.slot)
