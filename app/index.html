@@ -245,12 +245,16 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .flag.hid{color:var(--bad)} .flag.seas{color:var(--s-seasonal)} .flag.oh{color:var(--accent)}
 .cellcol{display:flex;flex-direction:column;gap:5px;min-width:0}
 .ecol{align-self:stretch;display:grid;grid-auto-rows:1fr;gap:5px;align-items:center;justify-items:center}
-/* Compact view (user 2026-12-17): left column = every slot's enchant + BiS, right column = its 2nd best + alternatives */
+/* Simplified view (user 2026-12-17): left column = every slot's enchant + BiS, right column = its 2nd best + alternatives,
+   and none of the extras ("remove all noise like point value"): points, source tags under the small icons, NEW / check / season /
+   2H marks, the slot flags and the BiS points line. Item names, where they drop, collected / faded state and the hit bar stay. */
+body.simple .src .pts,body.simple .apt,body.simple .vmark,body.simple .badge,body.simple .sea,body.simple .v2h,
+body.simple .tile .tag,body.simple .slot-lbl .flag,body.simple .bpts{display:none}
 .tile.t-bis,.colhead.h-bis{grid-template-columns:52px 28px minmax(0,1fr)}
 .tile.t-rest,.colhead.h-rest{grid-template-columns:52px minmax(0,1fr) minmax(0,1.25fr)}
 .colhead.h-rest span:nth-child(2){color:var(--ok)}
 .colhead.h-rest span:nth-child(3){color:var(--faint)}
-/* the view switch: an iPhone-style toggle, off = Detailed view (default), on = Compact view */
+/* the view switch: an iPhone-style toggle, off = Detailed view (default), on = Simplified view */
 .vsw{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--faint);cursor:pointer;user-select:none;position:relative}
 .vsw input{position:absolute;opacity:0;width:0;height:0;margin:0}
 .vsw .sw{position:relative;width:40px;height:24px;border-radius:12px;background:#3a3f4b;transition:background .2s;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
@@ -456,7 +460,7 @@ body.ttR #cmpTips{left:auto;right:var(--ttr)}
   <select id="spec" title="Specialization"></select>
   <div class="seg" id="tiers"></div>
   <div class="seg fac" id="fac" title="Items only the other faction can get are left out"></div>
-  <label class="vsw" title="Detailed view: each slot in one row. Compact view: all BiS on the left, 2nd best and alternatives on the right"><span class="vl" data-vl="detailed">Detailed view</span><input type="checkbox" id="viewSw"><span class="sw"></span><span class="vl" data-vl="compact">Compact view</span></label>
+  <label class="vsw" title="Detailed view: each slot in one row, with points and every detail. Simplified view: all BiS on the left, 2nd best and alternatives on the right, without the extras"><span class="vl" data-vl="detailed">Detailed view</span><input type="checkbox" id="viewSw"><span class="sw"></span><span class="vl" data-vl="simple">Simplified view</span></label>
   <select id="focusSel" title="Highlight everything from one dungeon (Esc clears)"></select>
   <div class="prog" id="prog"></div>
   <div class="status" id="status"></div>
@@ -529,7 +533,7 @@ const store = {
 const clsOf = k => (D.specs[k] && D.specs[k].cls) || '';
 let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn, gpick = {}, lastPreset = -2;   // lastPreset: saved filter picked last (-1 Guide BIS, -2 none)   // gpick: slot -> guide key whose BiS you put first (Replace BiS)
 let wish = {};           // wish list (user 2026-12-16): wish[spec] = [item ids you want to go for]
-let compactView = dev.get('view', 'detailed') === 'compact';   // this browser's choice; Detailed view is the default
+let compactView = ['simple', 'compact'].includes(dev.get('view', 'detailed'));   // this browser's choice; Detailed view is the default
 let editMode = false;    // Custom list: the ✕ / + controls only show while editing
 let sideOpen = dev.get('sideOpen', true);
 let expanded = new Set();
@@ -905,7 +909,7 @@ function enchCell(T, slot, e){
   const it = item(id);
   return `<a class="ecell" href="https://www.wowhead.com/forever/${esc(it.wh || 'item=' + id)}" target="_blank" rel="noopener"><img src="${esc(it.icon)}" alt="${esc(it.name)}"></a>`;
 }
-/* part: 'all' = the whole row (Detailed view); Compact view: 'bis' = enchant + BiS, 'rest' = 2nd best + alternatives
+/* part: 'all' = the whole row (Detailed view); Simplified view: 'bis' = enchant + BiS, 'rest' = 2nd best + alternatives
    (the slot's flags go with its BiS) */
 function tile(T, slot, part = 'all'){
   const p = tileParts(T, slot), m = p.m;
@@ -937,7 +941,7 @@ function tilesFor(T, slots, part = 'all'){
     s !== 'weapons' ? tile(T, s, part) : customOn ? tile(T, 'mainhand', part) + tile(T, 'offhand', part) :
     has('mainhand') || has('offhand') ? weaponTile(T, part) : '').join('');
 }
-/* Compact view: the two columns hold the same slots, so each pair of tiles gets the height of the taller one */
+/* Simplified view: the two columns hold the same slots, so each pair of tiles gets the height of the taller one */
 function alignRows(){
   const cols = document.querySelectorAll('#main > .col'); if(cols.length < 2) return;
   const L = cols[0].querySelectorAll('.tile'), R = cols[cols.length - 1].querySelectorAll('.tile');
@@ -1290,7 +1294,7 @@ function render(){
   const T0 = tier(); WORSE = new Set(); COVER = new Map(); FARM = null; if(T0) SLOTS.forEach(s => { const m = slotModel(T0, s); m.worse.forEach(id => WORSE.add(id)); m.cover.forEach((x, id) => COVER.set(id, x)); });
   if(T0) FARM = new Set(collect(T0).map(x => x.id));
   renderHeader();
-  $('#viewSw').checked = compactView; document.querySelectorAll('.vl').forEach(x => x.classList.toggle('on', (x.dataset.vl === 'compact') === compactView));
+  $('#viewSw').checked = compactView; document.querySelectorAll('.vl').forEach(x => x.classList.toggle('on', (x.dataset.vl === 'simple') === compactView)); document.body.classList.toggle('simple', compactView);
   renderFilters();
   renderSide();
   const T = tier();
@@ -1309,10 +1313,10 @@ function render(){
   if(window.$WowheadPower && window.$WowheadPower.refreshLinks) try{ window.$WowheadPower.refreshLinks(); }catch(e){}
 }
 function setFocus(f){ focus = f || null; store.set('focus', focus); render(); }
-const setView = c => { if(c === compactView) return; compactView = c; dev.set('view', c ? 'compact' : 'detailed'); render(); };
+const setView = c => { if(c === compactView) return; compactView = c; dev.set('view', c ? 'simple' : 'detailed'); render(); };
 $('#viewSw').addEventListener('change', e => setView(e.target.checked));
 // clicking a name picks that view (the switch itself flips between them)
-document.querySelectorAll('.vl').forEach(x => x.addEventListener('click', e => { e.preventDefault(); setView(x.dataset.vl === 'compact'); }));
+document.querySelectorAll('.vl').forEach(x => x.addEventListener('click', e => { e.preventDefault(); setView(x.dataset.vl === 'simple'); }));
 
 function showInfo(el){
   const box = $('#info'); if(!box) return;
