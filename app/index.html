@@ -96,6 +96,10 @@ a.it:hover .iwish,.iwish.on{display:block}
 .hrow img{width:20px;height:20px;border-radius:3px;flex-shrink:0}
 .hrow .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hrow .hb{font-size:11px;opacity:.6}
+.rrow .ck{width:12px;color:var(--ok);font-weight:700;flex-shrink:0}
+.rrow.off .nm{text-decoration:line-through;opacity:.5}
+.chip.part{border-color:var(--dim)}
+.chip.pvp.off{opacity:.55}
 .hrow:hover .hb{opacity:1;color:var(--ok)}
 .hall{justify-content:center;border-top:1px solid var(--line);border-radius:0 0 5px 5px;margin-top:2px}
 #undoHide{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--dim);z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.4)}
@@ -206,6 +210,10 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .addon-box .ab-ver{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.5}
 .addon-box .ab-ver b{color:var(--text);font-weight:600}
 .addon-box .ab-msg:empty{display:none}
+.guide-box{margin-top:8px}
+.guide-box .gl{display:flex;flex-wrap:wrap;gap:4px 10px}
+.guide-box .gl a{color:var(--accent);font-size:12px;text-decoration:none}
+.guide-box .gl a:hover{text-decoration:underline}
 .side-new input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:12px;padding:3px 6px}
 .side-new button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--accent);cursor:pointer;font-size:12px;padding:2px 8px}
 .side-new button:disabled{opacity:.4;cursor:default}
@@ -477,8 +485,6 @@ body.ttR #cmpTips{left:auto;right:var(--ttr)}
   <select id="spec" title="Specialization"></select>
   <div class="seg" id="tiers"></div>
   <div class="seg fac" id="fac" title="Items only the other faction can get are left out"></div>
-  <select id="focusSel" title="Highlight everything from one dungeon (Esc clears)"></select>
-  <div class="prog" id="prog"></div>
   <div class="status" id="status"></div>
 </header>
 <div class="filters" id="filters"></div>
@@ -1190,6 +1196,11 @@ function renderSide(){
   h += `<div class="side-new"><input id="presetName" maxlength="40" placeholder="Name current filters" aria-label="Preset name"><button data-preset-save title="Save the current filters and highlighted dungeon. Keys 1-9 apply a saved one, 0 shows everything.">Save</button></div></div>`;
 
   h += addonBoxHTML();
+  // the guides behind these lists (moved here from the header, user 2026-12-17)
+  { const sp = spec(), srcs = (sp.sources || [sp.source]).filter(x => x && x.url);
+    h += `<div class="side-box guide-box"><h2><span>Guides</span></h2><div class="gl">` +
+      srcs.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.name)} updated ${esc(x.updated || '?')}">${esc(x.name)} ↗</a>`).join('') +
+      (sp.statSrc ? `<a href="https://www.curseforge.com/wow/addons/forever-leveling-bis" target="_blank" rel="noopener" title="${esc(sp.statSrc)} - checked ${esc(D.fetchedAt)}">Forever Leveling BiS ↗</a>` : '') + `</div></div>`; }
   $('#sideBody').innerHTML = h;
 }
 function applyPreset(i){
@@ -1217,16 +1228,24 @@ function renderFilters(){
   Object.values(T.ranked||{}).forEach(l => scored(l).forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; }));
   const st = {hi:'highlight', hide:'hidden', hideEpic:'epic hidden'}, reps = new Map();
   Object.values(T.ranked||{}).forEach(l => scored(l).forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
-  $('#filters').innerHTML = `<span class="lbl" title="Click a source: highlight → hide → show">Sources</span>` +
-    CATS.filter(([k]) => cnt[k]).map(([k, name]) => `<button class="chip ${fv(k)||''}" data-chip="${k}" title="${cnt[k]} item(s)${k === 'craft' ? ' - click: highlight, then epics hidden (blues still shown), then all hidden, then shown' : ''}"><i class="dot" style="background:var(--s-${k})"></i>${esc(name)}${fv(k) ? ` <span class="st">${st[fv(k)]}</span>` : ''}</button>`).join('') +
-    (((tb => tb.pvp || Object.values(tb.ranked || {}).some(l => l.some(e => pvpOf(e.id))))(tierBase() || {})) ? `<span class="sep"></span><button class="chip pvp${pvpOn() ? ' on' : ''}" data-pvp title="Include PvP rank items (honor gear such as Premier Grand Marshal's). Off by default. On: Best in slot is Forever Leveling BiS's set with them (its PvP source with Honor on). Battleground reputation rewards (Warsong Gulch, Arathi Basin, Alterac Valley) count like any other item either way (in-game: PvP on, Honor off)."><i class="dot" style="background:var(--bad)"></i>PvP Rank Items <span class="st">${pvpOn() ? 'included' : 'off'}</span></button>` : '') +
-    (reps.size ? `<span class="sep"></span><span class="lbl">Reputation</span>` + [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r;
-      return `<button class="chip ${filt[k]||''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><i class="dot" style="background:var(--s-rep)"></i>${esc(r.replace(/^The /,''))}${filt[k] ? ` <span class="st">${st[filt[k]]}</span>` : ''}</button>`; }).join('') : '') +
+  /* the sources bar, simpler (user 2026-12-17: "more user friendly and less noise"): a click shows / hides a source
+     (Crafted: shown → blues only → hidden); reputations sit in one dropdown */
+  const tip = (k, n) => fv(k) === 'hide' ? 'Hidden - click to show' : k === 'craft' && fv(k) === 'hideEpic' ? 'Blues only - click to hide all crafted items' : n + ' item(s) - click to ' + (k === 'craft' ? 'hide the epics' : 'hide');
+  const chip = (k, name) => `<button class="chip ${fv(k)||''}" data-chip="${esc(k)}" title="${tip(k, cnt[k] || 0)}"><i class="dot" style="background:var(--s-${k})"></i>${esc(name)}${fv(k) === 'hideEpic' ? ' <span class="st">blues only</span>' : ''}</button>`;
+  const repKeys = [...reps.keys()].map(r => 'rep:' + r), repOff = (fv('rep') === 'hide' ? 1 : 0) + repKeys.filter(k => fv(k) === 'hide').length;
+  $('#filters').innerHTML = `<span class="lbl" title="Click a source to hide or show its items">Show</span>` +
+    CATS.filter(([k]) => cnt[k] && k !== 'rep').map(([k, name]) => chip(k, name)).join('') +
+    (cnt.rep || reps.size ? `<span class="hdd"><button class="chip${repOff ? ' part' : ''}" data-hdd title="Reputation rewards: show or hide them all, or one faction"><i class="dot" style="background:var(--s-rep)"></i>Reputation${repOff ? ` <span class="st">${repOff} hidden</span>` : ''} &#9662;</button><div class="hmenu">` +
+      (cnt.rep ? `<button class="hrow rrow${fv('rep') === 'hide' ? ' off' : ''}" data-chip="rep"><span class="ck">${fv('rep') === 'hide' ? '' : '✓'}</span><span class="nm">All reputation items</span><span class="hb">${cnt.rep}</span></button>` : '') +
+      [...reps.entries()].sort().map(([r, rs]) => { const k = 'rep:' + r, off = fv(k) === 'hide';
+        return `<button class="hrow rrow${off ? ' off' : ''}" data-chip="${esc(k)}" title="Needs ${esc(r)} at ${esc([...rs].join(' / '))}"><span class="ck">${off ? '' : '✓'}</span><span class="nm">${esc(r.replace(/^The /,''))}</span><span class="hb">${esc([...rs].join(' / '))}</span></button>`; }).join('') +
+      `</div></span>` : '') +
+    (((tb => tb.pvp || Object.values(tb.ranked || {}).some(l => l.some(e => pvpOf(e.id))))(tierBase() || {})) ? `<button class="chip pvp${pvpOn() ? ' on' : ' off'}" data-pvp title="Include PvP rank items (honor gear such as Premier Grand Marshal's). Off by default. On: Best in slot is Forever Leveling BiS's set with them (its PvP source with Honor on). Battleground reputation rewards (Warsong Gulch, Arathi Basin, Alterac Valley) count like any other item either way (in-game: PvP on, Honor off)."><i class="dot" style="background:var(--bad)"></i>PvP rank items</button>` : '') +
     /* hidden items (user 2026-12-12): one dropdown, open on hover or click; each item has its Wowhead tooltip on hover, a click brings it back */
     ((hid => hid.length ? `<span class="sep"></span><span class="hdd"><button class="chip hid" data-hdd title="Items you hid with the button on an item">Hidden (${hid.length}) &#9662;</button><div class="hmenu">` +
       hid.map(k => { const id = k.slice(5), it = item(id); return `<a class="hrow" href="https://www.wowhead.com/forever/item=${esc(id)}" target="_blank" rel="noopener" data-unhide="${esc(k)}"><img src="${esc(it.icon)}" alt=""><span class="nm q${it.q}">${esc(it.name)}</span><span class="hb">&#8634; return</span></a>`; }).join('') +
       (hid.length > 1 ? `<button class="hrow hall" data-unhide="*">&#8634; bring all back</button>` : '') + `</div></span>` : '')(Object.keys(filt).filter(k => k.startsWith('item:') && filt[k] === 'hide'))) +
-    (Object.keys(filt).some(k => k !== 'pvp') ? `<button class="reset" data-reset>reset</button>` : '');
+    (Object.keys(filt).some(k => k !== 'pvp') ? `<button class="reset" data-reset title="Show every source again (hidden items stay hidden: bring them back from Hidden)">show all</button>` : '');
 }
 
 /* the specs this profile made its own (filters, saved filters, guide picks, PvP switch, Custom list) or that hold an item it
@@ -1266,11 +1285,8 @@ function renderHeader(){
 
   const all = collect(T), cnt = {};
   all.filter(x => !have(x.id)).forEach(x => { const s = item(x.id).src; if(!s) return; const set = new Set([s.instance, ...(s.also||[]).filter(a => !farmSkip(a)).map(a=>a.instance)].filter(Boolean)); set.forEach(i => cnt[i] = (cnt[i]||0) + 1); });
-  const grp = t => (D.instances||[]).filter(d => d.type === t && cnt[d.name]).sort((a,b) => cnt[b.name]-cnt[a.name]).map(d => `<option value="${esc(d.name)}">${esc(d.name)} (${cnt[d.name]})</option>`).join('');
-  const dg = grp('dungeon'), rd = grp('raid');
-  $('#focusSel').innerHTML = `<option value="">${focus ? '← Overview (all items)' : 'Highlight a dungeon…'}</option>` + (dg ? `<optgroup label="Dungeons">${dg}</optgroup>` : '') + (rd ? `<optgroup label="Raids">${rd}</optgroup>` : '');
-  $('#focusSel').value = focus && !focus.startsWith('type:') ? focus : '';
-  renderProg(T);
+  // header without the clutter (user 2026-12-17): no dungeon picker, BiS bar, BIS Collected, addon or guide links -
+  // the left panel has the addon and the guides; a dungeon is highlighted by clicking it under Where to farm
 
   const ch = sp.changes || [], recent = newSet.size > 0, errs = D.errors || [];
   const ids = new Set(all.map(x => x.id));
@@ -1280,11 +1296,8 @@ function renderHeader(){
 
     (errs.length ? `<button class="pill err" data-pop="err">Offline – saved data</button>` : '') +
     (recent && !sp.firstFetch ? `<button class="pill hot" data-pop="chg">${ch.length} change${ch.length === 1 ? '' : 's'}</button>` : '') +
-    `<button class="pill${owned.size ? ' ok' : ''}" data-pop="own" title="Best in slot items you have collected, of the BiS row as your filters show it (weapons: the better of two-hander or main + off hand). Click: your collected items">BIS Collected ${(b => b.own + ' / ' + b.n)(bisProgress(T))} ✓</button>` +
 
-    `<button class="pill${wishList().length ? ' wish' : ''}" data-pop="wish" title="Items you starred to go for, by where they drop. Star an item: hover it and click ☆ in its top-right corner">★ Wish list ${wishList().length}</button>` +
-    `<button class="pill" data-pop="addon" title="These lists in World of Warcraft, with your collected items">⬇ Download in-game addon</button>` +
-    srcs.map(s => `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.name)} updated ${esc(s.updated || '?')}">${esc(s.name)} ↗</a>`).join('') + (sp.statSrc ? `<a class="pill" href="https://www.curseforge.com/wow/addons/forever-leveling-bis" target="_blank" rel="noopener" title="${esc(sp.statSrc)} - checked ${esc(D.fetchedAt)}">Forever Leveling BiS ↗</a>` : '');
+    `<button class="pill${wishList().length ? ' wish' : ''}" data-pop="wish" title="Items you starred to go for, by where they drop. Star an item: hover it and click ☆ in its top-right corner">★ Wish list ${wishList().length}</button>`;
 }
 
 function popHTML(which){
@@ -1651,7 +1664,7 @@ document.addEventListener('click', e => {
   else if(t.dataset.more){ const s = t.dataset.more, was = expanded.has(s); if(t.classList.contains('altb')) expanded.clear(); was ? expanded.delete(s) : expanded.add(s); render(); }
   else if(t.dataset.focus){ setFocus(t.dataset.focus); }
   else if('clear' in t.dataset){ setFocus(null); }
-  else if(t.dataset.chip){ const k = t.dataset.chip; needProfileEdit(() => { setFv(k, (k === 'craft' ? {undefined:'hi', hi:'hideEpic', hideEpic:'hide', hide:undefined} : {undefined:'hi', hi:'hide', hide:undefined})[fv(k)]); store.set('filters', filt); render(); }); }
+  else if(t.dataset.chip){ const k = t.dataset.chip; needProfileEdit(() => { setFv(k, (k === 'craft' ? {undefined:'hideEpic', hi:'hide', hideEpic:'hide', hide:undefined} : {undefined:'hide', hi:'hide', hide:undefined})[fv(k)]); store.set('filters', filt); render(); }); }
   else if('reset' in t.dataset){ needProfileEdit(() => { filt = pvpOn() ? {pvp: 'on'} : {}; store.set('filters', filt); render(); }); }
   else if(t.dataset.jump){ document.querySelectorAll(`.tile .it[data-id="${t.dataset.jump}"]`).forEach(el => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); }); }
   else if(t.dataset.pop){ pop.innerHTML = popHTML(t.dataset.pop); pop.dataset.which = t.dataset.pop; pop.classList.toggle('open'); if(window.$WowheadPower && window.$WowheadPower.refreshLinks) try{ window.$WowheadPower.refreshLinks(); }catch(x){} }
@@ -1680,7 +1693,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keydown', e => { if(e.key !== 'Enter' || !(e.target.closest && e.target.closest('.addon-paste'))) return;
   e.preventDefault(); const b = e.target.closest('.addon-box').querySelector('[data-addon-ok]'); if(b) b.click(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(dlgOpen()){ closeDlg(); return; } $('#pop').classList.remove('open'); if(!customOn && expanded.size){ expanded.clear(); render(); } if(focus) setFocus(null); } });
-$('#focusSel').addEventListener('change', e => setFocus(e.target.value || null));
+
 function setSpec(k){ specKey = k; store.set('spec', specKey); const so = store.get('specOf', {}); so[clsOf(k)] = k; store.set('specOf', so); tier(); loadSheet();   /* every spec has its own sheets; stay on the same tier if this spec has it */ owned = new Set((ownedBy[clsOf(k)] || []).map(String)); expanded = new Set(); render(); }
 $('#spec').addEventListener('change', e => setSpec(e.target.value));
 $('#fac').addEventListener('click', e => { const b = e.target.closest('[data-fac]'); if(!b || b.dataset.fac === faction) return; faction = b.dataset.fac; store.set('faction', faction); render(); });
