@@ -758,13 +758,13 @@ function slotModel(T, slot){
   if(ownedE.length >= n){ const cut = rk(ownedE[n-1]); all.forEach(e => { if(rk(e) > cut && !e.plus && !owned.has(String(e.id))) worse.add(String(e.id)); }); }
   let better = ownedE.length ? (() => { const cut = rk(ownedE[Math.min(n, ownedE.length) - 1]); return all.filter(e => rk(e) < cut && !e.plus && !owned.has(String(e.id)) && !hidden(e.id)).length; })() : null;
   // items you have from another tier's list (user 2026-12-16: Phase I gear while looking at Pre-Raid): by their Forever
-  // Leveling BiS points they can beat this list - the BiS they beat counts as collected and what they beat fades
+  // Leveling BiS points they can beat this list - what they beat fades as no upgrade (greyed out, not shown as collected)
   const ext = ownedElsewhere(T, slot, all), cover = new Map();
   if(ext.length){
     const sc = e => e && !e.plus && e.st != null ? +e.st : null, mine = e => owned.has(String(e.id));
     // the BiS spots you have no item for, strongest first: each takes the best item you have elsewhere that beats it
     const open = bis.filter(e => sc(e) != null && !mine(e)).sort((a, b) => sc(b) - sc(a));
-    let j = 0; open.forEach(e => { if(ext[j] && ext[j].st >= sc(e)){ cover.set(String(e.id), ext[j]); j++; } });
+    let j = 0; open.forEach(e => { if(ext[j] && ext[j].st >= sc(e)){ cover.set(String(e.id), ext[j]); worse.add(String(e.id)); j++; } });
     // with as many items as the slot holds, everything scoring no more than your worst of them is no upgrade
     const ownSc = ownedE.map(sc).filter(v => v != null).concat(ext.map(x => x.st)).sort((a, b) => b - a);
     const cutS = ownSc[Math.min(n, ownSc.length) - 1];
@@ -783,9 +783,9 @@ function ownedElsewhere(T, slot, all){
       if(!best[id] || +e.st > best[id].st) best[id] = {id, st: +e.st, h: e.h, from: t.name}; }); });
   return Object.values(best).sort((a, b) => b.st - a.st);
 }
-/* collected as shown: an item you have, or a BiS that something better you have (from another tier's list) replaces */
+/* COVER: a BiS that something better you have from another tier's list replaces (it fades, and the hover says why) */
 let COVER = new Map();
-const have = id => owned.has(String(id)) || COVER.has(String(id));
+const have = id => owned.has(String(id));
 /* the "Replace BiS" choices for a disputed slot: each guide whose (visible) picks are not all in the BiS row;
    guides that pick the same items share one button */
 function pickOptions(T, slot){
@@ -1266,7 +1266,7 @@ function showInfo(el){
   const T = tier() || {}, sp = D.specs[specKey] || {};
   const L = [];
   /* item stats are left to the Wowhead tooltip; this panel is about rankings, source and pairing */
-  L.push(`<div class="ih"><b class="nm q${it.q}">${esc(it.name)}</b> <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : COVER.has(id) ? ` <span style="color:var(--ok)">✓ collected: you have ${esc(item(COVER.get(id).id).name)} (${esc(COVER.get(id).from)}), which is better</span>` : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''}<span class="isl">${esc(LABEL[ctx.slot]||'')}</span></div>`);
+  L.push(`<div class="ih"><b class="nm q${it.q}">${esc(it.name)}</b> <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : COVER.has(id) ? ` <span class="hint">no upgrade: you have ${esc(item(COVER.get(id).id).name)} (${esc(COVER.get(id).from)}), which is better</span>` : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''}<span class="isl">${esc(LABEL[ctx.slot]||'')}</span></div>`);
 
   /* place in this slot by Forever Leveling BiS's score, and what Icy Veins / Method pick as BiS here */
   const fx = (it.fx || []).filter(x => !/^Use: /.test(x) || ctx.slot !== 'trinket');
