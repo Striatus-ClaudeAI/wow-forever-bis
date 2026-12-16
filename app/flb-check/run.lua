@@ -42,10 +42,16 @@ for _, f in ipairs(files) do
 end
 for _, h in ipairs(handlers) do local ok, e = pcall(h[2], h[1], "ADDON_LOADED", "ForeverLevelingBiS"); if not ok then io.stderr:write("ADDON_LOADED: " .. tostring(e) .. string.char(10)) end end
 ns.db.chars = ns.db.chars or {}
+-- Biome.lua (v1.18: a place / time of day pick, its area bonuses) is not loaded: no pick, as on the site
+ns.Biome = ns.Biome or function() return nil, nil end
+ns.Target = ns.Target or function() return nil end
+ns.Locks = ns.Locks or { Active = function() return nil end }   -- Locks.lua (v1.18: items locked at 60): none
 -- FLB_PVP: the addon's PvP source on - "bg": battleground reputation rewards only (the site's default), "all": with Honor gear too
 -- (the site's "PvP Rank Items" switch). ns.db is the stub, which ignores writes: these sit on top of it.
 local pvpMode = os.getenv("FLB_PVP")
 if pvpMode then ns.db = setmetatable({ pvp = true, pvpHonor = (pvpMode == "all") }, { __index = ns.db }) end  -- (ns.db is the stub: these sit on top of it)
+-- Quest's "Current zone" switch (v1.18, off by default): the stub would answer on, leaving out every quest outside the zone
+ns.db = setmetatable({ questZone = false }, { __index = ns.db })
 if os.getenv("FLB_NORAND") then for id, it in pairs(ns.Items) do if it.rand then ns.Items[id] = nil end end end
 ns.charDB = { spec = SPEC, sim = { level = 60 } }
 local p = ns.GetProfile()

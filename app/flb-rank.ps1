@@ -22,7 +22,7 @@ if (Test-Path $flbEnchFile) { $FlbE = [IO.File]::ReadAllText($flbEnchFile) | Con
 $FlbClassId = @{ WARRIOR = 1; PALADIN = 2; HUNTER = 3; ROGUE = 4; PRIEST = 5; SHAMAN = 7; MAGE = 8; WARLOCK = 9; DRUID = 11 }
 # the setups each spec may use, default first (Scoring.lua SPEC_SETUPS)
 $FlbSpecSetups = @{
-    'WARRIOR.arms' = @('twohand'); 'WARRIOR.fury' = @('dualwield'); 'WARRIOR.protection' = @('shield')
+    'WARRIOR.arms' = @('twohand'); 'WARRIOR.fury' = @('dualwield', 'twohand'); 'WARRIOR.protection' = @('shield')
     'PALADIN.holy' = @('held', 'twohand'); 'PALADIN.protection' = @('shield'); 'PALADIN.retribution' = @('twohand')
     'HUNTER.beastmastery' = @('twohand', 'dualwield'); 'HUNTER.marksmanship' = @('twohand', 'dualwield'); 'HUNTER.survival' = @('twohand', 'dualwield'); 'HUNTER.survivalmelee' = @('twohand', 'dualwield')
     'ROGUE.assassination' = @('dualwield'); 'ROGUE.combat' = @('dualwield'); 'ROGUE.subtlety' = @('dualwield')
@@ -219,10 +219,17 @@ function Get-FlbEnchStats($stats, $X, [string]$gk, [string]$kind, $it) {
         if ($FlbEnchSpecial -contains $p.Name) { $s += Get-FlbEnchSpecial $p.Name ([double]$p.Value) $X $gk $kind $it } else { $s += [double]$p.Value * (Get-FlbW $X $p.Name) } }
     return $s
 }
+# a measured table's row for the spec: the weapon setup's own row where it has one ("fury:twohand", addon v1.18:
+# Fury with a two-hander), else the spec's (the addon's ns.SetupOf)
+function Get-FlbSpecRow($byClass, $X) {
+    if (-not $byClass) { return $null }
+    if ($X.setup) { $own = $byClass."$($X.spec):$($X.setup)"; if ($null -ne $own) { return $own } }
+    return $byClass.($X.spec)
+}
 function Get-FlbEnchEffect([string]$effect, $X, [string]$gk, [string]$kind, $it) {
     $t = $FlbE.effects.$effect; if (-not $t) { return $null }
     if ($t.all) { return Get-FlbEnchStats $t.all $X $gk $kind $it }
-    $row = $t.($X.cls).($X.spec); if (-not $row) { return 0.0 }
+    $row = Get-FlbSpecRow $t.($X.cls) $X; if (-not $row) { return 0.0 }
     if ($gk -eq 'offhand' -and $row.offHand) { $row = $row.offHand }
     $v = Get-FlbEnchStats $row $X $gk $kind $it
     if ($t.cap) { $o = Get-FlbEnchEffect "$($t.cap.effect)" $X $gk $kind $it; if ($null -ne $o) { $v = [Math]::Min($v, $o * [double]$t.cap.share) } }
@@ -290,7 +297,7 @@ function Get-FlbParts($it, [string]$id, $X) {
         if ($capped -and $p.Name -in 'hitPct', 'rhitPct') { continue }
         $st += [double]$p.Value * (Get-FlbW $X $p.Name)
     }
-    $ef = $FlbI.effects.$id; if ($ef) { $ef = $ef.($X.cls) }; if ($ef) { $ef = $ef.($X.spec) }
+    $ef = $FlbI.effects.$id; if ($ef) { $ef = Get-FlbSpecRow $ef.($X.cls) $X }
     $es = 0.0; if ($ef -and $ef.s) { foreach ($p in $ef.s.PSObject.Properties) { $es += [double]$p.Value * (Get-FlbW $X $p.Name) } }
     $st += $es
     $dps = 0.0; $off = 0.0
@@ -329,7 +336,7 @@ function Get-FlbPlan($groups, $X) {
     $valOf = { param($set, [int]$count)
         $key = "$($set.name)|$count"
         if (-not $setVal.ContainsKey($key)) {
-            $by = $set.values.($X.cls).($X.spec); $at = 0; $v = $null
+            $by = Get-FlbSpecRow $set.values.($X.cls) $X; $at = 0; $v = $null
             if ($by) { foreach ($p in $by.PSObject.Properties) { $k = [int]$p.Name; if ($k -le $count -and $k -gt $at) { $at = $k; $v = $p.Value } } }
             $sc = 0.0; $hit = 0.0
             if ($v) { foreach ($p in $v.PSObject.Properties) {
@@ -355,7 +362,7 @@ function Get-FlbPlan($groups, $X) {
         foreach ($gg in $bySet[$sn].g.Values) { $seen = @{}; $k = 0
             foreach ($lx in @($gg.l | Sort-Object { $_.loss })) { if ($k -lt $gg.n -and -not $seen[$lx.id]) { $seen[$lx.id] = 1; $k++; $losses += $lx.loss } } }
         $losses = @($losses | Sort-Object)
-        $by = $bySet[$sn].set.values.($X.cls).($X.spec); if (-not $by) { continue }
+        $by = Get-FlbSpecRow $bySet[$sn].set.values.($X.cls) $X; if (-not $by) { continue }
         $keep = $false; $top = 0
         foreach ($cnt in @($by.PSObject.Properties | ForEach-Object { [int]$_.Name } | Sort-Object)) {
             if ($cnt -le $losses.Count) { $sv = & $valOf $bySet[$sn].set $cnt; $lost = 0.0; for ($i = 0; $i -lt $cnt; $i++) { $lost += $losses[$i] }

@@ -688,9 +688,14 @@ function hits(id){
   if(focus.startsWith('type:')) return !s.instance && s.type === focus.slice(5);
   return s.instance === focus || (s.also||[]).some(a => a.instance === focus && !farmSkip(a));
 }
+/* NEW marks only the item changes of the latest update that changed anything (user 2026-12-16: "only the item changes
+   that happen in this update are marked as new, previous new has to be removed") - a spec whose last change is older shows none */
+let LAST_CHANGE = null;
+const lastChange = () => LAST_CHANGE != null ? LAST_CHANGE : (LAST_CHANGE = Object.values(D.specs).reduce((m, sp) =>
+  Object.values(sp.fac || {}).reduce((m2, fo) => fo.changeDate && (fo.changes || []).length && fo.changeDate > m2 ? fo.changeDate : m2, m), ''));
 function newIds(){
   const sp = spec(), set = new Set();
-  if(!sp.changeDate) return set;
+  if(!sp.changeDate || sp.changeDate !== lastChange()) return set;
   if((Date.now() - new Date(sp.changeDate.replace(' ','T')).getTime()) / 864e5 > 14) return set;
   (sp.changes||[]).forEach(c => (c.added||[]).forEach(id => set.add(String(id))));
   return set;

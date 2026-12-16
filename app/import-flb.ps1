@@ -59,9 +59,9 @@ $sets = @()
 $sb = [IO.File]::ReadAllText((Join-Path $AddOn 'Data\SetBonuses.lua'))
 foreach ($m in [regex]::Matches($sb, '(?s)\["([^"]+)"\] = \{ id = (\d+), size = (\d+), items = \{([^}]*)\}, values = \{(.*?)\n    \} \}')) {
     $vals = [ordered]@{}
-    foreach ($cm in [regex]::Matches($m.Groups[5].Value, '(?m)^\s+([A-Z]+) = \{(.*)\},?\s*$')) {
+    foreach ($cm in [regex]::Matches(($m.Groups[5].Value -replace '\["([\w:]+)"\] =', '$1 ='), '(?m)^\s+([A-Z]+) = \{(.*)\},?\s*$')) {
         $c = $cm.Groups[1].Value; $vals[$c] = [ordered]@{}
-        foreach ($sm in [regex]::Matches($cm.Groups[2].Value, '(\w+) = \{((?:\s*\[\d+\] = \{[^}]*\},?)+)\s*\}')) {
+        foreach ($sm in [regex]::Matches($cm.Groups[2].Value, '([\w:]+) = \{((?:\s*\[\d+\] = \{[^}]*\},?)+)\s*\}')) {
             $tiers = [ordered]@{}
             foreach ($tm in [regex]::Matches($sm.Groups[2].Value, '\[(\d+)\] = \{([^}]*)\}')) { $tiers[$tm.Groups[1].Value] = Read-Pairs $tm.Groups[2].Value }
             $vals[$c][$sm.Groups[1].Value] = $tiers
@@ -137,10 +137,11 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
 # item effects: per class / spec the stats an effect is worth (offHand: its worth in the off hand)
 $effects = [ordered]@{}; $cur = $null
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ItemEffects.lua'))) {
+    $line = $line -replace '\["([\w:]+)"\] =', '$1 ='   # a weapon setup's own row: ["fury:twohand"] (v1.18)
     if ($line -match '^    \[(\d+)\] = \{') { $cur = [ordered]@{}; $effects[$Matches[1]] = $cur; continue }
     if (-not $cur -or $line -notmatch '^\s+([A-Z]+) = \{(.*)\},?\s*$') { continue }
     $c = $Matches[1]; $cur[$c] = [ordered]@{}
-    foreach ($sm in [regex]::Matches($Matches[2], '(\w+) = \{((?:[^{}]|\{[^{}]*\})*)\}')) {
+    foreach ($sm in [regex]::Matches($Matches[2], '([\w:]+) = \{((?:[^{}]|\{[^{}]*\})*)\}')) {
         $body = $sm.Groups[2].Value; $off = [regex]::Match($body, 'offHand = \{([^}]*)\}')
         $e = [ordered]@{ s = (Read-Stats ($body -replace 'offHand = \{[^}]*\},?', '')) }
         if ($off.Success) { $e.oh = Read-Stats $off.Groups[1].Value }
@@ -150,10 +151,11 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ItemEffects.lu
 # effects the addon's own model prices (Data/ModelEffects.lua), added to the ones above (Core.lua does the same)
 $cur = $null
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelEffects.lua'))) {
+    $line = $line -replace '\["([\w:]+)"\] =', '$1 ='
     if ($line -match '^    \[(\d+)\] = \{') { $id = $Matches[1]; if (-not $effects.Contains($id)) { $effects[$id] = [ordered]@{} }; $cur = $effects[$id]; continue }
     if (-not $cur -or $line -notmatch '^\s+([A-Z]+) = \{(.*)\},?\s*$') { continue }
     $c = $Matches[1]; if (-not $cur.Contains($c)) { $cur[$c] = [ordered]@{} }
-    foreach ($sm in [regex]::Matches($Matches[2], '(\w+) = \{([^{}]*)\}')) {
+    foreach ($sm in [regex]::Matches($Matches[2], '([\w:]+) = \{([^{}]*)\}')) {
         $sp2 = $sm.Groups[1].Value; $add = Read-Stats $sm.Groups[2].Value
         if (-not $cur[$c].Contains($sp2)) { $cur[$c][$sp2] = [ordered]@{ s = [ordered]@{} } }
         foreach ($k in $add.Keys) { $cur[$c][$sp2].s[$k] = [double]$cur[$c][$sp2].s[$k] + $add[$k] }
@@ -197,7 +199,7 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Enchants.lua')
 }
 $fx = [IO.File]::ReadAllText((Join-Path $AddOn 'Data\EnchantEffects.lua'))
 $body = [regex]::Match($fx, '(?s)ns\.EnchantEffects = (\{.*\})').Groups[1].Value
-$body = $body -replace '--[^\n]*', '' -replace '\[(\d+)\]\s*=', '"$1":' -replace '\b([A-Za-z_]\w*)\s*=', '"$1":' -replace ',(\s*\})', '$1'
+$body = $body -replace '--[^\n]*', '' -replace '\["([^"]+)"\]\s*=', '"$1":' -replace '\[(\d+)\]\s*=', '"$1":' -replace '\b([A-Za-z_]\w*)\s*=', '"$1":' -replace ',(\s*\})', '$1'
 $enchFx = $body | ConvertFrom-Json
 if ($ench.Count -lt 100 -or @($enchFx.PSObject.Properties).Count -lt 15) { throw "Read only $($ench.Count) enchants / $(@($enchFx.PSObject.Properties).Count) enchant effects - not saving." }
 [IO.File]::WriteAllText($outEnch, ([ordered]@{ source = "Forever Leveling BiS $version by Thunder, used with permission"; enchants = $ench; effects = $enchFx } | ConvertTo-Json -Depth 10 -Compress), (New-Object Text.UTF8Encoding $false))

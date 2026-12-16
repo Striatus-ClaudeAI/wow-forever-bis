@@ -878,6 +878,32 @@ $WhNpcHints = @{
 }
 # Items the databases give no source for, but Forever Leveling BiS names the boss that drops them (v1.16.2 added
 # Grovekeeper etc. pieces dropped straight from Hyjal Summit bosses): use that boss (its NPC id is checked on Wowhead)
+# Items whose stats changed in the game (Forever Leveling BiS has the new ones, e.g. the buffed Hyjal raid gear, v1.18):
+# the stats text on the site comes from the Wowhead tooltip read when the item was added, so read it again where the
+# primary stats differ from Forever Leveling BiS's. Once per item and addon version (flbCk), as a tooltip that still
+# differs would be read every run. Clears svVer so Update-Tooltips reads the item's stat values again too.
+function Update-StaleStats($lib, $flb, [scriptblock]$Log = { param($m) Write-Host $m }) {
+    if (-not $flb -or -not $flb.items) { return 0 }
+    $ver = [regex]::Match("$($flb.source)", 'v[\d.]+').Value
+    $map = [ordered]@{ int = 'Intellect'; sta = 'Stamina'; spi = 'Spirit'; agi = 'Agility'; str = 'Strength' }
+    $stale = @()
+    foreach ($k in @($lib.items.Keys)) {
+        $it = $lib.items[$k]; $f = $flb.items.$k
+        if (-not $f -or -not $f.stats -or $f.rand -or $it.random -or -not $it.stats -or "$($it.flbCk)" -eq $ver) { continue }
+        foreach ($fk in $map.Keys) { if ([int]$f.stats.$fk -ne [int]$it.stats[$map[$fk]]) { $stale += $k; break } }
+    }
+    if (-not $stale.Count) { return 0 }
+    & $Log "  stats changed in the game for $($stale.Count) item(s) - reading their Wowhead tooltips again..."
+    $u = @{}; foreach ($k in $stale) { $u[$k] = "https://nether.wowhead.com/forever/tooltip/item/$k" }
+    $pages = Get-Texts $u; $n = 0
+    foreach ($k in $stale) {
+        $w = Parse-WhItem $pages[$k]; if (-not $w -or $w.name -ne $lib.items[$k].name) { continue }   # failed: next run
+        $lib.items[$k].stats = $w.stats; $lib.items[$k].effects = @($w.effects); $lib.items[$k].flbCk = $ver
+        if ($lib.items[$k].Contains('svVer')) { $lib.items[$k].Remove('svVer') }
+        $n++
+    }
+    return $n
+}
 function Add-FlbDropSources($lib) {
     if (-not $FlbI) { return 0 }
     $n = 0
