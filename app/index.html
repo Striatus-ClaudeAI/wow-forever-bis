@@ -366,7 +366,7 @@ body.focus .tile.hasHit{border-color:var(--accent)}
 body.focus .tile:not(.hasHit){opacity:.5}
 
 /* centre */
-#center{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:stretch;min-height:0}
+#center{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;align-self:stretch;min-height:0;position:sticky;top:10px}   /* sticky: the Wowhead tooltip docks over it, so the click help stays */
 #center>*{flex-shrink:0}
 /* wish list: fills what the middle has left, scrolls inside, never makes the row taller */
 #center>.wpanel.open{flex:1 1 0;min-height:140px;display:flex;flex-direction:column}
@@ -1437,7 +1437,7 @@ function showInfo(el){
     const st = it.status === 'verified' ? '<span style="color:var(--ok)">✓ verified</span>' : it.status === 'corrected' ? '<span style="color:var(--fix)">guide info corrected</span>' : '<span style="color:var(--warn)">not fully verified</span>';
     L.push(`<div class="l refs">${st}${(it.notes||[]).length ? ': ' + it.notes.map(esc).join(' · ') : ''}${it.fit ? ' · ' + esc(it.fit) : ''}</div>`);
   }
-  box.innerHTML = L.join('');
+  box.innerHTML = L.join(''); box.dataset.item = id;
 }
 /* Dock the Wowhead tooltip over the middle panel (it replaces the hover panel there); the guides' picks go beside it,
    over the item column the mouse is NOT in. Only when the panel sits between the two item columns. */
@@ -1708,7 +1708,8 @@ document.addEventListener('mouseover', e => {
   const el = e.target.closest('.it[data-id]');
   // wide screens: the Wowhead tooltip replaces the hover panel; narrow ones keep the panel
   if(el){ dockTip(el); if(!document.body.classList.contains('ttdock')) showInfo(el); cmpTips(el); }
-  else if(!e.target.closest('.wowhead-tooltip')){ document.body.classList.remove('ttdock', 'ttR'); cmpTips(null); }
+  else if(!e.target.closest('.wowhead-tooltip')){ document.body.classList.remove('ttdock', 'ttR'); cmpTips(null);
+    const ib = $('#info'); if(ib && ib.dataset.item) ib.outerHTML = infoHTML(); }   // the click help comes back once the mouse leaves the items
 });
 document.addEventListener('keydown', e => {
   const typing = e.target.closest && e.target.closest('input,textarea,select');
