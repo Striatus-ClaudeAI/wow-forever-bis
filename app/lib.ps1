@@ -1,4 +1,4 @@
-# Shared helpers: HTTP, source parsers and the verified library.
+﻿# Shared helpers: HTTP, source parsers and the verified library.
 # Dot-source this file. Keep it ASCII-only (PowerShell 5.1 reads scripts as ANSI).
 
 $Root     = Split-Path -Parent $PSScriptRoot
@@ -111,6 +111,7 @@ function Parse-WhStats([string]$json) {
     foreach ($l in $lines) {
         if ($l -match '^([+-]\d+) (Strength|Agility|Stamina|Intellect|Spirit)$') { & $add $Matches[2].Substring(0, 3) ([int]$Matches[1]); continue }
         if ($l -match '^(\d+) Armor$') { & $add 'Armor' ([int]$Matches[1]); continue }
+        if ($l -match '^Restores \+?(\d+) mana per 5 sec\.?$') { & $add 'MP5' ([int]$Matches[1]); continue }   # Forever's green stat line
         if ($l -match '^(\d+) Block$') { & $add 'BlockValue' ([int]$Matches[1]); continue }
         if ($l -match '^\(([\d.]+) damage per second\)$') { $s['DPS'] = [double]$Matches[1]; continue }
         if ($l -match '^Speed ([\d.]+)$') { $s['Speed'] = [double]$Matches[1]; continue }
@@ -889,7 +890,8 @@ function Update-StaleStats($lib, $flb, [scriptblock]$Log = { param($m) Write-Hos
     $stale = @()
     foreach ($k in @($lib.items.Keys)) {
         $it = $lib.items[$k]; $f = $flb.items.$k
-        if (-not $f -or -not $f.stats -or $f.rand -or $it.random -or -not $it.stats -or "$($it.flbCk)" -eq $ver) { continue }
+        $tag = $(if ($f -and $f.whCk) { "$ver+wh$($f.whCk)" } else { $ver })   # (an item on Wowhead's stats: wowhead-guard.ps1)
+        if (-not $f -or -not $f.stats -or $f.rand -or $it.random -or -not $it.stats -or "$($it.flbCk)" -eq $tag) { continue }
         foreach ($fk in $map.Keys) { if ([int]$f.stats.$fk -ne [int]$it.stats[$map[$fk]]) { $stale += $k; break } }
     }
     if (-not $stale.Count) { return 0 }
@@ -898,7 +900,7 @@ function Update-StaleStats($lib, $flb, [scriptblock]$Log = { param($m) Write-Hos
     $pages = Get-Texts $u; $n = 0
     foreach ($k in $stale) {
         $w = Parse-WhItem $pages[$k]; if (-not $w -or $w.name -ne $lib.items[$k].name) { continue }   # failed: next run
-        $lib.items[$k].stats = $w.stats; $lib.items[$k].effects = @($w.effects); $lib.items[$k].flbCk = $ver
+        $f = $flb.items.$k; $lib.items[$k].stats = $w.stats; $lib.items[$k].effects = @($w.effects); $lib.items[$k].flbCk = $(if ($f.whCk) { "$ver+wh$($f.whCk)" } else { $ver })
         if ($lib.items[$k].Contains('svVer')) { $lib.items[$k].Remove('svVer') }
         $n++
     }

@@ -1256,6 +1256,7 @@ function showInfo(el){
   if(ctx.swapOf) L.push(`<div class="l" style="color:var(--accent)">The guide lists <b>${esc(item(ctx.swapOf).name || '#' + ctx.swapOf)}</b>, the ${faction === 'Horde' ? 'Alliance' : 'Horde'} copy. This is the ${esc(faction)} copy with the same stats.</div>`);
   if(ctx.variant) L.push(`<div class="l" style="color:var(--accent)">Take the “${esc(ctx.variant)}” version</div>`);
   if(ctx.twoHand) L.push(`<div class="l" style="color:var(--accent)">Two-hander: replaces main hand + off hand</div>`);
+  if(it.whFix) L.push(`<div class="l" style="color:var(--accent)" title="Wowhead changed this item's stats after Forever Leveling BiS's data; the ranking uses Wowhead's until Forever Leveling BiS has them">Stats from Wowhead (newer than Forever Leveling BiS): ${esc(it.whFix)}</div>`);
   if(ctx.ench) L.push(`<div class="l" style="display:flex;align-items:center;gap:5px">BiS enchant: <img src="${esc(item(ctx.ench).icon)}" alt="" style="width:16px;height:16px;border-radius:3px;border:1px solid var(--q2)"><span style="color:var(--q2)">${esc(item(ctx.ench).name)}</span></div>`);
 
   /* item set: which other pieces this spec's lists recommend, and the bonus they give together */

@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib.ps1')
 . (Join-Path $PSScriptRoot 'statweights.ps1')
 . (Join-Path $PSScriptRoot 'flb-rank.ps1')
+. (Join-Path $PSScriptRoot 'wowhead-guard.ps1')
 $flbEnchUsed = @{}
 function Get-FlbEnchKey($id) { $en = $FlbE.enchants."$id"; if ($en -and $en.item) { return "$($en.item)" }; return "s$id" }
 
@@ -127,6 +128,8 @@ function Get-ItemSlot($lib, $id, [string]$guideSlot) {
     return @($guideSlot, ($guideSlot -eq 'twohand'))
 }
 
+# Wowhead stat guard: items Wowhead changed after Forever Leveling BiS's data rank with Wowhead's stats (wowhead-guard.ps1)
+[void](Update-WhStats -Log { param($m) Say $m }); [void](Apply-WhOverrides -Log { param($m) Say $m })
 $lib = Get-Library
 $prevFile = Join-Path $DataDir 'data.js'
 $prev = $null
@@ -530,6 +533,7 @@ foreach ($id in @($ids.Keys)) {
     if (@($it.fx).Count) { $o.fx = @($it.fx) }
     if ($it.set -and $lib.sets.Contains("$($it.set)")) { $o.set = $it.set; $out.sets["$($it.set)"] = $lib.sets["$($it.set)"] }
     # PvP rank item (honor gear): only listed with the "PvP Rank Items" switch on
+    if ($WhFixed.ContainsKey("$id")) { $o.whFix = $WhFixed["$id"] }
     if ($FlbI -and $FlbI.items.$id -and -not @(@($FlbI.items.$id.src) | Where-Object { $_ -and $_.t -ne 'pvp' }).Count) { $o.pvp = 1 }
     $out.items[$id] = $o
     foreach ($x in @($s, $sh)) { if ($x.instance) { $used[$x.instance] = $x.type }; foreach ($a in @($x.also)) { if ($a.instance) { $used[$a.instance] = 'dungeon' } } }
