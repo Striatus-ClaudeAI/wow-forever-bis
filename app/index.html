@@ -373,6 +373,9 @@ body.focus .tile:not(.hasHit){opacity:.5}
 .wpanel{border-top:1px solid var(--line);padding-top:8px}
 .wph{display:flex;align-items:center;gap:5px;width:100%;background:none;border:0;color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0;text-align:left}
 .wph .wcar{color:var(--dim);width:10px} .wph .wst{color:var(--wish)} .wph .hint{margin-left:auto;font-weight:400}
+.wtools{display:flex;justify-content:flex-end;margin:2px 0 -2px}
+.wtools .reset{background:none;border:1px solid var(--line);border-radius:5px;color:var(--dim);font-size:11px;padding:1px 8px;cursor:pointer}
+.wtools .reset:hover{color:var(--bad);border-color:var(--bad)}
 .wbody{flex:1 1 0;min-height:0;overflow:auto;margin-top:2px;padding-right:2px}
 .hitbar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);padding:0 2px;cursor:default}
 .hitbar .hb{position:relative;flex:1;height:9px;border-radius:5px;background:#2a2e38;border:1px solid #4a5060;overflow:hidden}
@@ -1615,6 +1618,7 @@ function wishPanelHTML(T){
   if(!open) return h + `</div>`;
   h += `<div class="wbody">`;
   if(!ids.length) return h + `<div class="hint">Nothing on your wish list yet. Hover an item and click ☆ in its top-right corner to add it.</div></div></div>`;
+  h += `<div class="wtools"><button class="reset" data-wclear title="Take every item off your wish list">Clear all</button></div>`;
   const role = {}; collect(T).forEach(x => { if(!role[x.id]) role[x.id] = x; });
   const where = {};
   (spec().tiers || []).forEach(t => Object.entries(t.ranked || {}).forEach(([slot, l]) => (l || []).forEach(e => { const k = String(e.id); if(!where[k] || (t.name === tierName && where[k].tier !== tierName)) where[k] = {slot, tier: t.name, st: e.st}; })));
@@ -1638,6 +1642,8 @@ document.addEventListener('click', e => {
   // a click outside the open alternatives folds them back
   if(!customOn && expanded.size && !e.target.closest('.altpop, .altb, #pop, .dlg-back')){ expanded.clear(); render(); }
   // left click on an item = its link opens Wowhead; right click = collected on/off (contextmenu handler)
+  if(e.target.closest('[data-wclear]')){ needEdit(() => { if(!confirm(`Take all ${wishList().length} items off your wish list for ${spec().title}?`)) return;
+    delete wish[specKey]; store.set('wish', wish); render(); }); return; }
   if(e.target.closest('[data-wtoggle]')){ dev.set('wishOpen', dev.get('wishOpen') !== true); render(); return; }
   const iwb = e.target.closest('[data-iwish]');
   if(iwb){ e.preventDefault(); e.stopPropagation(); const id = iwb.dataset.iwish; needEdit(() => toggleWish(id)); return; }
