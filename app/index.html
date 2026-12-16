@@ -1609,7 +1609,7 @@ function wishHTML(){
 /* wish list panel in the middle, under the hit bar: folds open / shut (remembered per browser), laid out like the
    dungeon list at the bottom - grouped by where it drops, role badge, slot, points, drop chance (user 2026-12-17) */
 function wishPanelHTML(T){
-  const ids = wishList(), open = dev.get('wishOpen') !== false, togo = ids.filter(id => !owned.has(id)).length;
+  const ids = wishList(), open = dev.get('wishOpen') === true,   /* folded by default (user 2026-12-17) */ togo = ids.filter(id => !owned.has(id)).length;
   let h = `<div class="wpanel${open ? ' open' : ''}"><button class="wph" data-wtoggle title="${open ? 'Fold the wish list away' : 'Show the wish list'}">` +
           `<span class="wcar">${open ? '▾' : '▸'}</span><span class="wst">★</span> Wish list<span class="hint">${ids.length ? ` ${togo} to go` + (ids.length > togo ? ` · ${ids.length - togo} collected` : '') : ''}</span></button>`;
   if(!open) return h + `</div>`;
@@ -1638,7 +1638,7 @@ document.addEventListener('click', e => {
   // a click outside the open alternatives folds them back
   if(!customOn && expanded.size && !e.target.closest('.altpop, .altb, #pop, .dlg-back')){ expanded.clear(); render(); }
   // left click on an item = its link opens Wowhead; right click = collected on/off (contextmenu handler)
-  if(e.target.closest('[data-wtoggle]')){ dev.set('wishOpen', dev.get('wishOpen') === false); render(); return; }
+  if(e.target.closest('[data-wtoggle]')){ dev.set('wishOpen', dev.get('wishOpen') !== true); render(); return; }
   const iwb = e.target.closest('[data-iwish]');
   if(iwb){ e.preventDefault(); e.stopPropagation(); const id = iwb.dataset.iwish; needEdit(() => toggleWish(id)); return; }
   const ihb = e.target.closest('[data-ihide]');
