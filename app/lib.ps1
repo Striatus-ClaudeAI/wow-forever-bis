@@ -180,6 +180,7 @@ function Parse-WhItem([string]$json) {
         $x = [regex]::Match($e, '(?i)Defense \+\s*(\d+)');                                if ($x.Success) { $r.stats['Defense'] = [int]$x.Groups[1].Value }
         $x = [regex]::Match($e, '(?i)Increases your (chance to )?(dodge|parry|block)|block value');  if ($x.Success -and -not $r.stats.Contains('Defense')) { $r.stats['Defense'] = 1 }
         $x = [regex]::Match($e, '(Arcane|Nature|Fire|Frost|Shadow|Holy) spells and effects by up to (\d+)'); if ($x.Success) { $r.stats["$($x.Groups[1].Value)Power"] = [int]$x.Groups[2].Value }
+        $x = [regex]::Match($e, '(?i)Your spells pierce (\d+) Magical Resistance');          if ($x.Success) { $r.stats['Pierce'] = [int]$x.Groups[1].Value }
     }
     $m = [regex]::Match($body, 'Restores \+?(\d+) mana per 5 sec'); if ($m.Success -and -not $r.stats.Contains('MP5')) { $r.stats['MP5'] = [int]$m.Groups[1].Value }
     return $r
@@ -886,12 +887,12 @@ $WhNpcHints = @{
 function Update-StaleStats($lib, $flb, [scriptblock]$Log = { param($m) Write-Host $m }) {
     if (-not $flb -or -not $flb.items) { return 0 }
     $ver = [regex]::Match("$($flb.source)", 'v[\d.]+').Value
-    $map = [ordered]@{ int = 'Intellect'; sta = 'Stamina'; spi = 'Spirit'; agi = 'Agility'; str = 'Strength' }
+    $map = [ordered]@{ int = 'Intellect'; sta = 'Stamina'; spi = 'Spirit'; agi = 'Agility'; str = 'Strength'; splpwr = 'SpellPower'; splpen = 'Pierce' }   # (Decayer's Drape had lost its spell power)
     $stale = @()
     foreach ($k in @($lib.items.Keys)) {
         $it = $lib.items[$k]; $f = $flb.items.$k
         $tag = $(if ($f -and $f.whCk) { "$ver+wh$($f.whCk)" } else { $ver })   # (an item on Wowhead's stats: wowhead-guard.ps1)
-        if (-not $f -or -not $f.stats -or $f.rand -or $it.random -or -not $it.stats -or "$($it.flbCk)" -eq $tag) { continue }
+        if (-not $f -or -not $f.stats -or $f.rand -or $it.random -or -not $it.stats -or ("$($it.flbCk)" -eq $tag -and -not ($f.stats.splpen -and -not $it.stats.Pierce))) { continue }
         foreach ($fk in $map.Keys) { if ([int]$f.stats.$fk -ne [int]$it.stats[$map[$fk]]) { $stale += $k; break } }
     }
     if (-not $stale.Count) { return 0 }
@@ -1000,6 +1001,20 @@ $Tier1Tokens = @{
     Legs     = @{ name = 'Leggings';   ids = @{ Warden = 279037; Sentinel = 279038; Harbinger = 279039 }; drops = @() }
     Feet     = @{ name = 'Boots';      ids = @{ Warden = 279040; Sentinel = 279041; Harbinger = 279042 }; drops = @(@{ boss = 'Tracker Stillwind'; inst = 'Hyjal Summit' }) }
 }
+# PvP rank titles of the old Premier honor gear names (checked on wowhead.com/forever 2026-12-16: no vendor listed)
+$PvpRanks = [ordered]@{ 'Knight-Lieutenant' = 'Alliance'; 'Knight-Captain' = 'Alliance'; 'Knight-Champion' = 'Alliance'; 'Lieutenant Commander' = 'Alliance'
+    'Commander' = 'Alliance'; 'Field Marshal' = 'Alliance'; 'Grand Marshal' = 'Alliance'; 'Marshal' = 'Alliance'
+    'Blood Guard' = 'Horde'; 'Legionnaire' = 'Horde'; 'Centurion' = 'Horde'; 'Champion' = 'Horde'; 'Lieutenant General' = 'Horde'
+    'General' = 'Horde'; 'Warlord' = 'Horde'; 'High Warlord' = 'Horde' }
+# items WoW Forever replaced by a piece of the same set: take that piece's source
+# 226847 Darkmantle Shoulders: no source on Wowhead (Forever); the T0.5 rogue shoulders are 226826 Darkmantle Spaulders
+$SourceAlias = @{ '226847' = '226826' }
+# sources the databases do not have (checked on wowhead.com/forever 2026-12-16)
+$ManualSources = @{
+    '227808' = [ordered]@{ type = 'vendor'; label = 'Sold by Meilosh (Felwood, Timbermaw Hold) - needs Tailoring 290' }
+}
+# where a container comes from
+$ContainerWhere = @{ '277534' = 'Gurubashi Arena chest, Stranglethorn Vale' }
 function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     $it = $lib.items[$id]
     if (-not $it) { return $null }
@@ -1107,6 +1122,33 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
                 $src.label = "$($src.via) -> $($d0.boss)"
                 foreach ($dx in @($tk.drops | Select-Object -Skip 1)) { $src.also += [ordered]@{ instance = $dx.inst; short = $(if ($dx.inst) { Get-Short $dx.inst } else { '' }); boss = $dx.boss; chance = $null; kind = 'drop'; via = $src.via; viaId = $src.viaId } }
             } else { $src.label = "$($src.via) (drop not known yet)" }
+        }
+    }
+    # still no source (user 2026-12-16: no item may show "Other"): what the item itself and the guide say
+    if ($src.type -eq 'other') {
+        $nm = "$($it.name)"
+        if ($SourceAlias.ContainsKey($id)) {
+            # an older id of a piece WoW Forever replaced (same name / set): where the current piece comes from
+            $al = Resolve-ItemSource $lib $SourceAlias[$id] $guideText
+            if ($al -and $al.type -ne 'other') { $al.status = 'partial'; return $al }
+        }
+        if ($ManualSources.ContainsKey($id)) {
+            $m = $ManualSources[$id]; foreach ($k in $m.Keys) { $src[$k] = $m[$k] }; $src.status = 'manual'
+        } elseif ($nm -match "^Premier ($($PvpRanks.Keys -join '|'))'s (.+)$") {
+            # PvP rank (honor) gear under an older name with the rank title: the vendor of the current piece if known
+            $rk = $Matches[1]; $rest = $Matches[2]; $side = $PvpRanks[$rk]
+            $cur = $null; foreach ($k in @($lib.items.Keys)) { if ("$($lib.items[$k].name)" -eq "Premier $rest") { $cur = $k; break } }
+            $cs = if ($cur) { Resolve-ItemSource $lib $cur '' } else { $null }
+            if ($cs -and $cs.type -eq 'vendor') { $src.type = 'vendor'; $src.label = $cs.label + " - PvP rank $rk" }
+            else { $src.type = 'vendor'; $src.label = "Honor vendor - PvP rank $rk" }
+            $src.pvpRank = $rk; $src.faction = $side
+        } elseif ("$guideText" -match "(?i)\b(Friendly|Honored|Revered|Exalted) with (?:the )?([a-z'][a-z']*(?: [a-z'][a-z']*)*?)(?=\s*(?:\.|\(|$| the ))") {
+            $src.type = 'rep'; $src.label = "$((Get-Culture).TextInfo.ToTitleCase($Matches[2])) - $((Get-Culture).TextInfo.ToTitleCase($Matches[1].ToLower()))"
+        } elseif ("$guideText" -match "(?i)/\s*(?:the )?([a-z'][a-z' ]*?)\s*\((Friendly|Honored|Revered|Exalted)\)") {
+            $src.type = 'rep'; $src.label = "$((Get-Culture).TextInfo.ToTitleCase($Matches[1].Trim())) - $((Get-Culture).TextInfo.ToTitleCase($Matches[2].ToLower()))"
+        } elseif ($cont.Count -or @($it.sources | Where-Object { $_.type -eq 'container' }).Count) {
+            $c0 = @($it.sources | Where-Object { $_.type -eq 'container' })[0]
+            $src.type = 'world'; $src.label = "From $($c0.name)" + $(if ($ContainerWhere.ContainsKey("$($c0.itemId)")) { " ($($ContainerWhere["$($c0.itemId)"]))" } else { '' })
         }
     }
     if ($src.type -eq 'rep' -and $repSide -eq $OtherFaction) { $src.faction = $OtherFaction }

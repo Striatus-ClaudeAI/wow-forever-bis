@@ -17716,7 +17716,8 @@
                                  "stats":  {
                                                "Stamina":  17,
                                                "Intellect":  18,
-                                               "SpellPower":  26
+                                               "SpellPower":  26,
+                                               "Pierce":  6
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 26",
@@ -17751,10 +17752,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "12545":  {
                                 "name":  "Eye of Orgrimmar",
@@ -17767,7 +17769,8 @@
                                 "req":  "",
                                 "stats":  {
                                               "Intellect":  7,
-                                              "SpellPower":  18
+                                              "SpellPower":  18,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 18",
@@ -17799,12 +17802,13 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
                                          ],
                                 "twin":  12543,
-                                "twinCk":  1
+                                "twinCk":  1,
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "272406":  {
                                  "name":  "Channeler\u0027s Ring",
@@ -18632,7 +18636,8 @@
                                 "req":  "",
                                 "stats":  {
                                               "Intellect":  8,
-                                              "SpellPower":  72
+                                              "SpellPower":  72,
+                                              "Pierce":  4
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 72",
@@ -18670,10 +18675,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "18316":  {
                                 "name":  "Obsidian Bauble",
@@ -20571,7 +20577,8 @@
                                 "req":  "",
                                 "stats":  {
                                               "Intellect":  7,
-                                              "SpellPower":  18
+                                              "SpellPower":  18,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 18",
@@ -20603,12 +20610,13 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
                                          ],
                                 "twinCk":  1,
-                                "twin":  12545
+                                "twin":  12545,
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "18727":  {
                                 "name":  "Crimson Felt Hat",
@@ -21487,7 +21495,8 @@
                                  "req":  "",
                                  "stats":  {
                                                "Intellect":  19,
-                                               "SpellPower":  72
+                                               "SpellPower":  72,
+                                               "Pierce":  6
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 72",
@@ -21518,6 +21527,7 @@
                                             "Speed":  3.2,
                                             "DPS":  40,
                                             "Int":  19,
+                                            "MP5":  7,
                                             "SpellDmg":  72,
                                             "Healing":  72,
                                             "Pierce":  6
@@ -21525,10 +21535,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "18534":  {
                                 "name":  "Rod of the Ogre Magi",
@@ -22177,10 +22188,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "14112":  {
                                 "name":  "Felcloth Shoulders",
@@ -22403,7 +22415,8 @@
                                                "Stamina":  12,
                                                "Intellect":  25,
                                                "Crit":  1,
-                                               "SpellPower":  21
+                                               "SpellPower":  21,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to get a critical strike by 1.0%.",
@@ -22448,10 +22461,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "226930":  {
                                  "name":  "Sorcerer\u0027s Gauntlets",
@@ -22802,7 +22816,8 @@
                                  "stats":  {
                                                "Stamina":  7,
                                                "Intellect":  10,
-                                               "SpellPower":  7
+                                               "SpellPower":  7,
+                                               "Pierce":  4
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 7",
@@ -22861,10 +22876,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "226934":  {
                                  "name":  "Sorcerer\u0027s Belt",
@@ -22878,7 +22894,8 @@
                                  "stats":  {
                                                "Stamina":  14,
                                                "Intellect":  14,
-                                               "SpellPower":  11
+                                               "SpellPower":  11,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 11",
@@ -22937,10 +22954,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "22231":  {
                                 "name":  "Kayser\u0027s Boots of Precision",
@@ -23469,7 +23487,8 @@
                                                "Stamina":  14,
                                                "Intellect":  25,
                                                "Spirit":  11,
-                                               "SpellPower":  16
+                                               "SpellPower":  16,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 16",
@@ -23513,10 +23532,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "13314":  {
                                 "name":  "Alanna\u0027s Embrace",
@@ -23530,7 +23550,8 @@
                                 "stats":  {
                                               "Stamina":  20,
                                               "Intellect":  20,
-                                              "SpellPower":  23
+                                              "SpellPower":  23,
+                                              "Pierce":  5
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 23",
@@ -23567,10 +23588,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "254063":  {
                                  "name":  "Netherfroth Cuffs",
@@ -24769,7 +24791,8 @@
                                                "Stamina":  12,
                                                "Intellect":  25,
                                                "Crit":  1,
-                                               "SpellPower":  21
+                                               "SpellPower":  21,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to get a critical strike by 1.0%.",
@@ -24817,10 +24840,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "227006":  {
                                  "name":  "Gauntlets of The Five Thunders",
@@ -25101,7 +25125,8 @@
                                  "stats":  {
                                                "Stamina":  8,
                                                "Intellect":  11,
-                                               "SpellPower":  8
+                                               "SpellPower":  8,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 8",
@@ -25160,10 +25185,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "20133":  {
                                 "name":  "Skyfury Gauntlets",
@@ -25722,7 +25748,8 @@
                                 "req":  "Stormpike Guard - Exalted",
                                 "stats":  {
                                               "Stamina":  6,
-                                              "Crit":  1
+                                              "Crit":  1,
+                                              "Pierce":  5
                                           },
                                 "effects":  [
                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
@@ -25769,11 +25796,12 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
                                              "Stormpike Guard - Exalted",
                                              "Frostwolf Clan - Exalted"
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "254067":  {
                                  "name":  "Netherpearl Cuffs",
@@ -25967,7 +25995,9 @@
                                  "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "twinCk":  1,
+                                 "twin":  0
                              },
                   "273922":  {
                                  "name":  "Mantle of Conviction",
@@ -26314,7 +26344,9 @@
                                  "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "twinCk":  1,
+                                 "twin":  0
                              },
                   "273921":  {
                                  "name":  "Gloves of Conviction",
@@ -26328,7 +26360,8 @@
                                  "stats":  {
                                                "Stamina":  15,
                                                "Intellect":  11,
-                                               "SpellPower":  11
+                                               "SpellPower":  11,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 11",
@@ -26362,10 +26395,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "254087":  {
                                  "name":  "Black Waistcord",
@@ -26722,7 +26756,9 @@
                                  "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "twinCk":  1,
+                                 "twin":  0
                              },
                   "254113":  {
                                  "name":  "Black Sandals",
@@ -33086,7 +33122,8 @@
                                 "stats":  {
                                               "Stamina":  6,
                                               "Intellect":  13,
-                                              "Spirit":  6
+                                              "Spirit":  6,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 2 Magical Resistance."
@@ -33172,10 +33209,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "16714":  {
                                 "name":  "Wildheart Bracers",
@@ -33469,7 +33507,8 @@
                                 "stats":  {
                                               "Stamina":  6,
                                               "Intellect":  21,
-                                              "SpellPower":  7
+                                              "SpellPower":  7,
+                                              "Pierce":  1
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 7",
@@ -33557,10 +33596,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "16684":  {
                                 "name":  "Magister\u0027s Gloves",
@@ -33895,7 +33935,8 @@
                                               "Strength":  9,
                                               "Stamina":  6,
                                               "Intellect":  17,
-                                              "Spirit":  7
+                                              "Spirit":  7,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 2 Magical Resistance."
@@ -33982,10 +34023,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "16672":  {
                                 "name":  "Gauntlets of Elements",
@@ -38790,7 +38832,8 @@
                               "stats":  {
                                             "Intellect":  26,
                                             "FirePower":  100,
-                                            "FrostPower":  100
+                                            "FrostPower":  100,
+                                            "Pierce":  8
                                         },
                               "effects":  [
                                               "Equip: Increases damage done by Fire spells and effects by up to 100.",
@@ -38877,10 +38920,11 @@
                               "fx":  [
 
                                      ],
-                              "svVer":  3,
                               "reps":  [
 
-                                       ]
+                                       ],
+                              "flbCk":  "v1.18.1",
+                              "svVer":  3
                           },
                   "19311":  {
                                 "name":  "Tome of Fiery Arcana",
@@ -40723,10 +40767,11 @@
                                 "fx":  [
                                            "Equip: Increases damage done to Dragonkin by magical spells and effects by up to 9"
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "18499":  {
                                 "name":  "Barrier Shield",
@@ -42479,10 +42524,11 @@
                                 "fx":  [
                                            "Equip: Increases damage done to Undead by magical spells and effects by up to 11"
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "11932":  {
                                 "name":  "Guiding Stave of Wisdom",
@@ -42790,7 +42836,9 @@
                                  "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "twinCk":  1,
+                                 "twin":  0
                              },
                   "12626":  {
                                 "name":  "Funeral Cuffs",
@@ -43843,7 +43891,8 @@
                                                "Stamina":  14,
                                                "Intellect":  25,
                                                "Spirit":  11,
-                                               "SpellPower":  16
+                                               "SpellPower":  16,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 16",
@@ -43890,10 +43939,11 @@
                                  "fx":  [
 
                                         ],
-                                 "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "flbCk":  "v1.18.1",
+                                 "svVer":  3
                              },
                   "18709":  {
                                 "name":  "Arena Wristguards",
@@ -44192,7 +44242,9 @@
                                  "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "twin":  274198,
+                                 "twinCk":  1
                              },
                   "22395":  {
                                 "name":  "Totem of Rage",
@@ -50632,7 +50684,8 @@
                                               "Stamina":  10,
                                               "Intellect":  14,
                                               "Spirit":  9,
-                                              "SpellPower":  9
+                                              "SpellPower":  9,
+                                              "Pierce":  1
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 9",
@@ -50701,10 +50754,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "16705":  {
                                 "name":  "Dreadmist Wraps",
@@ -50828,7 +50882,8 @@
                                 "stats":  {
                                               "Stamina":  20,
                                               "Intellect":  21,
-                                              "Spirit":  10
+                                              "Spirit":  10,
+                                              "Pierce":  3
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 3 Magical Resistance."
@@ -50865,10 +50920,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "258296":  {
                                  "name":  "Vial of Earth Song Water",
@@ -51092,7 +51148,8 @@
                                               "Stamina":  7,
                                               "Intellect":  15,
                                               "Spirit":  20,
-                                              "SpellPower":  14
+                                              "SpellPower":  14,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 14",
@@ -51132,10 +51189,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "16669":  {
                                 "name":  "Pauldrons of Elements",
@@ -51150,7 +51208,8 @@
                                               "Strength":  5,
                                               "Stamina":  14,
                                               "Intellect":  15,
-                                              "Spirit":  6
+                                              "Spirit":  6,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 2 Magical Resistance."
@@ -51188,10 +51247,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "12871":  {
                                 "name":  "Chromatic Carapace",
@@ -58875,7 +58935,8 @@
                                  "stats":  {
                                                "Stamina":  37,
                                                "Intellect":  21,
-                                               "SpellPower":  96
+                                               "SpellPower":  96,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 96",
@@ -59311,16 +59372,18 @@
                                 "setCk":  1,
                                 "sv":  {
                                            "Armor":  120,
+                                           "MP5":  5,
                                            "Healing":  38,
                                            "SpellDmg":  12
                                        },
                                 "fx":  [
                                            "Equip: Increases damage done to Undead by magical spells and effects by up to 21"
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "22334":  {
                                 "name":  "Band of Mending",
@@ -64418,7 +64481,9 @@
                                  "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "twinCk":  1,
+                                 "twin":  273436
                              },
                   "12965":  {
                                 "name":  "Spiritshroud Leggings",
@@ -64571,7 +64636,9 @@
                                  "svVer":  3,
                                  "reps":  [
 
-                                          ]
+                                          ],
+                                 "twinCk":  1,
+                                 "twin":  0
                              },
                   "275740":  {
                                  "name":  "Ring of Nature\u0027s Cycles",
@@ -67351,7 +67418,8 @@
                                 "stats":  {
                                               "Stamina":  13,
                                               "Intellect":  20,
-                                              "SpellPower":  23
+                                              "SpellPower":  23,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 23",
@@ -67390,10 +67458,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "18721":  {
                                 "name":  "Barrage Girdle",
@@ -68592,10 +68661,11 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.1",
+                                "svVer":  3
                             },
                   "280060":  {
                                  "name":  "Lucky Shovelnose Tuft",
@@ -77252,7 +77322,8 @@
                                  "random":  false,
                                  "req":  "",
                                  "stats":  {
-                                               "SpellPower":  54
+                                               "SpellPower":  54,
+                                               "Pierce":  2
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 54",
@@ -77292,6 +77363,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "279253":  {
@@ -79859,7 +79931,8 @@
                                                "Stamina":  14,
                                                "Intellect":  12,
                                                "Hit":  0.9,
-                                               "SpellPower":  13
+                                               "SpellPower":  13,
+                                               "Pierce":  4
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to hit by 0.9%.",
@@ -79898,6 +79971,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "13388":  {
@@ -97679,7 +97753,8 @@
                                  "req":  "",
                                  "stats":  {
                                                "Stamina":  8,
-                                               "SpellPower":  10
+                                               "SpellPower":  10,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage done by magical spells and effects by up to 10",
@@ -97716,6 +97791,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "14629":  {
@@ -98153,7 +98229,8 @@
                                 "stats":  {
                                               "Stamina":  10,
                                               "Intellect":  17,
-                                              "SpellPower":  9
+                                              "SpellPower":  9,
+                                              "Pierce":  3
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 9",
@@ -98193,6 +98270,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "20295":  {
@@ -98455,7 +98533,8 @@
                                               "Stamina":  16,
                                               "Intellect":  16,
                                               "Spirit":  10,
-                                              "SpellPower":  18
+                                              "SpellPower":  18,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 18",
@@ -98497,6 +98576,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "13389":  {
@@ -99915,7 +99995,8 @@
                                 "req":  "",
                                 "stats":  {
                                               "Stamina":  6,
-                                              "Intellect":  16
+                                              "Intellect":  16,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 2 Magical Resistance."
@@ -99951,6 +100032,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "8313":  {
@@ -104098,6 +104180,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "10033":  {
@@ -104302,7 +104385,8 @@
                                  "stats":  {
                                                "Stamina":  13,
                                                "Intellect":  16,
-                                               "SpellPower":  12
+                                               "SpellPower":  12,
+                                               "Pierce":  2
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 12",
@@ -104348,6 +104432,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "16701":  {
@@ -104675,7 +104760,8 @@
                                               "Stamina":  4,
                                               "Intellect":  17,
                                               "Spirit":  11,
-                                              "SpellPower":  8
+                                              "SpellPower":  8,
+                                              "Pierce":  3
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 8",
@@ -104716,6 +104802,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "19121":  {
@@ -104780,7 +104867,8 @@
                                                "Stamina":  23,
                                                "Intellect":  22,
                                                "Spirit":  14,
-                                               "SpellPower":  11
+                                               "SpellPower":  11,
+                                               "Pierce":  4
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 11",
@@ -104827,6 +104915,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "14626":  {
@@ -104946,7 +105035,8 @@
                                               "Stamina":  19,
                                               "Intellect":  12,
                                               "Spirit":  10,
-                                              "SpellPower":  18
+                                              "SpellPower":  18,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 18",
@@ -104987,6 +105077,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "20530":  {
@@ -105110,6 +105201,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "10021":  {
@@ -105172,7 +105264,8 @@
                                  "stats":  {
                                                "Stamina":  12,
                                                "Intellect":  12,
-                                               "SpellPower":  7
+                                               "SpellPower":  7,
+                                               "Pierce":  1
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 7",
@@ -105234,6 +105327,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "284104":  {
@@ -105454,7 +105548,8 @@
                                                "Stamina":  13,
                                                "Intellect":  13,
                                                "Spirit":  8,
-                                               "SpellPower":  12
+                                               "SpellPower":  12,
+                                               "Pierce":  2
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 12",
@@ -105517,6 +105612,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "17755":  {
@@ -106684,7 +106780,8 @@
                                  "random":  false,
                                  "req":  "",
                                  "stats":  {
-                                               "SpellPower":  8
+                                               "SpellPower":  8,
+                                               "Pierce":  1
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 8",
@@ -106720,6 +106817,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "18301":  {
@@ -110771,7 +110869,8 @@
                                 "stats":  {
                                               "Stamina":  10,
                                               "Intellect":  10,
-                                              "SpellPower":  12
+                                              "SpellPower":  12,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 12",
@@ -110811,6 +110910,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "252471":  {
@@ -113923,7 +114023,7 @@
                                 "random":  false,
                                 "req":  "",
                                 "stats":  {
-
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 2 Magical Resistance."
@@ -113959,6 +114059,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "18526":  {
@@ -113974,7 +114075,8 @@
                                               "Stamina":  12,
                                               "Intellect":  16,
                                               "Spirit":  11,
-                                              "Crit":  1
+                                              "Crit":  1,
+                                              "Pierce":  4
                                           },
                                 "effects":  [
                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
@@ -114014,6 +114116,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "14044":  {
@@ -114189,7 +114292,8 @@
                                 "req":  "",
                                 "stats":  {
                                               "Stamina":  17,
-                                              "Intellect":  11
+                                              "Intellect":  11,
+                                              "Pierce":  3
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 3 Magical Resistance."
@@ -114227,6 +114331,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "10044":  {
@@ -114373,6 +114478,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "1315":  {
@@ -116647,7 +116753,8 @@
                                 "req":  "",
                                 "stats":  {
                                               "Stamina":  17,
-                                              "Intellect":  11
+                                              "Intellect":  11,
+                                              "Pierce":  3
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 3 Magical Resistance."
@@ -116685,6 +116792,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "18730":  {
@@ -117939,7 +118047,8 @@
                                 "req":  "",
                                 "stats":  {
                                               "Stamina":  15,
-                                              "ShadowPower":  11
+                                              "ShadowPower":  11,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage done by Shadow spells and effects by up to 11.",
@@ -117976,6 +118085,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "22305":  {
@@ -120869,7 +120979,8 @@
                                 "random":  false,
                                 "req":  "Silverwing Sentinels - Friendly",
                                 "stats":  {
-                                              "Stamina":  8
+                                              "Stamina":  8,
+                                              "Pierce":  3
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 3 Magical Resistances. Gain an additional 7 Spell Piercing in Forest and Grassland areas."
@@ -120918,6 +121029,7 @@
                                              "Silverwing Sentinels - Friendly",
                                              "Warsong Outriders - Friendly"
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "11922":  {
@@ -122744,7 +122856,8 @@
                                 "random":  false,
                                 "req":  "",
                                 "stats":  {
-                                              "NaturePower":  13
+                                              "NaturePower":  13,
+                                              "Pierce":  3
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage done by Nature spells and effects by up to 13.",
@@ -122781,6 +122894,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "252602":  {
@@ -124223,7 +124337,8 @@
                                 "req":  "",
                                 "stats":  {
                                               "Spirit":  22,
-                                              "SpellPower":  13
+                                              "SpellPower":  13,
+                                              "Pierce":  3
                                           },
                                 "effects":  [
                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 13",
@@ -124262,6 +124377,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "8348":  {
@@ -125105,6 +125221,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "279853":  {
@@ -152449,7 +152566,8 @@
                                  "stats":  {
                                                "Stamina":  37,
                                                "Intellect":  21,
-                                               "SpellPower":  96
+                                               "SpellPower":  96,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 96",
@@ -156453,7 +156571,9 @@
                                  "reps":  [
 
                                           ],
-                                 "svVer":  3
+                                 "svVer":  3,
+                                 "twinCk":  1,
+                                 "twin":  273336
                              },
                   "21998":  {
                                 "name":  "Gauntlets of Heroism",
@@ -160270,7 +160390,8 @@
                                  "stats":  {
                                                "Stamina":  13,
                                                "Crit":  1,
-                                               "SpellPower":  15
+                                               "SpellPower":  15,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to get a critical strike by 1.0%.",
@@ -160436,11 +160557,14 @@
                                  "req":  "",
                                  "stats":  {
                                                "Stamina":  8,
-                                               "Hit":  1
+                                               "Hit":  1,
+                                               "SpellPower":  16,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to hit by 1.0%.",
-                                                 "Equip: Your spells pierce 7 Magical Resistance."
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 16",
+                                                 "Equip: Your spells pierce 5 Magical Resistance."
                                              ],
                                  "sources":  [
                                                  {
@@ -160466,7 +160590,9 @@
                                             "Armor":  50,
                                             "Sta":  8,
                                             "Hit":  1,
-                                            "Pierce":  7
+                                            "SpellDmg":  16,
+                                            "Healing":  16,
+                                            "Pierce":  5
                                         },
                                  "fx":  [
 
@@ -160474,6 +160600,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "278275":  {
@@ -161603,7 +161730,8 @@
                                                "Stamina":  19,
                                                "Intellect":  18,
                                                "Hit":  1,
-                                               "SpellPower":  29
+                                               "SpellPower":  29,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to hit by 1.0%.",
@@ -161764,11 +161892,11 @@
                                               "Stamina":  9,
                                               "Intellect":  11,
                                               "Crit":  0.5,
-                                              "SpellPower":  16
+                                              "SpellPower":  18
                                           },
                                 "effects":  [
                                                 "Equip: Improves your chance to get a critical strike by 0.5%.",
-                                                "Equip: Increases damage and healing done by magical spells and effects by up to 16"
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 18"
                                             ],
                                 "sources":  [
                                                 {
@@ -161791,12 +161919,12 @@
                                 "bind":  "BoP",
                                 "setCk":  1,
                                 "sv":  {
-                                           "Armor":  50,
+                                           "Armor":  52,
                                            "Sta":  9,
                                            "Int":  11,
                                            "Crit":  0.5,
-                                           "SpellDmg":  16,
-                                           "Healing":  16
+                                           "SpellDmg":  18,
+                                           "Healing":  18
                                        },
                                 "fx":  [
 
@@ -161804,6 +161932,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "278931":  {
@@ -162268,7 +162397,8 @@
                                  "stats":  {
                                                "Stamina":  17,
                                                "Intellect":  15,
-                                               "SpellPower":  25
+                                               "SpellPower":  25,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 25",
@@ -162730,7 +162860,8 @@
                                  "req":  "",
                                  "stats":  {
                                                "Intellect":  17,
-                                               "SpellPower":  28
+                                               "SpellPower":  28,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 28",
@@ -162770,6 +162901,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "278656":  {
@@ -162819,6 +162951,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "278254":  {
@@ -163180,7 +163313,8 @@
                                  "stats":  {
                                                "Stamina":  8,
                                                "Intellect":  8,
-                                               "SpellPower":  19
+                                               "SpellPower":  19,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 98",
@@ -163351,10 +163485,10 @@
                                               "Stamina":  8,
                                               "Intellect":  14,
                                               "Spirit":  7,
-                                              "SpellPower":  20
+                                              "SpellPower":  21
                                           },
                                 "effects":  [
-                                                "Equip: Increases damage and healing done by magical spells and effects by up to 20",
+                                                "Equip: Increases damage and healing done by magical spells and effects by up to 21",
                                                 "Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)"
                                             ],
                                 "sources":  [
@@ -163381,8 +163515,8 @@
                                            "Sta":  8,
                                            "Int":  14,
                                            "Spi":  7,
-                                           "SpellDmg":  20,
-                                           "Healing":  20
+                                           "SpellDmg":  21,
+                                           "Healing":  21
                                        },
                                 "fx":  [
                                            "Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)"
@@ -163390,6 +163524,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "279262":  {
@@ -163455,7 +163590,8 @@
                                                "Intellect":  23,
                                                "Spirit":  18,
                                                "Crit":  1,
-                                               "SpellPower":  98
+                                               "SpellPower":  98,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to get a critical strike by 1.0%.",
@@ -166425,6 +166561,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "20710":  {
@@ -166844,7 +166981,8 @@
                                  "stats":  {
                                                "Stamina":  6,
                                                "Intellect":  16,
-                                               "SpellPower":  15
+                                               "SpellPower":  15,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 15",
@@ -166900,10 +167038,10 @@
                                  "stats":  {
                                                "Stamina":  5,
                                                "Intellect":  7,
-                                               "SpellPower":  13
+                                               "SpellPower":  14
                                            },
                                  "effects":  [
-                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 13"
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 14"
                                              ],
                                  "sources":  [
                                                  {
@@ -166927,11 +167065,11 @@
                                  "setCk":  1,
                                  "sv":  {
                                             "Speed":  2,
-                                            "DPS":  76.5,
+                                            "DPS":  85.5,
                                             "Sta":  5,
                                             "Int":  7,
-                                            "SpellDmg":  13,
-                                            "Healing":  13
+                                            "SpellDmg":  14,
+                                            "Healing":  14
                                         },
                                  "fx":  [
 
@@ -166939,6 +167077,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "278305":  {
@@ -168023,7 +168162,8 @@
                                  "stats":  {
                                                "Stamina":  14,
                                                "Intellect":  16,
-                                               "SpellPower":  13
+                                               "SpellPower":  13,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 13",
@@ -168060,6 +168200,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "273885":  {
@@ -168123,7 +168264,8 @@
                                  "stats":  {
                                                "Stamina":  8,
                                                "Intellect":  14,
-                                               "SpellPower":  18
+                                               "SpellPower":  18,
+                                               "Pierce":  8
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 18",
@@ -168604,7 +168746,8 @@
                                                "Stamina":  16,
                                                "Intellect":  19,
                                                "Spirit":  9,
-                                               "SpellPower":  20
+                                               "SpellPower":  20,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 20",
@@ -168642,6 +168785,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "273892":  {
@@ -168810,7 +168954,8 @@
                                 "req":  "",
                                 "stats":  {
                                               "Stamina":  10,
-                                              "Intellect":  10
+                                              "Intellect":  10,
+                                              "Pierce":  4
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 4 Magical Resistance."
@@ -168851,6 +168996,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "278312":  {
@@ -169892,7 +170038,7 @@
                                 "random":  false,
                                 "req":  "",
                                 "stats":  {
-
+                                              "Pierce":  1
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 1 Magical Resistance."
@@ -169920,6 +170066,7 @@
                                 "sv":  {
                                            "Speed":  1.9,
                                            "DPS":  59.74,
+                                           "MP5":  1,
                                            "Pierce":  1
                                        },
                                 "fx":  [
@@ -169928,6 +170075,7 @@
                                 "reps":  [
 
                                          ],
+                                "flbCk":  "v1.18.1",
                                 "svVer":  3
                             },
                   "272710":  {
@@ -172381,11 +172529,11 @@
                                                "Stamina":  10,
                                                "Intellect":  10,
                                                "Hit":  1.1,
-                                               "SpellPower":  18
+                                               "SpellPower":  19
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to hit by 1.1%.",
-                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 18"
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 19"
                                              ],
                                  "sources":  [
                                                  {
@@ -172408,12 +172556,12 @@
                                  "bind":  "BoP",
                                  "setCk":  1,
                                  "sv":  {
-                                            "Armor":  50,
+                                            "Armor":  52,
                                             "Sta":  10,
                                             "Int":  10,
                                             "Hit":  1.1,
-                                            "SpellDmg":  18,
-                                            "Healing":  18
+                                            "SpellDmg":  19,
+                                            "Healing":  19
                                         },
                                  "fx":  [
 
@@ -172421,6 +172569,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "280896":  {
@@ -172722,7 +172871,8 @@
                                                "Stamina":  22,
                                                "Intellect":  13,
                                                "Hit":  1,
-                                               "SpellPower":  24
+                                               "SpellPower":  24,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to hit by 1.0%.",
@@ -172837,7 +172987,8 @@
                                  "stats":  {
                                                "Intellect":  11,
                                                "Hit":  1,
-                                               "SpellPower":  28
+                                               "SpellPower":  28,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to hit by 1.0%.",
@@ -173007,7 +173158,8 @@
                                  "stats":  {
                                                "Stamina":  13,
                                                "Intellect":  23,
-                                               "SpellPower":  21
+                                               "SpellPower":  21,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 30",
@@ -174939,7 +175091,8 @@
                                                "Stamina":  21,
                                                "Intellect":  18,
                                                "Hit":  1.1,
-                                               "SpellPower":  22
+                                               "SpellPower":  22,
+                                               "Pierce":  4
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to hit by 1.1%.",
@@ -175901,7 +176054,8 @@
                                  "stats":  {
                                                "Stamina":  16,
                                                "Intellect":  18,
-                                               "SpellPower":  16
+                                               "SpellPower":  16,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 16",
@@ -176489,7 +176643,8 @@
                                                "Stamina":  16,
                                                "Intellect":  14,
                                                "Hit":  1,
-                                               "SpellPower":  16
+                                               "SpellPower":  16,
+                                               "Pierce":  4
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to hit by 1.0%.",
@@ -177539,7 +177694,9 @@
                                  "reps":  [
 
                                           ],
-                                 "svVer":  3
+                                 "svVer":  3,
+                                 "twinCk":  1,
+                                 "twin":  0
                              },
                   "280933":  {
                                  "name":  "Justice Legplates",
@@ -177642,7 +177799,9 @@
                                  "reps":  [
 
                                           ],
-                                 "svVer":  3
+                                 "svVer":  3,
+                                 "twinCk":  1,
+                                 "twin":  0
                              },
                   "280931":  {
                                  "name":  "Justice Gloves",
@@ -178362,7 +178521,8 @@
                                  "req":  "",
                                  "stats":  {
                                                "Intellect":  16,
-                                               "Spirit":  16
+                                               "Spirit":  16,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Your spells pierce 5 Magical Resistance."
@@ -178399,6 +178559,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "13982":  {
@@ -178669,7 +178830,8 @@
                                                "Stamina":  21,
                                                "Intellect":  13,
                                                "Hit":  1.8,
-                                               "SpellPower":  29
+                                               "SpellPower":  29,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Improves your chance to hit by 1.8%.",
@@ -178712,6 +178874,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "278395":  {
@@ -178769,6 +178932,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "278495":  {
@@ -179252,6 +179416,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "278321":  {
@@ -179374,7 +179539,8 @@
                                  "req":  "",
                                  "stats":  {
                                                "Stamina":  6,
-                                               "SpellPower":  28
+                                               "SpellPower":  28,
+                                               "Pierce":  3
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 98",
@@ -179416,6 +179582,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "280956":  {
@@ -180026,7 +180193,8 @@
                                                "Stamina":  18,
                                                "Intellect":  22,
                                                "Spirit":  11,
-                                               "SpellPower":  23
+                                               "SpellPower":  23,
+                                               "Pierce":  5
                                            },
                                  "effects":  [
                                                  "Equip: Increases damage and healing done by magical spells and effects by up to 23",
@@ -180070,6 +180238,7 @@
                                  "reps":  [
 
                                           ],
+                                 "flbCk":  "v1.18.1",
                                  "svVer":  3
                              },
                   "17900":  {
@@ -180173,7 +180342,99 @@
 
                                          ],
                                 "svVer":  3
-                            }
+                            },
+                  "272747":  {
+                                 "name":  "Premier Knight-Captain\u0027s Silk Bracers",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_bracer_09.jpg",
+                                 "slot":  "Wrist",
+                                 "armor":  "Cloth",
+                                 "classes":  "Mage",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  20,
+                                               "Intellect":  10,
+                                               "SpellPower":  12
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 12"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: )"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-16",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  44,
+                                            "Sta":  20,
+                                            "SpellDmg":  12,
+                                            "Healing":  12
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "273436":  {
+                                 "name":  "Premier General\u0027s Silken Leggings",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pants_07.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Cloth",
+                                 "classes":  "Priest",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  34,
+                                               "Intellect":  17,
+                                               "Spirit":  8
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 33"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: )"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-16",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2073,
+                                 "sv":  {
+                                            "Armor":  88,
+                                            "Sta":  34,
+                                            "Int":  17,
+                                            "Healing":  33,
+                                            "SpellDmg":  11
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3,
+                                 "twin":  273422,
+                                 "twinCk":  1
+                             }
               },
     "sets":  {
                  "1667":  {
@@ -180280,11 +180541,11 @@
                                               },
                                               {
                                                   "n":  6,
-                                                  "text":  "+40 Attack Power."
+                                                  "text":  "Increases damage and healing done by magical spells and effects by up to 23."
                                               },
                                               {
                                                   "n":  6,
-                                                  "text":  "Increases damage and healing done by magical spells and effects by up to 23."
+                                                  "text":  "+40 Attack Power."
                                               }
                                           ]
                           },
@@ -186305,6 +186566,62 @@
                                               {
                                                   "n":  3,
                                                   "text":  "Reduces the cooldown of your Hammer of Justice by 10 sec."
+                                              },
+                                              {
+                                                  "n":  6,
+                                                  "text":  "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects."
+                                              }
+                                          ]
+                          },
+                 "2073":  {
+                              "name":  "Warlord\u0027s Investiture",
+                              "size":  6,
+                              "pieces":  [
+                                             {
+                                                 "name":  "Premier Warlord\u0027s Silken Robes",
+                                                 "ids":  [
+                                                             273435
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Champion\u0027s Silken Gloves",
+                                                 "ids":  [
+                                                             273431
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Centurion\u0027s Silken Boots",
+                                                 "ids":  [
+                                                             273429
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier General\u0027s Silken Leggings",
+                                                 "ids":  [
+                                                             273436
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier General\u0027s Silken Mantle",
+                                                 "ids":  [
+                                                             273433
+                                                         ]
+                                             },
+                                             {
+                                                 "name":  "Premier Warlord\u0027s Silken Cowl",
+                                                 "ids":  [
+                                                             273434
+                                                         ]
+                                             }
+                                         ],
+                              "bonuses":  [
+                                              {
+                                                  "n":  2,
+                                                  "text":  "+20 Stamina."
+                                              },
+                                              {
+                                                  "n":  3,
+                                                  "text":  "Increases the duration of your Psychic Scream spell by 1 sec."
                                               },
                                               {
                                                   "n":  6,

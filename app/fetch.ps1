@@ -78,7 +78,7 @@ function Get-StatLine($s) {
     if (-not $s) { return '' }
     $map = [ordered]@{ SpellPower = '{0} SP'; Healing = '{0} healing'; ArcanePower = '{0} Arcane SP'; NaturePower = '{0} Nature SP'; FirePower = '{0} Fire SP'; FrostPower = '{0} Frost SP'
                        ShadowPower = '{0} Shadow SP'; HolyPower = '{0} Holy SP'; Intellect = '{0} Int'; Spirit = '{0} Spi'; Strength = '{0} Str'; Agility = '{0} Agi'; AttackPower = '{0} AP'
-                       Stamina = '{0} Sta'; Hit = '{0}% hit'; SpellHit = '{0}% spell hit'; Crit = '{0}% crit'; SpellCrit = '{0}% spell crit'; MP5 = '{0} mp5'; Defense = '{0} def' }
+                       Stamina = '{0} Sta'; Hit = '{0}% hit'; SpellHit = '{0}% spell hit'; Crit = '{0}% crit'; SpellCrit = '{0}% spell crit'; MP5 = '{0} mp5'; Defense = '{0} def'; Pierce = '{0} spell pen' }
     return (@($map.Keys | Where-Object { $s.Contains($_) } | ForEach-Object { $map[$_] -f $s[$_] }) -join ' / ')
 }
 # collects guide items per slot (used for specs Forever Leveling BiS has no model for); refs = where the guides list it
@@ -535,6 +535,7 @@ foreach ($id in @($ids.Keys)) {
     # PvP rank item (honor gear): only listed with the "PvP Rank Items" switch on
     if ($WhFixed.ContainsKey("$id")) { $o.whFix = $WhFixed["$id"] }
     if ($FlbI -and $FlbI.items.$id -and -not @(@($FlbI.items.$id.src) | Where-Object { $_ -and $_.t -ne 'pvp' }).Count) { $o.pvp = 1 }
+    if ($s -and $s.pvpRank) { $o.pvp = 1 }   # old Premier rank-title honor gear (Resolve-ItemSource)
     $out.items[$id] = $o
     foreach ($x in @($s, $sh)) { if ($x.instance) { $used[$x.instance] = $x.type }; foreach ($a in @($x.also)) { if ($a.instance) { $used[$a.instance] = 'dungeon' } } }
 }
