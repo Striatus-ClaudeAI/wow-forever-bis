@@ -13,7 +13,7 @@
 <style>
 :root{
   --bg:#0e1014; --panel:#161920; --panel2:#1d212b; --line:#272c38; --text:#d9dde6; --dim:#8a92a3; --faint:#5b6273;
-  --accent:#ffd36b; --ok:#6fdc8c; --warn:#f2b84b; --fix:#6cb6ff; --bad:#ff7b7b; --hl:#5ce1e6;
+  --accent:#ffd36b; --wish:#ffc93c; --ok:#6fdc8c; --warn:#f2b84b; --fix:#6cb6ff; --bad:#ff7b7b; --hl:#5ce1e6;
   --q1:#ffffff; --q2:#1eff00; --q3:#3d8bff; --q4:#b55cf6; --q5:#ff8000;
   --s-dungeon:#4fc3c9; --s-raid:#ff8a3d; --s-upgrade:#ff9ecf; --s-tier1:#e36bff; --s-world:#9aa3b5; --s-quest:#f2d04b; --s-craft:#6ad36a;
   --s-rep:#c37bff; --s-vendor:#e0a84e; --s-rare:#ff6f91; --s-other:#7c8496; --s-seasonal:#ff6b4a;
@@ -71,6 +71,16 @@ h1 small{display:inline-block;width:270px;overflow:hidden;text-overflow:ellipsis
 .ihide{position:absolute;top:-6px;left:-6px;width:15px;height:15px;border-radius:50%;background:#262a33;border:1px solid var(--dim);color:var(--text);font-size:11px;line-height:13px;text-align:center;z-index:3;display:none;cursor:pointer}
 a.it:hover .ihide{display:block}
 .ihide:hover{background:#3a1d1d;border-color:var(--bad);color:var(--bad)}
+/* wish list star: top-right, opposite the hide button; always shown once an item is on the wish list */
+.iwish{position:absolute;top:-6px;right:-6px;width:15px;height:15px;border-radius:50%;background:#262a33;border:1px solid var(--dim);color:var(--text);font-size:11px;line-height:13px;text-align:center;z-index:3;display:none;cursor:pointer}
+a.it:hover .iwish,.iwish.on{display:block}
+.iwish.on{color:var(--wish);border-color:var(--wish)}
+.iwish:hover{background:#3a321a;border-color:var(--wish);color:var(--wish)}
+.pill.wish{border-color:#6b5a22;color:var(--wish)}
+.wrm{background:none;border:0;color:var(--wish);font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+.wrm:hover{color:var(--bad)}
+.wgrp{margin-top:8px}
+.wgrp-h{font-size:12px;font-weight:700;color:var(--text);border-bottom:1px solid var(--line);padding-bottom:2px;margin-bottom:3px}
 .chip.hid{border-style:dashed}
 .hdd{position:relative;display:inline-block}
 .hmenu{display:none;position:absolute;top:100%;left:0;z-index:40;min-width:240px;max-height:320px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -466,7 +476,7 @@ const INST = {}; (D.instances||[]).forEach(d => INST[d.name] = d);
 /* ---- profiles: everything a person sets lives in their profile (viewable by all, editable with their code);
    device-only things (side panel open, last profile viewed) stay in this browser */
 const DB = window.BisProfiles;
-const PKEYS = ['spec','faction','ownedBy','tier','focus','filters','presets','specOf','custom','customOn','gpick','sheets'];
+const PKEYS = ['spec','faction','ownedBy','tier','focus','filters','presets','specOf','custom','customOn','gpick','sheets','wish'];
 // each tier (Pre-Raid, Raid...) is its own sheet with its own filters, highlighted dungeon, saved filters and Custom list switch
 const SHEET_KEYS = ['filters','focus','presets','customOn','gpick'];
 const dev = {
@@ -503,6 +513,7 @@ const store = {
 };
 const clsOf = k => (D.specs[k] && D.specs[k].cls) || '';
 let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn, gpick = {}, lastPreset = -2;   // lastPreset: saved filter picked last (-1 Guide BIS, -2 none)   // gpick: slot -> guide key whose BiS you put first (Replace BiS)
+let wish = {};           // wish list (user 2026-12-16): wish[spec] = [item ids you want to go for]
 let editMode = false;    // Custom list: the ✕ / + controls only show while editing
 let sideOpen = dev.get('sideOpen', true);
 let expanded = new Set();
@@ -521,6 +532,7 @@ function loadState(){
   presets = store.get('presets', []);          // saved filters: [{name, filt, focus}]
   custom = store.get('custom', {}) || {};       // own lists: custom[spec][tier][slot] = [itemId | null (empty spot)]
   customOn = !!store.get('customOn', false);
+  wish = store.get('wish', {}) || {};
   expanded = new Set();
 }
 function loadSheet(){ editMode = false; lastPreset = -2; tier(); focus = store.get('focus', null); filt = store.get('filters', {}); presets = store.get('presets', []); customOn = !!store.get('customOn', false); gpick = store.get('gpick', {}) || {}; expanded = new Set(); }
@@ -558,7 +570,8 @@ function addonCode(){
     if(!Array.isArray(l)) return; ((cu[sk] = cu[sk] || {})[tn] = cu[sk][tn] || {})[slot] = l.map(x => x == null ? null : Number(x)); })));
   const d = new Date(), p = n => String(n).padStart(2, '0');
   const at = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-  return encCode({fmt: CODE_FMT, from: 'site', data: D.fetchedAt, rv: D.rankVersion || 0, at, spec: specKey, tier: tierName || firstTier(), sheets, custom: cu});
+  const wl = {}; Object.entries(wish || {}).forEach(([sk, l]) => { if(Array.isArray(l) && l.length) wl[sk] = l.map(Number); });
+  return encCode({fmt: CODE_FMT, from: 'site', data: D.fetchedAt, rv: D.rankVersion || 0, at, spec: specKey, tier: tierName || firstTier(), sheets, custom: cu, wish: wl});
 }
 /* the lists' versions compared: '' when the same */
 function dataNotice(v){
@@ -823,10 +836,11 @@ function icon(e, size, ctx){
   // alternatives: their points sit on the icon's bottom edge (no extra height)
   const apt = size === 'sm' && e.st != null && !e.custom ? `<span class="apt" title="Forever Leveling BiS points">${e.st}</span>` : '';
   const c = Object.assign({ench:e.ench, variant:e.variant, twoHand:e.twoHand, refs:e.refs, st:e.st, sr:e.sr, oh:e.oh, swapOf:e.swapOf, custom:e.custom}, ctx);
+  const wl = wishHas(key), iw = ctx && ctx.slot && !e.plus && !(customOn && editMode) ? `<span class="iwish${wl ? ' on' : ''}" data-iwish="${key}" title="${wl ? 'On your wish list - click to take it off' : 'Add to your wish list (see ★ Wish list at the top)'}">${wl ? '★' : '☆'}</span>` : '';
   const ih = !customOn && ctx && ctx.slot && !e.plus ? `<span class="ihide" data-ihide="${key}" title="Hide this item: saved with these filters (bring it back from Hidden in the Sources bar)">&#8856;</span>` : '';
   const cx = customOn && editMode && e.idx != null && ctx && ctx.slot ? `<span class="cx" data-cx="${ctx.slot}|${e.idx}" title="Remove from your custom list">✕</span>` : '';
   return `<a class="${cls.join(' ')}" href="https://www.wowhead.com/forever/item=${key}" target="_blank" rel="noopener" data-id="${key}" data-ctx="${esc(JSON.stringify(c))}">` +
-         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${apt}</span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}${ih}</a>`;
+         `<span class="ic"><img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${apt}</span>${ench}${badge}${vm}${sea}${t05}${v2}${tag}${cx}${ih}${iw}</a>`;
 }
 function cell(e, role, slot){
   if(!e) return `<div class="cell"><span class="empty">–</span></div>`;
@@ -978,7 +992,7 @@ function collect(T){
 const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
 
 function infoHTML(){
-  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>Guides disagree ⇄</b>: click to use the guide&#39;s BiS, click again to undo</div>${bisPointsHint()}${statHint()}</div>`;
+  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>☆</b> on an item: put it on your wish list</div><div class="hint hl">-&nbsp;<b>Guides disagree ⇄</b>: click to use the guide&#39;s BiS, click again to undo</div>${bisPointsHint()}${statHint()}</div>`;
 }
 /* only what matters: where the order comes from, and the hit cap */
 /* the BiS row's points as your filters and sources show it, and how many of them you have collected */
@@ -1201,6 +1215,7 @@ function renderHeader(){
     (recent && !sp.firstFetch ? `<button class="pill hot" data-pop="chg">${ch.length} change${ch.length === 1 ? '' : 's'}</button>` : '') +
     `<button class="pill${owned.size ? ' ok' : ''}" data-pop="own" title="Best in slot items you have collected, of the BiS row as your filters show it (weapons: the better of two-hander or main + off hand). Click: your collected items">BIS Collected ${(b => b.own + ' / ' + b.n)(bisProgress(T))} ✓</button>` +
 
+    `<button class="pill${wishList().length ? ' wish' : ''}" data-pop="wish" title="Items you starred to go for, by where they drop. Star an item: hover it and click ☆ in its top-right corner">★ Wish list ${wishList().length}</button>` +
     `<button class="pill" data-pop="addon" title="These lists in World of Warcraft, with your collected items">⬇ Download in-game addon</button>` +
     srcs.map(s => `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.name)} updated ${esc(s.updated || '?')}">${esc(s.name)} ↗</a>`).join('') + (sp.statSrc ? `<a class="pill" href="https://www.curseforge.com/wow/addons/forever-leveling-bis" target="_blank" rel="noopener" title="${esc(sp.statSrc)} - checked ${esc(D.fetchedAt)}">Forever Leveling BiS ↗</a>` : '');
 }
@@ -1215,6 +1230,7 @@ function popHTML(which){
          `<textarea id="bkText" placeholder="Backup code or in-game addon code"></textarea><button class="clear" data-own-copy>Copy code</button><button class="clear" data-own-load>Restore from code</button><button class="clear" data-own-clear>Clear all</button><div class="hint" id="bkMsg"></div></div>`;
     return h;
   }
+  if(which === 'wish') return wishHTML();
   if(which === 'addon') return addonBoxHTML() + `<div class="hint" style="margin-top:8px">Lists: the Forever Leveling BiS addon by Thunder. In game, items count as collected while the character has them (worn, bags, bank); the addon shows your filters and Custom lists from here as they are - change them on the site.</div>`;
   if(which === 'err') return `<h2>Fetch problems</h2>` + (D.errors||[]).map(e => `<div class="chg">${esc(e)}</div>`).join('');
   if(which === 'ver'){
@@ -1476,9 +1492,37 @@ function addDialog(slot, at){
 function undoHide(k){ let u = $('#undoHide'); if(u) u.remove(); clearTimeout(undoHide.t);
   u = document.createElement('div'); u.id = 'undoHide'; u.innerHTML = `<b>${esc(item(k.slice(5)).name)}</b> hidden<button class="reset" data-unhide="${esc(k)}">Undo</button>`;
   document.body.appendChild(u); undoHide.t = setTimeout(() => u.remove(), 6000); }
+/* wish list: per spec, items you star to go for; its window lists them by where they drop */
+const wishList = () => (wish[specKey] || []).map(String);
+const wishHas = id => wishList().includes(String(id));
+function toggleWish(id){ const l = wishList(), i = l.indexOf(String(id)); if(i >= 0) l.splice(i, 1); else l.push(String(id));
+  if(l.length) wish[specKey] = l; else delete wish[specKey]; store.set('wish', wish); render();
+  const pop = $('#pop'); if(pop.classList.contains('open') && pop.dataset.which === 'wish') pop.innerHTML = wishHTML(); }
+function wishHTML(){
+  const ids = wishList();
+  let h = `<h2>★ Wish list (${esc(spec().title)})</h2><div class="hint" style="margin-bottom:6px">The items you want to go for, by where they drop. Hover an item in the lists and click ☆ in its top-right corner to add it; ★ here takes it off. Click a row to find the item in the lists, right-click it to mark it collected.</div>`;
+  if(!ids.length) return h + '<div class="hint">Nothing on your wish list yet.</div>';
+  // slot (and tier, if not the one on screen) from the spec's lists
+  const where = {};
+  (spec().tiers || []).forEach(t => Object.entries(t.ranked || {}).forEach(([slot, l]) => (l || []).forEach(e => { const k = String(e.id); if(!where[k] || (t.name === tierName && where[k].tier !== tierName)) where[k] = {slot, tier: t.name}; })));
+  const groups = new Map();
+  ids.forEach(id => { const s = item(id).src || {}, g = s.instance || TYPE[s.type] || 'Unknown source'; if(!groups.has(g)) groups.set(g, []); groups.get(g).push(id); });
+  const left = l => l.filter(id => !owned.has(id)).length;
+  [...groups.entries()].sort((a, b) => left(b[1]) - left(a[1]) || b[1].length - a[1].length).forEach(([g, l]) => {
+    h += `<div class="wgrp"><div class="wgrp-h">${esc(g)} <span class="hint">(${left(l)} to go)</span></div>`;
+    l.forEach(id => { const it = item(id), s = it.src, w = where[id] || {}, wh = `https://www.wowhead.com/forever/item=${id}`;
+      const sub = [LABEL[w.slot], w.tier && w.tier !== tierName ? w.tier : '', s && s.instance && s.boss ? s.boss : srcLine(s)].filter(Boolean).map(esc).join(' · ');
+      h += `<div class="loot${owned.has(id) ? ' owned' : ''}" data-jump="${id}"><a class="lwh" href="${wh}" onclick="event.preventDefault()"><img src="${esc(it.icon)}" alt=""></a>` +
+           `<div><a class="lwh nm q${it.q}" href="${wh}" onclick="event.preventDefault()">${esc(it.name)}</a><div class="sub">${sub}</div></div>` +
+           `<div class="r">${s && s.chance ? (+s.chance).toFixed(1) + '% ' : ''}<button class="wrm" data-iwish="${id}" title="Take off your wish list">★</button></div></div>`; });
+    h += `</div>`; });
+  return h;
+}
 function toggleOwned(id){ owned.has(id) ? owned.delete(id) : owned.add(id); saveOwned(); render(); }
 document.addEventListener('click', e => {
   // left click on an item = its link opens Wowhead; right click = collected on/off (contextmenu handler)
+  const iwb = e.target.closest('[data-iwish]');
+  if(iwb){ e.preventDefault(); e.stopPropagation(); const id = iwb.dataset.iwish; needEdit(() => toggleWish(id)); return; }
   const ihb = e.target.closest('[data-ihide]');
   if(ihb){ e.preventDefault(); e.stopPropagation(); const k = 'item:' + ihb.dataset.ihide; needEdit(() => { filt[k] = 'hide'; store.set('filters', filt); render(); undoHide(k); }); return; }
   const unb = e.target.closest('[data-unhide]');
@@ -1532,7 +1576,7 @@ document.addEventListener('click', e => {
   else if(t.dataset.chip){ const k = t.dataset.chip; needProfileEdit(() => { setFv(k, (k === 'craft' ? {undefined:'hi', hi:'hideEpic', hideEpic:'hide', hide:undefined} : {undefined:'hi', hi:'hide', hide:undefined})[fv(k)]); store.set('filters', filt); render(); }); }
   else if('reset' in t.dataset){ needProfileEdit(() => { filt = pvpOn() ? {pvp: 'on'} : {}; store.set('filters', filt); render(); }); }
   else if(t.dataset.jump){ document.querySelectorAll(`.tile .it[data-id="${t.dataset.jump}"]`).forEach(el => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); }); }
-  else if(t.dataset.pop){ pop.innerHTML = popHTML(t.dataset.pop); pop.classList.toggle('open'); }
+  else if(t.dataset.pop){ pop.innerHTML = popHTML(t.dataset.pop); pop.dataset.which = t.dataset.pop; pop.classList.toggle('open'); if(window.$WowheadPower && window.$WowheadPower.refreshLinks) try{ window.$WowheadPower.refreshLinks(); }catch(x){} }
 });
 document.addEventListener('contextmenu', e => {
   const el = e.target.closest('.it[data-id], .loot[data-jump]'); if(!el) return;
@@ -1675,7 +1719,7 @@ function unlockDialog(after){
       const fresh = await DB.get(P.id);
       if(fresh){ const view = {spec: specKey, faction, tier: tierName, specOf: P.data.specOf}; P = fresh; migrateSheets(); Object.assign(P.data, view);
         store.set('filters', filt); store.set('focus', focus); store.set('customOn', customOn);
-        ownedBy = store.get('ownedBy', {}) || {}; owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); presets = store.get('presets', []); custom = store.get('custom', {}) || {}; }
+        ownedBy = store.get('ownedBy', {}) || {}; owned = new Set((ownedBy[clsOf(specKey)] || []).map(String)); presets = store.get('presets', []); custom = store.get('custom', {}) || {}; wish = store.get('wish', {}) || {}; }
       if(after) after();
       render(); queueSave(); toast(`Editing ${P.name}'s profile.`, 'ok');
       return null;
