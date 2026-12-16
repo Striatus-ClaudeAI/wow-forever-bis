@@ -260,8 +260,9 @@ body.simple .tile .tag,body.simple .slot-lbl .flag,body.simple .bpts{display:non
 .tile.t-rest,.colhead.h-rest{grid-template-columns:52px minmax(0,1fr) 34px}
 .col.scol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start}
 .col.scol > .sub{display:flex;flex-direction:column;gap:5px;min-width:0}
-.tile.t-rest{position:relative}
-.tile.t-rest.popopen{z-index:6}
+.tile.apop{position:relative}
+.tile.apop.popopen{z-index:6}
+.tile.apop:not(.t-bis):not(.t-rest),.colhead.apop{grid-template-columns:52px 28px minmax(0,1fr) minmax(0,1fr) 34px}
 .altb{justify-self:end;min-width:30px}
 .altb.on{color:var(--text);border-color:var(--dim)}
 .altpop{position:absolute;left:8px;right:8px;top:calc(100% + 3px);z-index:7;display:flex;flex-wrap:wrap;gap:6px;padding:7px;background:var(--panel2);border:1px solid var(--dim);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.6)}
@@ -934,8 +935,8 @@ function tile(T, slot, part = 'all'){
   const left = `<div class="ecol">${m.rows.map(r => enchCell(T, slot, r.bis)).join('')}</div>` +
                `<div class="cellcol cb">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>`;
   const co = `<div class="cellcol co">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>`;
-  const right = part === 'rest' ? co + altPop(slot, [tileParts(T, slot, 999)]) : co + `<div class="alts">${p.alts}</div>`;
-  return `<div class="tile${part !== 'all' ? ' t-' + part : ''}${part === 'rest' && expanded.has(slot) ? ' popopen' : ''}${p.hasHit ? ' hasHit' : ''}" data-tslot="${slot}"><div class="slot-lbl">${lbl}</div>` +
+  const pop = !customOn, right = pop ? co + altPop(slot, [tileParts(T, slot, 999)]) : co + `<div class="alts">${p.alts}</div>`;
+  return `<div class="tile${part !== 'all' ? ' t-' + part : ''}${pop ? ' apop' : ''}${pop && part !== 'bis' && expanded.has(slot) ? ' popopen' : ''}${p.hasHit ? ' hasHit' : ''}" data-tslot="${slot}"><div class="slot-lbl">${lbl}</div>` +
          (part === 'rest' ? right : part === 'bis' ? left : left + right) + `</div>`;
 }
 /* one-hander + off hand as one double tile like rings: row 1 main hand, row 2 off hand */
@@ -947,13 +948,13 @@ function weaponTile(T, part = 'all'){
   const left = `<div class="ecol">${enchCell(T, 'mainhand', ra.bis)}${enchCell(T, 'offhand', rb.bis)}</div>` +
                `<div class="cellcol cb">${cell(ra.bis, 'BiS', 'mainhand')}${cell(rb.bis, 'BiS', 'offhand')}</div>`;
   const co = `<div class="cellcol co">${cell(ra.obt, '2nd best', 'mainhand')}${cell(rb.obt, '2nd best', 'offhand')}</div>`;
-  const right = part === 'rest' ? co + altPop('weapons', [tileParts(T, 'mainhand', 999), tileParts(T, 'offhand', 999)])
+  const pop = !customOn, right = pop ? co + altPop('weapons', [tileParts(T, 'mainhand', 999), tileParts(T, 'offhand', 999)])
     : co + `<div class="alts two"><div class="altl">${a.alts}</div><div class="altl">${b.alts}</div></div>`;
-  return `<div class="tile${part !== 'all' ? ' t-' + part : ''}${part === 'rest' && expanded.has('weapons') ? ' popopen' : ''}${a.hasHit || b.hasHit ? ' hasHit' : ''}" data-tslot="weapons"><div class="slot-lbl">Main Hand<br>+ Off Hand${part === 'rest' ? '' : setupFlag(T, 'weapons') + a.flags + b.flags}</div>` +
+  return `<div class="tile${part !== 'all' ? ' t-' + part : ''}${pop ? ' apop' : ''}${pop && part !== 'bis' && expanded.has('weapons') ? ' popopen' : ''}${a.hasHit || b.hasHit ? ' hasHit' : ''}" data-tslot="weapons"><div class="slot-lbl">Main Hand<br>+ Off Hand${part === 'rest' ? '' : setupFlag(T, 'weapons') + a.flags + b.flags}</div>` +
          (part === 'rest' ? right : part === 'bis' ? left : left + right) + `</div>`;
 }
-/* Simplified view (user 2026-12-17): the alternatives stay folded away; the button pops them out under the slot
-   (one slot at a time; a click anywhere else folds them back) */
+/* the alternatives stay folded away (Simplified view, then Detailed view too: user 2026-12-17); the button pops them out
+   under the slot (one slot at a time; a click anywhere else folds them back). Custom lists keep them inline for editing. */
 function altPop(key, parts){
   const n = parts.reduce((a, p) => a + p.m.alts.filter(e => editMode || !e.plus).length, 0), open = expanded.has(key);
   if(!n && !(customOn && editMode)) return '<span></span>';
@@ -971,9 +972,14 @@ function tilesFor(T, slots, part = 'all'){
    tiles gets the height of the taller one */
 function alignRows(){
   document.querySelectorAll('#main .tile').forEach(t => t.style.minHeight = '');
-  const cols = document.querySelectorAll('#main > .col'); if(!compactView || cols.length < 2) return;
-  const A = cols[0].querySelectorAll(':scope > .sub'), B = cols[cols.length - 1].querySelectorAll(':scope > .sub');
-  A.forEach((sa, k) => { const L = sa.querySelectorAll('.tile'), R = B[k] ? B[k].querySelectorAll('.tile') : [];
+  const cols = document.querySelectorAll('#main > .col'); if(cols.length < 2) return;
+  // Detailed view: the left and right columns' rows line up too (user 2026-12-17: "the rows are a bit skewed");
+  // nothing to line up when the columns are stacked on a narrow screen
+  const pairs = compactView
+    ? [...cols[0].querySelectorAll(':scope > .sub')].map((sa, k) => [sa, (cols[cols.length - 1].querySelectorAll(':scope > .sub'))[k]])
+    : [[cols[0], cols[cols.length - 1]]];
+  pairs.forEach(([a, b]) => { if(!a || !b || Math.abs(a.getBoundingClientRect().left - b.getBoundingClientRect().left) < 2) return;
+    const L = a.querySelectorAll(':scope > .tile'), R = b.querySelectorAll(':scope > .tile');
     L.forEach((t, i) => { const r = R[i]; if(!r) return; const h = Math.max(t.offsetHeight, r.offsetHeight) + 'px'; t.style.minHeight = h; r.style.minHeight = h; }); });
 }
 let alignT = 0; window.addEventListener('resize', () => { clearTimeout(alignT); alignT = setTimeout(alignRows, 120); });
@@ -1327,7 +1333,7 @@ function render(){
   const T = tier();
   document.body.classList.toggle('focus', !!focus);
   if(!T || !T.bis.length){ $('#main').innerHTML = '<div class="msg">The guides have no items yet.</div>'; return; }
-  const head = `<div class="colhead"><span></span><span class="eh">Ench.</span><span>BiS</span><span>2nd best</span><span>Alternatives</span></div>`;
+  const head = `<div class="colhead${customOn ? '' : ' apop'}"><span></span><span class="eh">Ench.</span><span>BiS</span><span>2nd best</span><span>${customOn ? 'Alternatives' : 'Alt.'}</span></div>`;
   const center = `<div id="center">${infoHTML()}${hitBarHTML(T)}</div>`;
   $('#main').innerHTML = compactView
     ? `<div class="col scol">${[LEFT, RIGHT].map(l => `<div class="sub"><div class="colhead h-bis"><span></span><span class="eh">Ench.</span><span>BiS</span></div>${tilesFor(T, l, 'bis')}</div>`).join('')}</div>` + center +
@@ -1590,8 +1596,8 @@ function wishHTML(){
 }
 function toggleOwned(id){ owned.has(id) ? owned.delete(id) : owned.add(id); saveOwned(); render(); }
 document.addEventListener('click', e => {
-  // Simplified view: a click outside the open alternatives folds them back
-  if(compactView && !customOn && expanded.size && !e.target.closest('.altpop, .altb, #pop, .dlg-back')){ expanded.clear(); render(); }
+  // a click outside the open alternatives folds them back
+  if(!customOn && expanded.size && !e.target.closest('.altpop, .altb, #pop, .dlg-back')){ expanded.clear(); render(); }
   // left click on an item = its link opens Wowhead; right click = collected on/off (contextmenu handler)
   const iwb = e.target.closest('[data-iwish]');
   if(iwb){ e.preventDefault(); e.stopPropagation(); const id = iwb.dataset.iwish; needEdit(() => toggleWish(id)); return; }
@@ -1642,7 +1648,7 @@ document.addEventListener('click', e => {
   if(!e.target.closest('#pop') && !(t && t.dataset.pop)) pop.classList.remove('open');
   if(!t) return;
   if(t.dataset.tier){ if(t.dataset.tier === tierName) return; tierName = t.dataset.tier; store.set('tier', tierName); loadSheet(); render(); }
-  else if(t.dataset.more){ const s = t.dataset.more, was = expanded.has(s); if(compactView && t.classList.contains('altb')) expanded.clear(); was ? expanded.delete(s) : expanded.add(s); render(); }
+  else if(t.dataset.more){ const s = t.dataset.more, was = expanded.has(s); if(t.classList.contains('altb')) expanded.clear(); was ? expanded.delete(s) : expanded.add(s); render(); }
   else if(t.dataset.focus){ setFocus(t.dataset.focus); }
   else if('clear' in t.dataset){ setFocus(null); }
   else if(t.dataset.chip){ const k = t.dataset.chip; needProfileEdit(() => { setFv(k, (k === 'craft' ? {undefined:'hi', hi:'hideEpic', hideEpic:'hide', hide:undefined} : {undefined:'hi', hi:'hide', hide:undefined})[fv(k)]); store.set('filters', filt); render(); }); }
@@ -1673,7 +1679,7 @@ document.addEventListener('keydown', e => {
 /* the In-game addon box: Enter in the "Insert here" field is the same as OK */
 document.addEventListener('keydown', e => { if(e.key !== 'Enter' || !(e.target.closest && e.target.closest('.addon-paste'))) return;
   e.preventDefault(); const b = e.target.closest('.addon-box').querySelector('[data-addon-ok]'); if(b) b.click(); });
-document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(dlgOpen()){ closeDlg(); return; } $('#pop').classList.remove('open'); if(compactView && !customOn && expanded.size){ expanded.clear(); render(); } if(focus) setFocus(null); } });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(dlgOpen()){ closeDlg(); return; } $('#pop').classList.remove('open'); if(!customOn && expanded.size){ expanded.clear(); render(); } if(focus) setFocus(null); } });
 $('#focusSel').addEventListener('change', e => setFocus(e.target.value || null));
 function setSpec(k){ specKey = k; store.set('spec', specKey); const so = store.get('specOf', {}); so[clsOf(k)] = k; store.set('specOf', so); tier(); loadSheet();   /* every spec has its own sheets; stay on the same tier if this spec has it */ owned = new Set((ownedBy[clsOf(k)] || []).map(String)); expanded = new Set(); render(); }
 $('#spec').addEventListener('change', e => setSpec(e.target.value));
