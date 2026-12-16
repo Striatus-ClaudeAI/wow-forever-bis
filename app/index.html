@@ -245,6 +245,20 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .flag.hid{color:var(--bad)} .flag.seas{color:var(--s-seasonal)} .flag.oh{color:var(--accent)}
 .cellcol{display:flex;flex-direction:column;gap:5px;min-width:0}
 .ecol{align-self:stretch;display:grid;grid-auto-rows:1fr;gap:5px;align-items:center;justify-items:center}
+/* Compact view (user 2026-12-17): left column = every slot's enchant + BiS, right column = its 2nd best + alternatives */
+.tile.t-bis,.colhead.h-bis{grid-template-columns:52px 28px minmax(0,1fr)}
+.tile.t-rest,.colhead.h-rest{grid-template-columns:52px minmax(0,1fr) minmax(0,1.25fr)}
+.colhead.h-rest span:nth-child(2){color:var(--ok)}
+.colhead.h-rest span:nth-child(3){color:var(--faint)}
+/* the view switch: an iPhone-style toggle, off = Detailed view (default), on = Compact view */
+.vsw{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--faint);cursor:pointer;user-select:none;position:relative}
+.vsw input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.vsw .sw{position:relative;width:40px;height:24px;border-radius:12px;background:#3a3f4b;transition:background .2s;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.vsw .sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .2s}
+.vsw input:checked + .sw{background:#34c759}
+.vsw input:checked + .sw::after{transform:translateX(16px)}
+.vsw input:focus-visible + .sw{outline:2px solid var(--hl);outline-offset:2px}
+.vsw .vl.on{color:var(--text);font-weight:600}
 .ecell{display:block;width:24px;height:24px;border-radius:5px;border:1px solid var(--q2);overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .ecell img{width:100%;height:100%;display:block}
 .ecell:hover{border-color:#fff}
@@ -442,6 +456,7 @@ body.ttR #cmpTips{left:auto;right:var(--ttr)}
   <select id="spec" title="Specialization"></select>
   <div class="seg" id="tiers"></div>
   <div class="seg fac" id="fac" title="Items only the other faction can get are left out"></div>
+  <label class="vsw" title="Detailed view: each slot in one row. Compact view: all BiS on the left, 2nd best and alternatives on the right"><span class="vl" data-vl="detailed">Detailed view</span><input type="checkbox" id="viewSw"><span class="sw"></span><span class="vl" data-vl="compact">Compact view</span></label>
   <select id="focusSel" title="Highlight everything from one dungeon (Esc clears)"></select>
   <div class="prog" id="prog"></div>
   <div class="status" id="status"></div>
@@ -514,6 +529,7 @@ const store = {
 const clsOf = k => (D.specs[k] && D.specs[k].cls) || '';
 let specKey, faction, ownedBy, owned, tierName, focus, filt, presets, custom, customOn, gpick = {}, lastPreset = -2;   // lastPreset: saved filter picked last (-1 Guide BIS, -2 none)   // gpick: slot -> guide key whose BiS you put first (Replace BiS)
 let wish = {};           // wish list (user 2026-12-16): wish[spec] = [item ids you want to go for]
+let compactView = dev.get('view', 'detailed') === 'compact';   // this browser's choice; Detailed view is the default
 let editMode = false;    // Custom list: the ✕ / + controls only show while editing
 let sideOpen = dev.get('sideOpen', true);
 let expanded = new Set();
@@ -889,33 +905,47 @@ function enchCell(T, slot, e){
   const it = item(id);
   return `<a class="ecell" href="https://www.wowhead.com/forever/${esc(it.wh || 'item=' + id)}" target="_blank" rel="noopener"><img src="${esc(it.icon)}" alt="${esc(it.name)}"></a>`;
 }
-function tile(T, slot){
+/* part: 'all' = the whole row (Detailed view); Compact view: 'bis' = enchant + BiS, 'rest' = 2nd best + alternatives
+   (the slot's flags go with its BiS) */
+function tile(T, slot, part = 'all'){
   const p = tileParts(T, slot), m = p.m;
-  return `<div class="tile${p.hasHit ? ' hasHit' : ''}"><div class="slot-lbl">${LABEL[slot]}${setupFlag(T, slot)}${p.flags}</div>` +
-         `<div class="ecol">${m.rows.map(r => enchCell(T, slot, r.bis)).join('')}</div>` +
-         `<div class="cellcol cb">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>` +
-         `<div class="cellcol co">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
-         `<div class="alts">${p.alts}</div></div>`;
+  const lbl = LABEL[slot] + (part === 'rest' ? '' : setupFlag(T, slot) + p.flags);
+  const left = `<div class="ecol">${m.rows.map(r => enchCell(T, slot, r.bis)).join('')}</div>` +
+               `<div class="cellcol cb">${m.rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>`;
+  const right = `<div class="cellcol co">${m.rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>` +
+                `<div class="alts">${p.alts}</div>`;
+  return `<div class="tile${part !== 'all' ? ' t-' + part : ''}${p.hasHit ? ' hasHit' : ''}" data-tslot="${slot}"><div class="slot-lbl">${lbl}</div>` +
+         (part === 'rest' ? right : part === 'bis' ? left : left + right) + `</div>`;
 }
 /* one-hander + off hand as one double tile like rings: row 1 main hand, row 2 off hand */
-function weaponTile(T){
+function weaponTile(T, part = 'all'){
   // 4 alternatives in all, like every row: 2 per hand, a hand with fewer leaves its spots to the other
   const nA = alts => slotModel(T, alts).alts.filter(e => editMode || !e.plus).length, half = MAX_ALTS / 2;
   const am = nA('mainhand'), ao = nA('offhand'), km = Math.max(half, MAX_ALTS - Math.min(ao, half)), ko = MAX_ALTS - Math.min(am, km);
   const a = tileParts(T, 'mainhand', km), b = tileParts(T, 'offhand', ko), ra = a.m.rows[0], rb = b.m.rows[0];
-  return `<div class="tile${a.hasHit || b.hasHit ? ' hasHit' : ''}"><div class="slot-lbl">Main Hand<br>+ Off Hand${setupFlag(T, 'weapons')}${a.flags}${b.flags}</div>` +
-         `<div class="ecol">${enchCell(T, 'mainhand', ra.bis)}${enchCell(T, 'offhand', rb.bis)}</div>` +
-         `<div class="cellcol cb">${cell(ra.bis, 'BiS', 'mainhand')}${cell(rb.bis, 'BiS', 'offhand')}</div>` +
-         `<div class="cellcol co">${cell(ra.obt, '2nd best', 'mainhand')}${cell(rb.obt, '2nd best', 'offhand')}</div>` +
-         `<div class="alts two"><div class="altl">${a.alts}</div><div class="altl">${b.alts}</div></div></div>`;
+  const left = `<div class="ecol">${enchCell(T, 'mainhand', ra.bis)}${enchCell(T, 'offhand', rb.bis)}</div>` +
+               `<div class="cellcol cb">${cell(ra.bis, 'BiS', 'mainhand')}${cell(rb.bis, 'BiS', 'offhand')}</div>`;
+  const right = `<div class="cellcol co">${cell(ra.obt, '2nd best', 'mainhand')}${cell(rb.obt, '2nd best', 'offhand')}</div>` +
+                `<div class="alts two"><div class="altl">${a.alts}</div><div class="altl">${b.alts}</div></div>`;
+  return `<div class="tile${part !== 'all' ? ' t-' + part : ''}${a.hasHit || b.hasHit ? ' hasHit' : ''}" data-tslot="weapons"><div class="slot-lbl">Main Hand<br>+ Off Hand${part === 'rest' ? '' : setupFlag(T, 'weapons') + a.flags + b.flags}</div>` +
+         (part === 'rest' ? right : part === 'bis' ? left : left + right) + `</div>`;
 }
-/* the left column: a weapon tile only where the spec has items for it; custom lists keep one tile per slot */
-function leftTiles(T){
+/* a column of tiles: a weapon tile only where the spec has items for it; custom lists keep one tile per slot */
+function tilesFor(T, slots, part = 'all'){
   const has = s => customOn || ((T.ranked || {})[s] || []).length;
-  return LEFT.map(s => s === 'twohand' ? (has(s) ? tile(T, s) : '') :
-    s !== 'weapons' ? tile(T, s) : customOn ? tile(T, 'mainhand') + tile(T, 'offhand') :
-    has('mainhand') || has('offhand') ? weaponTile(T) : '').join('');
+  return slots.map(s => s === 'twohand' ? (has(s) ? tile(T, s, part) : '') :
+    s !== 'weapons' ? tile(T, s, part) : customOn ? tile(T, 'mainhand', part) + tile(T, 'offhand', part) :
+    has('mainhand') || has('offhand') ? weaponTile(T, part) : '').join('');
 }
+/* Compact view: the two columns hold the same slots, so each pair of tiles gets the height of the taller one */
+function alignRows(){
+  const cols = document.querySelectorAll('#main > .col'); if(cols.length < 2) return;
+  const L = cols[0].querySelectorAll('.tile'), R = cols[cols.length - 1].querySelectorAll('.tile');
+  [...L, ...R].forEach(t => t.style.minHeight = '');
+  if(!compactView) return;
+  L.forEach((t, i) => { const r = R[i]; if(!r) return; const h = Math.max(t.offsetHeight, r.offsetHeight) + 'px'; t.style.minHeight = h; r.style.minHeight = h; });
+}
+let alignT = 0; window.addEventListener('resize', () => { clearTimeout(alignT); alignT = setTimeout(alignRows, 120); });
 /* BiS progress: points of the BiS items you have collected / points of the whole BiS row, as the filters
    (and your Custom list / guide picks) show it. Weapons: the two-hander or main + off hand, whichever adds up to more. */
 function bisProgress(T){
@@ -1260,20 +1290,29 @@ function render(){
   const T0 = tier(); WORSE = new Set(); COVER = new Map(); FARM = null; if(T0) SLOTS.forEach(s => { const m = slotModel(T0, s); m.worse.forEach(id => WORSE.add(id)); m.cover.forEach((x, id) => COVER.set(id, x)); });
   if(T0) FARM = new Set(collect(T0).map(x => x.id));
   renderHeader();
+  $('#viewSw').checked = compactView; document.querySelectorAll('.vl').forEach(x => x.classList.toggle('on', (x.dataset.vl === 'compact') === compactView));
   renderFilters();
   renderSide();
   const T = tier();
   document.body.classList.toggle('focus', !!focus);
   if(!T || !T.bis.length){ $('#main').innerHTML = '<div class="msg">The guides have no items yet.</div>'; return; }
   const head = `<div class="colhead"><span></span><span class="eh">Ench.</span><span>BiS</span><span>2nd best</span><span>Alternatives</span></div>`;
-  $('#main').innerHTML =
-    `<div class="col">${head}${leftTiles(T)}</div>` +
-    `<div id="center">${infoHTML()}${hitBarHTML(T)}</div>` +
-    `<div class="col">${head}${RIGHT.map(s => tile(T,s)).join('')}</div>` +
-    `<section id="farm">${farmHTML(T)}</section>`;
+  const center = `<div id="center">${infoHTML()}${hitBarHTML(T)}</div>`, ALL = LEFT.concat(RIGHT);
+  $('#main').innerHTML = compactView
+    ? `<div class="col"><div class="colhead h-bis"><span></span><span class="eh">Ench.</span><span>BiS</span></div>${tilesFor(T, ALL, 'bis')}</div>` + center +
+      `<div class="col"><div class="colhead h-rest"><span></span><span>2nd best</span><span>Alternatives</span></div>${tilesFor(T, ALL, 'rest')}</div>` +
+      `<section id="farm">${farmHTML(T)}</section>`
+    : `<div class="col">${head}${tilesFor(T, LEFT)}</div>` + center +
+      `<div class="col">${head}${tilesFor(T, RIGHT)}</div>` +
+      `<section id="farm">${farmHTML(T)}</section>`;
+  alignRows();
   if(window.$WowheadPower && window.$WowheadPower.refreshLinks) try{ window.$WowheadPower.refreshLinks(); }catch(e){}
 }
 function setFocus(f){ focus = f || null; store.set('focus', focus); render(); }
+const setView = c => { if(c === compactView) return; compactView = c; dev.set('view', c ? 'compact' : 'detailed'); render(); };
+$('#viewSw').addEventListener('change', e => setView(e.target.checked));
+// clicking a name picks that view (the switch itself flips between them)
+document.querySelectorAll('.vl').forEach(x => x.addEventListener('click', e => { e.preventDefault(); setView(x.dataset.vl === 'compact'); }));
 
 function showInfo(el){
   const box = $('#info'); if(!box) return;
