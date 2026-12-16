@@ -329,7 +329,7 @@ function New-FlbCand([string]$id, $it, $parts, $X, [bool]$offHand) {
 function Sort-FlbCands($list) { @($list | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
 
 # WholeSet.lua: the best whole set for one weapon setup. $groups: ordered key -> @{ n; cands } or @{ hands; main; off }
-function Get-FlbPlan($groups, $X) {
+function Get-FlbPlanCore($groups, $X) {
     $capped = $X.caps.Length -gt 0; $below = $X.below
     # set values: per set the counts that pay and what they are worth (SetScore: points, and hit when capped)
     $setVal = @{}
@@ -422,6 +422,37 @@ function Get-FlbPlan($groups, $X) {
     return @{ picks = $out; total = $total; hit = $gearHit + $setHit; sets = $counts }
 }
 
+# Spell Pierce (user 2026-12-16: "the most accurate for ingame performance"): below 6 points it does nothing at level 60
+# (a bonus share under 1% pays nothing: forever-spell-piercing.pages.dev from combat logs; Method's Balance guide 2026-11-30;
+# Wowhead's Shadow Priest / Affliction guides). Forever Leveling BiS prices every point. Here a set's pierce counts only from
+# 6 points on, talents included (Arcane Subtlety: 15, so a mage's gear pierce always counts).
+$FlbPenMin = 6
+$FlbTalentPen = @{ MAGE = 15 }
+function Get-FlbPenOf($c) { [double]$c.it.stats.splpen }
+function Get-FlbPlanPen($plan, $X) { $p = [double]$FlbTalentPen[$X.cls]; foreach ($ps in $plan.picks.Values) { foreach ($c in @($ps)) { $p += Get-FlbPenOf $c } }; $p }
+function Get-FlbPlan($groups, $X) {
+    $a = Get-FlbPlanCore $groups $X
+    $w = Get-FlbW $X 'splpen'; $pa = Get-FlbPlanPen $a $X
+    if ($w -le 0 -or $pa -ge $FlbPenMin -or $pa -eq [double]$FlbTalentPen[$X.cls]) { return $a }
+    # its pierce stays under the minimum: worth nothing. The best set with pierce priced at 0 may then be better.
+    $aReal = $a.total - ($pa - [double]$FlbTalentPen[$X.cls]) * $w
+    $strip = { param($c) $v = (Get-FlbPenOf $c) * $w; if ($v -le 0) { return $c }; $n = $c.Clone(); $n.nonhit -= $v; $n.score -= $v; $n.orig = $c; $n }
+    $g2 = [ordered]@{}
+    foreach ($gk in $groups.Keys) { $g = $groups[$gk]
+        if ($g.cands) { $g2[$gk] = @{ n = $g.n; cands = [Collections.ArrayList]@(@($g.cands) | ForEach-Object { & $strip $_ }) } }
+        else { $g2[$gk] = @{ main = [Collections.ArrayList]@(@($g.main) | ForEach-Object { & $strip $_ }); off = $(if ($g.off) { [Collections.ArrayList]@(@($g.off) | ForEach-Object { & $strip $_ }) } else { $null }) } } }
+    $b = Get-FlbPlanCore $g2 $X
+    foreach ($k in @($b.picks.Keys)) { $b.picks[$k] = @($b.picks[$k] | ForEach-Object { if ($_.orig) { $_.orig } else { $_ } }) }
+    $pb = Get-FlbPlanPen $b $X; if ($pb -ge $FlbPenMin) { $b.total += ($pb - [double]$FlbTalentPen[$X.cls]) * $w }
+    if ($b.total -ge $aReal) { return $b }
+    $a.total = $aReal; return $a
+}
+# an item's points as the lists show them: its pierce counts only if it and the plan's pierce in the other slots reach the minimum
+function Get-FlbPenAdjusted($cands, $X, [double]$otherPen) {
+    $w = Get-FlbW $X 'splpen'; if ($w -le 0) { return @($cands) }
+    @($cands | ForEach-Object { $o = Get-FlbPenOf $_; if ($o -gt 0 -and $o + $otherPen -lt $FlbPenMin) { $n = $_.Clone(); $n.score -= $o * $w; $n.nonhit -= $o * $w; $n } else { $_ } })
+}
+
 # per slot the ranked lists for one spec and faction, the Best in slot picks first:
 # @{ slots = @{ slot = @( @{ id; name; st (points); twoHand; plan } ... ) }; hit; setups = @( @{ key; label; total; weapons } ); best }
 # Battleground reputation rewards (the addon calls them PvP and leaves them out) are ranked by their points but never
@@ -503,23 +534,26 @@ $FlbPlanOk = @{ plan = 'pre'; planPvp = 'prePvp'; planRaid = 'raid'; planRaidPvp
 function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
     $bestP = @($plans | Sort-Object @{ e = { $_.$which.total }; Descending = $true })[0]
     $out = [ordered]@{}; $okKey = $FlbPlanOk[$which]
-    $list = { param($cands, $picks, [int]$n)
+    $list = { param($cands, $picks, [int]$n, $X, [double]$planPen)
         $ps = @($picks); $ids = @($ps | ForEach-Object { $_.id })
+        $other = $planPen - [double](@($ps | ForEach-Object { Get-FlbPenOf $_ }) | Measure-Object -Sum).Sum
+        $ps = @(foreach ($c in $ps) { Get-FlbPenAdjusted @($c) $X ($planPen - (Get-FlbPenOf $c)) })
+        $cands = Get-FlbPenAdjusted $cands $X $other
         $rest = @(Sort-FlbCands $cands | Where-Object { $ids -notcontains $_.id -and (-not $okKey -or $_.ok.$okKey) })
         $seen = @{}; foreach ($c in $ps) { $seen[$c.it.name] = 1 }
         $rest = @($rest | Where-Object { if ($seen[$_.it.name]) { $false } else { $seen[$_.it.name] = 1; $true } })
         @(@($ps | ForEach-Object { & $mk $_ $true }) + @($rest | Select-Object -First (2 * $n + $keep - $ps.Count) | ForEach-Object { & $mk $_ $false })) }
     # each entry's BiS enchant, priced with the weights of the setup the row comes from
     $addE = { param($rows, $X, [string]$gk) foreach ($e in @($rows)) { if ($e) { $en = Get-FlbEnchant $X $gk $FlbI.items."$($e.id)"; if ($en) { $e.ench = [int]$en } } }; $rows }
-    foreach ($gk in $FlbGroupOrder) { if ($bestP.groups.Contains($gk)) { $out[$gk] = & $addE (& $list $bestP.groups[$gk].cands $bestP.$which.picks[$gk] $bestP.groups[$gk].n) $bestP.X $gk } }
+    foreach ($gk in $FlbGroupOrder) { if ($bestP.groups.Contains($gk)) { $out[$gk] = & $addE (& $list $bestP.groups[$gk].cands $bestP.$which.picks[$gk] $bestP.groups[$gk].n $bestP.X (Get-FlbPlanPen $bestP.$which $bestP.X)) $bestP.X $gk } }
     # the weapons: a two-hand row from the two-hander's plan, main hand + off hand rows from the one-hand setup's
     $sOut = @()
     foreach ($p in $plans) {
         $wp = @($p.$which.picks['weapons'])
-        if ($p.key -eq 'twohand') { $out['twohand'] = & $addE (& $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1) $p.X 'twohand' }
+        if ($p.key -eq 'twohand') { $out['twohand'] = & $addE (& $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1 $p.X (Get-FlbPlanPen $p.$which $p.X)) $p.X 'twohand' }
         else {
-            $out['mainhand'] = & $addE (& $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1) $p.X 'mainhand'
-            if ($p.off.Count) { $out['offhand'] = & $addE (& $list $p.off $(if ($wp.Count -gt 1) { @($wp[1]) } else { @() }) 1) $p.X 'offhand' }
+            $out['mainhand'] = & $addE (& $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1 $p.X (Get-FlbPlanPen $p.$which $p.X)) $p.X 'mainhand'
+            if ($p.off.Count) { $out['offhand'] = & $addE (& $list $p.off $(if ($wp.Count -gt 1) { @($wp[1]) } else { @() }) 1 $p.X (Get-FlbPlanPen $p.$which $p.X)) $p.X 'offhand' }
         }
         $sOut += [ordered]@{ key = $p.key; label = $FlbSetupLabel[$p.key]; total = [Math]::Round($p.$which.total, 1)
                              weapons = [Math]::Round((@($wp | ForEach-Object { $_.score }) | Measure-Object -Sum).Sum, 1) }

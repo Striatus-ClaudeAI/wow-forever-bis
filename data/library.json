@@ -180434,7 +180434,56 @@
                                  "svVer":  3,
                                  "twin":  273422,
                                  "twinCk":  1
-                             }
+                             },
+                  "13528":  {
+                                "name":  "Twilight Void Bracers",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_bracer_16.jpg",
+                                "slot":  "Wrist",
+                                "armor":  "Mail",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Intellect":  7,
+                                              "NaturePower":  11
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage done by Nature spells and effects by up to 11."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  10438,
+                                                    "npc":  "Maleki the Pallid",
+                                                    "chance":  10.16,
+                                                    "whChance":  10.19,
+                                                    "by":  [
+                                                               "icyveins",
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-16",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  160,
+                                           "Int":  7,
+                                           "NatureDmg":  11
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            }
               },
     "sets":  {
                  "1667":  {
