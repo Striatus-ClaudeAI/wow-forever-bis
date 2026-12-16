@@ -17,9 +17,9 @@ function Read-Pairs([string]$s) {
 
 # 1. the model's level 60 row per spec (default weapon setup), and per weapon setup where the spec has its own
 #    ("enhancement@shield": Enhancement with a one-hander and shield)
-$specs = [ordered]@{}; $caps = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false; $setup = ''
+$specs = [ordered]@{}; $caps = [ordered]@{}; $baseHit = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false; $setup = ''
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.lua'))) {
-    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; continue }
+    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; $baseHit[$cls] = [ordered]@{}; continue }
     if ($line -match '^        (\w+) = \{ source') { $spec = $Matches[1]; $inSetups = $false; $setup = ''; continue }
     if ($line -match 'setups = \{') { $inSetups = $true; continue }
     if ($inSetups -and $line -match '^\s+(\w+) = \{ brackets') { $setup = $Matches[1]; continue }
@@ -30,6 +30,8 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.l
     $ref = Read-Pairs ([regex]::Match($line, 'speedRef = \{([^}]*)\}').Groups[1].Value)
     foreach ($k in @($ref.Keys)) { $w[$k + 'Ref'] = $ref[$k] }
     $specs[$cls][$key] = $w
+    # a level 60 build's hit from talents before gear (v1.18: the row's talentHit; Hit.lua's TEMPLATE_HIT before)
+    $th = [regex]::Match($line, 'talentHit = \{([^}]*)\}'); if ($th.Success) { $baseHit[$cls][$key] = Read-Pairs $th.Groups[1].Value }
     $hc = [regex]::Match($line, 'hitCaps = \{([^}]*)\}'); if ($hc.Success) { $caps[$cls][$key] = @([regex]::Matches($hc.Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) }
 }
 
@@ -47,11 +49,10 @@ foreach ($key in 'critPct', 'hitPct') {
 # 2b. hit caps (total hit per kind) and a level 60 build's hit from talents before gear (Hit.lua)
 $hit = [IO.File]::ReadAllText((Join-Path $AddOn 'Hit.lua'))
 $capVal = Read-Pairs ([regex]::Match($hit, 'ns\.HIT_CAPS = \{([^}]*)\}').Groups[1].Value)
-$baseHit = [ordered]@{}
 $tb = [regex]::Match($hit, '(?s)local TEMPLATE_HIT = \{(.*?)\n\}').Groups[1].Value
 foreach ($m in [regex]::Matches($tb, '(?s)([A-Z]+) = \{(.*?)\},\s*(?=[A-Z]+ = |--|$)')) {
-    $baseHit[$m.Groups[1].Value] = [ordered]@{}
-    foreach ($sm in [regex]::Matches($m.Groups[2].Value, '(\w+) = \{([^}]*)\}')) { $baseHit[$m.Groups[1].Value][$sm.Groups[1].Value] = Read-Pairs $sm.Groups[2].Value }
+    $c = $m.Groups[1].Value; if (-not $baseHit[$c]) { $baseHit[$c] = [ordered]@{} }
+    foreach ($sm in [regex]::Matches($m.Groups[2].Value, '(\w+) = \{([^}]*)\}')) { if (-not $baseHit[$c].Contains($sm.Groups[1].Value)) { $baseHit[$c][$sm.Groups[1].Value] = Read-Pairs $sm.Groups[2].Value } }
 }
 
 # 3. set bonuses: per set its items and, per class / spec, the stats each piece count gives

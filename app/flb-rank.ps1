@@ -150,7 +150,7 @@ function Get-FlbContext([string]$cls, [string]$spec, [string]$setup) {
         $o = @(); foreach ($k in $kinds) { if ($k -ne 'white') { $o += $k }; if ($setup -eq 'dualwield' -and $k -eq 'melee') { $o += 'white' } }
         $dropped = $setup -ne 'dualwield'; $kinds = $o
     }
-    $t = $Flb.baseHit.$cls.$spec
+    $t = $Flb.baseHit.$cls."$spec@$setup"; if (-not $t) { $t = $Flb.baseHit.$cls.$spec }   # (a setup's own row: Fury's two-hander)
     $floors = @(foreach ($k in $kinds) { $v = $null; if ($t) { foreach ($n in @($k, 'melee', 'spell', 'ranged')) { if ($null -ne $t.$n) { $v = [double]$t.$n; break } } }; if ($null -eq $v) { 0.0 } else { $v } })
     $caps = @(foreach ($k in $kinds) { [double]$Flb.capValues.$k })
     $fk = "$cls.$spec"
