@@ -25,6 +25,12 @@ button,select{font:inherit;color:inherit}
 
 header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 h1{font-size:16px;margin:0;font-weight:600}
+/* the site name with the view switch under it (user 2026-12-17) */
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.brand .vsw{font-size:11px;gap:6px}
+.brand .vsw .sw{width:32px;height:19px;border-radius:10px}
+.brand .vsw .sw::after{width:15px;height:15px}
+.brand .vsw input:checked + .sw::after{transform:translateX(13px)}
 h1 small{color:var(--dim);font-weight:400;margin-left:6px}
 .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{background:none;border:0;padding:5px 12px;cursor:pointer;color:var(--dim)}
@@ -464,12 +470,12 @@ body.ttR #cmpTips{left:auto;right:var(--ttr)}
 </head>
 <body>
 <header>
-  <h1 id="title">WoW Forever BiS<small></small></h1>
+  <div class="brand"><h1 id="title">WoW Forever BiS<small></small></h1>
+  <label class="vsw" title="Detailed view: each slot in one row, with points and every detail. Simplified view: all BiS on the left, 2nd best and alternatives on the right, without the extras"><span class="vl" data-vl="detailed">Detailed view</span><input type="checkbox" id="viewSw"><span class="sw"></span><span class="vl" data-vl="simple">Simplified view</span></label></div>
   <select id="clsSel" title="Class"></select>
   <select id="spec" title="Specialization"></select>
   <div class="seg" id="tiers"></div>
   <div class="seg fac" id="fac" title="Items only the other faction can get are left out"></div>
-  <label class="vsw" title="Detailed view: each slot in one row, with points and every detail. Simplified view: all BiS on the left, 2nd best and alternatives on the right, without the extras"><span class="vl" data-vl="detailed">Detailed view</span><input type="checkbox" id="viewSw"><span class="sw"></span><span class="vl" data-vl="simple">Simplified view</span></label>
   <select id="focusSel" title="Highlight everything from one dungeon (Esc clears)"></select>
   <div class="prog" id="prog"></div>
   <div class="status" id="status"></div>
