@@ -362,6 +362,7 @@ body.focus .it:not(.hit) .ic{opacity:.2;filter:grayscale(.8)}
 body.focus .it:not(.hit) .tag{opacity:.3}
 body.focus .cell:not(:has(.hit)) .meta{opacity:.3}
 body.focus .it.hit .ic{box-shadow:0 0 0 2px var(--accent),0 0 14px 2px rgba(255,211,107,.45)}
+body.focus .altb.hit{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 0 12px 2px rgba(255,211,107,.4)}
 body.focus .tile.hasHit{border-color:var(--accent)}
 body.focus .tile:not(.hasHit){opacity:.5}
 
@@ -978,7 +979,8 @@ function altPop(key, parts){
   const n = parts.reduce((a, p) => a + p.m.alts.filter(e => editMode || !e.plus).length, 0), open = expanded.has(key);
   if(!n && !(customOn && editMode)) return '<span></span>';
   const body = parts.length > 1 ? `<div class="altpop two">${parts.map(p => `<div class="altl">${p.alts}</div>`).join('')}</div>` : `<div class="altpop">${parts[0].alts}</div>`;
-  return `<button class="more altb${open ? ' on' : ''}" data-more="${key}" title="${open ? 'Fold the alternatives away' : 'Show the ' + n + ' alternatives'}">${open ? '▴' : '+' + n}</button>` + (open ? body : '');
+  const hit = focus && parts.some(p => p.m.alts.some(e => !e.plus && hits(e.id)));   // highlighted place drops an alternative here
+  return `<button class="more altb${open ? ' on' : ''}${hit ? ' hit' : ''}" data-more="${key}" title="${open ? 'Fold the alternatives away' : 'Show the ' + n + ' alternatives'}">${open ? '▴' : '+' + n}</button>` + (open ? body : '');
 }
 /* a column of tiles: a weapon tile only where the spec has items for it; custom lists keep one tile per slot */
 function tilesFor(T, slots, part = 'all'){
@@ -1093,6 +1095,10 @@ function statHint(){
 /* a T0.5 quest that also wants another set piece (the helm + chest box wants both T0 pieces) does not make
    that piece's dungeon a place to farm this item: the other piece is listed on its own */
 const farmSkip = a => a.kind === 'component' && a.gear;
+/* boss order per instance, entrance first (user 2026-12-17: dungeon view in the order you meet the bosses). Classic: the usual
+   route; Forever dungeons: guides' route where known, else the game's own order between the known first and last boss.
+   Bosses not listed (trash, rares) come after, then quests. */
+const BOSS_ORDER = {"Hyjal Summit": ["Bandalar, Summit Guardian", "Old Gloomlurker", "Gharalis the Abyssal", "Kathris the Haunted", "Ancient of Decay", "Vaelorian", "Sylvestris Dusksong", "Anara Chillwind", "Elder Minderel", "Tracker Stillwind", "Elder Sendariel", "Lady Starsong", "Mave Whisperwind", "Nythus the Dreambound"], "Blackmaw Hold": ["Impaan the Imprisoner", "Withermaw", "Bonesnout the Unbroken", "Unbound Spirit", "Elder Shaman Bloodmane", "Blackmaw Behemoth", "Varrox Bleakhoof"], "The Barrow Deeps": ["Chillhowl", "Elder Tangleclaw", "Amethrax", "Well of Sorrow", "Khalith the Dreadspinner"], "Alcaz Prison": ["Overseer Wrex", "Tidemistress Ca'zass", "Katerina the Cleaner", "The Questioner", "Blazeroar"], "The Shaper's Terrace": ["Titanosaur", "Thunderhoof", "Venomridge", "Direhorn Matriarch", "Cinder", "Snowtalon", "Bolt", "Vitrix", "Nanaya"], "Krol'dok Stronghold": ["Slavecrusher Grox", "Twilight Commander Zarmok", "Nar'gurk", "Overseer Mugg"], "Scholomance": ["Blood Steward of Kirtonos", "Kirtonos the Herald", "Jandice Barov", "Rattlegore", "Death Knight Darkreaver", "Marduk Blackpool", "Vectus", "Ras Frostwhisper", "Kormok", "Instructor Malicia", "Doctor Theolen Krastinov", "Lorekeeper Polkelt", "The Ravenian", "Lord Alexei Barov", "Lady Illucia Barov", "Darkmaster Gandling"], "Stratholme - Living": ["Skul", "Hearthsinger Forresten", "The Unforgiven", "Timmy the Cruel", "Malor the Zealous", "Crimson Hammersmith", "Cannon Master Willey", "Archivist Galford", "Balzaphon", "Grand Crusader Dathrohan"], "Stratholme - Undead": ["Magistrate Barthilas", "Stonespine", "Nerub'enkan", "Baroness Anastari", "Maleki the Pallid", "Ramstein the Gorger", "Black Guard Swordsmith", "Baron Rivendare"], "Dire Maul East": ["Pusillin", "Zevrim Thornhoof", "Hydrospawn", "Lethtendris", "Isalien", "Alzzin the Wildshaper"], "Dire Maul West": ["Tendris Warpwood", "Illyanna Ravenoak", "Tsu'zee", "Ferra", "Immol'thar", "Lord Hel'nurath", "Prince Tortheldrin"], "Dire Maul North": ["Guard Mol'dar", "Stomper Kreeg", "Guard Fengus", "Guard Slip'kik", "Captain Kromcrush", "Cho'Rush the Observer", "King Gordok", "Gordok Tribute"], "Lower Blackrock Spire": ["Highlord Omokk", "Shadow Hunter Vosh'gajin", "War Master Voone", "Mor Grayhoof", "Mother Smolderweb", "Crystal Fang", "Urok Doomhowl", "Bannok Grimaxe", "Quartermaster Zigris", "Halycon", "Gizrul the Slavener", "Ghok Bashguud", "Spirestone Butcher", "Spirestone Battle Lord", "Spirestone Lord Magus", "Burning Felguard", "Overlord Wyrmthalak"], "Upper Blackrock Spire": ["Pyroguard Emberseer", "Solakar Flamewreath", "Jed Runewatcher", "Goraluk Anvilcrack", "Gyth", "Warchief Rend Blackhand", "The Beast", "Lord Valthalak", "General Drakkisath"], "Blackrock Depths": ["High Interrogator Gerstahn", "Lord Roccor", "Anub'shiah", "Eviscerator", "Gorosh the Dervish", "Grizzle", "Hedrum the Creeper", "Ok'thor the Breaker", "Anger'rel", "Theldren", "Volida", "Houndmaster Grebmar", "Pyromancer Loregrain", "Warder Stilgiss", "Verek", "Fineous Darkvire", "Lord Incendius", "Dark Keeper Bethek", "Dark Keeper Pelver", "Dark Keeper Uggel", "Dark Coffer", "Golem Lord Argelmach", "Hurley Blackbreath", "Phalanx", "Plugger Spazzring", "Ambassador Flamelash", "Panzor the Invincible", "Crest Killer", "Magmus", "General Angerforge", "Princess Moira Bronzebeard", "Emperor Dagran Thaurissan"], "Maraudon": ["Razorlash", "Lord Vyletongue", "Meshlok the Harvester", "Celebras the Cursed", "Landslide", "Tinkerer Gizlock", "Rotgrip", "Princess Theradras"], "Zul'Farrak": ["Antu'sul", "Theka the Martyr", "Witch Doctor Zum'rah", "Hydromancer Velratha", "Shadowpriest Sezz'ziz", "Sergeant Bly", "Ruuzlu"], "The Temple of Atal'Hakkar": ["Atal'alarion", "Spawn of Hakkar", "Gasher", "Hukku", "Loro", "Mijan", "Zolo", "Zul'Lor", "Jammal'an the Prophet", "Weaver", "Dreamscythe", "Hazzas", "Morphaz", "Shade of Hakkar", "Shade of Eranikus"], "Uldaman": ["Galgann Firehammer", "Grimlok", "Vault Warder", "Archaedas"]};
 function farmHTML(T){
   const all = collect(T);
   let h = '';
@@ -1101,7 +1107,8 @@ function farmHTML(T){
     const title = isType ? TYPE[focus.slice(5)] : focus;
     h += `<div><h2 class="fh"><span>${esc(title)}</span><button class="clear" data-clear>Clear ✕</button></h2>`;
     const groups = new Map();
-    const add = (k, row) => { if(!groups.has(k)) groups.set(k, []); groups.get(k).push(row); };
+    const ALIAS = {'Kathris': 'Kathris the Haunted'};   // the same boss under two names in the data
+    const add = (k, row) => { k = ALIAS[k] || k; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(row); };
     all.forEach(x => {
       const s = item(x.id).src; if(!s) return;
       if(isType){ if(hits(x.id)) add(s.label || TYPE[s.type], {x, chance:s.chance}); return; }
@@ -1113,7 +1120,8 @@ function farmHTML(T){
     const need = all.filter(x => hits(x.id) && !have(x.id));
     h += `<div class="hint">Still needed here: ${need.filter(x=>x.role==='BiS').length} BiS · ${need.filter(x=>x.role==='2nd best').length} 2nd best · ${need.filter(x=>x.role.startsWith('Alt')).length} alternatives</div>`;
     h += `<div class="bosses">`;
-    groups.forEach((rows, boss) => {
+    const ord = BOSS_ORDER[focus] || [], rank = b => { const i = ord.indexOf(b); return i >= 0 ? i : b === 'Quests' ? 2e3 : b === 'Other' ? 3e3 : 1e3; };
+    new Map([...groups.entries()].sort((a, b) => rank(a[0]) - rank(b[0]))).forEach((rows, boss) => {
       h += `<div class="boss"><div class="boss-h">${esc(boss)}</div>`;
       rows.sort((a,b) => b.x.w - a.x.w).forEach(({x, chance, note}) => {
         const it = item(x.id), wh = `https://www.wowhead.com/forever/item=${x.id}`;   /* links only for the Wowhead tooltip; clicking still jumps to the item */
