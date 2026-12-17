@@ -824,6 +824,34 @@ function offSetup(T, slot){
   const best = S.reduce((x, y) => y.total > x.total ? y : x);
   return slot === 'twohand' ? best.key !== 'twohand' : best.key === 'twohand';
 }
+/* weapons are one setup: a two-hander, or a main hand + off hand (user 2026-12-17: "the collected value of 1h + oh
+   [should] also grey out 2h that aren't worth farming" - and the other way round). V = the best setup you have, by
+   Forever Leveling BiS points: your best two-hander, or your best main hand + off hand (two different items).
+   A two-hander is no upgrade when it scores no more than V; a one-hander when even with the best partner for the other
+   hand (yours, else the best one listed) it does not beat V. */
+function weaponCut(T){
+  const L = s => scored(T.ranked && T.ranked[s]), sc = e => e && !e.plus && e.st != null ? +e.st : null;
+  const two = L('twohand'), mh = L('mainhand'), oh = L('offhand');
+  if(!two.length || (!mh.length && !oh.length)) return null;   // only one kind of setup listed: nothing to compare
+  // what you have: this list's points, items from another tier's list with their points there
+  const ownOf = (s, l) => l.filter(e => have(e.id) && sc(e) != null).map(e => ({id: String(e.id), st: sc(e)}))
+    .concat(ownedElsewhere(T, s, l).map(x => ({id: String(x.id), st: x.st})));
+  const o2 = ownOf('twohand', two), om = ownOf('mainhand', mh), oo = ownOf('offhand', oh);
+  let pair = 0, pm = null, po = null;   // a one-hander can be listed for both hands: never the same item twice
+  [null, ...om].forEach(a => [null, ...oo].forEach(b => { if(a && b && a.id === b.id) return;
+    const v = (a ? a.st : 0) + (b ? b.st : 0); if(v > pair){ pair = v; pm = a; po = b; } }));
+  const t2 = o2.reduce((m, x) => x.st > m ? x.st : m, 0), V = Math.max(t2, pair);
+  if(!V) return null;
+  const pool = (l, own) => own.concat(l.filter(e => !hidden(e.id) && sc(e) != null).map(e => ({id: String(e.id), st: sc(e)})));
+  const am = pool(mh, om), ao = pool(oh, oo), partner = (P, id) => P.reduce((m, x) => x.id !== id && x.st > m ? x.st : m, 0);
+  const f = v => Math.round(v * 10) / 10, by2h = t2 >= pair;
+  const yours = by2h ? `your two-hander (${f(V)} points)` : `your ${pm && po ? 'main hand + off hand' : pm ? 'main hand' : 'off hand'} (${f(V)} points)`;
+  return {
+    no: (slot, e) => { const v = sc(e); if(v == null) return false; const id = String(e.id);
+      return slot === 'twohand' ? v <= V : slot === 'mainhand' ? v + partner(ao, id) <= V : slot === 'offhand' ? v + partner(am, id) <= V : false; },
+    why: slot => slot === 'twohand' ? `${yours} ${by2h ? 'is' : 'are'} better`
+      : `even with ${(slot === 'mainhand' ? oo : om).length ? 'your' : 'the best'} ${slot === 'mainhand' ? 'off hand' : 'main hand'} it does not beat ${yours}` };
+}
 function slotModel(T, slot){
   let all = scored(T.ranked && T.ranked[slot]);
   // a whole-set plan: without random-suffix items other slots can change too (set bonuses), so its picks go first
@@ -879,7 +907,14 @@ function slotModel(T, slot){
     if(ownSc.length >= n) all.forEach(e => { if(sc(e) != null && sc(e) <= cutS && !mine(e) && !cover.has(String(e.id))) worse.add(String(e.id)); });
     better = all.filter(e => sc(e) != null && sc(e) > cutS && !mine(e) && !cover.has(String(e.id)) && !hidden(e.id)).length;
   }
-  return {rows, alts, trueTop, all, worse, better, ownCount: ownedE.length + ext.length, split, gp, ext, cover};
+  // weapons: a setup you have can make the other kind no upgrade (weaponCut)
+  const wnote = new Map(), wc = ['twohand', 'mainhand', 'offhand'].includes(slot) ? weaponCut(T) : null;
+  if(wc){
+    all.forEach(e => { const id = String(e.id); if(e.plus || owned.has(id) || cover.has(id) || !wc.no(slot, e)) return;
+      if(!worse.has(id)) wnote.set(id, wc.why(slot)); worse.add(id); });
+    if(wnote.size) better = all.filter(e => !e.plus && !owned.has(String(e.id)) && !hidden(e.id) && !worse.has(String(e.id))).length;
+  }
+  return {rows, alts, trueTop, all, worse, better, ownCount: ownedE.length + ext.length, split, gp, ext, cover, wnote};
 }
 /* the items you have that another tier lists for this slot but this one does not, best first, with their points there */
 function ownedElsewhere(T, slot, all){
@@ -892,7 +927,7 @@ function ownedElsewhere(T, slot, all){
   return Object.values(best).sort((a, b) => b.st - a.st);
 }
 /* COVER: a BiS that something better you have from another tier's list replaces (it fades, and the hover says why) */
-let COVER = new Map();
+let COVER = new Map(), WNOTE = new Map();   // WNOTE: weapons your other weapon setup beats, and why
 const have = id => owned.has(String(id));
 /* the "Replace BiS" choices for a disputed slot: each guide whose (visible) picks are not all in the BiS row;
    guides that pick the same items share one button */
@@ -1143,10 +1178,9 @@ function statHint(){
 /* a T0.5 quest that also wants another set piece (the helm + chest box wants both T0 pieces) does not make
    that piece's dungeon a place to farm this item: the other piece is listed on its own */
 const farmSkip = a => a.kind === 'component' && a.gear;
-/* boss order per instance, entrance first (user 2026-12-17: dungeon view in the order you meet the bosses). Classic: the usual
-   route; Forever dungeons: guides' route where known, else the game's own order between the known first and last boss.
-   Bosses not listed (trash, rares) come after, then quests. */
-const BOSS_ORDER = {"Hyjal Summit": ["Bandalar, Summit Guardian", "Old Gloomlurker", "Gharalis the Abyssal", "Kathris the Haunted", "Ancient of Decay", "Vaelorian", "Sylvestris Dusksong", "Anara Chillwind", "Elder Minderel", "Tracker Stillwind", "Elder Sendariel", "Lady Starsong", "Mave Whisperwind", "Nythus the Dreambound"], "Blackmaw Hold": ["Impaan the Imprisoner", "Withermaw", "Bonesnout the Unbroken", "Unbound Spirit", "Elder Shaman Bloodmane", "Blackmaw Behemoth", "Varrox Bleakhoof"], "The Barrow Deeps": ["Chillhowl", "Elder Tangleclaw", "Amethrax", "Well of Sorrow", "Khalith the Dreadspinner"], "Alcaz Prison": ["Overseer Wrex", "Tidemistress Ca'zass", "Katerina the Cleaner", "The Questioner", "Blazeroar"], "The Shaper's Terrace": ["Titanosaur", "Thunderhoof", "Venomridge", "Direhorn Matriarch", "Cinder", "Snowtalon", "Bolt", "Vitrix", "Nanaya"], "Krol'dok Stronghold": ["Slavecrusher Grox", "Twilight Commander Zarmok", "Nar'gurk", "Overseer Mugg"], "Scholomance": ["Blood Steward of Kirtonos", "Kirtonos the Herald", "Jandice Barov", "Rattlegore", "Death Knight Darkreaver", "Marduk Blackpool", "Vectus", "Ras Frostwhisper", "Kormok", "Instructor Malicia", "Doctor Theolen Krastinov", "Lorekeeper Polkelt", "The Ravenian", "Lord Alexei Barov", "Lady Illucia Barov", "Darkmaster Gandling"], "Stratholme - Living": ["Skul", "Hearthsinger Forresten", "The Unforgiven", "Timmy the Cruel", "Malor the Zealous", "Crimson Hammersmith", "Cannon Master Willey", "Archivist Galford", "Balzaphon", "Grand Crusader Dathrohan"], "Stratholme - Undead": ["Magistrate Barthilas", "Stonespine", "Nerub'enkan", "Baroness Anastari", "Maleki the Pallid", "Ramstein the Gorger", "Black Guard Swordsmith", "Baron Rivendare"], "Dire Maul East": ["Pusillin", "Zevrim Thornhoof", "Hydrospawn", "Lethtendris", "Isalien", "Alzzin the Wildshaper"], "Dire Maul West": ["Tendris Warpwood", "Illyanna Ravenoak", "Tsu'zee", "Ferra", "Immol'thar", "Lord Hel'nurath", "Prince Tortheldrin"], "Dire Maul North": ["Guard Mol'dar", "Stomper Kreeg", "Guard Fengus", "Guard Slip'kik", "Captain Kromcrush", "Cho'Rush the Observer", "King Gordok", "Gordok Tribute"], "Lower Blackrock Spire": ["Highlord Omokk", "Shadow Hunter Vosh'gajin", "War Master Voone", "Mor Grayhoof", "Mother Smolderweb", "Crystal Fang", "Urok Doomhowl", "Bannok Grimaxe", "Quartermaster Zigris", "Halycon", "Gizrul the Slavener", "Ghok Bashguud", "Spirestone Butcher", "Spirestone Battle Lord", "Spirestone Lord Magus", "Burning Felguard", "Overlord Wyrmthalak"], "Upper Blackrock Spire": ["Pyroguard Emberseer", "Solakar Flamewreath", "Jed Runewatcher", "Goraluk Anvilcrack", "Gyth", "Warchief Rend Blackhand", "The Beast", "Lord Valthalak", "General Drakkisath"], "Blackrock Depths": ["High Interrogator Gerstahn", "Lord Roccor", "Anub'shiah", "Eviscerator", "Gorosh the Dervish", "Grizzle", "Hedrum the Creeper", "Ok'thor the Breaker", "Anger'rel", "Theldren", "Volida", "Houndmaster Grebmar", "Pyromancer Loregrain", "Warder Stilgiss", "Verek", "Fineous Darkvire", "Lord Incendius", "Dark Keeper Bethek", "Dark Keeper Pelver", "Dark Keeper Uggel", "Dark Coffer", "Golem Lord Argelmach", "Hurley Blackbreath", "Phalanx", "Plugger Spazzring", "Ambassador Flamelash", "Panzor the Invincible", "Crest Killer", "Magmus", "General Angerforge", "Princess Moira Bronzebeard", "Emperor Dagran Thaurissan"], "Maraudon": ["Razorlash", "Lord Vyletongue", "Meshlok the Harvester", "Celebras the Cursed", "Landslide", "Tinkerer Gizlock", "Rotgrip", "Princess Theradras"], "Zul'Farrak": ["Antu'sul", "Theka the Martyr", "Witch Doctor Zum'rah", "Hydromancer Velratha", "Shadowpriest Sezz'ziz", "Sergeant Bly", "Ruuzlu"], "The Temple of Atal'Hakkar": ["Atal'alarion", "Spawn of Hakkar", "Gasher", "Hukku", "Loro", "Mijan", "Zolo", "Zul'Lor", "Jammal'an the Prophet", "Weaver", "Dreamscythe", "Hazzas", "Morphaz", "Shade of Hakkar", "Shade of Eranikus"], "Uldaman": ["Galgann Firehammer", "Grimlok", "Vault Warder", "Archaedas"]};
+/* boss order per instance, entrance first (user 2026-12-17: dungeon view in the order you meet the bosses), from the
+   boss roster data/bosses.json (fetch.ps1 puts it in the data). Bosses not listed (trash, rares) come after, then quests. */
+const BOSS_ORDER = D.bossOrder || {};
 function farmHTML(T){
   const all = collect(T);
   let h = '';
@@ -1396,7 +1430,7 @@ function popHTML(which){
 
 function render(){
   newSet = newIds();
-  const T0 = tier(); WORSE = new Set(); COVER = new Map(); FARM = null; if(T0) SLOTS.forEach(s => { const m = slotModel(T0, s); m.worse.forEach(id => WORSE.add(id)); m.cover.forEach((x, id) => COVER.set(id, x)); });
+  const T0 = tier(); WORSE = new Set(); COVER = new Map(); WNOTE = new Map(); FARM = null; if(T0) SLOTS.forEach(s => { const m = slotModel(T0, s); m.worse.forEach(id => WORSE.add(id)); m.cover.forEach((x, id) => COVER.set(id, x)); m.wnote.forEach((t, id) => WNOTE.set(id, t)); });
   if(T0) FARM = new Set(collect(T0).map(x => x.id));
   renderHeader();
   $('#viewSw').checked = compactView; document.querySelectorAll('.vl').forEach(x => x.classList.toggle('on', (x.dataset.vl === 'simple') === compactView)); document.body.classList.toggle('simple', compactView);
@@ -1432,7 +1466,7 @@ function showInfo(el){
   const T = tier() || {}, sp = D.specs[specKey] || {};
   const L = [];
   /* item stats are left to the Wowhead tooltip; this panel is about rankings, source and pairing */
-  L.push(`<div class="ih"><b class="nm q${it.q}">${esc(it.name)}</b> <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : COVER.has(id) ? ` <span class="hint">no upgrade: you have ${esc(item(COVER.get(id).id).name)} (${esc(COVER.get(id).from)}), which is better</span>` : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''}<span class="isl">${esc(LABEL[ctx.slot]||'')}</span></div>`);
+  L.push(`<div class="ih"><b class="nm q${it.q}">${esc(it.name)}</b> <span class="k ${kcls(ctx.role||'')}">${esc(ctx.role||'')}</span>${owned.has(id) ? ' <span style="color:var(--ok)">✓ owned</span>' : COVER.has(id) ? ` <span class="hint">no upgrade: you have ${esc(item(COVER.get(id).id).name)} (${esc(COVER.get(id).from)}), which is better</span>` : WNOTE.has(id) ? ` <span class="hint">no upgrade: ${esc(WNOTE.get(id))}</span>` : WORSE.has(id) ? ' <span class="hint">no upgrade over what you own</span>' : ''}<span class="isl">${esc(LABEL[ctx.slot]||'')}</span></div>`);
 
   /* place in this slot by Forever Leveling BiS's score, and what Icy Veins / Method pick as BiS here */
   const fx = (it.fx || []).filter(x => !/^Use: /.test(x) || ctx.slot !== 'trinket');

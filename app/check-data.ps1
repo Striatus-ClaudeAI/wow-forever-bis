@@ -6,6 +6,8 @@
 #      (app/flb-items.json) - the same dungeon / raid, the same boss where it names one, never a soulbound item shown
 #      as "BoE / Auction House", never "boss not named yet" where it names the boss. Reviewed exceptions, where the
 #      addon is the one that is wrong: app/source-exceptions.json
+#      A boss on the boss roster (data/bosses.json) must be shown in the roster's dungeon / raid, and a drop whose place
+#      nobody knows (most likely a new boss) stops the publish until the boss is added to the roster.
 #   3. a change report: per spec, tier and slot, which BiS items came in and which went out
 # Exit code: 0 = fine, 1 = an error (do not publish), 3 = fine but more BiS changes than -MaxChanges (worth a look),
 # 5 = the only problem: a guide or Wowhead could not be read this time (try again later).
@@ -86,6 +88,13 @@ $ex = $(if (Test-Path $exFile) { [IO.File]::ReadAllText($exFile, [Text.Encoding]
 # source tagged 'wowhead'. It has been right every time (user 2026-12-17), so the site must show that boss.
 $libFile = Join-Path (Split-Path $PSScriptRoot) 'data\library.json'
 $lib = $null; try { $lib = [IO.File]::ReadAllText($libFile, [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $errs.Add("the library does not read ($libFile): $($_.Exception.Message)") }
+# the boss roster (data/bosses.json): which dungeon / raid each named boss is in. The build trusts it, so it must read.
+$rosterFile = Join-Path (Split-Path $PSScriptRoot) 'data\bosses.json'
+$roster = @{}
+try { $rj = [IO.File]::ReadAllText($rosterFile, [Text.Encoding]::UTF8) | ConvertFrom-Json
+      foreach ($p in $rj.instances.PSObject.Properties) { foreach ($b in @($p.Value.bosses)) { if ($roster.ContainsKey($b.ToLower())) { $errs.Add("boss roster: $b is listed twice") }; $roster[$b.ToLower()] = $p.Name } }
+      foreach ($a in $rj.aliases.PSObject.Properties) { if ($roster.ContainsKey($a.Value.ToLower())) { $roster[$a.Name.ToLower()] = $roster[$a.Value.ToLower()] } else { $errs.Add("boss roster: alias $($a.Name) points at $($a.Value), which is not listed") } } }
+catch { $errs.Add("the boss roster does not read ($rosterFile): $($_.Exception.Message)") }
 $srcProblems = 0
 if ($n -and $fi -and $lib) {
     # its dungeon / raid names as the site's (lib.ps1 ConvertTo-SiteInstance), compared without spaces and punctuation;
@@ -115,6 +124,12 @@ if ($n -and $fi -and $lib) {
         $hoverWorld = $hv -and $it.bind -ne 'BoP' -and $null -ne $hv.chance -and [double]$hv.chance -lt 1
         if ($it.bind -eq 'BoP' -and "$($s.label)" -match 'Auction House') { $why = "soulbound, but shown as $($s.label)" }
         elseif ($hv -and -not $hoverShown -and $s.type -in 'dungeon', 'raid', 'rare', 'world' -and -not ($s.type -eq 'world' -and $hoverWorld)) { $why = "shown as $sSays; Wowhead's hover says Dropped by: $($hv.npc)" }
+        # a boss on the roster shown anywhere else
+        elseif (($w = @(@($s) + @($s.also) | Where-Object { $_ -and $_.boss -and $_.instance -and $roster.ContainsKey("$($_.boss)".ToLower()) -and $roster["$($_.boss)".ToLower()] -ne $_.instance }) | Select-Object -First 1)) {
+            $why = "shown in $($w.instance), but the boss roster (data/bosses.json) puts $($w.boss) in $($roster["$($w.boss)".ToLower()])" }
+        # a drop whose place nobody knows - most likely a new boss (Valdrus Blackthorne, 2026-12-11)
+        elseif (($s.type -eq 'rare' -and "$($s.label)" -notmatch '\(') -or ($s.type -eq 'world' -and $it.bind -eq 'BoP')) {
+            $why = "drops from $(if ($s.boss) { $s.boss } else { 'a mob' }), but where that is is unknown: if it is a dungeon / raid boss, add it to data/bosses.json" }
         elseif ("$($s.label) $($s.boss)" -match 'not named yet' -and $fBosses.Count) { $why = "shows 'boss not named yet'; Forever Leveling BiS: $fSays" }
         elseif ($fPlaces.Count -and ($s.type -eq 'rare' -or ($s.type -eq 'world' -and $it.bind -eq 'BoP'))) { $why = "shown as $sSays; Forever Leveling BiS: $fSays" }
         elseif ($fPlaces.Count -and $s.type -in 'dungeon', 'raid') {

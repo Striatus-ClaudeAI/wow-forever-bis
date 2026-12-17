@@ -6,6 +6,7 @@ $DataDir  = Join-Path $Root 'data'
 $CacheDir = Join-Path $DataDir 'cache'
 $LibFile  = Join-Path $DataDir 'library.json'
 $OverFile = Join-Path $DataDir 'library-overrides.json'
+$BossFile = Join-Path $DataDir 'bosses.json'
 New-Item -ItemType Directory -Force $CacheDir | Out-Null
 
 $UA     = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
@@ -298,6 +299,28 @@ function Get-Short([string]$name) {
 }
 # Forever Leveling BiS's dungeon / raid names as the site names them ("Blackrock Spire: Upper" -> "Upper Blackrock Spire",
 # "Scarlet Monastery: Library" -> "Scarlet Monastery - Library"; one dungeon has two names)
+# The boss roster (data/bosses.json, kept by hand): which dungeon / raid each named boss is in, in encounter order.
+# User 2026-12-17: "if a source says Valdrus Blackthorne, then it knows that this is in Hyjal". It wins over the
+# Wowhead / wiki / Forever Leveling BiS lookups, which can come back empty for a new boss. A broken file stops the build.
+function Get-BossRoster {
+    if ($script:BossRoster) { return $script:BossRoster }
+    $j = [IO.File]::ReadAllText($BossFile, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    $place = @{}; $order = [ordered]@{}
+    foreach ($p in $j.instances.PSObject.Properties) {
+        $names = @($p.Value.bosses)
+        foreach ($b in $names) { if ($place.ContainsKey($b.ToLower())) { throw "bosses.json: $b is listed twice" }; $place[$b.ToLower()] = @{ inst = $p.Name; type = $p.Value.type } }
+        $order[$p.Name] = $names
+    }
+    foreach ($a in $j.aliases.PSObject.Properties) {
+        $t = $place[$a.Value.ToLower()]; if (-not $t) { throw "bosses.json: alias $($a.Name) points at $($a.Value), which is not listed" }
+        $place[$a.Name.ToLower()] = $t
+        # the dungeon view sorts the other name right after the listed one
+        $l = [Collections.Generic.List[string]]@($order[$t.inst]); $l.Insert($l.IndexOf($a.Value) + 1, $a.Name); $order[$t.inst] = @($l)
+    }
+    $script:BossRoster = @{ place = $place; order = $order }
+    return $script:BossRoster
+}
+
 $InstanceAlias = @{ 'Sunken Temple' = "The Temple of Atal'Hakkar" }
 function ConvertTo-SiteInstance([string]$zn) {
     if (-not $zn) { return '' }
@@ -1071,6 +1094,13 @@ $ManualSources = @{
 }
 # where a container comes from
 $ContainerWhere = @{ '277534' = 'Gurubashi Arena chest, Stranglethorn Vale' }
+# the NPC of that name (the one inside a dungeon / raid when several share it)
+function Get-NpcByName($lib, [string]$nm) {
+    if (-not $nm) { return $null }
+    if (-not $script:NpcByNameIdx) { $script:NpcByNameIdx = @{}; foreach ($k in @($lib.npcs.Keys)) { $x = $lib.npcs[$k]; $nn = "$($x.name)"
+        if (-not $script:NpcByNameIdx.ContainsKey($nn) -or ($script:NpcByNameIdx[$nn].type -eq 'zone' -and $x.type -ne 'zone')) { $script:NpcByNameIdx[$nn] = $x } } }
+    return $script:NpcByNameIdx[$nm]
+}
 function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     $it = $lib.items[$id]
     if (-not $it) { return $null }
@@ -1082,6 +1112,9 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
             if (-not $script:NpcByNameIdx) { $script:NpcByNameIdx = @{}; foreach ($k in @($lib.npcs.Keys)) { $x = $lib.npcs[$k]; $nn = "$($x.name)"
                 if (-not $script:NpcByNameIdx.ContainsKey($nn) -or ($script:NpcByNameIdx[$nn].type -eq 'zone' -and $x.type -ne 'zone')) { $script:NpcByNameIdx[$nn] = $x } } }
             $n = $script:NpcByNameIdx["$($_.npc)"] }
+        # a boss on the roster is where the roster says (hand-checked library records stay as they are)
+        $rp = $(if ($_.npc) { (Get-BossRoster).place["$($_.npc)".ToLower()] } else { $null })
+        if ($rp -and -not ($n -and $n.status -eq 'manual')) { $n = [ordered]@{ name = $_.npc; zone = $rp.inst; instance = $rp.inst; type = $rp.type; short = (Get-Short $rp.inst); status = 'verified' } }
         # a drop Forever Leveling BiS knows only by its dungeon / raid (a chest, trash, an unnamed boss)
         if (-not $n -and $_.zoneInst) { $n = [ordered]@{ instance = $_.zoneInst; type = $_.zoneType; short = (Get-Short $_.zoneInst); status = 'partial' } }
         # the site's own record puts this boss in no dungeon / raid (none on Wowhead, or without a zone there - The Wild King,
@@ -1168,11 +1201,13 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     } elseif ($drops.Count -and -not $isWorld -and ($drops[0].chance -ge 10 -or $hover)) {
         $d = $drops[0]; $src.type = 'rare'; $src.boss = $d.npc; $src.chance = $d.chance
         $n = $null; foreach ($s in $it.sources) { if ($s.npc -eq $d.npc -and $s.npcId) { $n = $lib.npcs["$($s.npcId)"] } }
+        if (-not $n) { $n = Get-NpcByName $lib $d.npc }   # named without its NPC id (Wowhead's hover: Avalanchion)
         $src.label = "$($d.npc)" + $(if ($n -and $n.zone) { " ($($n.zone))" } else { '' })
     } elseif ($drops.Count -and $it.bind -eq 'BoP') {
         # soulbound: it can't be bought, so never "BoE / Auction House" - the one it drops from, however rare
         $d = $drops[0]; $src.type = 'rare'; $src.boss = $d.npc; $src.chance = $d.chance; $src.status = 'partial'
         $n = $null; foreach ($s in $it.sources) { if ($s.npc -eq $d.npc -and $s.npcId) { $n = $lib.npcs["$($s.npcId)"] } }
+        if (-not $n) { $n = Get-NpcByName $lib $d.npc }   # named without its NPC id (Wowhead's hover: Avalanchion)
         $src.label = "$($d.npc)" + $(if ($n -and $n.zone) { " ($($n.zone))" } else { '' })
     } elseif ($drops.Count -or ($it.sources | Where-Object { $_.type -eq 'world' })) {
         $src.type = 'world'; $src.label = $(if ($it.bind -eq 'BoP') { 'World drop (bind on pickup)' } else { 'World drop (BoE / Auction House)' })

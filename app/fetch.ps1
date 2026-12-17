@@ -550,6 +550,8 @@ foreach ($id in @($ids.Keys)) {
 $out.instances = @($used.Keys | Sort-Object | ForEach-Object {
     [ordered]@{ name = $_; short = (Get-Short $_); type = $(if ($RaidZones -contains $_) { 'raid' } else { 'dungeon' }) } })
 $out.libraryChecked = $lib.updated
+# the dungeon view's boss order: data/bosses.json (other names of a boss sorted right after it)
+$out.bossOrder = (Get-BossRoster).order
 # the places, times of day and enemy types some gear has a bonus in / against: the site's picker (user 2026-12-17)
 if ($FlbI -and $FlbI.picks) { $out.picks = $FlbI.picks }
 
