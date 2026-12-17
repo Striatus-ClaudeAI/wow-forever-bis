@@ -43,22 +43,36 @@ Add-Type -Language CSharp -TypeDefinition @'
 using System; using System.Collections.Generic;
 public static class FlbSearch {
     class St { public double V; public int Prev; public int Opt; public long Key; }
+    // hit steps per 1%: tenths, thirtieths where spell penetration counts as hit (WholeSet.lua TENTH)
+    public static double Step = 10.0;
     // optNonhit[g][o], optHit[g][o] (tenths), optSets[g][o] = tracked set indexes it adds a piece to
+    // optLims[g][o] = limit categories it takes (WholeSet.lua OneOfLimit: crafted Tier 1, one in the whole set), limMost[i] how many may be in
     public static int[] Run(double[][] optNonhit, int[][] optHit, int[][][] optSets, int[] maxCount, double[][] setScore,
-                            double[][] setHit, int room, double[] caps, double[] floors, double below, double over, out double total) {
+                            double[][] setHit, int room, double[] caps, double[] floors, double below, double over, out double total,
+                            int[][][] optLims, int[] limMost) {
         int nSets = maxCount.Length; long[] radix = new long[nSets]; long place = room + 1;
         for (int i = 0; i < nSets; i++) { radix[i] = place; place *= (maxCount[i] + 1); }
+        int nLims = limMost.Length; long[] lradix = new long[nLims];
+        for (int i = 0; i < nLims; i++) { lradix[i] = place; place *= (limMost[i] + 1); }
         var layers = new List<List<St>>(); var cur = new List<St>(); cur.Add(new St { V = 0, Prev = -1, Opt = -1, Key = 0 });
         for (int g = 0; g < optNonhit.Length; g++) {
             var map = new Dictionary<long, int>(); var next = new List<St>();
             for (int si = 0; si < cur.Count; si++) {
-                St s = cur[si]; long h = s.Key % (room + 1);
+                St s = cur[si]; long h = s.Key % (room + 1); bool went = false;
                 for (int o = 0; o < optNonhit[g].Length; o++) {
                     long k = s.Key - h + Math.Min(room, h + optHit[g][o]);
                     foreach (int i in optSets[g][o]) { long c = (k / radix[i]) % (maxCount[i] + 1); if (c < maxCount[i]) k += radix[i]; }
+                    bool full = false;
+                    foreach (int i in optLims[g][o]) { long c = (k / lradix[i]) % (limMost[i] + 1); if (c >= limMost[i]) { full = true; break; } k += lradix[i]; }
+                    if (full) continue;   // (one too many of a limit category: no way on)
+                    went = true;
                     double v = s.V + optNonhit[g][o]; int at;
                     if (map.TryGetValue(k, out at)) { if (v > next[at].V + 1e-9) { next[at].V = v; next[at].Prev = si; next[at].Opt = o; } }
                     else { map[k] = next.Count; next.Add(new St { V = v, Prev = si, Opt = o, Key = k }); }
+                }
+                if (!went && optNonhit[g].Length > 0) {   // (no option left that way: the state goes on without this group)
+                    int at; if (map.TryGetValue(s.Key, out at)) { if (s.V > next[at].V + 1e-9) { next[at].V = s.V; next[at].Prev = si; next[at].Opt = -1; } }
+                    else { map[s.Key] = next.Count; next.Add(new St { V = s.V, Prev = si, Opt = -1, Key = s.Key }); }
                 }
             }
             if (optNonhit[g].Length == 0) { foreach (St s in cur) next.Add(new St { V = s.V, Prev = cur.IndexOf(s), Opt = -1, Key = s.Key }); }
@@ -66,7 +80,7 @@ public static class FlbSearch {
         }
         int best = -1; double bestT = double.MinValue;
         for (int si = 0; si < cur.Count; si++) {
-            St s = cur[si]; double t = s.V; double hit = (s.Key % (room + 1)) / 10.0;
+            St s = cur[si]; double t = s.V; double hit = (s.Key % (room + 1)) / Step;
             for (int i = 0; i < nSets; i++) { int c = (int)((s.Key / radix[i]) % (maxCount[i] + 1)); t += setScore[i][c]; hit += setHit[i][c]; }
             if (caps.Length > 0) t += HitWorth(hit, caps, floors, below, over);
             if (t > bestT + 1e-9) { bestT = t; best = si; }
@@ -116,13 +130,16 @@ function Test-FlbEquip($it, [int]$cid, [string]$fk) {
     if ($sc -ge 1 -and $sc -le 4) { return $sc -le [int]$FlbI.armorProf."c$cid" }
     return $false
 }
+# bind-on-pickup crafts count (user 2026-12-17: a source of their own, on by default; the addon counts them for your own
+# professions, as if the character had every profession: flb-check runs it so, FLB_BOP)
+$FlbBop = $true
 # can this faction (side 1 / 2) and class get it from a source (OpenSources + the default Sources filters)
 function Test-FlbSource($it, [int]$side, [int]$cid, [bool]$noBg = $false, [bool]$pvp = $false, [bool]$raid = $false) {
     foreach ($s in @($it.src)) {
         if (-not $s -or ($s.t -eq 'pvp' -and -not $pvp) -or ($noBg -and $s.t -eq 'bgrep') -or ($s.raid -and -not $raid)) { continue }
         if ($s.side -and $s.side -ne 3 -and $s.side -ne $side) { continue }
         if ($s.rep -and $FlbRepSide[[int]$s.rep] -and $FlbRepSide[[int]$s.rep] -ne $side) { continue }
-        if ($s.bop) { continue }
+        if ($s.bop -and -not $FlbBop) { continue }   # a bind-on-pickup craft: only for its crafter (the site's BoP crafts source)
         if ($s.rc -and -not ([long]$s.rc -band [long][Math]::Pow(2, $cid - 1))) { continue }
         if ($s.rr -and -not ([long]$s.rr -band [long]$FlbFactionRaces[$side])) { continue }
         return $true
@@ -159,7 +176,10 @@ function Get-FlbContext([string]$cls, [string]$spec, [string]$setup) {
     if ($w.ContainsKey('ohDps')) { $wd += $w.ohDps / $(if ($w.ohSpeedRef) { $w.ohSpeedRef } else { 2.4 }) }
     if ($w.ContainsKey('rangedDps') -and $cls -notin 'PRIEST', 'MAGE', 'WARLOCK') { $wd += $w.rangedDps / $(if ($w.rangedSpeedRef) { $w.rangedSpeedRef } else { 2.8 }) }
     $pct = @{ critPct = [double]$w['critPct']; hitPct = [double]$w['hitPct']; wpndmg = $wd }
-    return @{ w = $w; pct = $pct; kinds = $kinds; caps = [double[]]$caps; floors = [double[]]$floors; below = [double]$w['hitPct']
+    # spell penetration as hit (Hit.lua HitContext pen, v1.18.2: Frost): a point is 1/points % hit, the talents' pen part of the floor
+    $ph = $Flb.penHit.$cls."$spec@$setup"; if (-not $ph) { $ph = $Flb.penHit.$cls.$spec }; $pen = $null
+    if ($ph -and $kinds.Count -and [double]$ph.points -gt 0) { $pen = 1.0 / [double]$ph.points; $floors = @($floors | ForEach-Object { [double]$_ + [double]$ph.talent * $pen }) }
+    return @{ w = $w; pct = $pct; kinds = $kinds; caps = [double[]]$caps; floors = [double[]]$floors; below = [double]$w['hitPct']; pen = $pen
               over = $(if ($dropped) { 0.0 } else { [double]$w['hitPctOver'] }); cls = $cls; spec = $spec; setup = $setup }
 }
 function Get-FlbW($X, [string]$k) { if ($X.pct.ContainsKey($k)) { return $X.pct[$k] }; return [double]$X.w[$k] }
@@ -171,6 +191,12 @@ function Get-FlbSpeedScore($it, $X, [string]$key) {
 }
 function Get-FlbWeaponScore($it, $X, [double]$dpsW, [string]$key, $dps = $null) {
     $dg = 0.0; if ($it.cls -eq 2 -and $it.sub -eq 15) { $dk = @{ speed = 'dagger'; ohSpeed = 'ohDagger' }[$key]; if ($dk) { $dg = [double]$X.w[$dk] } }
+    # Scoring.lua TypeScore (v1.18): an off-hand axe or sword (ohAxeSword: Combat's Hack and Slash); a two-handed sword (thSword),
+    # axe or polearm (thAxe) over a mace or staff (Arms' Weaponmaster)
+    if ($it.cls -eq 2) { $sb = [int]$it.sub
+        if ($key -eq 'ohSpeed' -and $sb -in 0, 7) { $dg += [double]$X.w['ohAxeSword'] }
+        if ($key -eq 'speed' -and $sb -eq 8) { $dg += [double]$X.w['thSword'] }
+        if ($key -eq 'speed' -and $sb -in 1, 6) { $dg += [double]$X.w['thAxe'] } }
     if ($null -eq $dps) { $dps = $it.dps }
     return [Math]::Max(0.0, [double]$dps * $dpsW + (Get-FlbSpeedScore $it $X $key) + $dg)
 }
@@ -294,12 +320,31 @@ function Get-FlbBestSuffix($it, $X, [double]$dps, [double]$off) {
 function Get-FlbParts($it, [string]$id, $X) {
     $capped = $X.caps.Length -gt 0; $st = 0.0
     foreach ($p in $it.stats.PSObject.Properties) {
-        if ($capped -and $p.Name -in 'hitPct', 'rhitPct') { continue }
+        if ($capped -and ($p.Name -in 'hitPct', 'rhitPct' -or ($X.pen -and $p.Name -eq 'splpen'))) { continue }   # (priced as hit: below)
         $st += [double]$p.Value * (Get-FlbW $X $p.Name)
     }
     $ef = $FlbI.effects.$id; if ($ef) { $ef = Get-FlbSpecRow $ef.($X.cls) $X }
     $es = 0.0; if ($ef -and $ef.s) { foreach ($p in $ef.s.PSObject.Properties) { $es += [double]$p.Value * (Get-FlbW $X $p.Name) } }
     $st += $es
+    # bonuses up only in some area or at a time of day (Scoring.lua AreaScore, import-flb.ps1 `area`): the lists are the generic
+    # BiS, no place or time picked (user 2026-12-17), so none counts and the share already in the numbers comes off -
+    # `e` of the effect's (when this spec has one), `a` of the item's own stats
+    # The site's place / time of day / enemy picks (user 2026-12-17) add what one counts in full there: px[pick] = points
+    $px = $null
+    $ar = $FlbI.area.$id
+    if ($ar) { foreach ($r in @($ar)) { $share = - [double]$r.a - $(if ($ef) { [double]$r.e } else { 0 })
+        $v = 0.0; foreach ($p in $r.s.PSObject.Properties) { $v += [double]$p.Value * (Get-FlbW $X $p.Name) }
+        if ($share -ne 0) { $st += $share * $v }
+        if ($v -gt 0) { if (-not $px) { $px = @{} }; $px[$r.area] = [double]$px[$r.area] + $v } } }
+    # bonuses against one kind of enemy (Scoring.lua TargetScore, TargetTimes): nothing with no enemy picked; picked, a row's
+    # stats in full, a proc that hits that type x times its effect x times (also against a race's own type: orc -> humanoid)
+    $tg = $FlbI.target.$id
+    if ($tg) { foreach ($t in @($FlbI.picks.types)) { $v = 0.0; $times = 1.0
+        foreach ($r in @($tg)) { if ($r.type -ne $t -and $FlbI.picks.within.$t -ne $r.type) { continue }
+            if ($r.s) { foreach ($p in $r.s.PSObject.Properties) { $v += [double]$p.Value * (Get-FlbW $X $p.Name) } }
+            if ($r.x) { $times = [Math]::Max($times, [double]$r.x) } }
+        $v += ($times - 1) * $es
+        if ($v -gt 0) { if (-not $px) { $px = @{} }; $px[$t] = $v } } }
     $dps = 0.0; $off = 0.0
     if ($it.dps) {
         $ranged = $it.slot -in 15, 25, 26
@@ -314,17 +359,17 @@ function Get-FlbParts($it, [string]$id, $X) {
     if ($it.rand) { $b = Get-FlbBestSuffix $it $X $dps $off; if ($b) { $st += $b.s; $dps = $b.dps; $off = $b.off; $sfx = $b.n } }
     $h1 = 0.0; $h2 = 0.0
     if ($capped) {
-        $hp = [double]$it.stats.hitPct; $rh = [double]$it.stats.rhitPct
+        $hp = [double]$it.stats.hitPct + $(if ($X.pen) { [double]$it.stats.splpen * $X.pen } else { 0 }); $rh = [double]$it.stats.rhitPct
         $h1 = $hp + $(if ($X.kinds[0] -eq 'ranged') { $rh } else { 0 })
         if ($X.kinds.Count -gt 1) { $h2 = $hp + $(if ($X.kinds[1] -eq 'ranged') { $rh } else { 0 }) }
     }
-    return @{ stats = $st; dps = $dps; off = $off; h1 = $h1; h2 = $h2; sfx = $sfx }
+    return @{ stats = $st; dps = $dps; off = $off; h1 = $h1; h2 = $h2; sfx = $sfx; px = $px }
 }
 # a candidate: points the addon's lists show (score), without hit (nonhit), its hit for the whole set (h)
 function New-FlbCand([string]$id, $it, $parts, $X, [bool]$offHand) {
     $nonhit = $parts.stats + $(if ($offHand) { $parts.off } else { $parts.dps })
     $hs = [FlbSearch]::HitScore($parts.h1, $parts.h2, $X.caps, $X.floors, $X.below, $X.over)
-    return @{ id = $id; it = $it; nonhit = $nonhit; h = $parts.h1; score = $nonhit + $hs; set = $FlbSetOf[$id]; sfx = $parts.sfx; rand = [bool]$it.rand }
+    return @{ id = $id; it = $it; nonhit = $nonhit; h = $parts.h1; score = $nonhit + $hs; set = $FlbSetOf[$id]; sfx = $parts.sfx; rand = [bool]$it.rand; px = $parts.px }
 }
 function Sort-FlbCands($list) { @($list | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
 
@@ -340,6 +385,7 @@ function Get-FlbPlanCore($groups, $X) {
             if ($by) { foreach ($p in $by.PSObject.Properties) { $k = [int]$p.Name; if ($k -le $count -and $k -gt $at) { $at = $k; $v = $p.Value } } }
             $sc = 0.0; $hit = 0.0
             if ($v) { foreach ($p in $v.PSObject.Properties) {
+                if ($capped -and $X.pen -and $p.Name -eq 'splpen') { $hit += [double]$p.Value * $X.pen; continue }
                 if ($capped -and $p.Name -in 'hitPct', 'rhitPct') { if ($p.Name -eq 'hitPct') { $hit += [double]$p.Value }; continue }
                 $sc += [double]$p.Value * (Get-FlbW $X $p.Name) } }
             $setVal[$key] = @($sc, $hit)
@@ -370,11 +416,12 @@ function Get-FlbPlanCore($groups, $X) {
         if ($keep) { $tracked[$sn] = @{ i = $tracked.Count; max = $top; set = $bySet[$sn].set } }
     }
     $tidx = { param($c) if ($c.set -and $tracked.Contains($c.set.name)) { $tracked[$c.set.name].i } else { -1 } }
-    $tenths = { param($h) [int][Math]::Floor($h * 10 + 0.5) }
+    $step = $(if ($X.pen) { 30 } else { 10 }); [FlbSearch]::Step = [double]$step
+    $tenths = { param($h) [int][Math]::Floor($h * $step + 0.5) }
     # Thin: the best `keep` of each hit and tracked set, one per limit category
     $thin = { param($cands, [int]$keep)
         $by = @{}
-        foreach ($c in $cands) { $k = "$(& $tenths $c.h):$(& $tidx $c)"; if (-not $by[$k]) { $by[$k] = [Collections.ArrayList]@() }; [void]$by[$k].Add($c) }
+        foreach ($c in $cands) { $k = "$(& $tenths $c.h):$(& $tidx $c):$([int]$c.it.limit)"; if (-not $by[$k]) { $by[$k] = [Collections.ArrayList]@() }; [void]$by[$k].Add($c) }
         $out = @()
         foreach ($l in $by.Values) { $kept = 0; $lim = @{}
             foreach ($c in @($l | Sort-Object @{ e = { $_.nonhit }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } })) { if ($kept -ge $keep) { break }
@@ -382,6 +429,12 @@ function Get-FlbPlanCore($groups, $X) {
         @($out | Sort-Object @{ e = { $_.nonhit }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
     $same = { param($a, $b, [bool]$isSelf) if ($a.id -ne $b.id) { return -not ($a.it.limit -and $a.it.limit -eq $b.it.limit) }; return $isSelf -and (Test-FlbTwoCopies $a.it) }   # (rings: $isSelf = the same candidate)
     $gKeys = @($groups.Keys); $opts = @()
+    # OneOfLimit: the limit categories more than one group has candidates of (crafted Tier 1, "Unique-Equipped: Artisan's Tier (1)"
+    # on shoulders, hands, legs and feet): one of them in the whole set (two after a Rousing Seed Pod, ns.LimitCount: not assumed)
+    $limIdx = @{}; $limWhere = @{}
+    foreach ($gk in $gKeys) { $g = $groups[$gk]
+        foreach ($c in @(@($g.cands) + @($g.main) + @($g.off) | Where-Object { $_ })) { $lm = [string]$c.it.limit; if (-not $lm -or $limIdx.ContainsKey($lm)) { continue }
+            if (-not $limWhere.ContainsKey($lm)) { $limWhere[$lm] = $gk } elseif ($limWhere[$lm] -ne $gk) { $limIdx[$lm] = $limIdx.Count } } }
     foreach ($gk in $gKeys) {
         $g = $groups[$gk]; $o = [Collections.ArrayList]@()
         if ($g.main) {
@@ -395,25 +448,28 @@ function Get-FlbPlanCore($groups, $X) {
         } else { foreach ($c in (& $thin $g.cands 1)) { [void]$o.Add(@($c)) } }
         # one option per hit and set count (Dedupe)
         $best = @{}
-        foreach ($picks in $o) { $nh = 0.0; $h = 0.0; $sets = @(); $seen = @{}
-            foreach ($c in $picks) { $nh += $c.nonhit; $h += $c.h; $ti = & $tidx $c; if ($ti -ge 0 -and -not $seen[$c.id]) { $seen[$c.id] = 1; $sets += $ti } }
-            $k = "$(& $tenths $h):$((@($sets | Sort-Object)) -join ',')"
-            if (-not $best[$k] -or $nh -gt $best[$k].nh) { $best[$k] = @{ picks = $picks; nh = $nh; h = $h; sets = [int[]]$sets } } }
+        foreach ($picks in $o) { $nh = 0.0; $h = 0.0; $sets = @(); $seen = @{}; $lims = @()
+            foreach ($c in $picks) { $nh += $c.nonhit; $h += $c.h; $ti = & $tidx $c; if ($ti -ge 0 -and -not $seen[$c.id]) { $seen[$c.id] = 1; $sets += $ti }
+                $lm = [string]$c.it.limit; if ($lm -and $limIdx.ContainsKey($lm)) { $lims += $limIdx[$lm] } }
+            $k = "$(& $tenths $h):$((@($sets | Sort-Object)) -join ','):L$((@($lims | Sort-Object)) -join ',')"
+            if (-not $best[$k] -or $nh -gt $best[$k].nh) { $best[$k] = @{ picks = $picks; nh = $nh; h = $h; sets = [int[]]$sets; lims = [int[]]$lims } } }
         $opts += , @($best.Values | Sort-Object @{ e = { $_.nh }; Descending = $true })
     }
     # the hit room (HitRoom): how much more hit is still worth something
     $room = 0
-    if ($capped) { $r = $(if ($X.caps.Length -gt 1) { $X.caps[1] - $X.floors[1] } elseif ($X.over -gt 0) { $X.caps[0] - $X.floors[0] + 30 } else { $X.caps[0] - $X.floors[0] }); $room = [int][Math]::Max(0, [Math]::Ceiling($r * 10)) }
+    if ($capped) { $r = $(if ($X.caps.Length -gt 1) { $X.caps[1] - $X.floors[1] } elseif ($X.over -gt 0) { $X.caps[0] - $X.floors[0] + 30 } else { $X.caps[0] - $X.floors[0] }); $room = [int][Math]::Max(0, [Math]::Ceiling($r * $step)) }
     $nS = $tracked.Count; $maxC = [int[]]@(0) * $nS; $sScore = New-Object 'double[][]' $nS; $sHit = New-Object 'double[][]' $nS
     foreach ($t in $tracked.Values) { $maxC[$t.i] = $t.max; $sScore[$t.i] = [double[]]@(0.0) * ($t.max + 1); $sHit[$t.i] = [double[]]@(0.0) * ($t.max + 1)
         for ($c = 1; $c -le $t.max; $c++) { $v = & $valOf $t.set $c; $sScore[$t.i][$c] = $v[0]; $sHit[$t.i][$c] = $v[1] } }
-    $oN = New-Object 'double[][]' $opts.Count; $oH = New-Object 'int[][]' $opts.Count; $oS = New-Object 'int[][][]' $opts.Count
+    $oN = New-Object 'double[][]' $opts.Count; $oH = New-Object 'int[][]' $opts.Count; $oS = New-Object 'int[][][]' $opts.Count; $oL = New-Object 'int[][][]' $opts.Count
     for ($g = 0; $g -lt $opts.Count; $g++) {
         $oN[$g] = [double[]]@($opts[$g] | ForEach-Object { $_.nh }); $oH[$g] = [int[]]@($opts[$g] | ForEach-Object { & $tenths $_.h })
-        $oS[$g] = New-Object 'int[][]' $opts[$g].Count; for ($i = 0; $i -lt $opts[$g].Count; $i++) { $oS[$g][$i] = [int[]]$opts[$g][$i].sets }
+        $oS[$g] = New-Object 'int[][]' $opts[$g].Count; $oL[$g] = New-Object 'int[][]' $opts[$g].Count
+        for ($i = 0; $i -lt $opts[$g].Count; $i++) { $oS[$g][$i] = [int[]]$opts[$g][$i].sets; $oL[$g][$i] = [int[]]@($opts[$g][$i].lims) }
     }
     $total = 0.0
-    $pick = [FlbSearch]::Run($oN, $oH, $oS, $maxC, $sScore, $sHit, $room, $X.caps, $X.floors, $X.below, $X.over, [ref]$total)
+    $limMost = [int[]]@(1) * $limIdx.Count
+    $pick = [FlbSearch]::Run($oN, $oH, $oS, $maxC, $sScore, $sHit, $room, $X.caps, $X.floors, $X.below, $X.over, [ref]$total, $oL, $limMost)
     $out = [ordered]@{}; $gearHit = 0.0; $counts = @{}
     for ($g = 0; $g -lt $gKeys.Count; $g++) { if ($pick[$g] -lt 0) { continue }
         $ps = @($opts[$g][$pick[$g]].picks); if ($gKeys[$g] -ne 'weapons') { $ps = @($ps | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }; $out[$gKeys[$g]] = $ps
@@ -431,6 +487,7 @@ $FlbTalentPen = @{ MAGE = 15 }
 function Get-FlbPenOf($c) { [double]$c.it.stats.splpen }
 function Get-FlbPlanPen($plan, $X) { $p = [double]$FlbTalentPen[$X.cls]; foreach ($ps in $plan.picks.Values) { foreach ($c in @($ps)) { $p += Get-FlbPenOf $c } }; $p }
 function Get-FlbPlan($groups, $X) {
+    if ($X.pen) { return Get-FlbPlanCore $groups $X }   # (penetration is hit there: the addon's own rule)
     $a = Get-FlbPlanCore $groups $X
     $w = Get-FlbW $X 'splpen'; $pa = Get-FlbPlanPen $a $X
     if ($w -le 0 -or $pa -ge $FlbPenMin -or $pa -eq [double]$FlbTalentPen[$X.cls]) { return $a }
@@ -449,7 +506,7 @@ function Get-FlbPlan($groups, $X) {
 }
 # an item's points as the lists show them: its pierce counts only if it and the plan's pierce in the other slots reach the minimum
 function Get-FlbPenAdjusted($cands, $X, [double]$otherPen) {
-    $w = Get-FlbW $X 'splpen'; if ($w -le 0) { return @($cands) }
+    $w = Get-FlbW $X 'splpen'; if ($w -le 0 -or $X.pen) { return @($cands) }
     @($cands | ForEach-Object { $o = Get-FlbPenOf $_; if ($o -gt 0 -and $o + $otherPen -lt $FlbPenMin) { $n = $_.Clone(); $n.score -= $o * $w; $n.nonhit -= $o * $w; $n } else { $_ } })
 }
 
@@ -518,7 +575,8 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
     }
     if (-not $plans.Count) { return $null }
     $mk = { param($c, [bool]$plan) $e = [ordered]@{ id = [int]$c.id; name = $c.it.name; st = [Math]::Round($c.score, 1); twoHand = ([int]$c.it.slot -eq 17); plan = $plan }; if ($c.h -gt 0) { $e.h = [Math]::Round([double]$c.h, 2) }
-        if ($c.pvp) { $e.pvp = 1 }; if ($c.raid) { $e.raid = 1 }; $e }
+        if ($c.pvp) { $e.pvp = 1 }; if ($c.raid) { $e.raid = 1 }
+        if ($c.px) { $e.px = [ordered]@{}; foreach ($k in @($c.px.Keys | Sort-Object)) { $e.px[$k] = [Math]::Round($c.px[$k], 1) } }; $e }
     $r = Get-FlbOutput $plans $mk $keep 'plan'
     # with PvP rank items (the "PvP Rank Items" switch): whole lists, picks and totals of its own
     $r.pvp = Get-FlbOutput $plans $mk $keep 'planPvp'
@@ -542,7 +600,11 @@ function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
         $rest = @(Sort-FlbCands $cands | Where-Object { $ids -notcontains $_.id -and (-not $okKey -or $_.ok.$okKey) })
         $seen = @{}; foreach ($c in $ps) { $seen[$c.it.name] = 1 }
         $rest = @($rest | Where-Object { if ($seen[$_.it.name]) { $false } else { $seen[$_.it.name] = 1; $true } })
-        @(@($ps | ForEach-Object { & $mk $_ $true }) + @($rest | Select-Object -First (2 * $n + $keep - $ps.Count) | ForEach-Object { & $mk $_ $false })) }
+        $top = @($rest | Select-Object -First (2 * $n + $keep - $ps.Count))
+        # items that only a place / time / enemy pick lifts into the list (px: the site's picks): kept, marked pick-only
+        $floor = $(if ($top.Count) { $top[-1].score } else { 0 })
+        $lift = @($rest | Select-Object -Skip $top.Count | Where-Object { $_.px -and ($_.score + [double](@($_.px.Values) | Measure-Object -Sum).Sum) -gt $floor })
+        @(@($ps | ForEach-Object { & $mk $_ $true }) + @($top | ForEach-Object { & $mk $_ $false }) + @($lift | ForEach-Object { $e = & $mk $_ $false; $e.po = 1; $e })) }
     # each entry's BiS enchant, priced with the weights of the setup the row comes from
     $addE = { param($rows, $X, [string]$gk) foreach ($e in @($rows)) { if ($e) { $en = Get-FlbEnchant $X $gk $FlbI.items."$($e.id)"; if ($en) { $e.ench = [int]$en } } }; $rows }
     foreach ($gk in $FlbGroupOrder) { if ($bestP.groups.Contains($gk)) { $out[$gk] = & $addE (& $list $bestP.groups[$gk].cands $bestP.$which.picks[$gk] $bestP.groups[$gk].n $bestP.X (Get-FlbPlanPen $bestP.$which $bestP.X)) $bestP.X $gk } }

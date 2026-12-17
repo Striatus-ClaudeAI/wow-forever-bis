@@ -371,7 +371,9 @@ foreach ($sp in $Specs) {
                 # Forever Leveling BiS: its score decides everything (BiS, 2nd best, the 4 best alternatives)
                 # an entry: random-suffix items carry their best suffix as the variant shown beside the name
                 $entry = { param($e, [int]$i, $sl) $x = [ordered]@{ id = [int]$e.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$e.twoHand; ench = $(if ($e.ench) { $flbEnchUsed["$($e.ench)"] = 1; Get-FlbEnchKey $e.ench } else { $null }); st = $e.st; sr = $i }
-                    if ($e.plan) { $x.plan = 1 }; if ($e.sfx) { $x.variant = $e.sfx }; if ($e.h) { $x.h = $e.h }; $x }
+                    if ($e.plan) { $x.plan = 1 }; if ($e.sfx) { $x.variant = $e.sfx }; if ($e.h) { $x.h = $e.h }
+                    # the site's place / time / enemy picks: its points there (px), and listed only for a pick (po)
+                    if ($e.px) { $x.px = $e.px }; if ($e.po) { $x.po = 1 }; $x }
                 foreach ($sl in $SlotOrder) {
                     $i = 0
                     $lst = @(@($flbT.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++; & $entry $_ $i $sl })
@@ -447,7 +449,7 @@ foreach ($sp in $Specs) {
                     }
                 }
                 foreach ($sl in $SlotOrder) {
-                    $now = @(@(if ($t.ranked.Contains($sl)) { $t.ranked[$sl] | ForEach-Object { $_.id } }) | Sort-Object)
+                    $now = @(@(if ($t.ranked.Contains($sl)) { $t.ranked[$sl] | Where-Object { -not $_.po } | ForEach-Object { $_.id } }) | Sort-Object)   # (not the items only a pick lists)
                     $was = @(@(if ($pt -and $pt.ranked -and $pt.ranked.$sl) { $pt.ranked.$sl | ForEach-Object { $_.id } }) | Sort-Object)
                     $add = @($now | Where-Object { $was -notcontains $_ }); $rem = @($was | Where-Object { $now -notcontains $_ })
                     if ($add.Count -or $rem.Count) { $changes += [ordered]@{ list = "$($t.name) alternatives"; slot = $sl; added = $add; removed = $rem } }
@@ -536,12 +538,18 @@ foreach ($id in @($ids.Keys)) {
     if ($WhFixed.ContainsKey("$id")) { $o.whFix = $WhFixed["$id"] }
     if ($FlbI -and $FlbI.items.$id -and -not @(@($FlbI.items.$id.src) | Where-Object { $_ -and $_.t -ne 'pvp' }).Count) { $o.pvp = 1 }
     if ($s -and $s.pvpRank) { $o.pvp = 1 }   # old Premier rank-title honor gear (Resolve-ItemSource)
+    # a bind-on-pickup craft (every Forever Leveling BiS source of it one): only its crafter can use it - the site's "BoP crafts"
+    # source, on by default (user 2026-12-17), and its profession for the tag
+    if ($FlbI -and $FlbI.items.$id) { $fs = @(@($FlbI.items.$id.src) | Where-Object { $_ })
+        if ($fs.Count -and -not @($fs | Where-Object { -not $_.bop }).Count) { $o.bop = $(if ($fs[0].pf) { $fs[0].pf } else { 1 }) } }
     $out.items[$id] = $o
     foreach ($x in @($s, $sh)) { if ($x.instance) { $used[$x.instance] = $x.type }; foreach ($a in @($x.also)) { if ($a.instance) { $used[$a.instance] = 'dungeon' } } }
 }
 $out.instances = @($used.Keys | Sort-Object | ForEach-Object {
     [ordered]@{ name = $_; short = (Get-Short $_); type = $(if ($RaidZones -contains $_) { 'raid' } else { 'dungeon' }) } })
 $out.libraryChecked = $lib.updated
+# the places, times of day and enemy types some gear has a bonus in / against: the site's picker (user 2026-12-17)
+if ($FlbI -and $FlbI.picks) { $out.picks = $FlbI.picks }
 
 if ($out.specs.Count -eq 0) {
     Say 'Nothing could be fetched and there is no saved copy yet. Check your internet connection.'

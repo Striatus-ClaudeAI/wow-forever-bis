@@ -17,9 +17,9 @@ function Read-Pairs([string]$s) {
 
 # 1. the model's level 60 row per spec (default weapon setup), and per weapon setup where the spec has its own
 #    ("enhancement@shield": Enhancement with a one-hander and shield)
-$specs = [ordered]@{}; $caps = [ordered]@{}; $baseHit = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false; $setup = ''
+$specs = [ordered]@{}; $caps = [ordered]@{}; $baseHit = [ordered]@{}; $penHit = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false; $setup = ''
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.lua'))) {
-    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; $baseHit[$cls] = [ordered]@{}; continue }
+    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; $baseHit[$cls] = [ordered]@{}; $penHit[$cls] = [ordered]@{}; continue }
     if ($line -match '^        (\w+) = \{ source') { $spec = $Matches[1]; $inSetups = $false; $setup = ''; continue }
     if ($line -match 'setups = \{') { $inSetups = $true; continue }
     if ($inSetups -and $line -match '^\s+(\w+) = \{ brackets') { $setup = $Matches[1]; continue }
@@ -32,6 +32,8 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.l
     $specs[$cls][$key] = $w
     # a level 60 build's hit from talents before gear (v1.18: the row's talentHit; Hit.lua's TEMPLATE_HIT before)
     $th = [regex]::Match($line, 'talentHit = \{([^}]*)\}'); if ($th.Success) { $baseHit[$cls][$key] = Read-Pairs $th.Groups[1].Value }
+    # where spell penetration counts as hit (v1.18.2, Frost: nearly every cast a Frostbolt): points per 1% hit, the build's talent pen
+    $ph = [regex]::Match($line, 'penHit = \{([^}]*)\}'); if ($ph.Success) { $penHit[$cls][$key] = Read-Pairs $ph.Groups[1].Value }
     $hc = [regex]::Match($line, 'hitCaps = \{([^}]*)\}'); if ($hc.Success) { $caps[$cls][$key] = @([regex]::Matches($hc.Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) }
 }
 
@@ -74,7 +76,7 @@ foreach ($m in [regex]::Matches($sb, '(?s)\["([^"]+)"\] = \{ id = (\d+), size = 
 $n = 0; foreach ($c in $specs.Keys) { $n += @($specs[$c].Keys | Where-Object { $_ -notlike '*@*' }).Count }
 if ($n -lt 27 -or $sets.Count -lt 20) { throw "Read only $n specs and $($sets.Count) sets - the addon's files changed; not saving." }
 $doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder (curseforge.com/wow/addons/forever-leveling-bis), used with permission"
-                   imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; hitCaps = $caps; capValues = $capVal; baseHit = $baseHit; sets = $sets }
+                   imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; hitCaps = $caps; capValues = $capVal; baseHit = $baseHit; penHit = $penHit; sets = $sets }
 [IO.File]::WriteAllText($out, ($doc | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
 Write-Host "Saved $n specs and $($sets.Count) sets from Forever Leveling BiS $version to $out"
 
@@ -89,6 +91,15 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Overrides.lua'
     elseif ($line -match '^\s*\[(\d+)\]\s*=\s*\{.*stats\s*=\s*\{([^}]*)\}') { $ovStats[$Matches[1]] = Read-Stats $Matches[2] }
     if ($line -match '^\s*\[(\d+)\]\s*=\s*\{.*notTank\s*=\s*true') { $notTank[$Matches[1]] = 1 }
 }
+# items with an effect the addon prices (a proc, an on-use, a bonus somewhere): kept below level 40 too - the effect can make an
+# old item strong at 60 (v1.18.2: Gloves of Holy Might, the Mystic Mushroom idol; the addon's own check found them)
+$hasFx = @{}
+foreach ($f in 'ItemEffects', 'ModelEffects', 'AreaEffects', 'TargetEffects') { $fp = Join-Path $AddOn "Data\$f.lua"
+    if (-not (Test-Path $fp)) { continue }
+    $txt = [IO.File]::ReadAllText($fp)
+    # (Area / TargetEffects: only their items, not the sets or enchants listed beside them)
+    if ($f -in 'AreaEffects', 'TargetEffects') { $txt = [regex]::Match($txt, '(?s)\n    items = \{(.*?)\n    \}').Groups[1].Value }
+    foreach ($m in [regex]::Matches($txt, '(?m)^\s+\[(\d+)\] = \{')) { $hasFx[$m.Groups[1].Value] = 1 } }
 $items = [ordered]@{}
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) {
     if ($line -notmatch '^\[(\d+)\]=\{name="((?:[^"\\]|\\.)*)"') { continue }
@@ -97,7 +108,7 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
     $num = { param($k) $m = [regex]::Match($line, "[{,]$k=(-?\d+)"); if ($m.Success) { [long]$m.Groups[1].Value } else { $null } }
     $q = & $num 'quality'; $slot = & $num 'slot'; $cls = & $num 'class'; $req = & $num 'reqLevel'; $ilvl = & $num 'itemLevel'
     if ($cls -notin 2, 4 -or $slot -in $null, 0, 4, 18, 19 -or $q -lt 2) { continue }
-    if ($req -lt 40 -and $ilvl -lt 45) { continue }
+    if ($req -lt 40 -and $ilvl -lt 45 -and -not $hasFx[$id]) { continue }
     $it = [ordered]@{ name = $name; q = $q; slot = $slot; cls = $cls; sub = (& $num 'subclass'); req = $req; ilvl = $ilvl }
     $lim = & $num 'limit'; if ($null -ne $lim) { $it.limit = $lim }
     $rd = & $num 'rand'; if ($null -ne $rd) { $it.rand = $rd }        # random suffix ("of the Owl"): its suffix tree (suffixes / trees below)
@@ -123,6 +134,7 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
             if ($chunk -match '[{,]dungeon=true') { $s.dungeon = 1 }
             if ($chunk -match '[{,]raid=true') { $s.raid = 1 }               # raid loot, or a craft needing raid materials (only in Phase I)
             if ($chunk -match '[{,]bop=true') { $s.bop = 1 }                # a bind-on-pickup craft: only for its crafter
+            if ($t -eq 'crafted' -and $chunk -match '[{,]profession="([^"]+)"') { $s.pf = $Matches[1] }   # (the profession: a BoP craft's tag)
             if ($chunk -match '[{,]reqClass=(\d+)') { $s.rc = [int]$Matches[1] }
             if ($chunk -match '[{,]reqRace=(\d+)') { $s.rr = [long]$Matches[1] }
             # a dungeon in one faction's land (Hall of Thanes, the Stockade: Alliance; Ragefire Chasm: Horde)
@@ -145,10 +157,15 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Items.lua'))) 
     $items[$id] = $it
 }
 # item effects: per class / spec the stats an effect is worth (offHand: its worth in the off hand)
-$effects = [ordered]@{}; $cur = $null
+$effects = [ordered]@{}; $cur = $null; $curId = $null
+# effects whose strength follows the level (v1.18.2 ns.EffectLevelScales: an item's levelScale): the lists are for level 60,
+# so such an effect counts its level 60 share (Dog Whistle's hound: nothing by level 40)
+$scale60 = @{}; $scaleOf = @{}
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ItemEffects.lua'))) {
     $line = $line -replace '\["([\w:]+)"\] =', '$1 ='   # a weapon setup's own row: ["fury:twohand"] (v1.18)
-    if ($line -match '^    \[(\d+)\] = \{') { $cur = [ordered]@{}; $effects[$Matches[1]] = $cur; continue }
+    if (-not $curId -and $line -match '^    (\w+) = \{ ([\d., ]+) \},?\s*$') { $vals = @($Matches[2] -split ',\s*' | Where-Object { $_ }); if ($vals.Count -ge 60) { $scale60[$Matches[1]] = [double]$vals[59] }; continue }
+    if ($line -match '^    \[(\d+)\] = \{') { $cur = [ordered]@{}; $curId = $Matches[1]; $effects[$curId] = $cur; continue }
+    if ($cur -and $line -match '^\s+levelScale = "(\w+)"') { $scaleOf[$curId] = $Matches[1]; continue }
     if (-not $cur -or $line -notmatch '^\s+([A-Z]+) = \{(.*)\},?\s*$') { continue }
     $c = $Matches[1]; $cur[$c] = [ordered]@{}
     foreach ($sm in [regex]::Matches($Matches[2], '([\w:]+) = \{((?:[^{}]|\{[^{}]*\})*)\}')) {
@@ -171,6 +188,53 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelEffects.l
         foreach ($k in $add.Keys) { $cur[$c][$sp2].s[$k] = [double]$cur[$c][$sp2].s[$k] + $add[$k] }
     }
 }
+foreach ($id in @($scaleOf.Keys)) { if (-not $scale60.ContainsKey($scaleOf[$id]) -or -not $effects.Contains($id)) { throw "levelScale '$($scaleOf[$id])' of item $id not read" }
+    $f = $scale60[$scaleOf[$id]]; if ($f -eq 1) { continue }
+    foreach ($c in @($effects[$id].Keys)) { foreach ($sp2 in @($effects[$id][$c].Keys)) { $e = $effects[$id][$c][$sp2]
+        foreach ($part in 's', 'oh') { if ($e[$part]) { foreach ($k in @($e[$part].Keys)) { $e[$part][$k] = [Math]::Round([double]$e[$part][$k] * $f, 3) } } } } } }
+# bonuses up only in some kind of area or at a time of day (Data/AreaEffects.lua, v1.18): with no place or time picked
+# (the site has none) the addon counts none of them and takes back the share its numbers hold already - `effect` of
+# ItemEffects.lua's row, `any` of the item's own stats (Scoring.lua AreaScore). Cleansed Vilebranch Icon: +16 spell
+# power in forests, half of it in ItemEffects.lua, so 8 comes off again (user 2026-12-17: it is no longer BiS in the addon)
+$area = [ordered]@{}; $places = @(); $times = @()
+$areaFile = Join-Path $AddOn 'Data\AreaEffects.lua'
+if (Test-Path $areaFile) {
+    foreach ($line in [IO.File]::ReadAllLines($areaFile)) {
+        if ($line -notmatch '^\s+\[(\d+)\] = \{(.*)\},?\s*(--.*)?$') { continue }
+        $id = $Matches[1]; $rows = @()
+        foreach ($rm in [regex]::Matches($Matches[2], '\{\s*area = "(\w+)", stats = \{([^}]*)\}([^{}]*)\}')) {
+            $r = [ordered]@{ area = $rm.Groups[1].Value; s = (Read-Stats $rm.Groups[2].Value) }
+            if ($rm.Groups[3].Value -match 'effect = ([\d.]+)') { $r.e = [double]$Matches[1] }
+            if ($rm.Groups[3].Value -match 'any = ([\d.]+)') { $r.a = [double]$Matches[1] }
+            $rows += $r }
+        if ($rows.Count) { $area[$id] = $rows }
+    }
+    if ($area.Count -lt 5) { throw "Read only $($area.Count) items from Data\AreaEffects.lua - not saving." }
+    $areaTxt = [IO.File]::ReadAllText($areaFile)
+    $places = @([regex]::Matches([regex]::Match($areaTxt, 'places = \{([^}]*)\}').Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value })
+    $times = @([regex]::Matches([regex]::Match($areaTxt, 'times = \{([^}]*)\}').Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value })
+}
+# bonuses against one kind of enemy (Data/TargetEffects.lua, v1.18): with no enemy picked they count nothing (Scoring.lua
+# TargetScore), so the generic lists leave them out; the site's enemy pick adds them (rows: type, stats or a proc's `times`)
+$target = [ordered]@{}; $types = @(); $within = [ordered]@{}
+$targetFile = Join-Path $AddOn 'Data\TargetEffects.lua'
+if (Test-Path $targetFile) {
+    $tTxt = [IO.File]::ReadAllText($targetFile)
+    $types = @([regex]::Matches([regex]::Match($tTxt, 'types = \{([^}]*)\}').Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value })
+    foreach ($m in [regex]::Matches([regex]::Match($tTxt, 'within = \{([^}]*)\}').Groups[1].Value, '(\w+) = "(\w+)"')) { $within[$m.Groups[1].Value] = $m.Groups[2].Value }
+    $itemsPart = [regex]::Match($tTxt, '(?s)\n    items = \{(.*?)\n    \},').Groups[1].Value
+    foreach ($line in ($itemsPart -split "`n")) {
+        if ($line -notmatch '^\s+\[(\d+)\] = \{(.*)\},?\s*(--.*)?$') { continue }
+        $id = $Matches[1]; $rows = @()
+        foreach ($rm in [regex]::Matches($Matches[2], '\{\s*type = "(\w+)"((?:[^{}]|\{[^{}]*\})*)\}')) {
+            $r = [ordered]@{ type = $rm.Groups[1].Value }; $rest = $rm.Groups[2].Value
+            $sm = [regex]::Match($rest, 'stats = \{([^}]*)\}'); if ($sm.Success) { $r.s = Read-Stats $sm.Groups[1].Value }
+            if ($rest -match 'times = ([\d.]+)') { $r.x = [double]$Matches[1] }
+            $rows += $r }
+        if ($rows.Count) { $target[$id] = $rows }
+    }
+    if ($target.Count -lt 5 -or $types.Count -lt 3) { throw "Read only $($target.Count) items / $($types.Count) types from Data\TargetEffects.lua - not saving." }
+}
 $tables = [IO.File]::ReadAllText((Join-Path $AddOn 'Data\Tables.lua'))
 $weaponProf = [ordered]@{}; foreach ($m in [regex]::Matches([regex]::Match($tables, 'ns\.WeaponProficiencies = \{(.*)').Groups[1].Value, '\[(\d+)\]=\{([\d,]*)\}')) { $weaponProf[$m.Groups[1].Value] = @($m.Groups[2].Value -split ',' | Where-Object { $_ } | ForEach-Object { [int]$_ }) }
 $armorProf = Read-Pairs ([regex]::Match($tables, 'ns\.ArmorProficiencies = \{([^}]*)\}').Groups[1].Value -replace '\[(\d+)\]', 'c$1')
@@ -187,7 +251,7 @@ foreach ($m in [regex]::Matches([regex]::Match($tables, '(?s)ns\.StatBudget = \{
 if ($suffixes.Count -lt 100 -or $trees.Count -lt 20 -or $budget.Count -lt 40) { throw "Read only $($suffixes.Count) suffixes / $($trees.Count) trees / $($budget.Count) budget levels - not saving." }
 if ($items.Count -lt 1000 -or $effects.Count -lt 50 -or $weaponProf.Count -lt 9) { throw "Read only $($items.Count) items / $($effects.Count) effects / $($weaponProf.Count) classes - not saving." }
 $doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder, used with permission"; imported = (Get-Date).ToString('yyyy-MM-dd')
-                   items = $items; effects = $effects; weaponProf = $weaponProf; armorProf = $armorProf; suffixes = $suffixes; trees = $trees; budget = $budget }
+                   items = $items; effects = $effects; area = $area; target = $target; picks = [ordered]@{ places = $places; times = $times; types = $types; within = $within }; weaponProf = $weaponProf; armorProf = $armorProf; suffixes = $suffixes; trees = $trees; budget = $budget }
 [IO.File]::WriteAllText($outItems, ($doc | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
 Write-Host "Saved $($items.Count) items and $($effects.Count) item effects to $outItems"
 

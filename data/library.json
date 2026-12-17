@@ -9078,6 +9078,23 @@
                                 "checked":  "2026-12-17",
                                 "byName":  1,
                                 "short":  "Barrow"
+                            },
+                 "262716":  {
+                                "name":  "Kroog",
+                                "zoneId":  16842,
+                                "zone":  "Krol\u0027dok Stronghold",
+                                "instance":  "Krol\u0027dok Stronghold",
+                                "type":  "dungeon",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "wowhead":  "Krol\u0027dok Stronghold (Dungeon)",
+                                                 "wiki":  ""
+                                             },
+                                "notes":  [
+
+                                          ],
+                                "checked":  "2026-12-17",
+                                "short":  "KS"
                             }
              },
     "quests":  {
@@ -17381,7 +17398,153 @@
                                              ],
                                 "objective":  "Return the Sparkling Stone and the Stave of Equinex to Troyas Moonbreeze in Feathermoon Stronghold.",
                                 "factionIv":  "Both"
-                            }
+                            },
+                   "1527":  {
+                                "name":  "Call of Fire (Horde, Part 5)",
+                                "faction":  "Horde Category: Shaman",
+                                "zone":  "",
+                                "qtype":  "quest ID: 1527 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Bring the Torch of Eternal Flame to Kranal Fiss in the Barrens. \u003cimg class=\"icydb-quest-objectives__icon\" src=\"https://static.icy-veins.com/wp/static/icydb/wowf/icons/135432.webp\" alt=\"\" width=\"16\" height=\"16\" loading=\"lazy\" onerror=\"this.onerror=null;this.src=this.src.replace(/\\d+\\.webp$/,\u0027134400.webp\u0027)\" data-astro-cid-w",
+                                "instance":  "",
+                                "status":  "partial",
+                                "evidence":  {
+                                                 "icyveins":  "quest ID: 1527 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Bring the Torch of Eternal Flame to Kranal Fiss in the Barrens. \u003cimg class=\"icydb-quest-objectives__icon\" src=\"https://static.icy-veins.com/wp/static/icydb/wowf/icons/135432.webp\" alt=\"\" width=\"16\" height=\"16\" loading=\"lazy\" onerror=\"this.onerror=null;this.src=this.src.replace(/\\d+\\.webp$/,\u0027134400.webp\u0027)\" data-astro-cid-w / Horde Category: Shaman / "
+                                             },
+                                "notes":  [
+                                              "Only Icy Veins (Forever) data"
+                                          ],
+                                "checked":  "2026-12-17",
+                                "requires":  [
+                                                 {
+                                                     "id":  6654,
+                                                     "q":  1,
+                                                     "name":  "Torch of the Eternal Flame",
+                                                     "count":  1
+                                                 }
+                                             ],
+                                "objective":  "Bring the Torch of Eternal Flame to Kranal Fiss in the Barrens.",
+                                "factionIv":  "Horde Category: Shaman"
+                            },
+                   "79442":  {
+                                 "name":  "The Tempest\u0027s Weapons (Thousand Needles)",
+                                 "faction":  "Horde Category: Shaman",
+                                 "zone":  "",
+                                 "qtype":  "quest ID: 79442 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Deliver the Eye of the Tempest to Bath\u0027rah the Windwatcher in Alterac Mountains. \u003cimg class=\"icydb-quest-objectives__icon\" src=\"https://static.icy-veins.com/wp/static/icydb/wowf/icons/237193.webp\" alt=\"\" width=\"16\" height=\"16\" loading=\"lazy\" onerror=\"this.onerror=null;this.src=this.src.replace(/\\d+\\.webp$/,\u002713",
+                                 "instance":  "",
+                                 "status":  "partial",
+                                 "evidence":  {
+                                                  "icyveins":  "quest ID: 79442 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Deliver the Eye of the Tempest to Bath\u0027rah the Windwatcher in Alterac Mountains. \u003cimg class=\"icydb-quest-objectives__icon\" src=\"https://static.icy-veins.com/wp/static/icydb/wowf/icons/237193.webp\" alt=\"\" width=\"16\" height=\"16\" loading=\"lazy\" onerror=\"this.onerror=null;this.src=this.src.replace(/\\d+\\.webp$/,\u002713 / Horde Category: Shaman / "
+                                              },
+                                 "notes":  [
+                                               "Only Icy Veins (Forever) data"
+                                           ],
+                                 "checked":  "2026-12-17",
+                                 "requires":  [
+                                                  {
+                                                      "id":  212792,
+                                                      "q":  1,
+                                                      "name":  "Eye of the Tempest",
+                                                      "count":  1
+                                                  }
+                                              ],
+                                 "objective":  "Deliver the Eye of the Tempest to Bath\u0027rah the Windwatcher in Alterac Mountains.",
+                                 "factionIv":  "Horde Category: Shaman"
+                             },
+                   "1958":  {
+                                "name":  "Celestial Power",
+                                "faction":  "Both Category: Mage",
+                                "zone":  "",
+                                "qtype":  "quest ID: 1958 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Map Dustwallow Marsh \u003cimg class=\"icydb-map__image\" src=\"https://db.icy-veins.com/api/catalog/wowf/maps/1445\" alt=\"Map o",
+                                "instance":  "",
+                                "status":  "verified",
+                                "evidence":  {
+                                                 "icyveins":  "quest ID: 1958 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Map Dustwallow Marsh \u003cimg class=\"icydb-map__image\" src=\"https://db.icy-veins.com/api/catalog/wowf/maps/1445\" alt=\"Map o / Both Category: Mage / ",
+                                                 "wiki":  " / Mage"
+                                             },
+                                "notes":  [
+
+                                          ],
+                                "checked":  "2026-12-17",
+                                "requires":  [
+
+                                             ],
+                                "objective":  "",
+                                "factionIv":  "Both Category: Mage"
+                            },
+                   "97257":  {
+                                 "name":  "Call of Fire (Zephras Isle, Part 2)",
+                                 "faction":  "",
+                                 "zone":  "",
+                                 "qtype":  "quest ID: 97257 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Wait for Olariaan to begin the ritual at the Brazier of Offering and follow his instructions. You must deliver the Eternal Flame to Valanaar before the timer runs out. \u003cspan class=\"icydb-tt-target\" data-iv-tooltip=\"w",
+                                 "instance":  "",
+                                 "status":  "partial",
+                                 "evidence":  {
+                                                  "icyveins":  "quest ID: 97257 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Wait for Olariaan to begin the ritual at the Brazier of Offering and follow his instructions. You must deliver the Eternal Flame to Valanaar before the timer runs out. \u003cspan class=\"icydb-tt-target\" data-iv-tooltip=\"w /  / "
+                                              },
+                                 "notes":  [
+                                               "Only Icy Veins (Forever) data"
+                                           ],
+                                 "checked":  "2026-12-17",
+                                 "requires":  [
+                                                  {
+                                                      "id":  277329,
+                                                      "q":  1,
+                                                      "name":  "Torch of Eternal Flame",
+                                                      "count":  1
+                                                  }
+                                              ],
+                                 "objective":  "Wait for Olariaan to begin the ritual at the Brazier of Offering and follow his instructions.",
+                                 "factionIv":  ""
+                             },
+                   "96016":  {
+                                 "name":  "The Tempest\u0027s Weapons (Arathi Highlands)",
+                                 "faction":  "Alliance Category: Shaman",
+                                 "zone":  "",
+                                 "qtype":  "quest ID: 96016 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Deliver the Eye of the Tempest to Bath\u0027rah the Windwatcher in Alterac Mountains. \u003cimg class=\"icydb-quest-objectives__icon\" src=\"https://static.icy-veins.com/wp/static/icydb/wowf/icons/237193.webp\" alt=\"\" width=\"16\" height=\"16\" loading=\"lazy\" onerror=\"this.onerror=null;this.src=this.src.replace(/\\d+\\.",
+                                 "instance":  "",
+                                 "status":  "partial",
+                                 "evidence":  {
+                                                  "icyveins":  "quest ID: 96016 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Deliver the Eye of the Tempest to Bath\u0027rah the Windwatcher in Alterac Mountains. \u003cimg class=\"icydb-quest-objectives__icon\" src=\"https://static.icy-veins.com/wp/static/icydb/wowf/icons/237193.webp\" alt=\"\" width=\"16\" height=\"16\" loading=\"lazy\" onerror=\"this.onerror=null;this.src=this.src.replace(/\\d+\\. / Alliance Category: Shaman / "
+                                              },
+                                 "notes":  [
+                                               "Only Icy Veins (Forever) data"
+                                           ],
+                                 "checked":  "2026-12-17",
+                                 "requires":  [
+                                                  {
+                                                      "id":  212792,
+                                                      "q":  1,
+                                                      "name":  "Eye of the Tempest",
+                                                      "count":  1
+                                                  }
+                                              ],
+                                 "objective":  "Deliver the Eye of the Tempest to Bath\u0027rah the Windwatcher in Alterac Mountains.",
+                                 "factionIv":  "Alliance Category: Shaman"
+                             },
+                   "94468":  {
+                                 "name":  "Call of Fire (Alliance, Part 5)",
+                                 "faction":  "Alliance Category: Shaman",
+                                 "zone":  "",
+                                 "qtype":  "quest ID: 94468 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Bring the Torch of Eternal Flame to Bruegs Kindleborn in Dun Morogh. \u003cimg class=\"icydb-quest-objectives__icon\" src=\"https://static.icy-veins.com/wp/static/icydb/wowf/icons/135432.webp\" alt=\"\" width=\"16\" height=\"16\" loading=\"lazy\" onerror=\"this.onerror=null;this.src=this.src.replace(/\\d+\\.webp$/,\u0027134400.web",
+                                 "instance":  "",
+                                 "status":  "partial",
+                                 "evidence":  {
+                                                  "icyveins":  "quest ID: 94468 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Bring the Torch of Eternal Flame to Bruegs Kindleborn in Dun Morogh. \u003cimg class=\"icydb-quest-objectives__icon\" src=\"https://static.icy-veins.com/wp/static/icydb/wowf/icons/135432.webp\" alt=\"\" width=\"16\" height=\"16\" loading=\"lazy\" onerror=\"this.onerror=null;this.src=this.src.replace(/\\d+\\.webp$/,\u0027134400.web / Alliance Category: Shaman / "
+                                              },
+                                 "notes":  [
+                                               "Only Icy Veins (Forever) data"
+                                           ],
+                                 "checked":  "2026-12-17",
+                                 "requires":  [
+                                                  {
+                                                      "id":  6654,
+                                                      "q":  1,
+                                                      "name":  "Torch of the Eternal Flame",
+                                                      "count":  1
+                                                  }
+                                              ],
+                                 "objective":  "Bring the Torch of Eternal Flame to Bruegs Kindleborn in Dun Morogh.",
+                                 "factionIv":  "Alliance Category: Shaman"
+                             }
                },
     "items":  {
                   "226773":  {
@@ -27093,7 +27256,8 @@
                                 "random":  false,
                                 "req":  "Silverwing Sentinels - Friendly",
                                 "stats":  {
-                                              "Stamina":  4
+                                              "Stamina":  4,
+                                              "Pierce":  2
                                           },
                                 "effects":  [
                                                 "Equip: Your spells pierce 2 Magical Resistances. Gain an additional 4 Spell Piercing in Forest and Grassland areas."
@@ -27138,11 +27302,12 @@
                                 "fx":  [
 
                                        ],
-                                "svVer":  3,
                                 "reps":  [
                                              "Silverwing Sentinels - Friendly",
                                              "Warsong Outriders - Friendly"
-                                         ]
+                                         ],
+                                "flbCk":  "v1.18.2",
+                                "svVer":  3
                             },
                   "227384":  {
                                  "name":  "Astral Helm and Chestpiece Set",
@@ -183264,7 +183429,651 @@
 
                                           ],
                                  "svVer":  3
-                             }
+                             },
+                  "252577":  {
+                                 "name":  "Skycaller\u0027s Mail Sabatons",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_chain_12.jpg",
+                                 "slot":  "Feet",
+                                 "armor":  "Mail",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  9,
+                                               "Intellect":  11,
+                                               "SpellPower":  15
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 15"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "craft",
+                                                     "profession":  "",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-17",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  214,
+                                            "Sta":  9,
+                                            "Int":  11,
+                                            "SpellDmg":  15,
+                                            "Healing":  15
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "252569":  {
+                                 "name":  "Mender\u0027s Mail Shoulders",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_08.jpg",
+                                 "slot":  "Shoulder",
+                                 "armor":  "Mail",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  6,
+                                               "Intellect":  9,
+                                               "Spirit":  7
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 24"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "craft",
+                                                     "profession":  "",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-17",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  213,
+                                            "Sta":  6,
+                                            "Int":  9,
+                                            "Spi":  7,
+                                            "Healing":  24,
+                                            "SpellDmg":  8
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "252472":  {
+                                 "name":  "Mender\u0027s Leather Boots",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_cloth_03.jpg",
+                                 "slot":  "Feet",
+                                 "armor":  "Leather",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  9,
+                                               "Intellect":  11
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 28"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "craft",
+                                                     "profession":  "",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-17",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  104,
+                                            "Sta":  9,
+                                            "Int":  11,
+                                            "Healing":  28,
+                                            "SpellDmg":  9
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "252579":  {
+                                 "name":  "Mender\u0027s Mail Sabatons",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_chain_02.jpg",
+                                 "slot":  "Feet",
+                                 "armor":  "Mail",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  9,
+                                               "Intellect":  11
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 28"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "craft",
+                                                     "profession":  "",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-17",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  214,
+                                            "Sta":  9,
+                                            "Int":  11,
+                                            "Healing":  28,
+                                            "SpellDmg":  9
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "276419":  {
+                                 "name":  "Lightcrest Hammer",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_hammer_23.jpg",
+                                 "slot":  "One-Hand",
+                                 "armor":  "Mace",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+                                                 "Chance on hit: Smites a target for 105 Holy damage. Deals 2 times as much damage to Undead."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  11120,
+                                                     "npc":  "Crimson Hammersmith",
+                                                     "chance":  32.47,
+                                                     "whChance":  31.64,
+                                                     "by":  [
+                                                                "icyveins",
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-17",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Speed":  2.4,
+                                            "DPS":  39.38
+                                        },
+                                 "fx":  [
+                                            "Chance on hit: Smites a target for 105 Holy damage. Deals 2 times as much damage to Undead"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "249454":  {
+                                 "name":  "Dreamstaff",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_staff_14.jpg",
+                                 "slot":  "Two-Hand",
+                                 "armor":  "Staff",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  19,
+                                               "Spirit":  19
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 105"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "craft",
+                                                     "profession":  "",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-17",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Speed":  2.4,
+                                            "DPS":  32.29,
+                                            "Sta":  19,
+                                            "Spi":  19,
+                                            "Healing":  105,
+                                            "SpellDmg":  35
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "867":  {
+                              "name":  "Gloves of Holy Might",
+                              "q":  4,
+                              "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_06.jpg",
+                              "slot":  "Hands",
+                              "armor":  "Leather",
+                              "classes":  "",
+                              "random":  false,
+                              "req":  "",
+                              "stats":  {
+                                            "Crit":  1,
+                                            "AttackPower":  10
+                                        },
+                              "effects":  [
+                                              "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                              "Equip: + 10 Attack Power.",
+                                              "Equip: Has a 15% chance when landing a harmful spell or attack to Smite the target for 101 to 123 Holy damage. Damage is tripled against Undead. (Proc chance: 15%, 20s cooldown)"
+                                          ],
+                              "sources":  [
+                                              {
+                                                  "type":  "drop",
+                                                  "npcId":  7091,
+                                                  "npc":  "Shadowforge Ambusher",
+                                                  "chance":  0.08,
+                                                  "whChance":  null,
+                                                  "by":  [
+                                                             "icyveins"
+                                                         ]
+                                              },
+                                              {
+                                                  "type":  "drop",
+                                                  "npcId":  7345,
+                                                  "npc":  "Splinterbone Captain",
+                                                  "chance":  0.05,
+                                                  "whChance":  null,
+                                                  "by":  [
+                                                             "icyveins"
+                                                         ]
+                                              },
+                                              {
+                                                  "type":  "drop",
+                                                  "npcId":  7405,
+                                                  "npc":  "Deadly Cleft Scorpid",
+                                                  "chance":  0.05,
+                                                  "whChance":  null,
+                                                  "by":  [
+                                                             "icyveins"
+                                                         ]
+                                              },
+                                              {
+                                                  "type":  "drop",
+                                                  "npcId":  11785,
+                                                  "npc":  "Ambereye Basilisk",
+                                                  "chance":  0.03,
+                                                  "whChance":  null,
+                                                  "by":  [
+                                                             "icyveins"
+                                                         ]
+                                              },
+                                              {
+                                                  "type":  "drop",
+                                                  "npcId":  11788,
+                                                  "npc":  "Rock Worm",
+                                                  "chance":  0.03,
+                                                  "whChance":  null,
+                                                  "by":  [
+                                                             "icyveins"
+                                                         ]
+                                              },
+                                              {
+                                                  "type":  "drop",
+                                                  "npcId":  12216,
+                                                  "npc":  "Poison Sprite",
+                                                  "chance":  0.02,
+                                                  "whChance":  null,
+                                                  "by":  [
+                                                             "icyveins"
+                                                         ]
+                                              }
+                                          ],
+                              "checks":  [
+
+                                         ],
+                              "status":  "verified",
+                              "checked":  "2026-12-17",
+                              "bind":  "BoE",
+                              "setCk":  1,
+                              "sv":  {
+                                         "Armor":  86,
+                                         "Crit":  1,
+                                         "AP":  10
+                                     },
+                              "fx":  [
+                                         "Equip: Has a 15% chance when landing a harmful spell or attack to Smite the target for 101 to 123 Holy damage. Damage is tripled against Undead. (Proc chance: 15%, 20s cooldown)"
+                                     ],
+                              "reps":  [
+
+                                       ],
+                              "svVer":  3
+                          },
+                  "263412":  {
+                                 "name":  "Totem of Charged Flames",
+                                 "q":  2,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_relics_totemofrage.jpg",
+                                 "slot":  "Relic",
+                                 "armor":  "Totem",
+                                 "classes":  "Shaman",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+                                                 "Equip: Reduces the mana cost of Flame Shock and Lightning Bolt by 5 Mana."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  94468,
+                                                     "quest":  "Call of Fire (Alliance, Part 5)",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  1527,
+                                                     "quest":  "Call of Fire (Horde, Part 5)",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  97257,
+                                                     "quest":  "Call of Fire (Zephras Isle, Part 2)",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-17",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+
+                                        },
+                                 "fx":  [
+                                            "Equip: Reduces the mana cost of Flame Shock and Lightning Bolt by 5 Mana"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "279863":  {
+                                 "name":  "Black Horn Necklace",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_necklace_09.jpg",
+                                 "slot":  "Neck",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  5,
+                                               "Stamina":  8
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 11 and damage done by up to 4 for all magical spells and effects. This effect is doubled in Strongholds and Cities."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  262716,
+                                                     "npc":  "Kroog",
+                                                     "chance":  44.52,
+                                                     "whChance":  52.55,
+                                                     "by":  [
+                                                                "icyveins",
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-17",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Str":  5,
+                                            "Sta":  8,
+                                            "Healing":  11,
+                                            "SpellDmg":  4
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280605":  {
+                                 "name":  "Tidebringer\u0027s Claw",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_weapon_hand_15.jpg",
+                                 "slot":  "Main Hand",
+                                 "armor":  "Fist Weapon",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  5
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 86",
+                                                 "Equip: Increases the critical strike chance of your Healing Wave and Lesser Healing Wave spells by 2%."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  96016,
+                                                     "quest":  "The Tempest\u0027s Weapons (Arathi Highlands)",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "quest",
+                                                     "questId":  79442,
+                                                     "quest":  "The Tempest\u0027s Weapons (Thousand Needles)",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-17",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Speed":  2.4,
+                                            "DPS":  18.13,
+                                            "Sta":  5,
+                                            "Healing":  86,
+                                            "SpellDmg":  28
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases the critical strike chance of your Healing Wave and Lesser Healing Wave spells by 2%"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "7515":  {
+                               "name":  "Celestial Orb",
+                               "q":  3,
+                               "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_orb_03.jpg",
+                               "slot":  "Held In Off-hand",
+                               "armor":  "",
+                               "classes":  "Mage",
+                               "random":  false,
+                               "req":  "",
+                               "stats":  {
+                                             "Intellect":  3,
+                                             "SpellPower":  13
+                                         },
+                               "effects":  [
+                                               "Equip: Increases damage and healing done by magical spells and effects by up to 13",
+                                               "Use: Restores 400 to 1200 mana. (30 Min Cooldown)"
+                                           ],
+                               "sources":  [
+                                               {
+                                                   "type":  "quest",
+                                                   "questId":  1958,
+                                                   "quest":  "Celestial Power",
+                                                   "by":  [
+                                                              "icyveins"
+                                                          ]
+                                               }
+                                           ],
+                               "checks":  [
+
+                                          ],
+                               "status":  "verified",
+                               "checked":  "2026-12-17",
+                               "bind":  "BoP",
+                               "setCk":  1,
+                               "sv":  {
+                                          "SpellDmg":  13,
+                                          "Healing":  13
+                                      },
+                               "fx":  [
+                                          "Use: Restores 400 to 1200 mana. (30 Min Cooldown)"
+                                      ],
+                               "reps":  [
+
+                                        ],
+                               "svVer":  3
+                           },
+                  "9418":  {
+                               "name":  "Stoneslayer",
+                               "q":  3,
+                               "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_sword_47.jpg",
+                               "slot":  "Two-Hand",
+                               "armor":  "Sword",
+                               "classes":  "",
+                               "random":  false,
+                               "req":  "",
+                               "stats":  {
+
+                                         },
+                               "effects":  [
+                                               "Chance on hit: Rend earth and stone, dealing 196 Physical damage. Deals 3 times as much damage to Earth Elementals, Golems, and Titan-forged."
+                                           ],
+                               "sources":  [
+                                               {
+                                                   "type":  "drop",
+                                                   "npcId":  2748,
+                                                   "npc":  "Archaedas",
+                                                   "chance":  31.7,
+                                                   "whChance":  31.56,
+                                                   "by":  [
+                                                              "icyveins",
+                                                              "wowhead"
+                                                          ]
+                                               }
+                                           ],
+                               "checks":  [
+
+                                          ],
+                               "status":  "verified",
+                               "checked":  "2026-12-17",
+                               "bind":  "BoP",
+                               "setCk":  1,
+                               "sv":  {
+                                          "Speed":  3.9,
+                                          "DPS":  42.69
+                                      },
+                               "fx":  [
+                                          "Chance on hit: Rend earth and stone, dealing 196 Physical damage. Deals 3 times as much damage to Earth Elementals, Golems, and Titan-forged"
+                                      ],
+                               "reps":  [
+
+                                        ],
+                               "svVer":  3
+                           }
               },
     "sets":  {
                  "1667":  {
