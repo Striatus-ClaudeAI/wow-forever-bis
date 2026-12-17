@@ -257,6 +257,8 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 /* slot tile */
 .tile{display:grid;grid-template-columns:52px 28px minmax(0,1fr) minmax(0,1fr) 164px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 8px;transition:opacity .15s,border-color .15s}
 .slot-lbl{font-size:10.5px;letter-spacing:0;font-weight:600;color:var(--faint);line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.slot-lbl{white-space:nowrap} .slot-lbl .flag.ok1{display:inline;margin:0 0 0 4px;font-weight:700} .slot-lbl .flag{white-space:normal}
+.slot-lbl .flag.pts{overflow-wrap:normal}   /* break at spaces only: 2 lines, so Pre-Raid's weapon rows are not taller than the rest */
 .flag{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;line-height:1.15;cursor:help}
 .flag.hid{color:var(--bad)} .flag.seas{color:var(--s-seasonal)} .flag.oh{color:var(--accent)}
 .cellcol{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -301,7 +303,8 @@ body.simple .tile .tag,body.simple .slot-lbl .flag,body.simple .bpts{display:non
 .cell{display:flex;align-items:center;gap:8px;min-width:0;min-height:34px;padding:1px 0 1px 3px}
 .meta{min-width:0;flex:1}
 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:12.5px}
-.cell .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.12;overflow-wrap:break-word;hyphens:auto}
+/* one line per name (ellipsis; the hover shows it all) so every row has the same height in every tier (user 2026-12-17) */
+.cell .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .src{font-size:11px;line-height:1.25;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .alts{display:flex;gap:6px 6px;align-items:flex-start;flex-wrap:wrap;padding:3px 0 2px 3px;min-width:0}
@@ -1002,8 +1005,9 @@ function tileParts(T, slot, maxAlts = MAX_ALTS){
       flags += `<button class="flag split gflip${m.gp ? ' on' : ''}" data-gpick="${slot}|${nxt ? nxt.k : ''}" data-ftip="${esc(tip)}">${esc(m.gp ? m.gp.label + ' BiS' : 'Guides disagree')} <span class="gi">${m.gp ? '↺' : '⇄'}</span></button>`;
     }
   }
-  if(m.trueTop.length) flags += `<span class="flag hid" title="Hidden by your filters: ${esc(m.trueTop.map(e => item(e.id).name).join(', '))}">BiS hidden</span>`;
-  if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>` : ''; }   /* no "x better" count (user 2026-12-13) */
+  // hovering it shows the hidden item's Wowhead tooltip (user 2026-12-17): each is a link to the item
+  if(m.trueTop.length) flags += m.trueTop.map((e, i) => `<a class="flag hid" href="https://www.wowhead.com/forever/item=${esc(String(e.id))}" target="_blank" rel="noopener">${i ? '+ ' + esc(item(e.id).name) : 'BiS hidden'}</a>`).join('');
+  if(m.ownCount){ const n = PER[slot] || 1; flags += m.better === 0 && m.ownCount >= n ? (flags ? `<span class="flag own ok1" title="You own the best item(s) for this slot (done)">✓</span>` : `<span class="flag own" title="You own the best item(s) for this slot">✓ done</span>`) : ''; }   /* with other flags: just the tick, on the name's line, so the row stays as high as the rest */   /* no "x better" count (user 2026-12-13) */
   const alts = shown.filter(a => editMode || !a.plus).map((a,i) => a.plus ? `<button class="addsm" data-add="${slot}|${a.idx}" title="Empty spot - put an item here">+</button>` : icon(a,'sm',{role:'Alt '+(i+1),slot})).join('') +
                (canMore && m.alts.length > maxAlts ? `<button class="more" data-more="${slot}" title="${open ? 'Show fewer alternatives' : 'Show all ' + m.alts.length + ' alternatives'}">${open ? '−' : '+' + (m.alts.length - maxAlts)}</button>` : '') +
                (customOn && editMode ? `<button class="addsm addend" data-add="${slot}|end" title="Add an item to this slot">+</button>` : '');
@@ -1030,14 +1034,19 @@ const ROWLBL = {ring: 'Ring', trinket: 'Trinket'};
 function tile(T, slot, part = 'all', row = null){
   const p = tileParts(T, slot), m = p.m, multi = row != null, first = !multi || row === 0;
   const rows = multi ? [m.rows[row] || {bis: null, obt: null}] : m.rows;
-  const lbl = (multi ? (ROWLBL[slot] || LABEL[slot]) + ' ' + (row + 1) : LABEL[slot]) +
-              (part === 'rest' || !first ? '' : setupFlag(T, slot === 'mainhand' ? 'weapons' : slot) + p.flags);
+  // a weapon slot that also has other flags (Guides disagree, BiS hidden, done) would be a taller row than the others: its setup points
+  // then move into the slot name's hover instead of a line of their own (user 2026-12-17: same row height in every tier)
+  let sf = part === 'rest' || !first ? '' : setupFlag(T, slot === 'mainhand' ? 'weapons' : slot), lblTip = '';
+  if(sf && p.flags){ const tm = sf.match(/title="([^"]*)"/); lblTip = tm ? ' title="' + tm[1] + '"' : ''; sf = ''; }
+  let fl = p.flags, tick = '';   // the done tick goes right after the name
+  const tm2 = fl.match(/<span class="flag own ok1"[^>]*>[^<]*<\/span>/); if(tm2){ tick = tm2[0]; fl = fl.replace(tick, ''); }
+  const lbl = (multi ? (ROWLBL[slot] || LABEL[slot]) + ' ' + (row + 1) : LABEL[slot]) + (part === 'rest' || !first ? '' : tick + sf + fl);
   const left = `<div class="ecol">${rows.map(r => enchCell(T, slot, r.bis)).join('')}</div>` +
                `<div class="cellcol cb">${rows.map(r => cell(r.bis, 'BiS', slot)).join('')}</div>`;
   const co = `<div class="cellcol co">${rows.map(r => cell(r.obt, '2nd best', slot)).join('')}</div>`;
   const pop = !customOn, right = !first ? co + (pop ? '<span></span>' : '<div class="alts"></div>')
     : pop ? co + altPop(slot, [tileParts(T, slot, 999)]) : co + `<div class="alts">${p.alts}</div>`;
-  return `<div class="tile${part !== 'all' ? ' t-' + part : ''}${pop ? ' apop' : ''}${pop && first && part !== 'bis' && expanded.has(slot) ? ' popopen' : ''}${p.hasHit ? ' hasHit' : ''}" data-tslot="${slot}${multi ? row : ''}"><div class="slot-lbl">${lbl}</div>` +
+  return `<div class="tile${part !== 'all' ? ' t-' + part : ''}${pop ? ' apop' : ''}${pop && first && part !== 'bis' && expanded.has(slot) ? ' popopen' : ''}${p.hasHit ? ' hasHit' : ''}" data-tslot="${slot}${multi ? row : ''}"><div class="slot-lbl"${lblTip}>${lbl}</div>` +
          (part === 'rest' ? right : part === 'bis' ? left : left + right) + `</div>`;
 }
 /* one-hander + off hand as one double tile like rings: row 1 main hand, row 2 off hand */
