@@ -287,7 +287,7 @@ $InstanceInfo = [ordered]@{
 }
 $ShortNames = @{ 'Blackrock Depths' = 'BRD'; 'Scholomance' = 'Scholo'; 'Molten Core' = 'MC'; "Onyxia's Lair" = 'Ony'; "Zul'Gurub" = 'ZG'
                  'Blackwing Lair' = 'BWL'; 'Ruins of Ahn''Qiraj' = 'AQ20'; 'Temple of Ahn''Qiraj' = 'AQ40'; 'Naxxramas' = 'Naxx'; 'Maraudon' = 'Mara'
-                 "Zul'Farrak" = 'ZF'; 'Sunken Temple' = 'ST'; 'Uldaman' = 'Ulda'; 'The Barrow Deeps' = 'Barrow'; 'Hyjal Summit' = 'Hyjal' }
+                 "Zul'Farrak" = 'ZF'; 'Sunken Temple' = 'ST'; "The Temple of Atal'Hakkar" = 'ST'; 'Uldaman' = 'Ulda'; 'The Barrow Deeps' = 'Barrow'; 'Hyjal Summit' = 'Hyjal' }
 $RaidZones = @('Molten Core', "Onyxia's Lair", "Zul'Gurub", 'Blackwing Lair', "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj", 'Naxxramas', 'The Barrow Deeps', 'Hyjal Summit')
 
 function Get-Short([string]$name) {
@@ -295,6 +295,29 @@ function Get-Short([string]$name) {
     if ($ShortNames.ContainsKey($name)) { return $ShortNames[$name] }
     $s = ($name -split '\s+' | Where-Object { $_ -match '^[A-Z]' } | ForEach-Object { $_.Substring(0, 1) }) -join ''
     if ($s.Length -ge 2) { return $s } else { return $name }
+}
+# Forever Leveling BiS's dungeon / raid names as the site names them ("Blackrock Spire: Upper" -> "Upper Blackrock Spire",
+# "Scarlet Monastery: Library" -> "Scarlet Monastery - Library"; one dungeon has two names)
+$InstanceAlias = @{ 'Sunken Temple' = "The Temple of Atal'Hakkar" }
+function ConvertTo-SiteInstance([string]$zn) {
+    if (-not $zn) { return '' }
+    if ($zn -match '^(.+): (Upper|Lower)$') { $zn = "$($Matches[2]) $($Matches[1])" }
+    elseif ($zn -match '^(.+): (.+)$') { $zn = "$($Matches[1]) - $($Matches[2])" }
+    if ($InstanceAlias.ContainsKey($zn)) { $zn = $InstanceAlias[$zn] }
+    return $zn
+}
+# Where Forever Leveling BiS puts each boss it names (from its items' drop sources, which take the dungeon / raid from its
+# instance table): by NPC id and by name -> @{ inst = the site's name; type = 'raid' / 'dungeon' }
+function Get-FlbBossPlaces {
+    if ($script:FlbBossPlaces) { return $script:FlbBossPlaces }
+    $byId = @{}; $byName = @{}
+    if ($FlbI) { foreach ($p in $FlbI.items.PSObject.Properties) { foreach ($f in @($p.Value.src)) {
+        if (-not $f -or $f.t -ne 'drop' -or -not $f.zn -or -not $f.nm -or $f.nm -in 'Trash', 'Unknown boss') { continue }
+        $pl = @{ inst = (ConvertTo-SiteInstance $f.zn); type = $(if ($f.raid) { 'raid' } else { 'dungeon' }) }
+        if ($f.npc -and -not $byId.ContainsKey("$($f.npc)")) { $byId["$($f.npc)"] = $pl }
+        if (-not $byName.ContainsKey("$($f.nm)")) { $byName["$($f.nm)"] = $pl } } } }
+    $script:FlbBossPlaces = @{ id = $byId; name = $byName }
+    return $script:FlbBossPlaces
 }
 # Which wing of a multi-wing zone does a piece of text point at?
 function Find-Wing([string]$zone, [string]$text) {
@@ -918,12 +941,16 @@ function Add-FlbDropSources($lib) {
     $n = 0
     $sideName = @{ 1 = 'Alliance'; 2 = 'Horde' }
     foreach ($k in @($lib.items.Keys)) {
-        $it = $lib.items[$k]; if (@($it.sources | Where-Object { $_ }).Count) { continue }
+        $it = $lib.items[$k]; $had = @($it.sources | Where-Object { $_ })
+        # sources taken from Forever Leveling BiS before are taken again each run: it names more bosses as it learns them
+        # (King's Covenant: "a boss (not named yet)", now Valdrus Blackthorne). Others' sources stay.
+        if ($had.Count -and @($had | Where-Object { (@($_.by) -join ',') -ne 'flb' }).Count) { continue }
         $fs = @(@($FlbI.items.$k.src) | Where-Object { $_ }); if (-not $fs.Count) { continue }
         $out = @(); $what = @()
         foreach ($f in $fs) {
-            $zn = $(if ($f.z -and $lib.zones.Contains("$($f.z)")) { $lib.zones["$($f.z)"].name } elseif ($f.zn) { $f.zn } else { '' })
-            $zt = $(if ($f.z -and $lib.zones.Contains("$($f.z)")) { "$($lib.zones["$($f.z)"].type)".ToLower() } elseif ($f.raid) { 'raid' } else { 'dungeon' })
+            # its dungeon / raid (every zn of its drops is one: its instance table), as the site names it
+            $zn = $(if ($f.zn) { ConvertTo-SiteInstance $f.zn } elseif ($f.z -and $lib.zones.Contains("$($f.z)")) { $lib.zones["$($f.z)"].name } else { '' })
+            $zt = $(if ($f.raid) { 'raid' } elseif ($f.zn) { 'dungeon' } elseif ($f.z -and $lib.zones.Contains("$($f.z)")) { "$($lib.zones["$($f.z)"].type)".ToLower() } else { '' })
             if ($f.t -eq 'drop' -and $f.npc -and $f.nm -and $f.nm -ne 'Trash') {
                 $out += [ordered]@{ type = 'drop'; npcId = [int]$f.npc; npc = $f.nm; chance = $null; by = @('flb') }; $what += "dropped by $($f.nm)"
             } elseif ($f.t -eq 'drop' -and $zn -and $zt -in 'dungeon', 'raid') {
@@ -945,8 +972,9 @@ function Add-FlbDropSources($lib) {
             }
         }
         if (-not $out.Count) { continue }
+        if ($had.Count -and (ConvertTo-Json @($had) -Compress -Depth 6) -eq (ConvertTo-Json @($out) -Compress -Depth 6)) { continue }   # (unchanged)
         $it.sources = $out
-        $it.checks = @(@($it.checks) | Where-Object { $_ -and $_.t -notmatch '^No source found' }) + @(@{ s = 'info'; t = "Source from Forever Leveling BiS: $(($what | Select-Object -Unique) -join ', ')" })
+        $it.checks = @(@($it.checks) | Where-Object { $_ -and $_.t -notmatch '^No source found|^Source from Forever Leveling BiS' }) + @(@{ s = 'info'; t = "Source from Forever Leveling BiS: $(($what | Select-Object -Unique) -join ', ')" })
         $n++
     }
     # a quest reward that needs a raid drop (Head of Onyxia): the quest's farm place is that raid
@@ -990,13 +1018,41 @@ function Update-IdlessDropNpcs($lib, [scriptblock]$Log = {}) {
     $script:NpcByNameIdx = $null
     return $added
 }
+# Bosses whose place was unknown when they were first looked up (Valdrus Blackthorne, 2026-12-11: Wowhead had no map
+# for him yet, so his loot showed as a rare / outdoor drop). Wowhead adds the zone later, so ask its NPC tooltip again
+# on every run until it answers. Hand-checked (manual) records are left alone. Returns how many got a place.
+function Update-PlacelessNpcs($lib, [scriptblock]$Log = { param($m) }) {
+    $ids = @{}
+    foreach ($k in @($lib.items.Keys)) { foreach ($s in @($lib.items[$k].sources)) { if ($s -and $s.type -eq 'drop' -and $s.npcId) { $ids["$($s.npcId)"] = 1 } } }
+    $found = 0
+    foreach ($n in @($ids.Keys)) {
+        $r = $lib.npcs[$n]
+        if (-not $r -or $r.zone -or $r.zoneId -or $r.status -eq 'manual') { continue }
+        try { $w = Parse-WhNpc (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "https://nether.wowhead.com/forever/tooltip/npc/$n").Content } catch { continue }
+        if (-not $w -or -not $w.zoneId) { continue }
+        if (-not $lib.zones.Contains("$($w.zoneId)")) { try { $z = Parse-WhZone (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "https://nether.wowhead.com/forever/tooltip/zone/$($w.zoneId)").Content; if ($z) { $lib.zones["$($w.zoneId)"] = $z } } catch { } }
+        $z = $lib.zones["$($w.zoneId)"]; if (-not $z) { continue }
+        $t = if ($z.type -match 'Raid' -or $RaidZones -contains $z.name) { 'raid' } elseif ($z.type -match 'Dungeon|Instance' -or $InstanceInfo.Contains($z.name)) { 'dungeon' } else { 'zone' }
+        $inst = ''
+        if ($t -ne 'zone') { $inst = $z.name; if ($InstanceInfo.Contains($z.name)) { $rw = Find-RosterWing $z.name $r.name; if ($rw) { $inst = $rw } } }
+        $r.zoneId = $w.zoneId; $r.zone = $z.name; $r.instance = $inst; $r.type = $t; $r.status = 'partial'
+        if ($inst) { $r.short = Get-Short $inst }
+        if (-not $r.evidence) { $r.evidence = [ordered]@{} }
+        $r.evidence.wowhead = "$($z.name) ($($z.type))"
+        $r.notes = @(@($r.notes) + "$((Get-Date).ToString('yyyy-MM-dd')): Wowhead's NPC tooltip now gives the zone (it had none at the first check)")
+        $r.checked = (Get-Date).ToString('yyyy-MM-dd')
+        $found++; & $Log "    $($r.name) -> $($z.name) ($t), from Wowhead's NPC tooltip"
+    }
+    if ($found) { $script:NpcByNameIdx = $null }
+    return $found
+}
 # Tier 1 tokens (Wowhead WoW Forever, checked 2026-12-12): a boss drops a Corrupted token per slot and class group,
 # which a Mount Hyjal quest turns into the Tier 1 piece. Gloves and leggings tokens: no drop recorded yet.
 $Tier1Groups = [ordered]@{ Warden = @('Hunter', 'Mage', 'Druid'); Sentinel = @('Paladin', 'Rogue', 'Priest'); Harbinger = @('Warrior', 'Shaman', 'Warlock') }
 $Tier1Tokens = @{
     Head     = @{ name = 'Helm';       ids = @{ Warden = 279031; Sentinel = 279032; Harbinger = 279033 }; drops = @(@{ boss = 'Onyxia'; inst = "Onyxia's Lair" }) }
     Shoulder = @{ name = 'Pauldrons';  ids = @{ Warden = 279028; Sentinel = 279029; Harbinger = 279030 }; drops = @(@{ boss = 'Kathris'; inst = 'Hyjal Summit' }) }
-    Chest    = @{ name = 'Chestguard'; ids = @{ Warden = 279024; Sentinel = 279025; Harbinger = 279026 }; drops = @(@{ boss = 'Valdrus Blackthorne'; inst = 'Hyjal Summit' }, @{ boss = 'The Wild King'; inst = '' }) }
+    Chest    = @{ name = 'Chestguard'; ids = @{ Warden = 279024; Sentinel = 279025; Harbinger = 279026 }; drops = @(@{ boss = 'Valdrus Blackthorne'; inst = 'Hyjal Summit' }, @{ boss = 'The Wild King'; inst = 'Hyjal Summit' }) }
     Hands    = @{ name = 'Gloves';     ids = @{ Warden = 279034; Sentinel = 279035; Harbinger = 279036 }; drops = @() }
     Legs     = @{ name = 'Leggings';   ids = @{ Warden = 279037; Sentinel = 279038; Harbinger = 279039 }; drops = @() }
     Feet     = @{ name = 'Boots';      ids = @{ Warden = 279040; Sentinel = 279041; Harbinger = 279042 }; drops = @(@{ boss = 'Tracker Stillwind'; inst = 'Hyjal Summit' }) }
@@ -1028,14 +1084,26 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
             $n = $script:NpcByNameIdx["$($_.npc)"] }
         # a drop Forever Leveling BiS knows only by its dungeon / raid (a chest, trash, an unnamed boss)
         if (-not $n -and $_.zoneInst) { $n = [ordered]@{ instance = $_.zoneInst; type = $_.zoneType; short = (Get-Short $_.zoneInst); status = 'partial' } }
-        [ordered]@{ npc = $_.npc; chance = $_.chance; inst = $(if ($n) { $n.instance } else { '' }); itype = $(if ($n) { $n.type } else { '' }); short = $(if ($n) { $n.short } else { '' }); nstatus = $(if ($n) { $n.status } else { 'unverified' }) }
-    } | Sort-Object { - [double]$_.chance })
+        # the site's own record puts this boss in no dungeon / raid (none on Wowhead, or without a zone there - The Wild King,
+        # Valdrus Blackthorne): where Forever Leveling BiS puts it. A boss Wowhead places outdoors is left as it is
+        # (the lists check compares the two: check-data.ps1).
+        if (-not ($n -and $n.type -in 'dungeon', 'raid') -and -not ($n -and $n.status -eq 'verified' -and $n.zone)) {
+            $fp = Get-FlbBossPlaces
+            $pl = $(if ($_.npcId -and $fp.id.ContainsKey("$($_.npcId)")) { $fp.id["$($_.npcId)"] } elseif ($_.npc) { $fp.name["$($_.npc)"] } else { $null })
+            if ($pl) { $n = [ordered]@{ instance = $pl.inst; type = $pl.type; short = (Get-Short $pl.inst); status = 'partial' } }
+        }
+        [ordered]@{ npc = $_.npc; chance = $_.chance; wh = (@($_.by) -contains 'wowhead'); inst = $(if ($n) { $n.instance } else { '' }); itype = $(if ($n) { $n.type } else { '' }); short = $(if ($n) { $n.short } else { '' }); nstatus = $(if ($n) { $n.status } else { 'unverified' }) }
+    } | Sort-Object { - [int]$_.wh }, { - [double]$_.chance })   # the boss Wowhead's item tooltip names ("Dropped by:") first (user 2026-12-17)
     $inst = @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' -and ($_.chance -ge 1 -or $null -eq $_.chance) })   # no rate known = e.g. a tribute chest
     # a soulbound item can only come from its boss, however rare (Blade of Eternal Darkness: Princess Theradras 0.2%)
     if (-not $inst.Count -and $it.bind -eq 'BoP') { $inst = @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' }) }
     # world drop = tradeable (BoE) item that many mobs drop, or only at tiny rates
     # (a BoE boss drop at a decent rate, like Wildheart Belt from Quartermaster Zigris, still counts as a dungeon drop)
-    $isWorld = ($drops.Count -gt 0) -and ($it.bind -ne 'BoP') -and (($null -ne $drops[0].chance -and $drops[0].chance -lt 5) -or ($drops.Count -ge 3 -and -not @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' -and $_.chance -ge 5 }).Count))
+    # the boss Wowhead's tooltip names is where it drops, never "World drop" (user 2026-12-17: that line has been right every time)
+    # (except a tradeable item the named mob drops under 1% of the time: a real world drop, many mobs drop it)
+    $hover = ($drops.Count -gt 0) -and $drops[0].wh -and -not ($it.bind -ne 'BoP' -and $null -ne $drops[0].chance -and $drops[0].chance -lt 1)
+    if ($hover) { $inst = @($drops[0] | Where-Object { $_.itype -in 'dungeon', 'raid' }) }   # (its boss, however rare; outdoors: below)
+    $isWorld = ($drops.Count -gt 0) -and -not $hover -and ($it.bind -ne 'BoP') -and (($null -ne $drops[0].chance -and $drops[0].chance -lt 5) -or ($drops.Count -ge 3 -and -not @($drops | Where-Object { $_.itype -in 'dungeon', 'raid' -and $_.chance -ge 5 }).Count))
     $allQ   = @($it.sources | Where-Object { $_.type -eq 'quest' } | ForEach-Object { $q = $lib.quests["$($_.questId)"]; if ($q) { $q } else { [ordered]@{ name = $_.quest; faction = ''; instance = '' } } })
     # the player is Alliance: other-faction quests do not count as a source
     $quests = @($allQ | Where-Object { $_.faction -ne $OtherFaction })
@@ -1097,12 +1165,17 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
     } elseif ($vendor.Count) {
         $v = $vendor[0]; $n = $lib.npcs["$($v.npcId)"]
         $src.type = 'vendor'; $src.label = "Sold by $($v.npc)" + $(if ($n -and $n.zone) { " ($($n.zone))" } else { '' })
-    } elseif ($drops.Count -and -not $isWorld -and $drops[0].chance -ge 10) {
+    } elseif ($drops.Count -and -not $isWorld -and ($drops[0].chance -ge 10 -or $hover)) {
         $d = $drops[0]; $src.type = 'rare'; $src.boss = $d.npc; $src.chance = $d.chance
         $n = $null; foreach ($s in $it.sources) { if ($s.npc -eq $d.npc -and $s.npcId) { $n = $lib.npcs["$($s.npcId)"] } }
         $src.label = "$($d.npc)" + $(if ($n -and $n.zone) { " ($($n.zone))" } else { '' })
+    } elseif ($drops.Count -and $it.bind -eq 'BoP') {
+        # soulbound: it can't be bought, so never "BoE / Auction House" - the one it drops from, however rare
+        $d = $drops[0]; $src.type = 'rare'; $src.boss = $d.npc; $src.chance = $d.chance; $src.status = 'partial'
+        $n = $null; foreach ($s in $it.sources) { if ($s.npc -eq $d.npc -and $s.npcId) { $n = $lib.npcs["$($s.npcId)"] } }
+        $src.label = "$($d.npc)" + $(if ($n -and $n.zone) { " ($($n.zone))" } else { '' })
     } elseif ($drops.Count -or ($it.sources | Where-Object { $_.type -eq 'world' })) {
-        $src.type = 'world'; $src.label = 'World drop (BoE / Auction House)'
+        $src.type = 'world'; $src.label = $(if ($it.bind -eq 'BoP') { 'World drop (bind on pickup)' } else { 'World drop (BoE / Auction House)' })
     } elseif ("$guideText" -match '(?i)world drop|zone drop') {
         $src.type = 'world'; $src.label = 'World drop' + $(if ("$guideText" -match '(?i)zone drop in (.+)$') { " ($($Matches[1]))" } else { ' (BoE / Auction House)' })
     } elseif ($allQ.Count) {
@@ -1169,6 +1242,8 @@ function Resolve-ItemSource($lib, [string]$id, [string]$guideText) {
         elseif ($cs) { $src.also += [ordered]@{ instance = ''; short = ''; boss = $cs.label; chance = $cs.chance; kind = 'component'; via = $x.name; viaId = $x.id } }
     } } }
     if ($need.Count) { $src.needs = @($need | Sort-Object -Unique) }
+    # one dungeon under one name: the game's zone "The Temple of Atal'Hakkar" (the quests said "Sunken Temple")
+    foreach ($w in @(@($src) + @($src.also))) { if ($w -and $w.instance -and $InstanceAlias.ContainsKey($w.instance)) { $w.instance = $InstanceAlias[$w.instance]; $w.short = Get-Short $w.instance } }
     $seen = @{}; $src.also = @($src.also | Where-Object { $k = "$($_.instance)|$($_.boss)|$($_.via)"; if ($seen.ContainsKey($k)) { $false } else { $seen[$k] = 1; $true } })
     return $src
 }

@@ -24,5 +24,38 @@
       ]
     }
   },
-  "items": {}
+  "items": {
+    "10845": {
+      "sources": [
+        {
+          "type": "drop",
+          "npcId": 8440,
+          "npc": "Avatar of Hakkar",
+          "chance": 30.01,
+          "by": [
+            "manual"
+          ]
+        }
+      ],
+      "notes": [
+        "Checked 2026-12-17. NPC 8440 is called Shade of Hakkar on Wowhead (Forever); the game, Warcraft Wiki and Forever Leveling BiS call it the Avatar of Hakkar, so the site says that."
+      ]
+    },
+    "10843": {
+      "sources": [
+        {
+          "type": "drop",
+          "npcId": 8440,
+          "npc": "Avatar of Hakkar",
+          "chance": 29.93,
+          "by": [
+            "manual"
+          ]
+        }
+      ],
+      "notes": [
+        "Checked 2026-12-17. NPC 8440 is called Shade of Hakkar on Wowhead (Forever); the game, Warcraft Wiki and Forever Leveling BiS call it the Avatar of Hakkar, so the site says that."
+      ]
+    }
+  }
 }

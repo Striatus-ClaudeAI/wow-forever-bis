@@ -202,6 +202,8 @@ Apply-Overrides $lib
 if ((Add-FlbDropSources $lib) -gt 0) { $libChanged = $true }
 # bosses Wowhead names without an NPC id: their raid / dungeon from Wowhead Forever's search and NPC tooltip
 if ((Update-IdlessDropNpcs $lib -Log { param($m) Say $m }) -gt 0) { $libChanged = $true }
+# bosses whose place Wowhead did not know at the first check: ask again
+if ((Update-PlacelessNpcs $lib -Log { param($m) Say $m }) -gt 0) { $libChanged = $true }
 if ((Update-StaleStats $lib $FlbI -Log { param($m) Say $m }) -gt 0) { $libChanged = $true }
 foreach ($s in $mSlugs) { Apply-MethodHints $lib $mParsed[$s] }
 # item sets, full stats and every reputation requirement, from the Wowhead tooltip

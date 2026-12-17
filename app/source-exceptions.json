@@ -1,0 +1,8 @@
+{
+  "_readme": "Sources where the site is right and Forever Leveling BiS is not (checked by hand). check-data.ps1 skips an item here only while the site still shows exactly this instance and boss; if the site's source changes, the item is checked again.",
+  "22319": { "instance": "Lower Blackrock Spire", "boss": "Mor Grayhoof", "why": "Checked 2026-12-17: Warcraft Wiki and Wowhead + Wiki in the library say Lower Blackrock Spire; Forever Leveling BiS says Upper." },
+  "22398": { "instance": "Lower Blackrock Spire", "boss": "Mor Grayhoof", "why": "Checked 2026-12-17: Warcraft Wiki says Lower Blackrock Spire; Forever Leveling BiS says Upper." },
+  "22325": { "instance": "Lower Blackrock Spire", "boss": "Mor Grayhoof", "why": "Checked 2026-12-17: Warcraft Wiki says Lower Blackrock Spire; Forever Leveling BiS says Upper." },
+  "22322": { "instance": "Lower Blackrock Spire", "boss": "Mor Grayhoof", "why": "Checked 2026-12-17: Warcraft Wiki says Lower Blackrock Spire; Forever Leveling BiS says Upper." },
+  "11746": { "instance": "Blackrock Depths", "boss": "Magmus", "why": "Checked 2026-12-17: Warcraft Wiki - moved from Phalanx to Magmus in patch 1.10.0; Forever Leveling BiS still says Phalanx." }
+}

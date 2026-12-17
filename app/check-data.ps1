@@ -1,12 +1,17 @@
 # Checks a freshly built data\data.js before it is published, against the one published now (git HEAD):
 #   1. sanity (an error stops the publish): every spec, faction and tier still there, no slot that had items now
 #      empty, every listed item known with a real source (no "Other"), every BiS pick also in its slot's list
-#   2. a change report: per spec, tier and slot, which BiS items came in and which went out
+#   2. sources (an error stops the publish too): every listed item shows the boss Wowhead's hover names ("Dropped by:"),
+#      and its drop source agrees with Forever Leveling BiS's
+#      (app/flb-items.json) - the same dungeon / raid, the same boss where it names one, never a soulbound item shown
+#      as "BoE / Auction House", never "boss not named yet" where it names the boss. Reviewed exceptions, where the
+#      addon is the one that is wrong: app/source-exceptions.json
+#   3. a change report: per spec, tier and slot, which BiS items came in and which went out
 # Exit code: 0 = fine, 1 = an error (do not publish), 3 = fine but more BiS changes than -MaxChanges (worth a look),
 # 5 = the only problem: a guide or Wowhead could not be read this time (try again later).
 # Used by addon-update.ps1 (the hourly Forever Leveling BiS import) and the daily GitHub job (.github/workflows/update.yml).
 #   powershell -File app\check-data.ps1 [-Old <file>] [-New data\data.js] [-Report <file>] [-MaxChanges 30]
-param([string]$Old = '', [string]$New = '', [string]$Report = '', [int]$MaxChanges = 30)
+param([string]$Old = '', [string]$New = '', [string]$Report = '', [int]$MaxChanges = 30, [string]$Flb = '')
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 if (-not $New) { $New = Join-Path $repo 'data\data.js' }
@@ -72,9 +77,58 @@ if ($n) {
     }
 }
 
+# 2. sources against Forever Leveling BiS's, for every listed item
+if (-not $Flb) { $Flb = Join-Path $PSScriptRoot 'flb-items.json' }
+$fi = $null; try { $fi = [IO.File]::ReadAllText($Flb, [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $errs.Add("Forever Leveling BiS's items do not read ($Flb): $($_.Exception.Message)") }
+$exFile = Join-Path $PSScriptRoot 'source-exceptions.json'
+$ex = $(if (Test-Path $exFile) { [IO.File]::ReadAllText($exFile, [Text.Encoding]::UTF8) | ConvertFrom-Json } else { $null })
+# the boss Wowhead's item tooltip names ("Dropped by:", the hover box on the page): kept in the library as the drop
+# source tagged 'wowhead'. It has been right every time (user 2026-12-17), so the site must show that boss.
+$libFile = Join-Path (Split-Path $PSScriptRoot) 'data\library.json'
+$lib = $null; try { $lib = [IO.File]::ReadAllText($libFile, [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $errs.Add("the library does not read ($libFile): $($_.Exception.Message)") }
+$srcProblems = 0
+if ($n -and $fi -and $lib) {
+    # its dungeon / raid names as the site's (lib.ps1 ConvertTo-SiteInstance), compared without spaces and punctuation;
+    # a site name that is the whole of a multi-wing place (Dire Maul, Stratholme) matches any of its wings
+    $place = { param([string]$z) if ($z -match '^(.+): (Upper|Lower)$') { $z = "$($Matches[2]) $($Matches[1])" } elseif ($z -match '^(.+): (.+)$') { $z = "$($Matches[1]) $($Matches[2])" }
+        if ($z -eq "The Temple of Atal'Hakkar") { $z = 'Sunken Temple' }; ($z.ToLower() -replace '[^a-z]', '') }
+    $samePlace = { param($a, $b) $a -and $b -and ($a -eq $b -or $a.Contains($b) -or $b.Contains($a)) }
+    # one boss under two names: it changes form in the fight (Dathrohan), or gives the chest the addon names (Mizzle the
+    # Crafty: the Gordok Tribute; Jarien and Sothos: their Heirlooms), or Wowhead names it otherwise (NPC 8440). A shorter name the other starts with is the same boss (Kathris / Kathris the Haunted).
+    $bossAlias = @{ 'Grand Crusader Dathrohan' = 'Balnazzar'; 'Mizzle the Crafty' = 'Gordok Tribute'; 'Jarien and Sothos' = "Sothos and Jarien's Heirlooms"; 'Shade of Hakkar' = 'Avatar of Hakkar' }
+    $boss = { param([string]$b) $(if ($bossAlias.ContainsKey($b)) { $bossAlias[$b] } else { $b }).ToLower() -replace '[^a-z ]', '' }
+    $sameBoss = { param($a, $b) $a -and $b -and ($a -eq $b -or $a.StartsWith("$b ") -or $b.StartsWith("$a ")) }
+    foreach ($id in @($checked.Keys | Where-Object { $_ -notlike 'chg:*' })) {
+        $it = $n.items.$id; $s = $it.src; if (-not $it -or -not $s -or $s.type -in 'tier1', 'upgrade') { continue }
+        $x = $(if ($ex) { $ex.$id } else { $null })
+        if ($x -and "$($x.instance)" -eq "$($s.instance)" -and "$($x.boss)" -eq "$($s.boss)") { continue }   # reviewed: the site is right there
+        $drops = @(@($fi.items.$id.src) | Where-Object { $_ -and $_.t -eq 'drop' })
+        $fPlaces = @($drops | Where-Object { $_.zn } | ForEach-Object { & $place $_.zn } | Sort-Object -Unique)
+        $fBosses = @($drops | Where-Object { $_.nm -and $_.nm -notin 'Trash', 'Unknown boss' } | ForEach-Object { & $boss $_.nm } | Sort-Object -Unique)
+        $fSays = (@($drops | Where-Object { $_.zn } | ForEach-Object { "$(if ($_.nm) { $_.nm } else { '?' }) in $($_.zn)" } | Sort-Object -Unique) -join ', ')
+        $sSays = "$($s.label)$(if ($s.instance -and "$($s.label)" -notmatch [regex]::Escape($s.instance)) { " ($($s.instance))" })"
+        $name = "$($it.name) ($id)"; $why = $null
+        $hv = @(@($lib.items.$id.sources) | Where-Object { $_ -and $_.type -eq 'drop' -and @($_.by) -contains 'wowhead' -and $_.npc }) | Select-Object -First 1
+        $sBosses = @(@($s.boss) + @(@($s.also) | ForEach-Object { $_.boss }) | Where-Object { $_ } | ForEach-Object { & $boss $_ })
+        $hoverShown = $hv -and @($sBosses | Where-Object { & $sameBoss $_ (& $boss $hv.npc) }).Count
+        # a tradeable item the named mob drops under 1% of the time is a real world drop (lib.ps1 does the same)
+        $hoverWorld = $hv -and $it.bind -ne 'BoP' -and $null -ne $hv.chance -and [double]$hv.chance -lt 1
+        if ($it.bind -eq 'BoP' -and "$($s.label)" -match 'Auction House') { $why = "soulbound, but shown as $($s.label)" }
+        elseif ($hv -and -not $hoverShown -and $s.type -in 'dungeon', 'raid', 'rare', 'world' -and -not ($s.type -eq 'world' -and $hoverWorld)) { $why = "shown as $sSays; Wowhead's hover says Dropped by: $($hv.npc)" }
+        elseif ("$($s.label) $($s.boss)" -match 'not named yet' -and $fBosses.Count) { $why = "shows 'boss not named yet'; Forever Leveling BiS: $fSays" }
+        elseif ($fPlaces.Count -and ($s.type -eq 'rare' -or ($s.type -eq 'world' -and $it.bind -eq 'BoP'))) { $why = "shown as $sSays; Forever Leveling BiS: $fSays" }
+        elseif ($fPlaces.Count -and $s.type -in 'dungeon', 'raid') {
+            $sPlaces = @(@($s.instance) + @(@($s.also) | ForEach-Object { $_.instance }) | Where-Object { $_ } | ForEach-Object { & $place $_ })
+            if (-not @($sPlaces | Where-Object { $sp = $_; @($fPlaces | Where-Object { & $samePlace $sp $_ }).Count }).Count) { $why = "shown in $sSays; Forever Leveling BiS: $fSays" }
+            elseif ($fBosses.Count -and -not $hoverShown -and -not @($sBosses | Where-Object { $sb = $_; @($fBosses | Where-Object { & $sameBoss $sb $_ }).Count }).Count) { $why = "shown as dropped by $($s.boss); Forever Leveling BiS: $fSays" }
+        }
+        if ($why) { $errs.Add("source: $name $why"); $srcProblems++ }
+    }
+}
+
 $out.Insert(0, "Lists check  $(Get-Date -Format 'yyyy-MM-dd HH:mm')")
 if ($errs.Count) { $out.Add(''); $out.Add("PROBLEMS ($($errs.Count)) - not safe to publish:"); $errs | Select-Object -First 60 | ForEach-Object { $out.Add("  $_") }; if ($errs.Count -gt 60) { $out.Add("  ... and $($errs.Count - 60) more") } }
-else { $out.Add('No problems: every spec, faction, tier and slot is there, every item has a source.') }
+else { $out.Add('No problems: every spec, faction, tier and slot is there, every item has a source, and the sources agree with Wowhead''s hover boss and Forever Leveling BiS.') }
 $out.Add(''); $out.Add("BiS changes: $changes$(if ($changes -gt $MaxChanges) { " (more than $MaxChanges - worth a look before publishing)" })")
 $changeLines | ForEach-Object { $out.Add($_) }
 if ($Report) { [IO.File]::WriteAllLines($Report, $out, (New-Object Text.UTF8Encoding($false))) }
