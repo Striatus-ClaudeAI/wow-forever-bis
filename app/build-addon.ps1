@@ -148,6 +148,7 @@ function ListOf($l) {
     foreach ($e in @($l)) {
         if (-not $e) { continue }
         if ($null -ne $e.st -and [double]$e.st -le 0) { continue }
+        if ($e.po) { continue }   # only the site's place / time / enemy picks list it (index.html pickView): not in the game's lists
         [void]$out.Add($e)
     }
     return ,$out

@@ -16,7 +16,7 @@
   --accent:#ffd36b; --wish:#ffc93c; --ok:#6fdc8c; --warn:#f2b84b; --fix:#6cb6ff; --bad:#ff7b7b; --hl:#5ce1e6;
   --q1:#ffffff; --q2:#1eff00; --q3:#3d8bff; --q4:#b55cf6; --q5:#ff8000;
   --s-dungeon:#4fc3c9; --s-raid:#ff8a3d; --s-upgrade:#ff9ecf; --s-tier1:#e36bff; --s-world:#9aa3b5; --s-quest:#f2d04b; --s-craft:#6ad36a;
-  --s-rep:#c37bff; --s-vendor:#e0a84e; --s-rare:#ff6f91; --s-other:#7c8496; --s-seasonal:#ff6b4a;
+  --s-rep:#c37bff; --s-bop:#3fb8a0; --s-vendor:#e0a84e; --s-rare:#ff6f91; --s-other:#7c8496; --s-seasonal:#ff6b4a;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.35 "Segoe UI",system-ui,sans-serif}
@@ -99,6 +99,12 @@ a.it:hover .iwish,.iwish.on{display:block}
 .rrow .ck{width:12px;color:var(--ok);font-weight:700;flex-shrink:0}
 .rrow.off .nm{text-decoration:line-through;opacity:.5}
 .chip.part{border-color:var(--dim)}
+/* the place / time of day / enemy picks (user 2026-12-17): the lists re-ranked for where and what you fight */
+.picks{display:inline-flex;align-items:center;gap:5px;margin-left:auto}
+.picks .lbl{margin-right:0}
+.picks select{background:var(--panel);color:var(--dim);border:1px solid var(--line);border-radius:14px;padding:3px 8px;font-size:12px;cursor:pointer;max-width:170px}
+.picks select.on{color:var(--text);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.pts.pkd{color:var(--accent)} .pkb{color:var(--accent);font-size:10px;margin-left:3px;cursor:help}
 .chip.pvp.off{opacity:.55}
 .hrow:hover .hb{opacity:1;color:var(--ok)}
 .hall{justify-content:center;border-top:1px solid var(--line);border-radius:0 0 5px 5px;margin-top:2px}
@@ -518,7 +524,7 @@ const PROF  = {Tailoring:'Tailor',Leatherworking:'LW',Blacksmithing:'BS',Enginee
 const PER   = {ring:2, trinket:2};
 const MAX_ALTS = 4;
 /* filter categories (chips). cat() maps an item to one of them; seasonal is an extra flag */
-const CATS = [['dungeon','Dungeon / raid'],['upgrade','T0.5 upgrade'],['tier1','Tier 1'],['quest','Quest'],['vendor','Vendor'],['craft','Crafted'],['rep','Reputation'],['world','World drop'],['seasonal','Seasonal']];
+const CATS = [['dungeon','Dungeon / raid'],['upgrade','T0.5 upgrade'],['tier1','Tier 1'],['quest','Quest'],['vendor','Vendor'],['craft','Crafted'],['bop','BoP crafts'],['rep','Reputation'],['world','World drop'],['seasonal','Seasonal']];
 /* battleground reputation rewards: ranked by their points, never picked as BiS (Forever Leveling BiS leaves them out) */
 
 const INST = {}; (D.instances||[]).forEach(d => INST[d.name] = d);
@@ -699,7 +705,7 @@ const pvpOn = () => !!(filt && filt.pvp === 'on');
 /* a filter's state ('show' was saved while battlegrounds were hidden by default: it means shown) */
 const fv = k => filt[k] === 'show' ? undefined : filt[k];
 function setFv(k, v){ if(v) filt[k] = v; else delete filt[k]; }
-const hiddenWith = (id, f) => f[cat(id)] === 'hide' || (f[cat(id)] === 'hideEpic' && (item(id).q || 0) >= 4) || (seasonal(id) && f.seasonal === 'hide') || (pvpOf(id) && f.pvp !== 'on') || (repOf(id) && f['rep:' + repOf(id)] === 'hide') || f['item:' + id] === 'hide';
+const hiddenWith = (id, f) => f[cat(id)] === 'hide' || (item(id).bop && f.bop === 'hide') || (f[cat(id)] === 'hideEpic' && (item(id).q || 0) >= 4) || (seasonal(id) && f.seasonal === 'hide') || (pvpOf(id) && f.pvp !== 'on') || (repOf(id) && f['rep:' + repOf(id)] === 'hide') || f['item:' + id] === 'hide';
 const hidden = id => hiddenWith(id, filt || {});
 const lit = id => filt[cat(id)] === 'hi' || (seasonal(id) && filt.seasonal === 'hi') || (repOf(id) && filt['rep:' + repOf(id)] === 'hi');
 
@@ -712,9 +718,48 @@ function tierBase(){
 /* the tier as shown: with "PvP Rank Items" on, its lists, picks, weapon totals and hit come from the plan with them */
 const PVPVIEW = new WeakMap();
 function tier(){
-  const t = tierBase(); if(!t || !t.pvp || !pvpOn()) return t;
+  const t = tierBase(); if(!t || !t.pvp || !pvpOn()) return pickView(t);
   let v = PVPVIEW.get(t); if(!v){ v = Object.assign({}, t, {ranked: t.pvp.slots, setups: t.pvp.setups, hit: t.pvp.hit}); PVPVIEW.set(t, v); }
+  return pickView(v);
+}
+/* the place / time of day / enemy picks (user 2026-12-17: "implement the zone enemy picker as you think is best"). The lists
+   are the generic Best in slot: Forever Leveling BiS with nothing picked, so a bonus up only in some area, at some time of
+   day or against one kind of enemy counts nothing. A pick adds what it is worth there (e.px: its points, from the addon's
+   rules) and moves the item up; items only a pick brings into a list (e.po) show only with it. Saved on this device. */
+const PICKN = {forest:'Forest and Grassland', snowy:'Snowy', mountainous:'Mountainous', haunted:'Haunted', wasteland:'Wasteland', swamp:'Swamp',
+  desert:'Desert', volcanic:'Volcanic', cavernous:'Cavernous or Underground', cities:'Strongholds and Cities', water:'Water', day:'Day', night:'Night',
+  beast:'Beasts', dragonkin:'Dragonkin', demon:'Demons', elemental:'Elementals', giant:'Giants', undead:'Undead', humanoid:'Humanoids',
+  orc:'Orcs (Humanoid)', mechanical:'Mechanicals'};
+let picks = dev.get('pick', {}) || {};
+const pickKeys = () => ['place', 'time', 'enemy'].map(k => picks[k]).filter(Boolean);
+const pickBonus = e => { if(!e || !e.px) return 0; let b = 0; pickKeys().forEach(k => b += +(e.px[k] || 0)); return Math.round(b * 10) / 10; };
+const pickNames = e => pickKeys().filter(k => e && e.px && e.px[k]).map(k => PICKN[k] || k).join(', ');
+const PICKVIEW = new WeakMap();
+function pickRank(l){
+  if(!l || !l.some(e => e.px)) return l;
+  const keep = l.filter(e => !e.po || pickBonus(e) > 0);
+  const up = keep.filter(e => pickBonus(e) > 0).map(e => Object.assign({}, e, {st: Math.round((+e.st + pickBonus(e)) * 10) / 10, pk: pickBonus(e)}));
+  if(!up.length) return keep;
+  const rest = keep.filter(e => !(pickBonus(e) > 0));
+  // each lifted item goes in front of the first item with fewer points (the rest keep Forever Leveling BiS's order)
+  up.sort((a, b) => b.st - a.st).forEach(u => { const i = rest.findIndex(e => e.st != null && +e.st < u.st); rest.splice(i < 0 ? rest.length : i, 0, u); });
+  return rest;
+}
+function pickView(t){
+  if(!t || !t.ranked) return t;
+  const sig = pickKeys().join('|'); let m = PICKVIEW.get(t); if(!m){ m = new Map(); PICKVIEW.set(t, m); }
+  let v = m.get(sig);
+  if(!v){ const r = {}; Object.keys(t.ranked).forEach(k => r[k] = pickRank(t.ranked[k])); v = Object.assign({}, t, {ranked: r}); m.set(sig, v); }
   return v;
+}
+function picksHTML(){
+  const P0 = D.picks; if(!P0) return '';
+  const sel = (k, list, none, tip) => `<select data-pick="${k}" class="${picks[k] ? 'on' : ''}" title="${esc(tip)}"><option value="">${esc(none)}</option>` +
+    (list || []).map(x => `<option value="${esc(x)}"${picks[k] === x ? ' selected' : ''}>${esc(PICKN[x] || x)}</option>`).join('') + '</select>';
+  return `<span class="picks"><span class="lbl" title="The lists are the Best in slot for anywhere. Pick where you play or what you fight to rank gear with bonuses there higher (Forever Leveling BiS's Biome and Enemy picks). Saved on this device.">Ranked for</span>` +
+    sel('place', P0.places, 'Anywhere', 'Some gear is better in one kind of area (e.g. forests)') +
+    sel('time', P0.times, 'Any time', 'Some gear is better by day or by night') +
+    sel('enemy', P0.types, 'Any enemy', 'Some gear is better against one kind of enemy (e.g. undead)') + '</span>';
 }
 function tagText(s){
   if(!s) return '';
@@ -897,8 +942,8 @@ function cell(e, role, slot){
   if(e.plus && !editMode) return `<div class="cell"><span class="empty">empty spot</span></div>`;
   if(e.plus) return `<div class="cell addcell"><button class="addbig" data-add="${slot}|${e.idx}" title="Put an item here">+</button><div class="meta"><div class="hint">Empty spot - click + to add an item</div><button class="dropspot" data-cx="${slot}|${e.idx}" title="Remove this empty spot">remove spot</button></div></div>`;
   const it = item(e.id);
-  return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${have(e.id) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
-         `<div class="src">${e.st != null && !e.custom ? `<span class="pts" title="Forever Leveling BiS points">${e.st}</span>` : ''}<i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div></div></div>`;
+  return `<div class="cell${lit(e.id) ? ' hl' : ''}${WORSE.has(String(e.id)) ? ' worse' : ''}${have(e.id) ? ' own' : ''}">${icon(e,'big',{role,slot})}<div class="meta"><div class="nm q${it.q}">${esc(it.name)}${e.pk ? `<span class="pkb" title="+${e.pk} points for your pick: ${esc(pickNames(e))}">&#9650;</span>` : ''}${e.variant ? ' <span class="hint">' + esc(e.variant) + '</span>' : ''}</div>` +
+         `<div class="src">${e.st != null && !e.custom ? (e.pk ? `<span class="pts pkd" title="Forever Leveling BiS points, +${e.pk} for your pick (${esc(pickNames(e))})">${e.st}</span>` : `<span class="pts" title="Forever Leveling BiS points">${e.st}</span>`) : ''}<i class="dot" style="background:${color(it.src)}"></i>${esc(srcLine(it.src))}</div></div></div>`;
 }
 function tileParts(T, slot, maxAlts = MAX_ALTS){
   const m = slotModel(T, slot);
@@ -1239,12 +1284,12 @@ function updatePreset(i){
 }
 function renderFilters(){
   const T = tier(), cnt = {};
-  Object.values(T.ranked||{}).forEach(l => scored(l).forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; }));
+  Object.values(T.ranked||{}).forEach(l => scored(l).forEach(e => { cnt[cat(e.id)] = (cnt[cat(e.id)]||0) + 1; if(seasonal(e.id)) cnt.seasonal = (cnt.seasonal||0) + 1; if(item(e.id).bop) cnt.bop = (cnt.bop||0) + 1; }));
   const st = {hi:'highlight', hide:'hidden', hideEpic:'epic hidden'}, reps = new Map();
   Object.values(T.ranked||{}).forEach(l => scored(l).forEach(e => { const r = repOf(e.id); if(r){ if(!reps.has(r)) reps.set(r, new Set()); reps.get(r).add(item(e.id).repStanding); } }));
   /* the sources bar, simpler (user 2026-12-17: "more user friendly and less noise"): a click shows / hides a source
      (Crafted: shown → blues only → hidden); reputations sit in one dropdown */
-  const tip = (k, n) => fv(k) === 'hide' ? 'Hidden - click to show' : k === 'craft' && fv(k) === 'hideEpic' ? 'Blues only - click to hide all crafted items' : n + ' item(s) - click to ' + (k === 'craft' ? 'hide the epics' : 'hide');
+  const tip = (k, n) => (k === 'bop' ? 'Bind-on-pickup crafts: only a crafter with the profession can make and wear them (on by default). ' : '') + (fv(k) === 'hide' ? 'Hidden - click to show' : k === 'craft' && fv(k) === 'hideEpic' ? 'Blues only - click to hide all crafted items' : n + ' item(s) - click to ' + (k === 'craft' ? 'hide the epics' : 'hide'));
   const chip = (k, name) => `<button class="chip ${fv(k)||''}" data-chip="${esc(k)}" title="${tip(k, cnt[k] || 0)}"><i class="dot" style="background:var(--s-${k})"></i>${esc(name)}${fv(k) === 'hideEpic' ? ' <span class="st">blues only</span>' : ''}</button>`;
   const repKeys = [...reps.keys()].map(r => 'rep:' + r), repAll = fv('rep') === 'hide' || (repKeys.length > 0 && repKeys.every(k => fv(k) === 'hide')),
     repOff = repAll ? 0 : repKeys.filter(k => fv(k) === 'hide').length;   // all hidden: struck through like any hidden source (user 2026-12-17)
@@ -1260,7 +1305,8 @@ function renderFilters(){
     ((hid => hid.length ? `<span class="sep"></span><span class="hdd"><button class="chip hid" data-hdd title="Items you hid with the button on an item">Hidden (${hid.length}) &#9662;</button><div class="hmenu">` +
       hid.map(k => { const id = k.slice(5), it = item(id); return `<a class="hrow" href="https://www.wowhead.com/forever/item=${esc(id)}" target="_blank" rel="noopener" data-unhide="${esc(k)}"><img src="${esc(it.icon)}" alt=""><span class="nm q${it.q}">${esc(it.name)}</span><span class="hb">&#8634; return</span></a>`; }).join('') +
       (hid.length > 1 ? `<button class="hrow hall" data-unhide="*">&#8634; bring all back</button>` : '') + `</div></span>` : '')(Object.keys(filt).filter(k => k.startsWith('item:') && filt[k] === 'hide'))) +
-    (Object.keys(filt).some(k => k !== 'pvp') ? `<button class="reset" data-reset title="Show every source again (hidden items stay hidden: bring them back from Hidden)">show all</button>` : '');
+    (Object.keys(filt).some(k => k !== 'pvp') ? `<button class="reset" data-reset title="Show every source again (hidden items stay hidden: bring them back from Hidden)">show all</button>` : '') +
+    picksHTML();
 }
 
 /* the specs this profile made its own (filters, saved filters, guide picks, PvP switch, Custom list) or that hold an item it
@@ -1374,6 +1420,8 @@ function render(){
 function setFocus(f){ focus = f || null; store.set('focus', focus); render(); }
 const setView = c => { if(c === compactView) return; compactView = c; dev.set('view', c ? 'simple' : 'detailed'); render(); };
 $('#viewSw').addEventListener('change', e => setView(e.target.checked));
+$('#filters').addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.pick; if(!k) return;
+  if(e.target.value) picks[k] = e.target.value; else delete picks[k]; dev.set('pick', picks); render(); });
 // clicking a name picks that view (the switch itself flips between them)
 document.querySelectorAll('.vl').forEach(x => x.addEventListener('click', e => { e.preventDefault(); setView(x.dataset.vl === 'simple'); }));
 
@@ -1447,6 +1495,8 @@ function showInfo(el){
   (s.also||[]).forEach(a => L.push(`<div class="l">↳ ${a.kind === 'component' ? (a.gear ? 'The quest also wants ' : 'Needs ') + esc(a.via) + ': ' : a.kind === 'quest' ? '' : 'Also: '}${a.instance ? esc(a.instance) + ' – ' : ''}${esc(a.boss)}${pct(a.chance)}</div>`));
   if(it.rep) L.push(`<div class="l">Needs <b>${esc(it.rep)}</b> at ${esc(it.repStanding)}</div>`);
   if(s.seasonal) L.push(`<div class="l" style="color:var(--s-seasonal)">Seasonal: ${esc(s.seasonal)} only – kept out of BiS / 2nd best</div>`);
+  if(it.bop) L.push(`<div class="l" style="color:var(--s-bop)">Bind on pickup: only a${/^[AEIOU]/.test(String(it.bop)) ? 'n' : ''} ${esc(it.bop === 1 ? 'crafter' : it.bop)} can make and wear it (BoP crafts source)</div>`);
+  { const pe = ctx.slot && ((T.ranked || {})[ctx.slot] || []).find(x => String(x.id) === String(id)); if(pe && pe.pk) L.push(`<div class="l" style="color:var(--accent)">+${pe.pk} points for your pick: ${esc(pickNames(pe))}</div>`); }
   if(it.status !== 'verified' || (it.notes||[]).length || it.fit){
     const st = it.status === 'verified' ? '<span style="color:var(--ok)">✓ verified</span>' : it.status === 'corrected' ? '<span style="color:var(--fix)">guide info corrected</span>' : '<span style="color:var(--warn)">not fully verified</span>';
     L.push(`<div class="l refs">${st}${(it.notes||[]).length ? ': ' + it.notes.map(esc).join(' · ') : ''}${it.fit ? ' · ' + esc(it.fit) : ''}</div>`);
