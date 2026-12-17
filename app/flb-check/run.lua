@@ -36,13 +36,16 @@ ns = {}
 local files = { "Core.lua", "Locale.lua", "Player.lua", "Data/Tables.lua", "Data/Items.lua", "Data/Quests.lua", "Data/Zones.lua", "Data/Sets.lua",
   "Data/Overrides.lua", "Data/ItemEffects.lua", "Data/ModelEffects.lua", "Data/SetBonuses.lua", "Data/ModelWeights.lua", "Weights.lua",
   "WeightProfiles.lua", "Racials.lua", "Hit.lua", "Blacklist.lua", "Scoring.lua", "WholeSet.lua", "MinStats.lua", "WeaponTypes.lua" }
+-- FLB_FILES (check.ps1, from app/flb-files.json "check"): every file of the addon that can change a score, in its .toc order;
+-- the list above is only the fallback (it left out the Effects files added in v1.17 / v1.18)
+if os.getenv("FLB_FILES") then files = {}; for f in os.getenv("FLB_FILES"):gmatch("[^;]+") do files[#files + 1] = f end end
 for _, f in ipairs(files) do
   local fn, err = loadfile(A .. "\\" .. f); if not fn then error(err) end
   local ok, e = pcall(fn, "ForeverLevelingBiS", ns); if not ok then io.stderr:write("load " .. f .. ": " .. tostring(e) .. "\n") end
 end
 for _, h in ipairs(handlers) do local ok, e = pcall(h[2], h[1], "ADDON_LOADED", "ForeverLevelingBiS"); if not ok then io.stderr:write("ADDON_LOADED: " .. tostring(e) .. string.char(10)) end end
 ns.db.chars = ns.db.chars or {}
--- Biome.lua (v1.18: a place / time of day pick, its area bonuses) is not loaded: no pick, as on the site
+-- Biome.lua / Target.lua (v1.18: a place / time of day / enemy pick): nothing picked, as on the site (the generic BiS)
 ns.Biome = ns.Biome or function() return nil, nil end
 ns.Target = ns.Target or function() return nil end
 ns.Locks = ns.Locks or { Active = function() return nil end }   -- Locks.lua (v1.18: items locked at 60): none
@@ -52,8 +55,15 @@ local pvpMode = os.getenv("FLB_PVP")
 if pvpMode then ns.db = setmetatable({ pvp = true, pvpHonor = (pvpMode == "all") }, { __index = ns.db }) end  -- (ns.db is the stub: these sit on top of it)
 -- Quest's "Current zone" switch (v1.18, off by default): the stub would answer on, leaving out every quest outside the zone
 ns.db = setmetatable({ questZone = false }, { __index = ns.db })
+-- FLB_RAID: the addon's Raid source on (off by default): the site's Phase I lists
+if os.getenv("FLB_RAID") then ns.db = setmetatable({ raid = true, raidOff = false }, { __index = ns.db }) end   -- (raidOff: the stub would answer every raid off)
 if os.getenv("FLB_NORAND") then for id, it in pairs(ns.Items) do if it.rand then ns.Items[id] = nil end end end
 ns.charDB = { spec = SPEC, sim = { level = 60 } }
+-- FLB_PLACE / FLB_TIME / FLB_TARGET: the Biome and Enemy picks (the site's picker; none = the generic lists)
+if os.getenv("FLB_PLACE") or os.getenv("FLB_TIME") then ns.charDB.biome = { place = os.getenv("FLB_PLACE"), time = os.getenv("FLB_TIME") } end
+if os.getenv("FLB_TARGET") then ns.charDB.target = os.getenv("FLB_TARGET") end
+-- FLB_BOP: bind-on-pickup crafts count, as for a character with every profession (the site's "BoP crafts" source, on by default)
+if os.getenv("FLB_BOP") then ns.HasProfession = function() return true end end
 local p = ns.GetProfile()
 if SETUP and SETUP ~= "" then p.setup = SETUP end
 local ok, result = pcall(ns.Rank, p, {})
@@ -67,7 +77,7 @@ for _, g in ipairs(ns.SlotGroups) do
     if b then
       local sp = b.setPick or {}
       for place = 1, 2 do local e = sp[place]; if e then print("pick", k, place, e.id, string.format("%.1f", e.score or 0)) end end
-      for i = 1, 3 do local e = b.all and b.all[i]; if e then print("top", k, i, e.id, string.format("%.1f", e.score or 0)) end end
+      for i = 1, 5 do local e = b.all and b.all[i]; if e then print("top", k, i, e.id, string.format("%.1f", e.score or 0)) end end
     end
   end
 end

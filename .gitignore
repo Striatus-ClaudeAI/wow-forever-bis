@@ -2,3 +2,7 @@
 data/cache/
 *.part
 app/_preview.html
+# tools the update job needs on this PC (Lua 5.1 for the Forever Leveling BiS check) - not published
+tools/
+# the update job's log, check reports and held updates
+logs/

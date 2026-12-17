@@ -1,0 +1,20 @@
+{
+  "about": "Every file of the Forever Leveling BiS addon (its .toc) and what it is to the site. check: loaded by flb-check/run.lua, the addon's own ranking run outside the game (anything that can change a score). ui: windows, tooltips, settings screens - no effect on rankings. skip: libraries and translations. A file the addon lists that is not here holds the hourly update (addon-update.ps1) until someone looks at it and adds it here.",
+  "check": [
+    "Core.lua", "Locale.lua", "Player.lua",
+    "Data\\Tables.lua", "Data\\Items.lua", "Data\\Quests.lua", "Data\\Zones.lua", "Data\\Sets.lua", "Data\\Enchants.lua",
+    "Data\\Overrides.lua", "Data\\ItemEffects.lua", "Data\\ModelEffects.lua", "Data\\EnchantEffects.lua", "Data\\TargetEffects.lua",
+    "Data\\AreaEffects.lua", "Data\\SetBonuses.lua", "Data\\LevelSetEffects.lua", "Data\\ModelWeights.lua", "Data\\Builds.lua",
+    "Weights.lua", "WeightProfiles.lua", "Racials.lua", "Hit.lua", "Blacklist.lua", "Locks.lua", "Target.lua", "Biome.lua",
+    "Scoring.lua", "OffClass.lua", "Enchants.lua", "WholeSet.lua", "MinStats.lua", "WeaponTypes.lua"
+  ],
+  "ui": [
+    "Waypoint.lua", "AuctionSearch.lua", "Equipped.lua", "Alts.lua", "EquipBest.lua", "Theme.lua", "Skins\\Elwynn.lua",
+    "Skins\\ElwynnWinterVeil.lua", "ForeverArt.lua", "Widgets.lua", "BuildCard.lua", "Sound.lua", "BisStats.lua", "UI.lua",
+    "EnchantsView.lua", "WowSims.lua", "FilterBar.lua", "ItemSets.lua", "WeightsPanel.lua", "WeightsEditor.lua", "QuestsTab.lua",
+    "QuestPanel.lua", "Settings.lua", "Tooltip.lua", "TooltipEditor.lua", "QuestWindow.lua", "DialogueUI.lua", "API.lua",
+    "BagMarks.lua", "CharacterPanel.lua", "WishLists.lua", "WishList.lua", "WishToast.lua", "BlacklistUI.lua", "LockUI.lua",
+    "Search.lua", "WhatsNew.lua", "Commands.lua", "Minimap.lua", "Options.lua"
+  ],
+  "skip": [ "Libs\\*", "Locales\\*", "Data\\Names_*" ]
+}
