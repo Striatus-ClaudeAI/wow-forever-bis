@@ -4,7 +4,12 @@ name: Update BiS lists
 on:
   schedule:
     - cron: '17 5 * * *'      # every day 05:17 UTC
-  workflow_dispatch: {}        # "Run workflow" button on the Actions tab
+  workflow_dispatch:           # "Run workflow" button on the Actions tab
+    inputs:
+      accept:
+        description: 'Publish even if more BiS items changed than a daily update usually has'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,19 +39,19 @@ jobs:
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File app/fetch.ps1 -Quiet
 
-      - name: Save only complete results
+      - name: Save only complete, checked results
         shell: powershell
         run: |
-          function Read-Data($t) { ($t -replace '^\s*window\.BIS_DATA\s*=\s*', '' -replace ';\s*$', '') | ConvertFrom-Json }
-          $new = Read-Data (Get-Content data/data.js -Raw -Encoding UTF8)
-          $old = Read-Data ((git show HEAD:data/data.js) -join "`n")
-          $newN = @($new.specs.PSObject.Properties).Count; $oldN = @($old.specs.PSObject.Properties).Count
-          $errs = @($new.errors | Where-Object { $_ })
-          if ($errs.Count -or $newN -lt $oldN) {
-            "Not saving: $newN of $oldN specs, $($errs.Count) problem(s):"; $errs
-            git checkout -- data addon
-            exit 0
-          }
+          # app/check-data.ps1: every spec, faction, tier and slot still there, every listed item with a real source, and a
+          # report of the BiS items that came in / went out. Problems: the published lists stay and the run fails (red),
+          # so it is noticed; a guide that could not be read this time just waits for tomorrow.
+          powershell -NoProfile -ExecutionPolicy Bypass -File app/check-data.ps1
+          $code = $LASTEXITCODE
+          if ($code -eq 5) { 'Not saving: a guide or Wowhead could not be read this time - the published lists stay.'; git checkout -- data addon; exit 0 }
+          if ($code -eq 1) { 'NOT SAVED: the new lists have problems (above) - the published lists stay.'; git checkout -- data addon; exit 1 }
+          if ($code -eq 3 -and '${{ github.event.inputs.accept }}' -ne 'true') {
+            'NOT SAVED: more BiS items changed than a daily update usually has (above). If they are right, run this workflow again with "accept" ticked.'
+            git checkout -- data addon; exit 1 }
           # only the timestamp changed? then keep the old file (no daily commit), unless the last commit is a month old
           # put the old timestamp back and let git compare the files byte for byte
           $file = (Resolve-Path data/data.js).Path; $enc = New-Object Text.UTF8Encoding($false)
