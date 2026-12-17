@@ -8628,18 +8628,20 @@
                             },
                  "250079":  {
                                 "name":  "Valdrus Blackthorne",
-                                "zoneId":  null,
-                                "zone":  "",
-                                "instance":  "",
-                                "type":  "zone",
-                                "status":  "unverified",
+                                "zoneId":  16597,
+                                "zone":  "Hyjal Summit",
+                                "instance":  "Hyjal Summit",
+                                "type":  "raid",
+                                "status":  "partial",
                                 "evidence":  {
-                                                 "wiki":  "Hyjal Summit"
+                                                 "wiki":  "Hyjal Summit",
+                                                 "wowhead":  "Hyjal Summit (Raid)"
                                              },
                                 "notes":  [
-
+                                              "2026-12-17: Wowhead\u0027s NPC tooltip now gives the zone (it had none at the first check)"
                                           ],
-                                "checked":  "2026-12-11"
+                                "checked":  "2026-12-17",
+                                "short":  "Hyjal"
                             },
                  "263338":  {
                                 "name":  "Rotting Keeper",
@@ -71215,11 +71217,10 @@
                                                 {
                                                     "type":  "drop",
                                                     "npcId":  8440,
-                                                    "npc":  "Shade of Hakkar",
+                                                    "npc":  "Avatar of Hakkar",
                                                     "chance":  30.01,
-                                                    "whChance":  null,
                                                     "by":  [
-                                                               "icyveins"
+                                                               "manual"
                                                            ]
                                                 }
                                             ],
@@ -71229,7 +71230,7 @@
                                                    "t":  "Guide says Avatar of Hakkar encounter, but the databases do not list that NPC as a source"
                                                }
                                            ],
-                                "status":  "warning",
+                                "status":  "manual",
                                 "checked":  "2026-12-03",
                                 "bind":  "BoP",
                                 "setCk":  1,
@@ -71246,7 +71247,10 @@
                                 "svVer":  3,
                                 "reps":  [
 
-                                         ]
+                                         ],
+                                "notes":  [
+                                              "Checked 2026-12-17. NPC 8440 is called Shade of Hakkar on Wowhead (Forever); the game, Warcraft Wiki and Forever Leveling BiS call it the Avatar of Hakkar, so the site says that."
+                                          ]
                             },
                   "16735":  {
                                 "name":  "Bracers of Valor",
@@ -115098,18 +115102,17 @@
                                                 {
                                                     "type":  "drop",
                                                     "npcId":  8440,
-                                                    "npc":  "Shade of Hakkar",
+                                                    "npc":  "Avatar of Hakkar",
                                                     "chance":  29.93,
-                                                    "whChance":  null,
                                                     "by":  [
-                                                               "icyveins"
+                                                               "manual"
                                                            ]
                                                 }
                                             ],
                                 "checks":  [
 
                                            ],
-                                "status":  "verified",
+                                "status":  "manual",
                                 "checked":  "2026-12-04",
                                 "bind":  "BoP",
                                 "setCk":  1,
@@ -115126,7 +115129,10 @@
                                 "reps":  [
 
                                          ],
-                                "svVer":  3
+                                "svVer":  3,
+                                "notes":  [
+                                              "Checked 2026-12-17. NPC 8440 is called Shade of Hakkar on Wowhead (Forever); the game, Warcraft Wiki and Forever Leveling BiS call it the Avatar of Hakkar, so the site says that."
+                                          ]
                             },
                   "12608":  {
                                 "name":  "Butcher\u0027s Apron",
@@ -163058,8 +163064,8 @@
                                  "sources":  [
                                                  {
                                                      "type":  "drop",
-                                                     "npcId":  263564,
-                                                     "npc":  "Time-Lost Battalion",
+                                                     "npcId":  250081,
+                                                     "npc":  "Vaelorian",
                                                      "chance":  null,
                                                      "by":  [
                                                                 "flb"
@@ -163069,7 +163075,7 @@
                                  "checks":  [
                                                 {
                                                     "s":  "info",
-                                                    "t":  "Source from Forever Leveling BiS: dropped by Time-Lost Battalion"
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Vaelorian"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -163328,8 +163334,8 @@
                                  "sources":  [
                                                  {
                                                      "type":  "drop",
-                                                     "npcId":  263564,
-                                                     "npc":  "Time-Lost Battalion",
+                                                     "npcId":  250081,
+                                                     "npc":  "Vaelorian",
                                                      "chance":  null,
                                                      "by":  [
                                                                 "flb"
@@ -163339,7 +163345,7 @@
                                  "checks":  [
                                                 {
                                                     "s":  "info",
-                                                    "t":  "Source from Forever Leveling BiS: dropped by Time-Lost Battalion"
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Vaelorian"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -179311,9 +179317,8 @@
                                  "sources":  [
                                                  {
                                                      "type":  "drop",
-                                                     "npc":  "a boss (not named yet)",
-                                                     "zoneInst":  "Hyjal Summit",
-                                                     "zoneType":  "raid",
+                                                     "npcId":  250079,
+                                                     "npc":  "Valdrus Blackthorne",
                                                      "chance":  null,
                                                      "by":  [
                                                                 "flb"
@@ -179323,7 +179328,7 @@
                                  "checks":  [
                                                 {
                                                     "s":  "info",
-                                                    "t":  "Source from Forever Leveling BiS: a boss (not named yet) in Hyjal Summit"
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Valdrus Blackthorne"
                                                 }
                                             ],
                                  "status":  "partial",
