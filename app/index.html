@@ -690,7 +690,8 @@ const SPECS = {};
 const spec = () => { const k = specKey + '|' + faction; if(!SPECS[k]){ const sp = D.specs[specKey]; SPECS[k] = Object.assign({}, sp, (sp.fac && sp.fac[faction]) || {}); } return SPECS[k]; };
 const color = s => 'var(--s-' + (s && s.type || 'other') + ')';
 const short = n => (INST[n] && INST[n].short) || n;
-const pct = c => c ? ' ' + (+c).toFixed(c < 10 ? 1 : 0) + '%' : '';
+/* no drop chance after the boss name (user 2026-12-17) */
+const pct = () => '';
 function cat(id){
   const s = item(id).src; if(!s) return 'world';
   if(s.type === 'raid' || s.type === 'dungeon') return 'dungeon';
