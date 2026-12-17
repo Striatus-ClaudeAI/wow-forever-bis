@@ -21,7 +21,7 @@ $log = Join-Path $logDir 'addon-update.log'; $heldFile = Join-Path $logDir 'held
 function Write-Log($m) { Add-Content -Path $log -Value ("{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $m) -Encoding UTF8 }
 function Get-Imported { $t = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'flb-items.json')); [regex]::Match($t, 'Forever Leveling BiS (v[\d.]+)').Groups[1].Value }
 function Undo-Lists { git checkout -q -- data addon app/flb-weights.json app/flb-items.json app/flb-enchants.json }
-function Ps([string]$script, [string[]]$a) { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot $script) @a }
+function Invoke-Step([string]$script, [string[]]$a) { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot $script) @a }
 
 $toc = Join-Path $AddOn 'ForeverLevelingBiS.toc'
 if (-not (Test-Path $toc)) { exit 0 }                                    # addon (or drive) not there
@@ -46,16 +46,16 @@ try {
     $was = Get-Imported
     Write-Log "addon $installed found (site has $was) - importing"
 
-    Ps 'import-flb.ps1' @('-AddOn', $AddOn)
+    Invoke-Step 'import-flb.ps1' @('-AddOn', $AddOn)
     if ($LASTEXITCODE) { Write-Log 'import failed - will try again next hour'; Undo-Lists; exit 1 }
-    Ps 'fetch.ps1' @('-Quiet')
+    Invoke-Step 'fetch.ps1' @('-Quiet')
     $why = @()
     # 1. complete lists, and what changed (against the published ones)
-    $lists = @(Ps 'check-data.ps1' @('-Report', (Join-Path $logDir 'lists-check.txt'))); $listsCode = $LASTEXITCODE
+    $lists = @(Invoke-Step 'check-data.ps1' @('-Report', (Join-Path $logDir 'lists-check.txt'))); $listsCode = $LASTEXITCODE
     $changes = "$(@($lists | Where-Object { "$_" -like 'BiS changes:*' })[0])" -replace '^BiS changes:\s*', '' -replace '\s*\(.*$', ''
     if ($listsCode -eq 1) { $why += "the lists are not complete (logs\lists-check.txt)" }
     # 2. the addon's own picks
-    $chk = @(Ps 'flb-check\check.ps1' @('-AddOn', $AddOn)); $chkCode = $LASTEXITCODE
+    $chk = @(Invoke-Step 'flb-check\check.ps1' @('-AddOn', $AddOn)); $chkCode = $LASTEXITCODE
     $chk | Set-Content -Path (Join-Path $logDir 'addon-check.txt') -Encoding UTF8
     $chkLast = "$(@($chk)[-1])"
     switch ($chkCode) {
@@ -91,4 +91,5 @@ try {
     }
     Write-Log $(if ($live) { "live on the site" } else { "NOT live on the site after 10 minutes - check the Pages build on GitHub" })
 }
+catch { Write-Log "FAILED: $($_.Exception.Message) - nothing published"; Undo-Lists; exit 1 }
 finally { Remove-Item $lock -ErrorAction SilentlyContinue }
