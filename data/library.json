@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updated":  "2026-12-17",
+    "updated":  "2026-12-18",
     "zones":  {
                   "45":  {
                              "name":  "Arathi Highlands",
@@ -184078,7 +184078,2369 @@
 
                                         ],
                                "svVer":  3
-                           }
+                           },
+                  "278941":  {
+                                 "name":  "Justice Crown",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_helm_plate_raidpaladinhyjalc60_d_01.jpg",
+                                 "slot":  "Head",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  22,
+                                               "Stamina":  18,
+                                               "Intellect":  21,
+                                               "SpellPower":  20
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 20"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Justice Crown / Songwood Grasps"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Del\u0027lynar Songwood in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Del\u0027lynar Songwood in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "lootedFrom":  [
+                                                    "Del\u0027lynar\u0027s Effects"
+                                                ],
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  131,
+                                            "Sta":  12,
+                                            "Int":  12,
+                                            "Hit":  1.9,
+                                            "SpellDmg":  19,
+                                            "Healing":  19
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases your attack speed and casting speed by 1.0%"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278946":  {
+                                 "name":  "Deepburn Mantle",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_03.jpg",
+                                 "slot":  "Shoulder",
+                                 "armor":  "Cloth",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  11,
+                                               "Hit":  1.5,
+                                               "Crit":  1,
+                                               "SpellPower":  26
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.5%.",
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 26"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Umbrinoth in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Umbrinoth in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  83,
+                                            "Sta":  11,
+                                            "Hit":  1.5,
+                                            "Crit":  1,
+                                            "SpellDmg":  26,
+                                            "Healing":  26
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278981":  {
+                                 "name":  "Signet of Darkhallow",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_16.jpg",
+                                 "slot":  "Finger",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  9,
+                                               "Intellect":  9,
+                                               "Hit":  1.2,
+                                               "SpellPower":  16,
+                                               "Pierce":  3
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.2%.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 16",
+                                                 "Equip: Your spells pierce 3 Magical Resistance."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Sonya Darkhallow in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Sonya Darkhallow in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Sta":  9,
+                                            "Int":  9,
+                                            "Hit":  1.2,
+                                            "SpellDmg":  16,
+                                            "Healing":  16,
+                                            "Pierce":  3
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "279503":  {
+                                 "name":  "Talons of the Iron Raven",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_13.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Leather",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  20,
+                                               "Agility":  10,
+                                               "Stamina":  12,
+                                               "Defense":  7
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 7.",
+                                                 "Equip: Reduces chance to be Dodged or Parried by 2.0%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  139,
+                                            "Str":  20,
+                                            "Agi":  10,
+                                            "Sta":  12,
+                                            "Defense":  7,
+                                            "Expertise":  2
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "279498":  {
+                                 "name":  "Footpads of Final Judgment",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_cloth_01.jpg",
+                                 "slot":  "Feet",
+                                 "armor":  "Cloth",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  8,
+                                               "Intellect":  19,
+                                               "SpellPower":  30
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 21",
+                                                 "Equip: Increases damage done to Humanoids by magical spells and effects by up to 30."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Footpads of Final Judgment / Locket of Forbidden Love / Ring of Root and Star"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Ravus and Darlissa in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Ravus and Darlissa in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Agi":  10,
+                                            "Sta":  10,
+                                            "Crit":  1.5,
+                                            "Expertise":  1
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280212":  {
+                                 "name":  "Band of Fallen Ambition",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_ahnqiraj_05.jpg",
+                                 "slot":  "Finger",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: The Wild King in Hyjal Summit)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027The Wild King in Hyjal Summit\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278945":  {
+                                 "name":  "The Uncertain Circle",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_ring_21.jpg",
+                                 "slot":  "Finger",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Agility":  20,
+                                               "Stamina":  12
+                                           },
+                                 "effects":  [
+                                                 "Equip: Reduces chance to be Dodged or Parried by 0.9%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Del\u0027lynar Songwood in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Del\u0027lynar Songwood in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "lootedFrom":  [
+                                                    "Del\u0027lynar\u0027s Effects"
+                                                ],
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Agi":  20,
+                                            "Sta":  12,
+                                            "Expertise":  0.9
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278977":  {
+                                 "name":  "Nightwarden Bindings",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_bracer_leather_raiddruidhyjalc60_d_01.jpg",
+                                 "slot":  "Wrist",
+                                 "armor":  "Leather",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Agility":  19,
+                                               "Stamina":  10,
+                                               "Hit":  1.5
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.5%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Sonya Darkhallow in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Sonya Darkhallow in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  94,
+                                            "Agi":  19,
+                                            "Sta":  10,
+                                            "Hit":  1.5
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280991":  {
+                                 "name":  "Grovekeeper Gauntlets",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_leather_raiddruidhyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Leather",
+                                 "classes":  "Druid",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  17,
+                                               "Stamina":  21,
+                                               "Defense":  9
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 9.",
+                                                 "Equip: Reduces chance to be Dodged or Parried by 1.1%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Tier Token dropped by Ravus and Darlissa in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Tier Token dropped by Ravus and Darlissa in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2113,
+                                 "sv":  {
+                                            "Armor":  131,
+                                            "Str":  17,
+                                            "Sta":  21,
+                                            "Defense":  9,
+                                            "Expertise":  1.1
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280997":  {
+                                 "name":  "Grovekeeper Mitts",
+                                 "q":  1,
+                                 "icon":  "",
+                                 "slot":  "",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead has no Forever data for this item"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Tier Token dropped by Ravus and Darlissa in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Tier Token dropped by Ravus and Darlissa in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "setCk":  1,
+                                 "set":  2115,
+                                 "sv":  {
+                                            "Armor":  131,
+                                            "Str":  14,
+                                            "Agi":  16,
+                                            "Sta":  17,
+                                            "Int":  13
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278965":  {
+                                 "name":  "Lover\u0027s Guile",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_25.jpg",
+                                 "slot":  "Waist",
+                                 "armor":  "Leather",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  12,
+                                               "Agility":  21,
+                                               "Stamina":  16,
+                                               "Hit":  1.2
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.2%.",
+                                                 "Equip: Reduces the hit chance of Charm effects against you by 5%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Grovekeeper Boots / Lover\u0027s Guile"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Dropped in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Dropped in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  118,
+                                            "Str":  12,
+                                            "Agi":  21,
+                                            "Sta":  16,
+                                            "Hit":  1.2
+                                        },
+                                 "fx":  [
+                                            "Equip: Reduces the hit chance of Charm effects against you by 5%"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280989":  {
+                                 "name":  "Grovekeeper Leggings",
+                                 "q":  1,
+                                 "icon":  "",
+                                 "slot":  "",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead has no Forever data for this item"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Grovekeeper Leggings / Justice Leggings"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Tier Token dropped by Sonya Darkhallow in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Tier Token dropped by Sonya Darkhallow in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "setCk":  1,
+                                 "set":  2113,
+                                 "sv":  {
+                                            "Armor":  188,
+                                            "Str":  22,
+                                            "Agi":  18,
+                                            "Sta":  26,
+                                            "Defense":  8
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280995":  {
+                                 "name":  "Grovekeeper Kilt",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pant_leather_raiddruidhyjalc60_d_01.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Leather",
+                                 "classes":  "Druid",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  21,
+                                               "Agility":  16,
+                                               "Stamina":  23,
+                                               "Intellect":  18
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Tier Token dropped by Sonya Darkhallow in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Tier Token dropped by Sonya Darkhallow in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2115,
+                                 "sv":  {
+                                            "Armor":  188,
+                                            "Str":  21,
+                                            "Agi":  16,
+                                            "Sta":  23,
+                                            "Int":  18
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278975":  {
+                                 "name":  "Locket of Forbidden Love",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_jewelry_necklace_05.jpg",
+                                 "slot":  "Neck",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Agility":  10,
+                                               "Stamina":  10,
+                                               "Crit":  1.5
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.5%.",
+                                                 "Equip: Reduces chance to be Dodged or Parried by 1.0%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Inverted Stopwatch / Locket of Forbidden Love"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Dropped by Amethrax in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Dropped by Amethrax in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "lootedFrom":  [
+                                                    "Del\u0027lynar\u0027s Effects"
+                                                ],
+                                 "setCk":  1,
+                                 "sv":  {
+
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases your attack speed and casting speed by 1.5%",
+                                            "Use: Increases movement speed while walking backwards by 200% for 12 sec. (5 Min Cooldown)"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278506":  {
+                                 "name":  "Ring of Root and Star",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_root_02.jpg",
+                                 "slot":  "Finger",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  7,
+                                               "Stamina":  15,
+                                               "Defense":  4
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 4.",
+                                                 "Equip: Reduces chance to be Dodged or Parried by 1.1%.",
+                                                 "Equip: When struck in combat you inflict 3 Nature and 3 Arcane damage to the attacker."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Council of Thorns in Hyjal Summit)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Council of Thorns in Hyjal Summit\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Str":  7,
+                                            "Sta":  15,
+                                            "Defense":  4,
+                                            "Expertise":  1.1
+                                        },
+                                 "fx":  [
+                                            "Equip: When struck in combat you inflict 3 Nature and 3 Arcane damage to the attacker"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280965":  {
+                                 "name":  "Grovekeeper Handguards",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_leather_raiddruidhyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Leather",
+                                 "classes":  "Druid",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  17,
+                                               "Intellect":  16,
+                                               "Spirit":  8,
+                                               "Crit":  1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Increases healing done by up to 20"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Grovekeeper Handguards / Grovekeeper Leggings"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Ravus and Darlissa in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Ravus and Darlissa in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2112,
+                                 "sv":  {
+                                            "Armor":  131,
+                                            "Sta":  17,
+                                            "Int":  16,
+                                            "Spi":  8,
+                                            "Crit":  1,
+                                            "Healing":  20,
+                                            "SpellDmg":  7
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280971":  {
+                                 "name":  "Grovekeeper Legguards",
+                                 "q":  1,
+                                 "icon":  "",
+                                 "slot":  "",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead has no Forever data for this item"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Grovekeeper Legguards / Warplate of Burden"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Sonya Darkhallow in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Sonya Darkhallow in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "lootedFrom":  [
+                                                    "Dreambound Cache"
+                                                ],
+                                 "setCk":  1,
+                                 "set":  2112,
+                                 "sv":  {
+                                            "Armor":  188,
+                                            "Sta":  23,
+                                            "Int":  22,
+                                            "Spi":  19,
+                                            "Healing":  37,
+                                            "SpellDmg":  13
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "266153":  {
+                                 "name":  "Taldramir, the Whispering Wood",
+                                 "q":  1,
+                                 "icon":  "",
+                                 "slot":  "",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead has no Forever data for this item"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Legendary Questline)"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-18",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Speed":  3,
+                                            "DPS":  45.67,
+                                            "Sta":  10,
+                                            "Int":  38,
+                                            "Healing":  176,
+                                            "SpellDmg":  58
+                                        },
+                                 "fx":  [
+                                            "Equip: Your healing spells have a chance to bestow a wisp onto your target which heals them for 720 health over 18 sec"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "266151":  {
+                                 "name":  "Twisted Bough of the World Tree",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/7957679.jpg",
+                                 "slot":  "Two-Hand",
+                                 "armor":  "Staff",
+                                 "classes":  "Priest, Shaman, Druid",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  10,
+                                               "Intellect":  36,
+                                               "Spirit":  15
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 169",
+                                                 "Use: Use: Commune with slumbering druids within the Stormrage Barrow Dens. (5 Sec Cooldown)"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Grovekeeper Handguards / Twisted Bough of the World Tree"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Dropped by Nythus the Dreambound in Hyjal Summit)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Dropped by Nythus the Dreambound in Hyjal Summit\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Speed":  3,
+                                            "DPS":  43.5,
+                                            "Sta":  10,
+                                            "Int":  36,
+                                            "Healing":  169,
+                                            "SpellDmg":  56
+                                        },
+                                 "fx":  [
+                                            "Use: Use: Commune with slumbering druids within the Stormrage Barrow Dens. (5 Sec Cooldown)"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278940":  {
+                                 "name":  "Circlet of Preserved Moments",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_helmet_08.jpg",
+                                 "slot":  "Head",
+                                 "armor":  "Cloth",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Intellect":  26
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 86"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Circlet of Preserved Moments / Legwraps of Gathering Flame"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Dropped in Barrow Deeps . Hood of Twisted Renewal - Dropped by Ancient of Decay in Hyjal Summit)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Dropped in Barrow Deeps . Hood of Twisted Renewal - Dropped by Ancient of Decay in Hyjal Summit\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  87,
+                                            "Int":  26,
+                                            "Healing":  86,
+                                            "SpellDmg":  29
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278608":  {
+                                 "name":  "Demonhide Harness",
+                                 "q":  1,
+                                 "icon":  "",
+                                 "slot":  "",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead has no Forever data for this item"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Dropped in Barrow Deeps . Robe of Unseen Whispers - Dropped by Old Gloomlurker in Hyjal Summit . Embrace of the Wind Serpent - Shade of Hakkar in Sunken Temple .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Dropped in Barrow Deeps . Robe of Unseen Whispers - Dropped by Old Gloomlurker in Hyjal Summit . Embrace of the Wind Serpent - Shade of Hakkar in Sunken Temple .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  215
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280967":  {
+                                 "name":  "Grovekeeper Boots",
+                                 "q":  1,
+                                 "icon":  "",
+                                 "slot":  "",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  16,
+                                               "Intellect":  24
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 29"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259906,
+                                                     "npc":  "Darlissa",
+                                                     "chance":  2.38,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead has no Forever data for this item"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Grovekeeper Boots / Locket of Forbidden Love"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Guide says Tracker Stillwind, but the databases do not list that NPC as a source"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-18",
+                                 "flbCk":  "v1.18.2",
+                                 "setCk":  1,
+                                 "set":  2112,
+                                 "sv":  {
+                                            "Armor":  144,
+                                            "Sta":  16,
+                                            "Int":  24,
+                                            "Healing":  29,
+                                            "SpellDmg":  10
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278556":  {
+                                 "name":  "Sayaadstep Sandals",
+                                 "q":  1,
+                                 "icon":  "",
+                                 "slot":  "",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259906,
+                                                     "npc":  "Darlissa",
+                                                     "chance":  7.14,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead has no Forever data for this item"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Guide says Dropped, but the databases do not list that NPC as a source"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-18",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  74,
+                                            "Sta":  12,
+                                            "Int":  25,
+                                            "Spi":  11,
+                                            "Healing":  37,
+                                            "SpellDmg":  13
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280925":  {
+                                 "name":  "Justice Gauntlets",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_plate_raidpaladinhyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  14,
+                                               "Stamina":  16,
+                                               "Intellect":  13,
+                                               "Hit":  1.1,
+                                               "SpellPower":  15
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.1%.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 15"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2106,
+                                 "sv":  {
+                                            "Armor":  495,
+                                            "Str":  14,
+                                            "Sta":  16,
+                                            "Int":  13,
+                                            "Hit":  1.1,
+                                            "SpellDmg":  15,
+                                            "Healing":  15
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280940":  {
+                                 "name":  "Justice Legguards",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pant_plate_raidpaladinhyjalc60_d_01.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  27,
+                                               "Intellect":  23,
+                                               "Defense":  8,
+                                               "Hit":  1.4,
+                                               "SpellPower":  13
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 8.",
+                                                 "Equip: Improves your chance to hit by 1.4%.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 13"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2108,
+                                 "sv":  {
+                                            "Armor":  712,
+                                            "Sta":  27,
+                                            "Int":  23,
+                                            "Defense":  8,
+                                            "Hit":  1.4,
+                                            "SpellDmg":  13,
+                                            "Healing":  13
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278979":  {
+                                 "name":  "Warden\u0027s Resolve",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_chest_plate16.jpg",
+                                 "slot":  "Chest",
+                                 "armor":  "Plate",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  20,
+                                               "Stamina":  29,
+                                               "Defense":  10
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 10."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Drop Location Currently Unknown)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Drop Location Currently Unknown\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  814,
+                                            "Str":  20,
+                                            "Sta":  29,
+                                            "Defense":  10
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280938":  {
+                                 "name":  "Justice Handguards",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_plate_raidpaladinhyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  20,
+                                               "Intellect":  15,
+                                               "Defense":  6,
+                                               "SpellPower":  21
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 6.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 21"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Drops in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Drops in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2108,
+                                 "sv":  {
+                                            "Armor":  495,
+                                            "Sta":  20,
+                                            "Int":  15,
+                                            "Defense":  6,
+                                            "SpellDmg":  21,
+                                            "Healing":  21
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280930":  {
+                                 "name":  "Spiritcaller Crown",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_helm_mail_raidshamanhyjalc60_d_01.jpg",
+                                 "slot":  "Head",
+                                 "armor":  "Mail",
+                                 "classes":  "Shaman",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  21,
+                                               "Stamina":  22,
+                                               "Intellect":  13,
+                                               "SpellPower":  21
+                                           },
+                                 "effects":  [
+                                                 "Equip: Reduces chance to be Dodged or Parried by 0.8%.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 21"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Justice Crown / Spiritcaller Crown"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Tier Token dropped by Onyxia in Onyxia\u0027s Lair .\u0027, but the databases list it as: "
+                                                },
+                                                {
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2106,
+                                 "sv":  {
+                                            "Armor":  643,
+                                            "Str":  22,
+                                            "Sta":  18,
+                                            "Int":  21,
+                                            "SpellDmg":  20,
+                                            "Healing":  20
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280927":  {
+                                 "name":  "Justice Leggings",
+                                 "q":  1,
+                                 "icon":  "",
+                                 "slot":  "",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead has no Forever data for this item"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Justice Leggings / Mortal King Legguards"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Tier Token dropped by Sonya Darkhallow in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Tier Token dropped by Sonya Darkhallow in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "setCk":  1,
+                                 "set":  2106,
+                                 "sv":  {
+                                            "Armor":  712,
+                                            "Str":  20,
+                                            "Sta":  21,
+                                            "Int":  20,
+                                            "Crit":  1,
+                                            "SpellDmg":  13,
+                                            "Healing":  13
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "19812":  {
+                                "name":  "Rune of the Dawn",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_rune_06.jpg",
+                                "slot":  "Trinket",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "SpellPower":  46
+                                          },
+                                "effects":  [
+                                                "Equip: Increases damage done to Undead by magical spells and effects by up to 46.  Allows the acquisition of Scourgestones on behalf of the Argent Dawn."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  5213,
+                                                    "quest":  "The Active Agent",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                },
+                                                {
+                                                    "type":  "craft",
+                                                    "profession":  "",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+                                               {
+                                                   "s":  "fix",
+                                                   "t":  "Guide says \u0027Qeust reward from The Active Agent .\u0027, but the databases list it as: craft, quest"
+                                               }
+                                           ],
+                                "status":  "corrected",
+                                "checked":  "2026-12-18",
+                                "bind":  "BoP",
+                                "flbCk":  "v1.18.2",
+                                "setCk":  1,
+                                "sv":  {
+
+                                       },
+                                "fx":  [
+                                           "Equip: Increases damage done to Undead by magical spells and effects by up to 46. Allows the acquisition of Scourgestones on behalf of the Argent Dawn"
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "278671":  {
+                                 "name":  "Grovekeeper Mitts",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_leather_raiddruidhyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Leather",
+                                 "classes":  "Druid",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  14,
+                                               "Agility":  16,
+                                               "Stamina":  17,
+                                               "Intellect":  13
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Grovekeeper Mitts / Parallax"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Drops in Barrow Deeps (boss unknown).)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Drops in Barrow Deeps (boss unknown).\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Speed":  3.2,
+                                            "DPS":  49.84,
+                                            "Sta":  27,
+                                            "Int":  25,
+                                            "MP5":  4,
+                                            "SpellDmg":  98,
+                                            "Healing":  98
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases your attack speed and casting speed by 2.0%"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "13029":  {
+                                "name":  "Grimstitch Pants",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pant_leather_raidroguehyjalc60_d_01.jpg",
+                                "slot":  "Legs",
+                                "armor":  "Leather",
+                                "classes":  "Rogue",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Strength":  19,
+                                              "Agility":  22,
+                                              "Stamina":  23,
+                                              "Hit":  1.7
+                                          },
+                                "effects":  [
+                                                "Equip: Improves your chance to hit by 1.7%."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  259906,
+                                                    "npc":  "Darlissa",
+                                                    "chance":  7.14,
+                                                    "whChance":  null,
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+                                               {
+                                                   "s":  "warn",
+                                                   "t":  "Names differ: Grimstitch Pants / Lover\u0027s Guile / Umbral Crystal"
+                                               }
+                                           ],
+                                "status":  "warning",
+                                "checked":  "2026-12-18",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Sta":  5,
+                                           "ShadowDmg":  17
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "278970":  {
+                                 "name":  "Legwraps of Gathering Flame",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pants_11.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Cloth",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  25,
+                                               "Intellect":  17,
+                                               "Crit":  1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects. When you have not moved for 5 sec, this effect is doubled."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Drops in Barrow Deeps (boss unknown).)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Drops in Barrow Deeps (boss unknown).\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  97,
+                                            "Sta":  25,
+                                            "Int":  17,
+                                            "Crit":  1,
+                                            "Healing":  44,
+                                            "SpellDmg":  15
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278976":  {
+                                 "name":  "Footpads of Final Judgment",
+                                 "q":  1,
+                                 "icon":  "",
+                                 "slot":  "",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead has no Forever data for this item"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Drops in Barrow Deeps (boss unknown).)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Drops in Barrow Deeps (boss unknown).\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "lootedFrom":  [
+                                                    "Cache of the Warden"
+                                                ],
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  76,
+                                            "Sta":  8,
+                                            "Int":  19,
+                                            "SpellDmg":  21,
+                                            "Healing":  21
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases damage done to Humanoids by magical spells and effects by up to 30"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280875":  {
+                                 "name":  "Grimstitch Gloves",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_leather_raidroguehyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Leather",
+                                 "classes":  "Rogue",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  14,
+                                               "Agility":  16,
+                                               "Stamina":  17,
+                                               "Crit":  1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Ravus in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Ravus in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2099,
+                                 "sv":  {
+                                            "Armor":  131,
+                                            "Str":  14,
+                                            "Agi":  16,
+                                            "Sta":  17,
+                                            "Crit":  1
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280872":  {
+                                 "name":  "Justice Leggings",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pant_plate_raidpaladinhyjalc60_d_01.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Plate",
+                                 "classes":  "Paladin",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  20,
+                                               "Stamina":  21,
+                                               "Intellect":  20,
+                                               "Crit":  1,
+                                               "SpellPower":  13
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 13"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Grimstitch Pants / Justice Leggings"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Nythus in Hyjal Summit)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Nythus in Hyjal Summit\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2099,
+                                 "sv":  {
+                                            "Armor":  188,
+                                            "Str":  19,
+                                            "Agi":  22,
+                                            "Sta":  23,
+                                            "Hit":  1.7
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280952":  {
+                                 "name":  "Spiritcaller Grips",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_mail_raidshamanhyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Mail",
+                                 "classes":  "Shaman",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  16,
+                                               "Stamina":  15,
+                                               "Intellect":  12,
+                                               "Hit":  1,
+                                               "SpellPower":  14
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.0%.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 14"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Ravus and Darlissa in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Ravus and Darlissa in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2110,
+                                 "sv":  {
+                                            "Armor":  279,
+                                            "Str":  16,
+                                            "Sta":  15,
+                                            "Int":  12,
+                                            "Hit":  1,
+                                            "SpellDmg":  14,
+                                            "Healing":  14
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280954":  {
+                                 "name":  "Spiritcaller Leggings",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pant_mail_raidshamanhyjalc60_d_01.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Mail",
+                                 "classes":  "Shaman",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  20,
+                                               "Stamina":  21,
+                                               "Intellect":  17,
+                                               "Crit":  1,
+                                               "SpellPower":  13
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 13"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Sonya Darkhallow in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Sonya Darkhallow in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2110,
+                                 "sv":  {
+                                            "Armor":  401,
+                                            "Str":  20,
+                                            "Sta":  21,
+                                            "Int":  17,
+                                            "Crit":  1,
+                                            "SpellDmg":  13,
+                                            "Healing":  13
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280957":  {
+                                 "name":  "Umbral Crystal",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_orb_04.jpg",
+                                 "slot":  "Held In Off-hand",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  5,
+                                               "ShadowPower":  17
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage done by Shadow spells and effects by up to 17."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  10184,
+                                                     "npc":  "Onyxia",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Spiritcaller Crown / Umbral Crystal"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027– Onyxia in Onyxia\u0027s Lair\u0027, but the databases list it as: "
+                                                },
+                                                {
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Onyxia"
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoE",
+                                 "setCk":  1,
+                                 "set":  2110,
+                                 "sv":  {
+                                            "Armor":  362,
+                                            "Str":  21,
+                                            "Sta":  22,
+                                            "Int":  13,
+                                            "Expertise":  0.8,
+                                            "SpellDmg":  21,
+                                            "Healing":  21
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278487":  {
+                                 "name":  "Wild God\u0027s Favor",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/icon_upgradestone_beast_legendary.jpg",
+                                 "slot":  "Trinket",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "AttackPower":  90
+                                           },
+                                 "effects":  [
+                                                 "Equip: + 90 Attack Power against Beasts."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  7608,
+                                                     "npc":  "Murta Grimgut",
+                                                     "chance":  0.06,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  11792,
+                                                     "npc":  "Putridus Shadowstalker",
+                                                     "chance":  0.06,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  12240,
+                                                     "npc":  "Spirit of Kolk",
+                                                     "chance":  0.04,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  262065,
+                                                     "npc":  "Riding Wolf",
+                                                     "chance":  0.04,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  12223,
+                                                     "npc":  "Cavern Lurker",
+                                                     "chance":  0.03,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 },
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  11790,
+                                                     "npc":  "Putridus Satyr",
+                                                     "chance":  0.03,
+                                                     "whChance":  null,
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Umbral Crystal / Wild God\u0027s Favor"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Wowhead says dropped by Valdrus Blackthorne, Icy Veins lists Murta Grimgut, Putridus Shadowstalker, Spirit of Kolk, Riding Wolf, Cavern Lurker, Putridus Satyr"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Guide says / Wild God\u0027s Blessing (vs. Beasts) – The Wild King, but the databases do not list that NPC as a source"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "lootedFrom":  [
+                                                    "Solid Chest"
+                                                ],
+                                 "setCk":  1,
+                                 "sv":  {
+
+                                        },
+                                 "fx":  [
+                                            "Equip: +90 Attack Power against Beasts"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280886":  {
+                                 "name":  "Grovekeeper Legguards",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pant_leather_raiddruidhyjalc60_d_01.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Leather",
+                                 "classes":  "Druid",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  23,
+                                               "Intellect":  22,
+                                               "Spirit":  19
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 37"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Demonheart Leggings / Grovekeeper Legguards"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Sonya Darkhallow in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Sonya Darkhallow in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2100,
+                                 "sv":  {
+                                            "Armor":  97,
+                                            "Sta":  18,
+                                            "Int":  21,
+                                            "Spi":  12,
+                                            "Hit":  1.3,
+                                            "SpellDmg":  22,
+                                            "Healing":  22
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278486":  {
+                                 "name":  "Mortal King Legguards",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pants_plate_05.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Plate",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  26,
+                                               "Agility":  16,
+                                               "Stamina":  19,
+                                               "Crit":  1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Reduces chance to be Dodged or Parried by 1.3%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: The Wild King in Hyjal Summit)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027The Wild King in Hyjal Summit\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  712,
+                                            "Str":  26,
+                                            "Agi":  16,
+                                            "Sta":  19,
+                                            "Crit":  1,
+                                            "Expertise":  1.3
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278452":  {
+                                 "name":  "Inverted Stopwatch",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_pocketwatch_02.jpg",
+                                 "slot":  "Trinket",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases your attack speed and casting speed by 1.5%.",
+                                                 "Use: Increases movement speed while walking backwards by 200% for 12 sec. (5 Min Cooldown)"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Names differ: Inverted Stopwatch / Warplate of Burden"
+                                                },
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Hyjal Summit)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Hyjal Summit\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-18",
+                                 "bind":  "BoP",
+                                 "lootedFrom":  [
+                                                    "Dreambound Cache"
+                                                ],
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  814,
+                                            "Str":  39,
+                                            "Agi":  22,
+                                            "Crit":  1
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases Strength by 10 while carrying a full inventory"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             }
               },
     "sets":  {
                  "1667":  {

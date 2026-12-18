@@ -947,9 +947,9 @@ const altOpen = {};   // which 'Only alternatives' sections are unfolded
 document.addEventListener('toggle', e => { const d = e.target; if(d.classList && d.classList.contains('altonly')) altOpen[d.dataset.altKey] = d.open; }, true);
 
 /* the guides behind the current list (Method only covers the first tier), and which of them call an item BiS */
-function guidesHere(){ const sp = D.specs[specKey] || {}, T = tier() || {}, names = (sp.sources || []).map(x => x.name);
-  const pre = T.name === firstTierOf(specKey);
-  return [['iv', 'Icy Veins', 'IV']].concat(names.includes('Method') && pre ? [['method', 'Method', 'M']] : []); }
+/* Icy Veins and Method are out of date: only Forever Leveling BiS counts, so there are no guide picks to disagree with
+   (user 2026-12-18) - no "Guides disagree" flag, no "Replace BiS" */
+function guidesHere(){ return []; }
 function guidePicks(T, slot){ const g = ((T || {}).guides || {})[slot] || {}; return guidesHere().map(([k, label]) => [label, (g[k] || []).map(String)]); }
 function icon(e, size, ctx){
   const id = e.id, it = item(id), s = it.src, key = String(id);
@@ -1168,7 +1168,7 @@ function collect(T){
 const kcls = role => role === 'BiS' ? 'bis' : role === '2nd best' ? 'obt' : 'alt';
 
 function infoHTML(){
-  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the guides. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>☆</b> on an item: put it on your wish list</div><div class="hint hl">-&nbsp;<b>Guides disagree ⇄</b>: click to use the guide&#39;s BiS, click again to undo</div>${bisPointsHint()}${statHint()}</div>`;
+  return `<div class="info" id="info">${customOn ? (editMode ? '<span class="hint cinfo"><b>Editing your Custom BiS list</b>: <b>✕</b> removes an item, <b>+</b> adds one (search by name), ↺ on a slot goes back to the list. Click <b>✓ Done</b> when finished.</span><br>' : '<span class="hint cinfo"><b>Custom BiS list</b> - click <b>✎ Edit</b> in the Saved filters panel to change it.</span><br>') : ''}<div class="hint hl">-&nbsp;<b>Left-click</b> an item: open it on Wowhead</div><div class="hint hl">-&nbsp;<b>Right-click</b> an item you have: mark it collected</div><div class="hint hl">-&nbsp;<b>☆</b> on an item: put it on your wish list</div>${bisPointsHint()}${statHint()}</div>`;
 }
 /* only what matters: where the order comes from, and the hit cap */
 /* the BiS row's points as your filters and sources show it, and how many of them you have collected */

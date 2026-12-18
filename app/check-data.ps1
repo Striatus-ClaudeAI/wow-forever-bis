@@ -88,6 +88,12 @@ $ex = $(if (Test-Path $exFile) { [IO.File]::ReadAllText($exFile, [Text.Encoding]
 # source tagged 'wowhead'. It has been right every time (user 2026-12-17), so the site must show that boss.
 $libFile = Join-Path (Split-Path $PSScriptRoot) 'data\library.json'
 $lib = $null; try { $lib = [IO.File]::ReadAllText($libFile, [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $errs.Add("the library does not read ($libFile): $($_.Exception.Message)") }
+# a class's lists must not hold another class's gear: the set bonuses its hit bar counts are only its own
+if ($n -and $lib) {
+    foreach ($k in @($n.specs.PSObject.Properties.Name)) { $cls = "$($n.specs.$k.cls)"
+        foreach ($hs in @($n.specs.$k.hitSets)) { foreach ($i in @($hs.items)) { $c = "$($lib.items."$i".classes)"
+            if ($c -and $c -notmatch "\b$cls\b") { $errs.Add("set bonus: $k counts $(& $itemName $n $i) ($i), an item for $c only"); break } } } }
+}
 # the boss roster (data/bosses.json): which dungeon / raid each named boss is in. The build trusts it, so it must read.
 $rosterFile = Join-Path (Split-Path $PSScriptRoot) 'data\bosses.json'
 $roster = @{}

@@ -330,7 +330,7 @@ foreach ($sp in $Specs) {
     }
     # Forever Leveling BiS specs: Pre-Raid (the guides' first tier), then Phase I = the addon's ranking with raid loot
     # (user 2026-12-11), in place of the guides' later tabs (their "Raid" tab is empty)
-    if ($useFlb -and $tiers.Count) { $tiers = @($tiers[0]) + @([ordered]@{ name = 'Phase I'; desc = 'Phase I: the raids open on WoW Forever so far, their loot ranked like everything else'; items = @(); afford = @(); phase = 'raid' }) }
+    if ($useFlb -and $tiers.Count) { $tiers[0].name = 'Pre-Raid'; $tiers = @($tiers[0]) + @([ordered]@{ name = 'Phase I'; desc = 'Phase I: the raids open on WoW Forever so far, their loot ranked like everything else'; items = @(); afford = @(); phase = 'raid' }) }
 
     $facOut = [ordered]@{}
     $pspec = $null; if ($prev -and $prev.specs) { $pspec = $prev.specs.($sp.key) }
@@ -426,7 +426,7 @@ foreach ($sp in $Specs) {
                 $topIds = @($top | ForEach-Object { $_.id })
                 if ($gb.Contains($sl) -and @(@($gb[$sl].iv) + @($gb[$sl].method) | Where-Object { $topIds -notcontains $_ }).Count) { $disagree += $sl }
             }
-            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $hit; setups = $setups; pvp = $pvp; guides = $gb; disagree = $disagree }
+            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $hit; setups = $setups; pvp = $pvp; guides = [ordered]@{}; disagree = @() }   # Icy Veins / Method picks are out of date: only Forever Leveling BiS counts (user 2026-12-18)
             if (@($t.items).Count) { $first = $false }
         }
         $excluded = @($exWhy.Keys | ForEach-Object { [ordered]@{ id = [int]$_; reason = $exWhy[$_] } })
@@ -482,11 +482,14 @@ foreach ($sp in $Specs) {
             # the pieces' ids, plus the library items marked with this set (some sets have no piece list)
             $ids = @(@($set.pieces | ForEach-Object { $_.ids } | Where-Object { $_ } | ForEach-Object { [int]$_ }) + @($setItems[$sid]) | Where-Object { $_ } | Sort-Object -Unique)
             if (-not $ids.Count) { continue }; foreach ($i in $ids) { $seen["$i"] = 1 }
+            # a class set (Demonheart: Warlock, Manaflare: Mage ...) only counts for its own class (user 2026-12-18: a balance druid's hit bar listed warlock sets)
+            $ids = @($ids | Where-Object { $c = "$($lib.items["$_"].classes)"; -not $c -or $c -match "\b$($SW.cls)\b" }); if (-not $ids.Count) { continue }
             $hs += [ordered]@{ items = $ids; at = $at } }
         foreach ($set in @($Flb.sets)) { $v = $set.values.($SW.cls); if ($v) { $v = $v.($SW.spec) }; if (-not $v) { continue }
             if (@($set.items | Where-Object { $seen.ContainsKey("$_") }).Count) { continue }
+            $sit = @($set.items | Where-Object { $c = "$($lib.items["$_"].classes)"; -not $c -or $c -match "\b$($SW.cls)\b" }); if (-not $sit.Count) { continue }
             $at = [ordered]@{}; foreach ($p in $v.PSObject.Properties) { if ($p.Value.hitPct) { $at[$p.Name] = [double]$p.Value.hitPct } }
-            if ($at.Count) { $hs += [ordered]@{ items = @($set.items | ForEach-Object { [int]$_ }); at = $at } } }
+            if ($at.Count) { $hs += [ordered]@{ items = @($sit | ForEach-Object { [int]$_ }); at = $at } } }
         if ($hs.Count) { $out.specs[$sp.key].hitSets = $hs }
     }
     $a = $facOut['Alliance']; $t0 = @($a.tiers | Where-Object { @($_.bis).Count }) | Select-Object -First 1
