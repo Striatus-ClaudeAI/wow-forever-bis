@@ -1541,7 +1541,7 @@ local function CreateTop()
     sw.right:SetPoint("LEFT", sw.track, "RIGHT", 8, 0)
     sw.right:SetText("Simplified view")
     sw:SetScript("OnClick", function()
-        ns.db.view = (ns.db.view == "simple") and nil or "simple"
+        if ns.db.view == "simple" then ns.db.view = nil else ns.db.view = "simple" end
         UI.Refresh()
     end)
     sw:SetScript("OnEnter", function(self)
