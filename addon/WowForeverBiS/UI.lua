@@ -12,8 +12,7 @@ local ADDON, ns = ...
 --                with points and source, +N pops the alternatives out. Simplified view:
 --                BiS in two columns on the left, 2nd best + alternatives on the right,
 --                no points or extras. Checks on items this character has, stars on the
---                wish list; highlighted sources pulse; "Guides disagree", "BiS hidden",
---                "done" flags
+--                wish list; highlighted sources pulse; "BiS hidden", "done" flags
 --   middle       BiS points, how the lists are ranked, the website's settings,
 --                Copy for website / Paste from website, the hit bar, the wish list;
 --                hovering an item docks its game tooltip here
@@ -284,28 +283,6 @@ local function ItemTip(self)
     if pb > 0 then GameTooltip:AddLine("Ranked for " .. pn .. ": +" .. tostring(pb) .. " points there", Hex(C.hl)) end
     if ns.IsWished(self.id) then GameTooltip:AddLine(STAR .. " On your wish list", Hex(C.accent)) end
     if it.wf then GameTooltip:AddLine("Stats from Wowhead (newer than Forever Leveling BiS): " .. it.wf, Hex(C.accent)) end
-    local m = V and self.slot and V.m[self.slot]
-    if m and not m.custom then
-        local picks = ns.GuidePicks(V.T, self.slot)
-        if m.split then
-            GameTooltip:AddLine("Guides disagree on this slot", Hex(C.accent))
-            for _, g in ipairs(picks) do
-                local names = {}
-                for _, id in ipairs(g.ids) do
-                    local x = ns.Item(id)
-                    names[#names + 1] = Cc(QN[x.q] or QN[1], x.name) .. (id == self.id and " (this one)" or "")
-                end
-                GameTooltip:AddLine(g.label .. " BiS: " .. (#names > 0 and table.concat(names, ", ") or "none usable"), 0.85, 0.85, 0.85, true)
-            end
-            GameTooltip:AddLine("The list follows Forever Leveling BiS; the guides' picks are only shown here.", 0.55, 0.57, 0.64, true)
-        elseif self.role == "BiS" then
-            local with = {}
-            for _, g in ipairs(picks) do if #g.ids > 0 then with[#with + 1] = g.label end end
-            if #with > 0 then
-                GameTooltip:AddLine(table.concat(with, " and ") .. (#with > 1 and " agree" or " agrees") .. " with this BiS.", 0.55, 0.57, 0.64, true)
-            end
-        end
-    end
     if self.custom then GameTooltip:AddLine("Added to your Custom list on the website.", 0.55, 0.57, 0.64) end
     if self.slot == "twohand" then GameTooltip:AddLine("Two-hander: replaces main hand + off hand", Hex(C.accent)) end
     if self.enchId then
@@ -656,7 +633,7 @@ local function NewTile(mode)
     local lw = mode and SLABEL_W or LABEL_W
     t:SetWidth(mode and SCOL_W or ICW)
     t:SetHeight(CELL_H + 2 * TP + 2)
-    -- the slot's name and flags ("Guides disagree", "BiS hidden", "done", the weapon setup's total)
+    -- the slot's name and flags ("BiS hidden", "done", the weapon setup's total)
     t.lbl = CreateFrame("Frame", nil, t)
     t.lbl:SetPoint("TOPLEFT", LBL_X, -(TP + 1))
     t.lbl:SetPoint("BOTTOMLEFT", LBL_X, TP + 1)
@@ -696,12 +673,6 @@ local function Flags(V, m, setup)
     if setup then
         parts[#parts + 1] = setup.best and Cc(C.ok, STAR .. setup.text) or Cc(C.faint, setup.text)
         tips[#tips + 1] = { setup.tip, C.dim }
-    end
-    local g = ns.GuideFlag(V.T, m.slot, m)
-    if g then
-        parts[#parts + 1] = Cc(C.accent, g.text)
-        for _, l in ipairs(g.lines) do tips[#tips + 1] = { l, C.accent } end
-        tips[#tips + 1] = { "Changed on the website (click the flag there).", C.faint }
     end
     if #m.trueTop > 0 then
         parts[#parts + 1] = Cc(C.bad, "BiS hidden")
@@ -841,14 +812,14 @@ local function CreateCenter()
     w.how:SetPoint("TOPLEFT", w.summary, "BOTTOMLEFT", 0, -4)
     w.how:SetWidth(CENTER_W - 16)
     w.how:SetWordWrap(true)
-    w.how:SetText("Filters, Custom lists, guide picks and PvP Rank Items are made on the site; Paste from website brings them here. Switch between your saved filters in the row under the title.")
+    w.how:SetText("Filters, Custom lists and PvP Rank Items are made on the site; Paste from website brings them here. Switch between your saved filters in the row under the title.")
     w.copy = Flat(w, "Copy for website", CENTER_W - 16, 22, C.accent, function()
         return "Copy for website", { "A code with this character's items: the ones it has now are marked on the site, the ones it no longer has are unmarked. Items it never had are left as they are. On the site: paste it into Insert from addon, then OK." }
     end)
     w.copy:SetPoint("TOPLEFT", w.how, "BOTTOMLEFT", 0, -8)
     w.copy:SetScript("OnClick", function() UI.ShowExport() end)
     w.paste = Flat(w, "Paste from website", CENTER_W - 16, 22, C.accent, function()
-        return "Paste from website", { "On the site click Copy to addon, then paste the code here: this window then shows the site's view (source filters, Custom list, guide picks, PvP Rank Items, saved filters)." }
+        return "Paste from website", { "On the site click Copy to addon, then paste the code here: this window then shows the site's view (source filters, Custom list, PvP Rank Items, saved filters, wish list)." }
     end)
     w.paste:SetPoint("TOPLEFT", w.copy, "BOTTOMLEFT", 0, -5)
     w.paste:SetScript("OnClick", function() UI.ShowPaste() end)
@@ -1577,7 +1548,7 @@ local function RefreshTop(V)
     local items = {}
     for _, t in ipairs(ns.Tiers()) do
         items[#items + 1] = { text = t.n, on = (t == T), disabled = t.none,
-                              tip = t.none and { t.n, { "Not published by the guides yet." } } or nil,
+                              tip = t.none and { t.n, { "No lists for this tier yet." } } or nil,
                               onClick = function() ns.char.tier = t.n UI.focus = nil UI.Refresh() end }
     end
     SegFill(top.tiers, items)
@@ -1951,7 +1922,7 @@ function UI.ShowPaste()
         info:SetPoint("TOPLEFT", 14, -38)
         info:SetWidth(430)
         info:SetWordWrap(true)
-        info:SetText("On the site click Copy to addon, then paste here (Ctrl+V). It applies by itself: your filters, Custom lists, guide picks and PvP Rank Items as the site has them.")
+        info:SetText("On the site click Copy to addon, then paste here (Ctrl+V). It applies by itself: your filters, Custom lists, PvP Rank Items and wish list as the site has them.")
         local eb = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
         eb:SetSize(420, 22)
         eb:SetPoint("TOPLEFT", 20, -70)

@@ -233,7 +233,7 @@ end
 -- ---------------------------------------------------------------- the website's settings
 -- Pasted from the site ("Copy to addon"), for all characters, per spec and
 -- tier as the site keeps them ("balance-druid|Pre-Raid"):
---   db.sheets[key] = { f = { source filters, pvp = "on" }, c = true (Custom list on), g = { slot = "iv" },
+--   db.sheets[key] = { f = { source filters, pvp = "on" }, c = true (Custom list on),
 --                      ps = { { n = name, f = filters, h = highlighted dungeon }, ... } (saved filters) }
 --   db.custom[spec][tier][slot] = { itemId or false (an empty spot), ... }
 -- db.siteAt: when they were copied on the site. They are made on the site; in game
@@ -248,10 +248,10 @@ function ns.CustomList(T, slot)
     return c and c[slot]
 end
 
--- What decides this tier's lists: { f = filters, customOn, gpick }.
+-- What decides this tier's lists: { f = filters, customOn }.
 function ns.View(T)
     local s = ns.Sheet(T) or {}
-    return { f = s.f or {}, customOn = s.c and true or false, gpick = s.g or {} }
+    return { f = s.f or {}, customOn = s.c and true or false }
 end
 
 function ns.PvPOn(T) return ns.View(T or ns.Tier()).f.pvp == "on" end
@@ -358,7 +358,6 @@ function ns.Lit(id, f)
     return rep ~= nil and f["rep:" .. rep] == "hi"
 end
 
-local GUIDE_NAME = { iv = "Icy Veins", method = "Method" }
 
 -- A slot's list as the tier shows it: { itemId, points, ... } (points -1 = none); with
 -- PvP Rank Items on, the tier's plan with them (the site's tier()).
@@ -450,22 +449,13 @@ function ns.Hit(T)
     return T.hit
 end
 
--- The guides behind this tier and their BiS picks for a slot (the site's guidePicks()):
--- { { k = "iv", label = "Icy Veins", ids = { ... } }, ... }.
-function ns.GuidePicks(T, slot)
-    local out = {}
-    local g = (T and T.g and T.g[slot]) or {}
-    for _, k in ipairs((T and T.gk) or { "iv" }) do
-        out[#out + 1] = { k = k, label = GUIDE_NAME[k] or k, ids = g[k] or {} }
-    end
-    return out
-end
+-- (The Icy Veins / Method picks, "Guides disagree" and Replace BiS are gone: user 2026-12-18,
+-- only Forever Leveling BiS counts, as on the website.)
 
 -- One slot as the site shows it (its slotModel()): the list is in Forever
 -- Leveling BiS's order (with PvP Rank Items on, the tier's plan with them);
 -- with the Custom list on, your own list from the site (false = an empty
--- spot); otherwise a guide's BiS you picked on the site ("Guides disagree")
--- goes first. BiS = the first items still shown, 2nd best = the next ones,
+-- spot). BiS = the first items still shown, 2nd best = the next ones,
 -- alternatives the rest. worse: items ranked below what you own (no
 -- upgrade); better: how many shown items are ranked above your owned ones.
 -- The hit bar (the site's hitBarHTML(), user 2026-12-12): the hit cap, the hit the BiS row gives
@@ -612,7 +602,6 @@ function ns.SlotModel(T, slot)
     for i = 1, #raw, 2 do
         all[#all + 1] = { id = raw[i], st = raw[i + 1] >= 0 and raw[i + 1] or nil }
     end
-    local gp
     if view.customOn then
         local c = ns.CustomList(T, slot)
         if c then
@@ -630,39 +619,10 @@ function ns.SlotModel(T, slot)
             end
             all = list
         end
-    else
-        local gk = view.gpick[slot]
-        local guides = T and T.g and T.g[slot]
-        if gk and guides and guides[gk] then
-            local pos = {}
-            for i, e in ipairs(all) do pos[e.id] = i end
-            local ids = {}
-            for _, id in ipairs(guides[gk]) do if not Hidden(id, f) then ids[#ids + 1] = id end end
-            table.sort(ids, function(a, b) return (pos[a] or 999) < (pos[b] or 999) end)
-            if #ids > 0 then
-                local first, rest, picked = {}, {}, {}
-                for _, id in ipairs(ids) do
-                    picked[id] = true
-                    first[#first + 1] = pos[id] and all[pos[id]] or { id = id }
-                end
-                for _, e in ipairs(all) do if not picked[e.id] then rest[#rest + 1] = e end end
-                for _, e in ipairs(rest) do first[#first + 1] = e end
-                all = first
-                -- both guides pick the same (visible) items: "Guides'"
-                local function Visible(k)
-                    local l = {}
-                    for _, id in ipairs(guides[k] or {}) do if not Hidden(id, f) then l[#l + 1] = id end end
-                    table.sort(l)
-                    return table.concat(l, ",")
-                end
-                local both = guides.iv and guides.method and Visible("iv") == Visible("method")
-                gp = { key = gk, label = both and "Guides'" or (GUIDE_NAME[gk] or gk) }
-            end
-        end
     end
     for i, e in ipairs(all) do e.rank = i end
     local n = ns.PER[slot] or 1
-    local m = { all = all, bis = {}, obt = {}, alts = {}, worse = {}, lit = {}, n = n, gp = gp, f = f, custom = view.customOn }
+    local m = { all = all, bis = {}, obt = {}, alts = {}, worse = {}, lit = {}, n = n, f = f, custom = view.customOn }
     local k = 0
     for _, e in ipairs(all) do
         if e.plus or not Hidden(e.id, f) then
@@ -736,74 +696,7 @@ function ns.SlotModel(T, slot)
             if Hidden(e.id, f) then m.trueTop[#m.trueTop + 1] = e end
         end
     end
-    -- Icy Veins / Method pick a BiS that is not in this BiS row ("Guides disagree"); not when the
-    -- filters hide the real BiS, and guide picks the filters hide do not count
-    local disputed = false
-    for _, s in ipairs((T and T.dis) or {}) do if s == slot then disputed = true end end
-    if disputed and not gp and not view.customOn and #m.trueTop == 0 then
-        local inRow = {}
-        for _, e in ipairs(m.bis) do if e.id then inRow[e.id] = true end end
-        for _, g in ipairs(ns.GuidePicks(T, slot)) do
-            for _, id in ipairs(g.ids) do
-                if not Hidden(id, f) and not inRow[id] then m.split = true end
-            end
-        end
-    end
     return m
-end
-
--- The "Guides disagree" choices of a slot (the site's pickOptions()): each guide whose
--- visible picks are not all in Forever Leveling BiS's BiS row; guides that pick the same share one.
-function ns.PickOptions(T, slot)
-    local f, n = ns.View(T).f, ns.PER[slot] or 1
-    local raw = ns.RawList(T, slot)
-    local top, k = {}, 0
-    for i = 1, #raw, 2 do
-        if not Hidden(raw[i], f) then
-            k = k + 1
-            if k > n then break end
-            top[raw[i]] = true
-        end
-    end
-    local opts, seen = {}, {}
-    for _, g in ipairs(ns.GuidePicks(T, slot)) do
-        local ids, other = {}, false
-        for _, id in ipairs(g.ids) do
-            if not Hidden(id, f) then
-                ids[#ids + 1] = id
-                if not top[id] then other = true end
-            end
-        end
-        if #ids > 0 and other then
-            local sorted = {}
-            for i, id in ipairs(ids) do sorted[i] = id end
-            table.sort(sorted)
-            local key = table.concat(sorted, ",")
-            if not seen[key] then
-                seen[key] = true
-                opts[#opts + 1] = { k = g.k, label = g.label, ids = ids }
-            end
-        end
-    end
-    return opts
-end
-
--- The slot's "Guides disagree" flag as the site shows it, or nil:
--- { text, on = a guide's BiS is shown first, lines = the tooltip }.
-function ns.GuideFlag(T, slot, m)
-    if m.custom then return nil end
-    local op = (m.gp or m.split) and ns.PickOptions(T, slot) or {}
-    if not m.gp and #op == 0 then return nil end
-    local lines = {}
-    if m.gp then
-        lines[#lines + 1] = "Showing " .. m.gp.label .. " BiS first (chosen on the website)."
-    end
-    for _, g in ipairs(ns.GuidePicks(T, slot)) do
-        local names = {}
-        for _, id in ipairs(g.ids) do names[#names + 1] = ns.Item(id).name end
-        lines[#lines + 1] = g.label .. " BiS: " .. (#names > 0 and table.concat(names, ", ") or "none usable")
-    end
-    return { text = m.gp and (m.gp.label .. " BiS") or "Guides disagree", on = m.gp ~= nil, lines = lines }
 end
 
 -- The weapon setup flag of the Two-Hand row and the Main Hand + Off Hand row (the site's
@@ -858,9 +751,6 @@ function ns.ViewSummary(T)
     local parts = {}
     if s.c then parts[#parts + 1] = "Custom list" end
     for _, x in ipairs(ns.FilterBadges(s.f)) do parts[#parts + 1] = x end
-    local g = 0
-    for _ in pairs(s.g or {}) do g = g + 1 end
-    if g > 0 and not s.c then parts[#parts + 1] = "guide's BiS first in " .. g .. " slot" .. (g == 1 and "" or "s") end
     return table.concat(parts, ", ")
 end
 -- The site's slots, in its order.
@@ -1161,7 +1051,7 @@ function ns.Marks()
     local mark = { hi = true, hide = true, hideEpic = true, on = true }
     for key, s in pairs(ns.db.sheets or {}) do
         local spk = tostring(key):match("^(.-)|")
-        local changed = s.c or (s.g and next(s.g) ~= nil)
+        local changed = s.c
         for _, v in pairs(s.f or {}) do if mark[v] then changed = true end end
         if spk and changed then specs[spk] = true end
     end
@@ -1403,7 +1293,7 @@ ns.QueueScan = QueueScan
 --     ownedBy = { Druid = { "itemId", ... } },             -- (addon) owned now: added on the site
 --     gone = { Druid = { "itemId", ... } },                -- (addon) owned before, not now: unmarked there
 --     at, spec, tier,                                      -- (site) when copied, what it showed
---     sheets = { ["spec|tier"] = { f = {filters}, c = 1, g = { slot = "iv" },      -- (site)
+--     sheets = { ["spec|tier"] = { f = {filters}, c = 1,      -- (site)
 --                                  ps = { { n = name, f = {filters}, h = dungeon } } } },  -- (site: saved filters)
 --     custom = { spec = { tier = { slot = { itemId or null, ... } } } } }        -- (site)
 -- Readers ignore fields they do not know and skip specs, tiers and slots they
@@ -1633,15 +1523,10 @@ function ns.ApplyCode(text)
             local spk, tn = tostring(key):match("^(.-)|(.+)$")
             local sp = spk and ns.specByKey[spk]
             if sp and HasTier(sp, tn) and type(s) == "table" then
-                local f, g = {}, {}
+                local f = {}
                 if type(s.f) == "table" then
                     for k, val in pairs(s.f) do
                         if type(k) == "string" and type(val) == "string" and val ~= "show" then f[k] = val end
-                    end
-                end
-                if type(s.g) == "table" then
-                    for slot, gk in pairs(s.g) do
-                        if SLOTS[slot] and type(gk) == "string" then g[slot] = gk end
                     end
                 end
                 local c = s.c == 1 or s.c == true
@@ -1660,8 +1545,8 @@ function ns.ApplyCode(text)
                         end
                     end
                 end
-                if next(f) or next(g) or c or #ps > 0 then
-                    sheets[key] = { f = f, g = next(g) and g or nil, c = c or nil, ps = #ps > 0 and ps or nil }
+                if next(f) or c or #ps > 0 then
+                    sheets[key] = { f = f, c = c or nil, ps = #ps > 0 and ps or nil }
                     n, np = n + 1, np + #ps
                 end
             else

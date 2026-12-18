@@ -180,8 +180,7 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("-- Lists: the Forever Leveling BiS addon's ranking (by Thunder), as the WoW Forever BiS site shows them.`n")
 [void]$sb.Append("-- S: specs; per faction its tiers: d = slot lists { itemId, points, itemId, points, ... } (points -1 = none),`n")
 [void]$sb.Append("-- p = the lists with PvP rank items on (only slots that differ; pv = the tier has such a plan).`n")
-[void]$sb.Append("-- g = the guides' BiS picks per slot (iv = Icy Veins, method = Method; for the website's Guides disagree choice),`n")
-[void]$sb.Append("-- gk = the guides behind this tier, dis = slots where they disagree, su / psu = whole-set totals per weapon setup,`n")
+[void]$sb.Append("-- su / psu = whole-set totals per weapon setup,`n")
 [void]$sb.Append("-- hit / phit = hit, cap and talent hit (tl; p...: with PvP rank items on), hh = each item's hit, en = enchant per item (item id, or s<spellId> for an enchanter's enchant),`n")
 [void]$sb.Append("-- po / ppo = per slot the items only a place / time / enemy pick brings in (pvp: with PvP rank items on).`n")
 [void]$sb.Append("-- none = no lists published yet. Specs: hs = set bonuses with hit { items, at = { [pieces] = hit } }, px = a pick's points per item.`n")
@@ -206,17 +205,12 @@ foreach ($sp in $D.specs.PSObject.Properties) {
     $v = $sp.Value
     $facParts = New-Object System.Collections.ArrayList
     $px = [ordered]@{}
-    $hasMethod = @(@($v.sources) | Where-Object { $_ -and $_.name -eq 'Method' }).Count -gt 0
     foreach ($f in $v.fac.PSObject.Properties) {
         $tierParts = New-Object System.Collections.ArrayList
-        $first = $true
         foreach ($t in @($f.Value.tiers)) {
             if (-not $t) { continue }
-            # a tier without a BiS row: the site shows its button greyed out ("Not published by the guides yet")
+            # a tier without a BiS row: the site shows its button greyed out
             if (-not @($t.bis).Count) { [void]$tierParts.Add('{n=' + (Q $t.name) + ',none=true}'); continue }
-            # the guides behind this tier (the site's guidesHere: Method only covers the first tier)
-            $guideKeys = @('iv'); if ($hasMethod -and $first) { $guideKeys += 'method' }
-            $first = $false
             $dParts = New-Object System.Collections.ArrayList
             $lists = @{}
             $ench = [ordered]@{}
@@ -237,9 +231,6 @@ foreach ($sp in $D.specs.PSObject.Properties) {
             }
             $tier = '{n=' + (Q $t.name) + ',d={' + ($dParts -join ',') + '}'
             if ($poParts.Count) { $tier += ',po={' + ($poParts -join ',') + '}' }
-            $tier += ',gk={' + (($guideKeys | ForEach-Object { Q $_ }) -join ',') + '}'
-            $dis = @(@($t.disagree) | Where-Object { $_ })
-            if ($dis.Count) { $tier += ',dis={' + (($dis | ForEach-Object { Q $_ }) -join ',') + '}' }
             if (@($t.setups).Count) { $tier += ',su=' + (SetupsOf $t.setups) }
             if ($t.hit) { $tier += ',hit=' + (HitOf $t.hit) }
             if ($t.pvp -and @($t.pvp.setups).Count) { $tier += ',psu=' + (SetupsOf $t.pvp.setups) }
@@ -266,18 +257,6 @@ foreach ($sp in $D.specs.PSObject.Properties) {
                 foreach ($k in $lists.Keys) { if (-not $seen.ContainsKey($k) -and $lists[$k].Count) { [void]$pParts.Add($k + '={}') } }
                 $tier += ',pv=true,p={' + ($pParts -join ',') + '}'
                 if ($ppoParts.Count) { $tier += ',ppo={' + ($ppoParts -join ',') + '}' }
-            }
-            if ($t.guides) {
-                $gParts = New-Object System.Collections.ArrayList
-                foreach ($s in $t.guides.PSObject.Properties) {
-                    $kp = New-Object System.Collections.ArrayList
-                    foreach ($k in $guideKeys) {
-                        $ids = @(@($s.Value.$k) | Where-Object { $_ })
-                        if ($ids.Count) { [void]$kp.Add($k + '={' + ($ids -join ',') + '}') }
-                    }
-                    if ($kp.Count) { [void]$gParts.Add($s.Name + '={' + ($kp -join ',') + '}') }
-                }
-                if ($gParts.Count) { $tier += ',g={' + ($gParts -join ',') + '}' }
             }
             [void]$tierParts.Add($tier + '}')
         }
