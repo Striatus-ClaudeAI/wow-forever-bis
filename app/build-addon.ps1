@@ -143,15 +143,27 @@ function HitSets($hs) {
 }
 
 # ---- a slot's list as the site uses it: in order, without items that score 0 points ("scored")
+# (po entries: only a place / time / enemy pick brings them in - the site's pickView; PoOf lists them apart)
 function ListOf($l) {
     $out = New-Object System.Collections.ArrayList
     foreach ($e in @($l)) {
         if (-not $e) { continue }
         if ($null -ne $e.st -and [double]$e.st -le 0) { continue }
-        if ($e.po) { continue }   # only the site's place / time / enemy picks list it (index.html pickView): not in the game's lists
+        if ($e.po) { continue }
         [void]$out.Add($e)
     }
     return ,$out
+}
+function PoOf($l) {
+    $out = New-Object System.Collections.ArrayList
+    foreach ($e in @($l)) { if ($e -and $e.po -and -not ($null -ne $e.st -and [double]$e.st -lt 0)) { [void]$out.Add($e) } }
+    return ,$out
+}
+# a place / time / enemy pick's bonus per item (entry.px; the same in every list of a spec): { [itemId] = { forest = 16 } }
+function PxOf($px) {
+    $parts = foreach ($id in $px.Keys) { '[' + $id + ']={' + (($px[$id].PSObject.Properties | ForEach-Object { $_.Name + '=' + (Num $_.Value) }) -join ',') + '}' }
+    if (-not $parts) { return '' }
+    return ',px={' + ($parts -join ',') + '}'
 }
 $used = @{}
 function LuaList($list) {
@@ -171,7 +183,8 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("-- g = the guides' BiS picks per slot (iv = Icy Veins, method = Method; for the website's Guides disagree choice),`n")
 [void]$sb.Append("-- gk = the guides behind this tier, dis = slots where they disagree, su / psu = whole-set totals per weapon setup,`n")
 [void]$sb.Append("-- hit / phit = hit, cap and talent hit (tl; p...: with PvP rank items on), hh = each item's hit, en = enchant per item (item id, or s<spellId> for an enchanter's enchant),`n")
-[void]$sb.Append("-- none = no lists published yet. Specs: hs = set bonuses with hit { items, at = { [pieces] = hit } }.`n")
+[void]$sb.Append("-- po / ppo = per slot the items only a place / time / enemy pick brings in (pvp: with PvP rank items on).`n")
+[void]$sb.Append("-- none = no lists published yet. Specs: hs = set bonuses with hit { items, at = { [pieces] = hit } }, px = a pick's points per item.`n")
 [void]$sb.Append("-- I: items { name, quality, icon, source line (Alliance), h = Horde source line if different, p = 1 PvP rank item, wf = stats Wowhead changed after Forever Leveling BiS's data,`n")
 [void]$sb.Append("--   c / ch = source filter (index in CATS, Alliance / Horde; none = world drop), s / sh = seasonal,`n")
 [void]$sb.Append("--   r / rh = reputation needed (index in R), rs / rsh = standing, o / oh = where it comes from (see SrcStruct) }.`n")
@@ -181,12 +194,18 @@ $sb = New-Object Text.StringBuilder
 $rv = if ($null -ne $D.rankVersion) { [int]$D.rankVersion } else { 0 }
 [void]$sb.Append("ns.Data = { date = " + (Q $D.fetchedAt) + ", rv = $rv, specs = S, items = I, reps = R,`n")
 [void]$sb.Append("  cats = { " + (($Cats | ForEach-Object { Q $_ }) -join ', ') + " },`n")
-[void]$sb.Append("  inst = {`n  " + ($InstParts -join ",`n  ") + " } }`n")
+$pk = ''
+if ($D.picks) {
+    $pl = foreach ($k in @('places', 'times', 'types')) { $k + '={' + ((@($D.picks.$k) | Where-Object { $_ } | ForEach-Object { Q $_ }) -join ',') + '}' }
+    $pk = "  picks = { " + ($pl -join ', ') + " },`n"
+}
+[void]$sb.Append($pk + "  inst = {`n  " + ($InstParts -join ",`n  ") + " } }`n")
 
 $specCount = 0
 foreach ($sp in $D.specs.PSObject.Properties) {
     $v = $sp.Value
     $facParts = New-Object System.Collections.ArrayList
+    $px = [ordered]@{}
     $hasMethod = @(@($v.sources) | Where-Object { $_ -and $_.name -eq 'Method' }).Count -gt 0
     foreach ($f in $v.fac.PSObject.Properties) {
         $tierParts = New-Object System.Collections.ArrayList
@@ -201,7 +220,11 @@ foreach ($sp in $D.specs.PSObject.Properties) {
             $dParts = New-Object System.Collections.ArrayList
             $lists = @{}
             $ench = [ordered]@{}
+            $poParts = New-Object System.Collections.ArrayList
             foreach ($s in $t.ranked.PSObject.Properties) {
+                foreach ($e in @($s.Value)) { if ($e -and $e.px -and -not $px.Contains("$($e.id)")) { $px["$($e.id)"] = $e.px } }
+                $po = PoOf $s.Value
+                if ($po.Count) { [void]$poParts.Add($s.Name + '=' + (LuaList $po)) }
                 $l = ListOf $s.Value
                 $lists[$s.Name] = $l
                 if ($l.Count) { [void]$dParts.Add($s.Name + '=' + (LuaList $l)) }
@@ -213,6 +236,7 @@ foreach ($sp in $D.specs.PSObject.Properties) {
                 }
             }
             $tier = '{n=' + (Q $t.name) + ',d={' + ($dParts -join ',') + '}'
+            if ($poParts.Count) { $tier += ',po={' + ($poParts -join ',') + '}' }
             $tier += ',gk={' + (($guideKeys | ForEach-Object { Q $_ }) -join ',') + '}'
             $dis = @(@($t.disagree) | Where-Object { $_ })
             if ($dis.Count) { $tier += ',dis={' + (($dis | ForEach-Object { Q $_ }) -join ',') + '}' }
@@ -226,9 +250,13 @@ foreach ($sp in $D.specs.PSObject.Properties) {
             }
             if ($t.pvp -and $t.pvp.slots) {
                 $pParts = New-Object System.Collections.ArrayList
+                $ppoParts = New-Object System.Collections.ArrayList
                 $seen = @{}
                 foreach ($s in $t.pvp.slots.PSObject.Properties) {
                     $seen[$s.Name] = 1
+                    foreach ($e in @($s.Value)) { if ($e -and $e.px -and -not $px.Contains("$($e.id)")) { $px["$($e.id)"] = $e.px } }
+                    $po = PoOf $s.Value
+                    if ($po.Count) { [void]$ppoParts.Add($s.Name + '=' + (LuaList $po)) }
                     $l = ListOf $s.Value
                     $a = ($l | ForEach-Object { "$($_.id):$($_.st)" }) -join ','
                     $b = ''
@@ -237,6 +265,7 @@ foreach ($sp in $D.specs.PSObject.Properties) {
                 }
                 foreach ($k in $lists.Keys) { if (-not $seen.ContainsKey($k) -and $lists[$k].Count) { [void]$pParts.Add($k + '={}') } }
                 $tier += ',pv=true,p={' + ($pParts -join ',') + '}'
+                if ($ppoParts.Count) { $tier += ',ppo={' + ($ppoParts -join ',') + '}' }
             }
             if ($t.guides) {
                 $gParts = New-Object System.Collections.ArrayList
@@ -255,7 +284,7 @@ foreach ($sp in $D.specs.PSObject.Properties) {
         if ($tierParts.Count) { [void]$facParts.Add($f.Name + '={' + ($tierParts -join ",`n  ") + '}') }
     }
     $relic = if ($v.relic) { Q $v.relic } else { 'nil' }
-    [void]$sb.Append('S[#S+1]={k=' + (Q $sp.Name) + ',c=' + (Q $v.cls) + ',n=' + (Q $v.spec) + ',t=' + (Q $v.title) + ',r=' + $relic + (HitSets $v.hitSets) + ",f={`n  " + ($facParts -join ",`n  ") + "}}`n")
+    [void]$sb.Append('S[#S+1]={k=' + (Q $sp.Name) + ',c=' + (Q $v.cls) + ',n=' + (Q $v.spec) + ',t=' + (Q $v.title) + ',r=' + $relic + (HitSets $v.hitSets) + (PxOf $px) + ",f={`n  " + ($facParts -join ",`n  ") + "}}`n")
     $specCount++
 }
 

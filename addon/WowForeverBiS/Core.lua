@@ -34,7 +34,7 @@ for _, sp in ipairs(D.specs) do
     local ids = ns.classIds[sp.c]
     for _, tiers in pairs(sp.f) do
         for _, t in ipairs(tiers) do
-            for _, lists in pairs({ t.d or {}, t.p or {} }) do
+            for _, lists in pairs({ t.d or {}, t.p or {}, t.po or {}, t.ppo or {} }) do
                 for _, l in pairs(lists) do
                     for i = 1, #l, 2 do ids[l[i]] = true end
                 end
@@ -364,8 +364,68 @@ local GUIDE_NAME = { iv = "Icy Veins", method = "Method" }
 -- PvP Rank Items on, the tier's plan with them (the site's tier()).
 function ns.RawList(T, slot)
     if not T then return {} end
-    if ns.PvPOn(T) and T.pv and T.p and T.p[slot] then return T.p[slot] end
-    return (T.d and T.d[slot]) or {}
+    local pvp = ns.PvPOn(T) and T.pv
+    local base = (pvp and T.p and T.p[slot]) or (T.d and T.d[slot]) or {}
+    return ns.PickRank(T, slot, base, pvp and T.ppo or T.po)
+end
+
+-- ---------------------------------------------------------------- Ranked for (the site's picks)
+-- The lists are the Best in slot for anywhere. A place, time of day or enemy picked in the window
+-- (saved for all characters: db.picks = { place =, time =, enemy = }) adds what an item is worth
+-- there (the spec's px: points from Forever Leveling BiS's rules) and moves it up; items only a
+-- pick brings in (the tier's po / ppo) show only with it. The site's pickRank().
+ns.PICKN = { forest = "Forest and Grassland", snowy = "Snowy", mountainous = "Mountainous", haunted = "Haunted", wasteland = "Wasteland",
+             swamp = "Swamp", desert = "Desert", volcanic = "Volcanic", cavernous = "Cavernous or Underground", cities = "Strongholds and Cities",
+             water = "Water", day = "Day", night = "Night", beast = "Beasts", dragonkin = "Dragonkin", demon = "Demons", elemental = "Elementals",
+             giant = "Giants", undead = "Undead", humanoid = "Humanoids", orc = "Orcs (Humanoid)", mechanical = "Mechanicals" }
+ns.PICK_KINDS = { "place", "time", "enemy" }
+function ns.Picks() return (ns.db and ns.db.picks) or {} end
+local function PickKeys()
+    local p, out = ns.Picks(), {}
+    for _, k in ipairs(ns.PICK_KINDS) do if p[k] then out[#out + 1] = p[k] end end
+    return out
+end
+-- an item's bonus with the current picks (0: none), and the picks that give it
+function ns.PickBonus(id)
+    local px = (ns.Spec().px or {})[id]
+    if not px then return 0, "" end
+    local b, names = 0, {}
+    for _, k in ipairs(PickKeys()) do
+        if px[k] then b = b + px[k] names[#names + 1] = ns.PICKN[k] or k end
+    end
+    return math.floor(b * 10 + 0.5) / 10, table.concat(names, ", ")
+end
+local pickCache = setmetatable({}, { __mode = "k" })
+function ns.PickRank(T, slot, base, poLists)
+    local keys = PickKeys()
+    if #keys == 0 then return base end
+    local sig = slot .. "|" .. tostring(base) .. "|" .. table.concat(keys, "|")
+    local c = pickCache[T]
+    if not c then c = {} pickCache[T] = c end
+    if c[sig] then return c[sig] end
+    local up, rest = {}, {}
+    local function Add(id, st, po)
+        local b = ns.PickBonus(id)
+        if b > 0 then up[#up + 1] = { id = id, st = math.floor((math.max(st, 0) + b) * 10 + 0.5) / 10 }
+        elseif not po then rest[#rest + 1] = { id = id, st = st } end
+    end
+    for i = 1, #base, 2 do Add(base[i], base[i + 1], false) end
+    local po = poLists and poLists[slot]
+    if po then for i = 1, #po, 2 do Add(po[i], po[i + 1], true) end end
+    local out = base
+    if #up > 0 then
+        ns.StableSort(up, function(a, b) return a.st > b.st end)
+        -- each lifted item goes in front of the first item with fewer points (the rest keep their order)
+        for _, u in ipairs(up) do
+            local at = #rest + 1
+            for i, e in ipairs(rest) do if e.st >= 0 and e.st < u.st then at = i break end end
+            table.insert(rest, at, u)
+        end
+        out = {}
+        for _, e in ipairs(rest) do out[#out + 1] = e.id out[#out + 1] = e.st end
+    end
+    c[sig] = out
+    return out
 end
 
 -- Every slot's list as the tier shows it (slot -> raw list).
@@ -419,6 +479,9 @@ function ns.HitBar(V)
     local h = ns.Hit(T)
     if not h or not h.c or h.c <= 0 then return nil end
     local hh, inList = (T and T.hh) or {}, {}
+    -- items you have from another tier's list count with their hit from there
+    local ext = {}
+    for _, slot in ipairs(ns.SLOTS) do ext[slot] = {} for _, x in ipairs(V.m[slot].ext or {}) do ext[slot][x.id] = x end end
     local function InList(slot)
         if not inList[slot] then
             local s, raw = {}, ns.RawList(T, slot)
@@ -429,7 +492,9 @@ function ns.HitBar(V)
     end
     local function Sum(slot, ids)
         local n, s = 0, InList(slot)
-        for _, id in ipairs(ids) do if s[id] then n = n + (hh[id] or 0) end end
+        for _, id in ipairs(ids) do
+            if s[id] then n = n + (hh[id] or 0) elseif ext[slot][id] then n = n + (ext[slot][id].h or 0) end
+        end
         return n
     end
     local function BisIds(slot)
@@ -438,11 +503,17 @@ function ns.HitBar(V)
         return out
     end
     local function OwnIds(slot)
-        local out, raw, n = {}, ns.RawList(T, slot), ns.PER[slot] or 1
+        local l, raw, n = {}, ns.RawList(T, slot), ns.PER[slot] or 1
         for i = 1, #raw, 2 do
-            if #out >= n then break end
-            if ns.char.owned[raw[i]] then out[#out + 1] = raw[i] end
+            if ns.char.owned[raw[i]] then l[#l + 1] = { id = raw[i], st = math.max(raw[i + 1], 0) } end
         end
+        local xs = V.m[slot].ext or {}
+        if #xs > 0 then
+            for _, x in ipairs(xs) do l[#l + 1] = x end
+            ns.StableSort(l, function(a, b) return a.st > b.st end)
+        end
+        local out = {}
+        for i = 1, math.min(n, #l) do out[i] = l[i].id end
         return out
     end
     local sets = ns.Spec().hs or {}
@@ -493,6 +564,44 @@ function ns.OffSetup(T, slot)
     for _, s in ipairs(S) do if s.t > best.t then best = s end end
     if (slot == "twohand") == (best.k ~= "twohand") then return best end
     return nil
+end
+
+local function StableSortLocal(t, before)
+    for i = 2, #t do
+        local v, j = t[i], i - 1
+        while j >= 1 and before(v, t[j]) do t[j + 1] = t[j] j = j - 1 end
+        t[j + 1] = v
+    end
+    return t
+end
+
+-- The items this character has that another tier lists for this slot but this one does not
+-- (the site's ownedElsewhere()), best first: { { id, st, h, from = tier name }, ... }.
+-- PvP Rank Items as the shown tier has them; points and hit from that other tier.
+function ns.OwnedElsewhere(T, slot, all)
+    local owned = ns.char.owned
+    if not T or not next(owned) then return {} end
+    local here, best, order = {}, {}, {}
+    for _, e in ipairs(all) do if e.id then here[e.id] = true end end
+    local pvp = ns.PvPOn(T)
+    for _, t in ipairs(ns.Tiers()) do
+        if t.n ~= T.n and not t.none then
+            local l = (pvp and t.pv and t.p and t.p[slot]) or (t.d and t.d[slot]) or {}
+            for i = 1, #l, 2 do
+                local id, st = l[i], l[i + 1]
+                if owned[id] and not here[id] and st and st >= 0 then
+                    local b = best[id]
+                    if not b then
+                        b = { id = id, st = st, h = (t.hh or {})[id] or 0, from = t.n }
+                        best[id] = b order[#order + 1] = b
+                    elseif st > b.st then
+                        b.st, b.h, b.from = st, (t.hh or {})[id] or 0, t.n
+                    end
+                end
+            end
+        end
+    end
+    return StableSortLocal(order, function(a, b) return a.st > b.st end)
 end
 
 function ns.SlotModel(T, slot)
@@ -581,6 +690,39 @@ function ns.SlotModel(T, slot)
         end
         m.better = better
     end
+    -- items you have from another tier's list (user 2026-12-16: Phase I gear while looking at
+    -- Pre-Raid): by their Forever Leveling BiS points they can beat this list. What they beat fades
+    -- as no upgrade (greyed out, not collected; user 2026-12-16); m.cover[id] = the item you have
+    -- that beats a BiS, for its tooltip.
+    local ext = ns.OwnedElsewhere(T, slot, all)
+    m.ext, m.cover = ext, {}
+    if #ext > 0 then
+        local function Sc(e) return e and e.id and not e.plus and e.st or nil end
+        -- the BiS spots you have no item for, strongest first: each takes the best item you have elsewhere that beats it
+        local open = {}
+        for _, e in ipairs(m.bis) do if Sc(e) and not owned[e.id] then open[#open + 1] = e end end
+        StableSortLocal(open, function(a, b) return a.st > b.st end)
+        local j = 1
+        for _, e in ipairs(open) do
+            if ext[j] and ext[j].st >= e.st then m.cover[e.id] = ext[j] m.worse[e.id] = true j = j + 1 end
+        end
+        -- with as many items as the slot holds, everything scoring no more than your worst of them is no upgrade
+        local ownSc = {}
+        for _, e in ipairs(ownedE) do if Sc(e) then ownSc[#ownSc + 1] = e.st end end
+        for _, x in ipairs(ext) do ownSc[#ownSc + 1] = x.st end
+        table.sort(ownSc, function(a, b) return a > b end)
+        local cutS = ownSc[math.min(n, #ownSc)]
+        local better = 0
+        for _, e in ipairs(all) do
+            local s = Sc(e)
+            if s and not owned[e.id] and not m.cover[e.id] then
+                if #ownSc >= n and s <= cutS then m.worse[e.id] = true end
+                if s > cutS and not Hidden(e.id, f) then better = better + 1 end
+            end
+        end
+        m.better = better
+    end
+    m.ownCount = #ownedE + #ext
     -- rows: BiS and 2nd best side by side (two for rings and trinkets)
     m.rows = {}
     for i = 1, math.max(#m.bis, #m.obt, 1) do m.rows[i] = { bis = m.bis[i], obt = m.obt[i] } end
@@ -798,12 +940,14 @@ end
 -- Everything the window draws for a tier, worked out once per redraw: the slot models,
 -- items ranked below what you own (worse), the farm list and the BiS progress.
 function ns.BuildView(T)
-    local V = { T = T, m = {}, worse = {}, farm = {} }
+    local V = { T = T, m = {}, worse = {}, farm = {}, cover = {} }
     for _, slot in ipairs(ns.SLOTS) do
         local m = ns.SlotModel(T, slot)
         V.m[slot] = m
         for id in pairs(m.worse) do V.worse[id] = true end
+        for id, x in pairs(m.cover) do V.cover[id] = x end
     end
+    ns.cover = V.cover
     V.collect = Collect(V)
     for _, x in ipairs(V.collect) do V.farm[x.id] = true end
     V.prog = ns.Progress(T, V.m)
@@ -1089,6 +1233,46 @@ end
 -- Collected items are not marked or unmarked by hand here, and never come from
 -- the site: the game decides.
 function ns.IsOwned(id) return ns.char and ns.char.owned[id] == true end
+-- The wish list from the website (db.wish[specKey] = { itemIds }, by Paste from website): the items
+-- to go for, made on the site (the star on an item).
+function ns.Wish(spk) return ((ns.db and ns.db.wish) or {})[spk or ns.Spec().k] or {} end
+function ns.IsWished(id)
+    for _, w in ipairs(ns.Wish()) do if w == id then return true end end
+    return false
+end
+-- The wish list by where it drops (the site's wishPanelHTML()): groups { name, left, rows = { { id, slot, tier, st, sub, x } } },
+-- the place with the most still to get first; slot and points from this spec's lists (the tier shown first).
+function ns.WishGroups(T)
+    local ids = ns.Wish()
+    if #ids == 0 then return {}, 0, 0 end
+    local where = {}
+    for _, t in ipairs(ns.Tiers()) do
+        for slot, l in pairs(t.d or {}) do
+            for i = 1, #l, 2 do
+                local w = where[l[i]]
+                if not w or (t == T and w.tier ~= T.n) then where[l[i]] = { slot = slot, tier = t.n, st = l[i + 1] >= 0 and l[i + 1] or nil } end
+            end
+        end
+    end
+    local groups, byName, togo = {}, {}, 0
+    for _, id in ipairs(ids) do
+        local s = ns.Src(id) or {}
+        local g = s.i or ns.TYPE[s.t or ""] or "Unknown source"
+        local grp = byName[g]
+        if not grp then grp = { name = g, rows = {}, left = 0 } byName[g] = grp groups[#groups + 1] = grp end
+        local w = where[id] or {}
+        local owned = ns.IsOwned(id)
+        if not owned then grp.left = grp.left + 1 togo = togo + 1 end
+        grp.rows[#grp.rows + 1] = { id = id, slot = w.slot, tier = w.tier ~= (T and T.n) and w.tier or nil, st = w.st,
+                                    boss = s.i and s.b or nil, x = s.x, owned = owned }
+    end
+    ns.StableSort(groups, function(a, b) if a.left ~= b.left then return a.left > b.left end return #a.rows > #b.rows end)
+    return groups, togo, #ids - togo
+end
+-- A BiS that something better this character has from another tier's list replaces (ns.cover,
+-- set by the shown view; see ns.OwnedElsewhere): it fades as no upgrade, and its tooltip says why.
+ns.cover = {}
+function ns.CoveredBy(id) return id and ns.cover[id] end
 
 function ns.Changed()
     if ns.UI and ns.UI.Refresh then ns.UI.Refresh() end
@@ -1522,6 +1706,20 @@ function ns.ApplyCode(text)
         ns.db.custom = custom
         if n > 0 then lines[#lines + 1] = "Custom lists for " .. n .. " spec/tier list" .. (n == 1 and "" or "s") .. " applied." end
         if bad > 0 then skipped[#skipped + 1] = bad .. " Custom list part(s) this addon does not have" end
+    end
+    -- the wish list (per spec, the site's wish[specKey] = { ids }): replaces the addon's when the code has it
+    if type(v.wish) == "table" then
+        settings = true
+        local wish, n = {}, 0
+        for spk, l in pairs(v.wish) do
+            if ns.specByKey[spk] and type(l) == "table" then
+                local out = {}
+                for i = 1, #l do local id = tonumber(l[i]) if id and id > 0 then out[#out + 1] = id end end
+                if #out > 0 then wish[spk] = out n = n + #out end
+            end
+        end
+        ns.db.wish = wish
+        lines[#lines + 1] = "Wish list: " .. n .. " item" .. (n == 1 and "" or "s") .. "."
     end
     if not settings then
         return false, { "This code has no settings from the website. On the site click Copy to addon (in the In-game addon box), then paste that code here." }

@@ -1,18 +1,22 @@
 local ADDON, ns = ...
 
 -- The window (/wfbis, the minimap button), laid out like the website
--- (app/index.html), on a black background:
+-- (app/index.html), on its dark background:
 --   top bar      title, class / spec menus (stars: lists the website changed or
---                with an item this character has), tiers, faction, "Highlight a
---                dungeon", BiS points progress, "BIS Collected n / m"
---   sources row  Saved filters menu (the website's saved filters), the source chips and their state
---                (shown, not clickable: they are changed on the site)
---   lists        two columns of slots: BiS, 2nd best and up to 4 alternatives
---                with points; checks on items this character has; highlighted
---                sources pulse; "Guides disagree", "BiS hidden", "done" flags
+--                with an item this character has), tiers, faction, Detailed /
+--                Simplified view switch
+--   filters row  the website's saved filters as buttons (Guide BiS, Custom list, the
+--                ones saved there; the one in use lit) and "Ranked for": place, time
+--                of day, enemy (items with bonuses there move up)
+--   lists        Detailed view: two columns, one row per item: enchant, BiS, 2nd best
+--                with points and source, +N pops the alternatives out. Simplified view:
+--                BiS in two columns on the left, 2nd best + alternatives on the right,
+--                no points or extras. Checks on items this character has, stars on the
+--                wish list; highlighted sources pulse; "Guides disagree", "BiS hidden",
+--                "done" flags
 --   middle       BiS points, how the lists are ranked, the website's settings,
---                Copy for website / Paste from website; hovering an item docks
---                its game tooltip here (with where it comes from)
+--                Copy for website / Paste from website, the hit bar, the wish list;
+--                hovering an item docks its game tooltip here
 --   Dungeons     per dungeon (and other sources) what it gives; clicking one
 --                highlights its items and lists them by boss
 -- Shift-click an item: link in chat. Ctrl-click: try it on. It redraws by itself
@@ -30,7 +34,7 @@ local ARROW = "Interface\\ChatFrame\\ChatFrameExpandArrow"
 
 -- ---------------------------------------------------------------- the site's colours
 local function Hex(h) return tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 end
-local C = { panel = "161920", panel2 = "1d212b", line = "272c38", text = "d9dde6", dim = "8a92a3", faint = "5b6273",
+local C = { bg = "0e1014", panel = "161920", panel2 = "1d212b", line = "272c38", text = "d9dde6", dim = "8a92a3", faint = "5b6273",
             accent = "ffd36b", ok = "6fdc8c", warn = "f2b84b", fix = "6cb6ff", bad = "ff7b7b", hl = "5ce1e6",
             okdark = "2f5d3c", okpale = "d6ffe0", q4 = "b55cf6", q2 = "1eff00" }
 local QB = { [0] = "ffffff", "ffffff", "1eff00", "3d8bff", "b55cf6", "ff8000" } -- icon borders
@@ -49,27 +53,39 @@ local SCROLLBAR = 22
 local CW = W - 2 * PAD - SCROLLBAR                      -- the scrolling part's width
 local CENTER_W, GAP = 220, 8
 local ICW = math.floor((CW - CENTER_W - 2 * GAP) / 2)   -- one column of slots
-local TP = 5                                            -- tile padding
-local LABEL_W = 52
-local ENCH_W, ENCH_ICON = 30, 26                        -- the Ench. column: the BiS enchant for each row
-local BIG, SMALL = 34, 30
+-- One row per item, like the site's Detailed view (rings, trinkets, main / off hand each
+-- get their own row): label | enchant | BiS | 2nd best | +N (the alternatives pop out).
+local TP = 4                                            -- tile padding
+local LABEL_W = 58
+local ENCH_W, ENCH_ICON = 28, 24                        -- the Ench. column: the BiS enchant for each row
+local BIG, SMALL = 32, 30
 local ALT_GAP = 4
-local ALTS_W = 4 * SMALL + 3 * ALT_GAP + 10
+local MORE_W, MORE_H = 34, 20                           -- the +N button
+local POP_MAX = 10                                      -- alternatives in the pop-out
 local CG = 6                                            -- gap between a tile's columns
-local CELL_W = math.floor((ICW - 2 - 2 * TP - LABEL_W - ENCH_W - ALTS_W - 4 * CG) / 2)
-local CELL_H, ROW_GAP, TILE_GAP = 40, 4, 5
-local LBL_X = 1 + TP
-local ENCH_X = LBL_X + LABEL_W + CG
+local CELL_W = math.floor((ICW - 2 - 2 * TP - LABEL_W - ENCH_W - MORE_W - 4 * CG) / 2)
+local CELL_H, TILE_GAP = 34, 4
+local LBL_X = 1 + TP + 2
+local ENCH_X = 1 + TP + LABEL_W + CG
 local BIS_X = ENCH_X + ENCH_W + CG
 local OBT_X = BIS_X + CELL_W + CG
-local ALT_X = OBT_X + CELL_W + CG
-local TEXT_W = CELL_W - 9 - BIG - 7
+local MORE_X = OBT_X + CELL_W + CG
+local TEXT_W = CELL_W - BIG - 8
+-- Simplified view (the site's): four columns of rows - BiS (enchant + item) in two on the left,
+-- 2nd best (+ the alternatives' +N) in two on the right; no points or other extras.
+local SCOL_W = math.floor((ICW - CG) / 2)
+local SLABEL_W = 50
+local S_ENCH_X = 1 + TP + SLABEL_W + CG
+local S_BIS_X = S_ENCH_X + ENCH_W + CG
+local S_BIS_W = SCOL_W - 1 - TP - S_BIS_X
+local S_OBT_X = 1 + TP + SLABEL_W + CG
+local S_OBT_W = SCOL_W - 2 - 2 * TP - SLABEL_W - MORE_W - 2 * CG
+local S_MORE_X = S_OBT_X + S_OBT_W + CG
 
 local LABEL = { head = "Head", neck = "Neck", shoulders = "Shoulders", back = "Back", chest = "Chest", wrist = "Wrist",
-                hands = "Hands", waist = "Waist", legs = "Legs", feet = "Feet", ring = "Rings", trinket = "Trinkets",
-                twohand = "Two-Hand", mainhand = "Main Hand", offhand = "Off Hand", weapons = "Main Hand\n+ Off Hand",
-                relic = "Relic" }
-local LEFT = { "head", "neck", "shoulders", "back", "chest", "wrist", "twohand", "weapons" }
+                hands = "Hands", waist = "Waist", legs = "Legs", feet = "Feet", ring = "Ring", trinket = "Trinket",
+                twohand = "Two-Hand", mainhand = "Main Hand", offhand = "Off Hand", relic = "Relic" }
+local LEFT = { "head", "neck", "shoulders", "back", "chest", "wrist", "twohand", "mainhand", "offhand" }
 local RIGHT = { "hands", "waist", "legs", "feet", "ring", "trinket", "relic" }
 
 local frame, scroll, content, center, farm, menu, catcher, exportFrame, pasteFrame, minimapButton
@@ -259,9 +275,14 @@ local function ItemTip(self)
         local r, g, b = Hex(rc)
         GameTooltip:AddDoubleLine(self.role, SlotLabel(self.slot), r, g, b, 0.55, 0.57, 0.64)
     end
+    local cov = ns.CoveredBy(self.id)
     if ns.IsOwned(self.id) then GameTooltip:AddLine("Collected: this character has it", Hex(C.ok))
+    elseif cov then GameTooltip:AddLine("No upgrade: this character has " .. ns.Item(cov.id).name .. " (" .. cov.from .. "), which is better", Hex(C.dim))
     elseif V and V.worse[self.id] then GameTooltip:AddLine("No upgrade over what this character has", Hex(C.dim)) end
     if self.st then GameTooltip:AddLine("Forever Leveling BiS: " .. tostring(self.st) .. " points", Hex(C.accent)) end
+    local pb, pn = ns.PickBonus(self.id)
+    if pb > 0 then GameTooltip:AddLine("Ranked for " .. pn .. ": +" .. tostring(pb) .. " points there", Hex(C.hl)) end
+    if ns.IsWished(self.id) then GameTooltip:AddLine(STAR .. " On your wish list", Hex(C.accent)) end
     if it.wf then GameTooltip:AddLine("Stats from Wowhead (newer than Forever Leveling BiS): " .. it.wf, Hex(C.accent)) end
     local m = V and self.slot and V.m[self.slot]
     if m and not m.custom then
@@ -318,10 +339,10 @@ end
 local function NewIcon(parent, size, small)
     local b = CreateFrame("Button", nil, parent, BT)
     b:SetSize(size, size)
-    b:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = small and 1 or 2 })
+    b:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })   -- a thin quality border, like the site
     b:SetBackdropColor(0, 0, 0, 1)
     b:RegisterForClicks("LeftButtonUp")
-    local inset = small and 1 or 2
+    local inset = 1
     b.tex = b:CreateTexture(nil, "ARTWORK")
     b.tex:SetPoint("TOPLEFT", inset, -inset)
     b.tex:SetPoint("BOTTOMRIGHT", -inset, inset)
@@ -374,7 +395,7 @@ local function NewIcon(parent, size, small)
         b.tagLine:SetHeight(2)
         b.tagLine:SetPoint("TOP", b.tag, "BOTTOM", 0, 0)
     else
-        b.check:SetSize(22, 22)
+        b.check:SetSize(20, 20)
         b.check:SetPoint("CENTER")
         -- the enchant to put on it (a small icon in the corner)
     end
@@ -391,6 +412,12 @@ local function NewIcon(parent, size, small)
     b.seaText = Text(b, 8, "000000", "CENTER")
     b.seaText:SetPoint("CENTER", b.sea, "CENTER", 0, 0)
     b.seaText:SetText("S")
+    -- on the wish list (the site's gold star, top right)
+    b.wish = b:CreateTexture(nil, "OVERLAY", nil, 5)
+    b.wish:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
+    b.wish:SetSize(small and 11 or 13, small and 11 or 13)
+    b.wish:SetPoint("TOPRIGHT", 4, 4)
+    b.wish:Hide()
     b:SetScript("OnEnter", ItemTip)
     b:SetScript("OnLeave", HideTip)
     b:SetScript("OnClick", ItemClick)
@@ -420,10 +447,11 @@ local function FillIcon(b, e, o)
     else
         b.ring:Hide()
     end
-    local seasonal = (ns.Src(e.id) or {}).sea ~= nil
+    local seasonal = (ns.Src(e.id) or {}).sea ~= nil and not o.simple
     b.sea:SetShown(seasonal)
     b.seaText:SetShown(seasonal)
-    local two = o.slot == "twohand"
+    b.wish:SetShown(ns.IsWished(e.id))
+    local two = o.slot == "twohand" and not o.simple
     b.v2h:SetShown(two)
     b.v2hText:SetShown(two)
     if b.strip then
@@ -442,11 +470,12 @@ local function FillIcon(b, e, o)
 end
 
 -- ---------------------------------------------------------------- the lists' tiles
-local function NewCell(parent)
+local function NewCell(parent, w)
+    w = w or CELL_W
     local c = CreateFrame("Frame", nil, parent)
-    c:SetSize(CELL_W - 9, CELL_H)
+    c:SetSize(w, CELL_H)
     c.icon = NewIcon(c, BIG, false)
-    c.icon:SetPoint("LEFT", 1, 0)
+    c.icon:SetPoint("LEFT", 0, 0)
     -- the name and source answer the mouse too
     c.hit = CreateFrame("Button", nil, c)
     c.hit:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 0, 0)
@@ -455,14 +484,13 @@ local function NewCell(parent)
     c.hit:SetScript("OnEnter", function() local f = c.icon:GetScript("OnEnter") if f then f(c.icon) end end)
     c.hit:SetScript("OnLeave", HideTip)
     c.hit:SetScript("OnClick", function() ItemClick(c.icon) end)
-    c.name = Text(c, 11, C.text)
-    c.name:SetWidth(TEXT_W)
-    c.name:SetWordWrap(true)
-    if c.name.SetMaxLines then c.name:SetMaxLines(2) end
-    c.name:SetJustifyV("TOP")
+    -- one line each, like the site: the name, then points and where it comes from
+    c.name = Text(c, 12, C.text)
+    c.name:SetWidth(w - BIG - 8)
+    c.name:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 7, -3)
     c.src = Text(c, 10, C.dim)
-    c.src:SetWidth(TEXT_W)
-    c.src:SetPoint("TOPLEFT", c.name, "BOTTOMLEFT", 0, -2)
+    c.src:SetWidth(w - BIG - 8)
+    c.src:SetPoint("TOPLEFT", c.name, "BOTTOMLEFT", 0, -3)
     c.empty = Text(c, 11, C.faint)
     c.empty:SetPoint("LEFT", 4, 0)
     return c
@@ -474,47 +502,23 @@ local function FillCell(c, e, o)
         c.icon:Hide() c.name:Hide() c.src:Hide() c.hit:Hide()
         c.empty:SetText(e and e.plus and "empty spot" or "-")
         c.empty:Show()
-        c:SetAlpha(1)
         return
     end
     c.empty:Hide()
     FillIcon(c.icon, e, o)
     local it = ns.Item(e.id)
     local owned = ns.IsOwned(e.id)
-    c.name:SetText((owned and ("|T" .. CHECK .. ":11:11:0:0|t ") or "") .. it.name)
+    c.name:SetText(it.name)
     c.name:SetTextColor(Hex(QN[it.q] or QN[1]))
-    local pts = (e.st and not e.custom) and Cc(C.accent, tostring(e.st)) .. "  " or ""
+    local pts = (e.st and not e.custom and not o.simple) and Cc(C.accent, tostring(e.st)) .. "  " or ""
     local dot = Cc(SRC[ns.SrcKey(e.id)] or SRC.other, "\226\128\162") .. " "
     c.src:SetText(pts .. dot .. (it.src or ""))
-    -- the name and source line together, centred on the icon
-    local h = (c.name:GetStringHeight() or 24) + 2 + 10
-    c.name:ClearAllPoints()
-    c.name:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 7, -math.max(0, math.floor((BIG - h) / 2)))
     c.name:Show() c.src:Show() c.hit:Show()
     -- faded: ranked below what you have; with a dungeon highlighted: not from there
     local metaAlpha = 1
     if o.focus and not o.hit then metaAlpha = 0.3 elseif o.worse and not owned then metaAlpha = 0.35 end
     c.name:SetAlpha(metaAlpha)
     c.src:SetAlpha(metaAlpha)
-end
-
-local function Band(t, x, w, hex, a, lineHex, lineA)
-    local bg = t:CreateTexture(nil, "BACKGROUND", nil, 2)
-    local r, g, b = Hex(hex)
-    bg:SetColorTexture(r, g, b, a)
-    local ln = t:CreateTexture(nil, "BACKGROUND", nil, 3)
-    r, g, b = Hex(lineHex)
-    ln:SetColorTexture(r, g, b, lineA)
-    ln:SetWidth(2)
-    return { bg = bg, line = ln, x = x, w = w }
-end
-local function PlaceBand(t, band, h)
-    band.bg:ClearAllPoints()
-    band.bg:SetPoint("TOPLEFT", t, "TOPLEFT", band.x, -(TP + 1))
-    band.bg:SetSize(band.w, h)
-    band.line:ClearAllPoints()
-    band.line:SetPoint("TOPLEFT", t, "TOPLEFT", band.x, -(TP + 1))
-    band.line:SetHeight(h)
 end
 
 -- the Ench. column's icon: the BiS enchant for the row's item; hover shows the enchant's item tooltip
@@ -554,201 +558,256 @@ local function NewEnch(parent)
     return b
 end
 
-local function NewTile()
+-- ---------------------------------------------------------------- the alternatives pop-out
+-- Like the site: a +N button on the slot's row; a click pops its alternatives out in a box
+-- under the row (one slot at a time). A click elsewhere, Escape or scrolling closes it.
+local pop, popCatcher
+local function HidePop()
+    if pop and pop:IsShown() then
+        pop:Hide()
+        if pop.owner then Border(pop.owner, pop.owner.border or C.line) pop.owner.text:SetText(pop.owner.label) end
+        pop.owner = nil
+    end
+    if popCatcher then popCatcher:Hide() end
+end
+UI.HidePop = HidePop
+
+local function ShowPop(btn)
+    if pop and pop:IsShown() and pop.owner == btn then HidePop() return end
+    HidePop()
+    if not pop then
+        popCatcher = CreateFrame("Button", nil, UIParent)
+        popCatcher:SetAllPoints(UIParent)
+        popCatcher:SetFrameStrata("FULLSCREEN")
+        popCatcher:RegisterForClicks("AnyUp")
+        popCatcher:SetScript("OnClick", HidePop)
+        pop = CreateFrame("Frame", "WowForeverBiSAlts", UIParent, BT)
+        pop:SetFrameStrata("FULLSCREEN_DIALOG")
+        pop:EnableMouse(true)
+        Paint(pop, C.panel, C.line)
+        pop.head = Text(pop, 10, C.faint)
+        pop.head:SetPoint("TOPLEFT", 8, -6)
+        pop.icons = {}
+        for k = 1, POP_MAX do pop.icons[k] = NewIcon(pop, SMALL, true) end
+        pop:SetScript("OnHide", function() if popCatcher then popCatcher:Hide() end end)
+        tinsert(UISpecialFrames, "WowForeverBiSAlts")
+    end
+    pop:SetScale(frame:GetScale() or 1)
+    local list = btn.alts
+    pop.head:SetText("ALTERNATIVES \194\183 " .. SlotLabel(btn.slot):upper())
+    for k = 1, POP_MAX do
+        local b, a = pop.icons[k], list[k]
+        if a then
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", pop, "TOPLEFT", 8 + (k - 1) * (SMALL + ALT_GAP + 4), -22)
+            FillIcon(b, a.e, a.o)
+            b.dock = false
+        else
+            b:Hide()
+        end
+    end
+    local n = math.min(#list, POP_MAX)
+    pop:SetSize(math.max(160, 16 + n * (SMALL + ALT_GAP + 4) - ALT_GAP - 4), 22 + SMALL + 16)
+    pop:ClearAllPoints()
+    pop:SetPoint("TOPRIGHT", btn, "BOTTOMRIGHT", 0, -3)
+    pop.owner = btn
+    Border(btn, C.accent)
+    btn.text:SetText("\226\136\146")
+    popCatcher:Show()
+    pop:Show()
+end
+
+local function NewMore(parent)
+    local b = CreateFrame("Button", nil, parent, BT)
+    b:SetSize(MORE_W, MORE_H)
+    Paint(b, C.panel2, C.line)
+    b.text = Text(b, 11, C.dim, "CENTER")
+    b.text:SetPoint("CENTER", 0, 0)
+    b.flash = b:CreateTexture(nil, "BACKGROUND", nil, -7)
+    b.flash:SetPoint("TOPLEFT", -3, 3)
+    b.flash:SetPoint("BOTTOMRIGHT", 3, -3)
+    b.flash:SetColorTexture(Hex(C.accent))
+    b.flash:SetAlpha(0)
+    b.flashAnim = b.flash:CreateAnimationGroup()
+    for i = 1, 4 do
+        local f = b.flashAnim:CreateAnimation("Alpha")
+        f:SetOrder(i)
+        f:SetFromAlpha(i % 2 == 1 and 0 or 1)
+        f:SetToAlpha(i % 2 == 1 and 1 or 0)
+        f:SetDuration(0.25)
+    end
+    b:SetScript("OnEnter", function(self)
+        Border(self, C.accent)
+        Tip(self, "Alternatives", { self.tipLine or "" }, "ANCHOR_RIGHT")
+    end)
+    b:SetScript("OnLeave", function(self)
+        if not (pop and pop.owner == self) then Border(self, self.border or C.line) end
+        HideTip()
+    end)
+    b:SetScript("OnClick", ShowPop)
+    return b
+end
+
+-- mode: nil (Detailed view: the whole row), "bis" / "obt" (Simplified view's halves)
+local function NewTile(mode)
     local t = CreateFrame("Frame", nil, content, BT)
     Paint(t, C.panel, C.line)
-    t:SetWidth(ICW)
+    t.mode = mode
+    local lw = mode and SLABEL_W or LABEL_W
+    t:SetWidth(mode and SCOL_W or ICW)
+    t:SetHeight(CELL_H + 2 * TP + 2)
     -- the slot's name and flags ("Guides disagree", "BiS hidden", "done", the weapon setup's total)
     t.lbl = CreateFrame("Frame", nil, t)
     t.lbl:SetPoint("TOPLEFT", LBL_X, -(TP + 1))
     t.lbl:SetPoint("BOTTOMLEFT", LBL_X, TP + 1)
-    t.lbl:SetWidth(LABEL_W)
+    t.lbl:SetWidth(lw - 2)
     t.lbl:EnableMouse(true)
     t.lbl:SetScript("OnEnter", function(self)
         if self.tipTitle then Tip(self, self.tipTitle, self.tipLines, "ANCHOR_RIGHT") end
     end)
     t.lbl:SetScript("OnLeave", HideTip)
-    t.label = Text(t.lbl, 9, C.faint)
+    t.label = Text(t.lbl, 10, C.dim)
     t.label:SetPoint("LEFT", 0, 0)
-    t.label:SetWidth(LABEL_W)
+    t.label:SetWidth(lw - 2)
     t.label:SetWordWrap(true)
-    t.label:SetSpacing(2)
-    -- soft columns: BiS | 2nd best | alternatives
-    t.bands = {
-        Band(t, ENCH_X, ENCH_W, C.q2, 0.03, C.q2, 0.22),
-        Band(t, BIS_X, CELL_W, C.accent, 0.05, C.accent, 0.35),
-        Band(t, OBT_X, CELL_W, C.ok, 0.035, C.ok, 0.28),
-        Band(t, ALT_X, ALTS_W, "ffffff", 0.02, C.line, 1),
-    }
-    t.cells = {}
-    for r = 1, 2 do
-        t.cells[r] = { bis = NewCell(t), obt = NewCell(t), ench = NewEnch(t) }
-    end
-    t.alines = {}
-    for r = 1, 2 do
-        local line = { icons = {} }
-        for k = 1, ns.MAX_ALTS do line.icons[k] = NewIcon(t, SMALL, true) end
-        line.none = Text(t, 11, C.faint)
-        line.none:SetText("none")
-        line.more = Text(t, 11, C.dim)
-        t.alines[r] = line
+    t.label:SetSpacing(1)
+    t.more = NewMore(t)
+    if mode == "bis" then
+        t.bis, t.ench = NewCell(t, S_BIS_W), NewEnch(t)
+        t.bis:SetPoint("LEFT", t, "LEFT", S_BIS_X, 0)
+        t.enchX = S_ENCH_X
+    elseif mode == "obt" then
+        t.obt = NewCell(t, S_OBT_W)
+        t.obt:SetPoint("LEFT", t, "LEFT", S_OBT_X, 0)
+        t.more:SetPoint("LEFT", t, "LEFT", S_MORE_X, 0)
+    else
+        t.bis, t.obt, t.ench = NewCell(t), NewCell(t), NewEnch(t)
+        t.bis:SetPoint("LEFT", t, "LEFT", BIS_X, 0)
+        t.obt:SetPoint("LEFT", t, "LEFT", OBT_X, 0)
+        t.more:SetPoint("LEFT", t, "LEFT", MORE_X, 0)
+        t.enchX = ENCH_X
     end
     return t
 end
 
 -- the flags under the slot's name; returns the label text and the tooltip lines
-local function Flags(V, slot, m, setup)
+local function Flags(V, m, setup)
     local parts, tips = {}, {}
     if setup then
-        parts[#parts + 1] = setup.best and Cc(C.ok, STAR .. setup.text) or Cc(C.dim, setup.text)
+        parts[#parts + 1] = setup.best and Cc(C.ok, STAR .. setup.text) or Cc(C.faint, setup.text)
         tips[#tips + 1] = { setup.tip, C.dim }
     end
-    for _, mm in ipairs(m) do
-        local g = ns.GuideFlag(V.T, mm.slot, mm)
-        if g then
-            parts[#parts + 1] = Cc(C.accent, g.text)
-            for _, l in ipairs(g.lines) do tips[#tips + 1] = { l, C.accent } end
-            tips[#tips + 1] = { "Changed on the website (click the flag there).", C.faint }
-        end
-        if #mm.trueTop > 0 then
-            parts[#parts + 1] = Cc(C.bad, "BiS hidden")
-            local names = {}
-            for _, e in ipairs(mm.trueTop) do names[#names + 1] = ns.Item(e.id).name end
-            tips[#tips + 1] = { "Hidden by the filters: " .. table.concat(names, ", "), C.bad }
-        end
-        if mm.ownCount > 0 and mm.better == 0 and mm.ownCount >= mm.n then
-            parts[#parts + 1] = Cc(C.ok, "|T" .. CHECK .. ":10:10:0:0|t done")
-            tips[#tips + 1] = { "This character has the best item(s) for this slot.", C.ok }
-        end
+    local g = ns.GuideFlag(V.T, m.slot, m)
+    if g then
+        parts[#parts + 1] = Cc(C.accent, g.text)
+        for _, l in ipairs(g.lines) do tips[#tips + 1] = { l, C.accent } end
+        tips[#tips + 1] = { "Changed on the website (click the flag there).", C.faint }
+    end
+    if #m.trueTop > 0 then
+        parts[#parts + 1] = Cc(C.bad, "BiS hidden")
+        local names = {}
+        for _, e in ipairs(m.trueTop) do names[#names + 1] = ns.Item(e.id).name end
+        tips[#tips + 1] = { "Hidden by the filters: " .. table.concat(names, ", "), C.bad }
+    end
+    if m.ownCount > 0 and m.better == 0 and m.ownCount >= m.n then
+        parts[#parts + 1] = Cc(C.ok, "|T" .. CHECK .. ":10:10:0:0|t done")
+        tips[#tips + 1] = { "This character has the best item(s) for this slot.", C.ok }
     end
     return parts, tips
 end
 
--- Draws one tile: a slot, or "weapons" (main hand + off hand, one row each). Returns its height.
-local function FillTile(t, V, slot, side, y, x)
+-- Draws one row: a slot's row r (rings and trinkets have two). The first row of a slot carries
+-- its flags and the +N alternatives. Returns its height.
+local function FillTile(t, V, slot, r, side, y, x)
     local T, focus = V.T, UI.focus
-    local rows, lines, models, label, setup = {}, {}, {}, LABEL[slot] or slot, nil
-    if slot == "relic" then label = ns.Spec().r or "Relic" end
-    if slot == "weapons" then
-        local mh, oh = V.m.mainhand, V.m.offhand
-        mh.slot, oh.slot = "mainhand", "offhand"
-        -- 4 alternatives in all, like every row: 2 per hand, a hand with fewer leaves its spots to the other
-        local function Real(l) local c = 0 for _, e in ipairs(l) do if e.id then c = c + 1 end end return c end
-        local half = ns.MAX_ALTS / 2
-        local am, ao = Real(mh.alts), Real(oh.alts)
-        local km = math.max(half, ns.MAX_ALTS - math.min(ao, half))
-        local ko = ns.MAX_ALTS - math.min(am, km)
-        rows = { { bis = mh.rows[1].bis, obt = mh.rows[1].obt, m = mh, slot = "mainhand" },
-                 { bis = oh.rows[1].bis, obt = oh.rows[1].obt, m = oh, slot = "offhand" } }
-        lines = { { m = mh, max = km, slot = "mainhand" }, { m = oh, max = ko, slot = "offhand" } }
-        models = { mh, oh }
-        setup = ns.SetupFlag(T, "weapons")
-    else
-        local m = V.m[slot]
-        m.slot = slot
-        for i, r in ipairs(m.rows) do rows[i] = { bis = r.bis, obt = r.obt, m = m, slot = slot } end
-        lines = { { m = m, max = ns.MAX_ALTS, slot = slot } }
-        models = { m }
-        if slot == "twohand" then setup = ns.SetupFlag(T, "twohand") end
-    end
-    local nRows = #rows
-    local inner = nRows * CELL_H + (nRows - 1) * ROW_GAP
-    local h = inner + 2 * TP + 2
+    local m = V.m[slot]
+    m.slot = slot
+    local row = m.rows[r] or {}
+    local label = SlotLabel(slot)
+    if (ns.PER[slot] or 1) > 1 then label = label .. " " .. r end
+    local h = CELL_H + 2 * TP + 2
     t:ClearAllPoints()
     t:SetPoint("TOPLEFT", content, "TOPLEFT", x, -y)
-    t:SetHeight(h)
-    for _, band in ipairs(t.bands) do PlaceBand(t, band, inner) end
     -- which items show, and does the highlighted dungeon have one of them?
     local hasHit = false
-    local function O(e, role, rslot)
+    local simple = t.mode ~= nil
+    local function O(e, role)
         local hit = focus and e and e.id and ns.Hits(V, e.id, focus) or false
         if hit then hasHit = true end
-        return { role = role, slot = rslot, side = side, dock = true, worse = e and e.id and V.m[rslot].worse[e.id],
-                 lit = e and e.id and V.m[rslot].lit[e.id], hit = hit, focus = focus ~= nil,
+        return { role = role, slot = slot, side = side, dock = true, simple = simple, worse = e and e.id and m.worse[e.id],
+                 lit = e and e.id and m.lit[e.id], hit = hit, focus = focus ~= nil,
                  ench = e and e.id and T.en and T.en[e.id] }
     end
     UI.byId = UI.byId or {}
-    local function Track(b) if b.id then UI.byId[b.id] = UI.byId[b.id] or {} table.insert(UI.byId[b.id], b) end end
-    for r = 1, 2 do
-        local cells = t.cells[r]
-        if rows[r] then
-            local ry = -(TP + 1 + (r - 1) * (CELL_H + ROW_GAP))
-            cells.bis:ClearAllPoints()
-            cells.bis:SetPoint("TOPLEFT", t, "TOPLEFT", BIS_X + 5, ry)
-            cells.obt:ClearAllPoints()
-            cells.obt:SetPoint("TOPLEFT", t, "TOPLEFT", OBT_X + 5, ry)
-            FillCell(cells.bis, rows[r].bis, O(rows[r].bis, "BiS", rows[r].slot))
-            FillCell(cells.obt, rows[r].obt, O(rows[r].obt, "2nd best", rows[r].slot))
-            cells.bis:Show() cells.obt:Show()
-            -- the row's enchant: the one for its BiS (or, with no BiS, its 2nd best)
-            local src = (rows[r].bis and rows[r].bis.id) and rows[r].bis or rows[r].obt
-            local eid = src and src.id and T.en and T.en[src.id]
-            local eb = cells.ench
-            eb.id, eb.forName = eid, eid and ns.Item(src.id).name
-            if eid then
-                eb.tex:SetTexture(ns.Item(eid).icon)
-                eb:ClearAllPoints()
-                eb:SetPoint("TOPLEFT", t, "TOPLEFT", ENCH_X + math.floor((ENCH_W - ENCH_ICON) / 2), ry - math.floor((CELL_H - ENCH_ICON) / 2))
-                eb:Show()
-            else
-                eb:Hide()
-            end
-            if rows[r].bis and rows[r].bis.id then Track(cells.bis.icon) end
-            if rows[r].obt and rows[r].obt.id then Track(cells.obt.icon) end
+    local function Track(b, id) if id then UI.byId[id] = UI.byId[id] or {} table.insert(UI.byId[id], b) end end
+    if t.bis then
+        FillCell(t.bis, row.bis, O(row.bis, "BiS"))
+        if row.bis and row.bis.id then Track(t.bis.icon, row.bis.id) end
+    end
+    if t.obt then
+        FillCell(t.obt, row.obt, O(row.obt, "2nd best"))
+        if row.obt and row.obt.id then Track(t.obt.icon, row.obt.id) end
+    end
+    -- the row's enchant: the one for its BiS (or, with no BiS, its 2nd best)
+    local src = (row.bis and row.bis.id) and row.bis or row.obt
+    local eid = src and src.id and T.en and T.en[src.id]
+    local eb = t.ench
+    if eb then
+        eb.id, eb.forName = eid, eid and ns.Item(src.id).name
+        if eid then
+            eb.tex:SetTexture(ns.Item(eid).icon)
+            eb:ClearAllPoints()
+            eb:SetPoint("LEFT", t, "LEFT", t.enchX + math.floor((ENCH_W - ENCH_ICON) / 2), 0)
+            eb:Show()
         else
-            cells.bis:Hide() cells.obt:Hide() cells.ench:Hide()
+            eb:Hide()
         end
     end
-    for r = 1, 2 do
-        local line, L = t.alines[r], lines[r]
-        if L then
-            -- one line of alternatives, centred in the tile (weapons: one per hand, next to its row)
-            local ly
-            if #lines == 1 then ly = -(TP + 1 + math.floor((inner - (SMALL + 11)) / 2))
-            else ly = -(TP + 1 + (r - 1) * (CELL_H + ROW_GAP)) end
-            local k = 0
-            local m = L.m
-            for i = 1, math.min(#m.alts, L.max) do
-                local e = m.alts[i]
-                if e.id then -- (an empty spot of a Custom list is not shown among the alternatives)
-                    k = k + 1
-                    local b = line.icons[k]
-                    b:ClearAllPoints()
-                    b:SetPoint("TOPLEFT", t, "TOPLEFT", ALT_X + 6 + (k - 1) * (SMALL + ALT_GAP), ly)
-                    FillIcon(b, e, O(e, "Alt " .. k, L.slot))
-                    Track(b)
-                end
+    -- +N: the slot's alternatives (on its first row), lit like the site when one of them is
+    -- from the highlighted dungeon (accent) or a highlighted source (cyan)
+    local mb = t.more
+    local alts, anyHit, anyLit = {}, false, false
+    if r == 1 and t.mode ~= "bis" then
+        for _, e in ipairs(m.alts) do
+            if e.id and #alts < POP_MAX then -- (an empty spot of a Custom list is not an alternative)
+                local o = O(e, "Alt " .. (#alts + 1))
+                if o.hit then anyHit = true end
+                if o.lit then anyLit = true end
+                alts[#alts + 1] = { e = e, o = o }
+                Track(mb, e.id)
             end
-            for j = k + 1, ns.MAX_ALTS do line.icons[j]:Hide() end
-            line.none:ClearAllPoints()
-            line.none:SetPoint("LEFT", t, "TOPLEFT", ALT_X + 10, ly - 15)
-            line.none:SetShown(k == 0)
-            local extra = (m.custom and #m.alts > L.max) and (#m.alts - L.max) or 0
-            line.more:ClearAllPoints()
-            line.more:SetPoint("LEFT", t, "TOPLEFT", ALT_X + 8 + k * (SMALL + ALT_GAP), ly - 15)
-            line.more:SetText(extra > 0 and ("+" .. extra) or "")
-            line.more:SetShown(extra > 0)
-        else
-            for j = 1, ns.MAX_ALTS do line.icons[j]:Hide() end
-            line.none:Hide()
-            line.more:Hide()
         end
     end
-    -- the label and flags
-    local parts, tips = Flags(V, slot, models, setup)
+    mb.alts, mb.slot = alts, slot
+    if #alts > 0 then
+        mb.label = "+" .. #alts
+        mb.text:SetText(mb.label)
+        mb.border = anyHit and C.accent or (anyLit and C.hl or nil)
+        mb.text:SetTextColor(Hex(mb.border or C.dim))
+        Border(mb, mb.border or C.line)
+        mb.tipLine = "The next " .. #alts .. " after the 2nd best, in the order Forever Leveling BiS ranks them. Click to show them."
+        mb:Show()
+    else
+        mb:Hide()
+    end
+    -- the label and flags (on the slot's first row)
+    local setup = (r == 1) and ((slot == "twohand" and ns.SetupFlag(T, "twohand")) or (slot == "mainhand" and ns.SetupFlag(T, "weapons"))) or nil
+    local parts, tips = {}, {}
+    if r == 1 and not simple then parts, tips = Flags(V, m, setup) end
     local text = label
     if #parts > 0 then text = text .. "\n" .. table.concat(parts, "\n") end
     t.label:SetText(text)
     t.lbl.tipTitle = #tips > 0 and SlotLabel(slot) or nil
     t.lbl.tipLines = tips
-    -- a dungeon highlighted: its tiles stand out, the others step back
+    -- a dungeon highlighted: its rows stand out, the others step back
     if focus then
-        Border(t, hasHit and C.accent or C.line)
-        t:SetAlpha(hasHit and 1 or 0.5)
+        Border(t, (hasHit or anyHit) and C.accent or C.line)
+        t:SetAlpha((hasHit or anyHit) and 1 or 0.5)
     else
         Border(t, C.line)
         t:SetAlpha(1)
     end
+    t:SetHeight(h)
     t:Show()
     return h
 end
@@ -782,7 +841,7 @@ local function CreateCenter()
     w.how:SetPoint("TOPLEFT", w.summary, "BOTTOMLEFT", 0, -4)
     w.how:SetWidth(CENTER_W - 16)
     w.how:SetWordWrap(true)
-    w.how:SetText("Filters, Custom lists, guide picks and PvP Rank Items are made on the site; Paste from website brings them here. Switch between your saved filters with the Saved filters menu.")
+    w.how:SetText("Filters, Custom lists, guide picks and PvP Rank Items are made on the site; Paste from website brings them here. Switch between your saved filters in the row under the title.")
     w.copy = Flat(w, "Copy for website", CENTER_W - 16, 22, C.accent, function()
         return "Copy for website", { "A code with this character's items: the ones it has now are marked on the site, the ones it no longer has are unmarked. Items it never had are left as they are. On the site: paste it into Insert from addon, then OK." }
     end)
@@ -845,6 +904,127 @@ local function FillHitBar(V)
     return 16 + 10
 end
 
+-- ---------------------------------------------------------------- the wish list (middle panel)
+-- The website's wish list (the star on an item there; Paste from website brings it): folded by
+-- default, a click on its head opens it (remembered: db.wishOpen). Open: by where it drops, the
+-- place with the most still to get first; each item with its slot, points, boss and drop chance.
+local wishRows, wishHeads
+local WISH_ROW = 30
+local function NewWishRow()
+    local r = CreateFrame("Button", nil, center.wish)
+    r:SetSize(CENTER_W - 16, WISH_ROW)
+    r:RegisterForClicks("LeftButtonUp")
+    r.hi = Rect(r, "HIGHLIGHT", C.panel2, 1)
+    r.hi:SetAllPoints()
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetSize(22, 22)
+    r.icon:SetPoint("LEFT", 2, 0)
+    r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    r.name = Text(r, 11)
+    r.name:SetPoint("TOPLEFT", r.icon, "TOPRIGHT", 6, -1)
+    r.name:SetPoint("RIGHT", -34, 0)
+    r.strike = Rect(r, "OVERLAY", C.dim, 0.9)
+    r.strike:SetHeight(1)
+    r.strike:SetPoint("LEFT", r.name, "LEFT", 0, 0)
+    r.sub = Text(r, 10, C.dim)
+    r.sub:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -2)
+    r.sub:SetPoint("RIGHT", -34, 0)
+    r.chance = Text(r, 10, C.dim, "RIGHT")
+    r.chance:SetPoint("RIGHT", -2, 0)
+    r:SetScript("OnEnter", function(self) ItemTip(self) end)
+    r:SetScript("OnLeave", HideTip)
+    -- a click shows the item in the lists (Shift / Ctrl: link / try on)
+    r:SetScript("OnClick", function(self)
+        if IsModifiedClick and (IsModifiedClick("CHATLINK") or IsModifiedClick("DRESSUP")) then ItemClick(self) return end
+        if scroll then scroll:SetVerticalScroll(0) end
+        for _, b in ipairs((UI.byId or {})[self.id] or {}) do
+            if b:IsVisible() then b.flashAnim:Stop() b.flashAnim:Play() end
+        end
+    end)
+    return r
+end
+local function NewWishHead()
+    local fs = Text(center.wish, 11, C.text)
+    fs:SetWidth(CENTER_W - 16)
+    return fs
+end
+
+local function CreateWish()
+    local w = CreateFrame("Frame", nil, center)
+    w:SetWidth(CENTER_W - 16)
+    center.wish = w
+    local head = CreateFrame("Button", nil, w)
+    head:SetSize(CENTER_W - 16, 20)
+    head:SetPoint("TOPLEFT", 0, 0)
+    head.text = Text(head, 12, C.text)
+    head.text:SetPoint("LEFT", 0, 0)
+    head.count = Text(head, 10, C.dim, "RIGHT")
+    head.count:SetPoint("RIGHT", 0, 0)
+    head:SetScript("OnClick", function() ns.db.wishOpen = not ns.db.wishOpen or nil UI.Refresh() end)
+    head:SetScript("OnEnter", function(self)
+        Tip(self, "Wish list", { "The items you want to go for, by where they drop. Star an item on the website; Copy to addon and Paste from website bring the list here.",
+                                 { "Click: open or fold it.", C.faint } })
+    end)
+    head:SetScript("OnLeave", HideTip)
+    w.head = head
+    w.none = Text(w, 10, C.faint)
+    w.none:SetWidth(CENTER_W - 16)
+    w.none:SetWordWrap(true)
+    wishRows, wishHeads = Pool(NewWishRow), Pool(NewWishHead)
+end
+
+-- returns the section's height
+local function FillWish(V)
+    Release(wishRows) Release(wishHeads)
+    local w = center.wish
+    local groups, togo, got = ns.WishGroups(V.T)
+    local open = ns.db.wishOpen == true
+    w.head.text:SetText(Cc(C.faint, open and "- " or "+ ") .. STAR .. " Wish list")
+    w.head.count:SetText((togo + got > 0) and (togo .. " to go" .. (got > 0 and (" \194\183 " .. got .. " collected") or "")) or "")
+    local y = 22
+    if not open then w.none:Hide() w:SetHeight(y) return y end
+    if #groups == 0 then
+        w.none:SetText("Nothing on the wish list yet. On the website, hover an item and click the star in its top-right corner; then Copy to addon and Paste from website.")
+        w.none:ClearAllPoints()
+        w.none:SetPoint("TOPLEFT", 0, -y)
+        w.none:Show()
+        y = y + (w.none:GetStringHeight() or 40) + 4
+        w:SetHeight(y)
+        return y
+    end
+    w.none:Hide()
+    for _, g in ipairs(groups) do
+        local fs = Take(wishHeads)
+        fs:ClearAllPoints()
+        fs:SetPoint("TOPLEFT", w, "TOPLEFT", 0, -(y + 4))
+        fs:SetText(g.name .. "  " .. Cc(C.dim, g.left .. " to go"))
+        y = y + 20
+        for _, x in ipairs(g.rows) do
+            local r = Take(wishRows)
+            local it = ns.Item(x.id)
+            r.id, r.slot, r.role, r.dock, r.st = x.id, x.slot, nil, false, x.st
+            r.icon:SetTexture(it.icon)
+            r.name:SetText(it.name .. (x.st and ("  " .. Cc(C.accent, tostring(x.st))) or ""))
+            r.name:SetTextColor(Hex(QN[it.q] or QN[1]))
+            local sub = {}
+            if x.slot then sub[#sub + 1] = SlotLabel(x.slot) end
+            if x.tier then sub[#sub + 1] = x.tier end
+            if x.boss then sub[#sub + 1] = x.boss elseif not (ns.Src(x.id) or {}).i then sub[#sub + 1] = it.src or "" end
+            r.sub:SetText(table.concat(sub, " \194\183 "))
+            r.chance:SetText(x.x and string.format("%.1f%%", x.x) or "")
+            r:SetAlpha(x.owned and 0.45 or 1)
+            r.strike:SetWidth(math.max(1, math.min(r.name:GetStringWidth() or 0, CENTER_W - 60)))
+            r.strike:SetShown(x.owned)
+            r:ClearAllPoints()
+            r:SetPoint("TOPLEFT", w, "TOPLEFT", 0, -y)
+            y = y + WISH_ROW
+        end
+        y = y + 4
+    end
+    w:SetHeight(y)
+    return y
+end
+
 local function InfoLine(i)
     local l = center.lines[i]
     if not l then
@@ -864,6 +1044,7 @@ local function FillCenter(V)
     L[#L + 1] = Cc(C.faint, "- ") .. Cc(C.text, "Hover") .. Cc(C.faint, " an item: its tooltip appears here")
     L[#L + 1] = Cc(C.faint, "- ") .. Cc(C.text, "Shift-click") .. Cc(C.faint, ": link it in chat; ") .. Cc(C.text, "Ctrl-click") .. Cc(C.faint, ": try it on")
     L[#L + 1] = Cc(C.faint, "- ") .. Cc(C.text, "Checks") .. Cc(C.faint, ": items this character has (worn, bags, bank)")
+    L[#L + 1] = Cc(C.faint, "- ") .. STAR .. Cc(C.faint, ": on your wish list (starred on the website)")
     if V.prog.tot > 0 then
         L[#L + 1] = Cc(C.dim, "BiS points: ") .. Cc(C.text, string.format("%.1f", V.prog.tot))
             .. Cc(C.dim, " \194\183 collected ") .. Cc(C.text, string.format("%.1f", V.prog.got))
@@ -901,7 +1082,11 @@ local function FillCenter(V)
     local wh = 10 + 5 + (w.when:GetStringHeight() or 13) + 3 + (w.summary:GetStringHeight() or 13) + 4
         + (w.how:GetStringHeight() or 26) + 8 + 22 + 5 + 22 + 8 + (w.ver:GetStringHeight() or 13) + 3 + (w.credit:GetStringHeight() or 13)
     w:SetHeight(wh)
-    local h = 8 + y + 5 + 10 + wh + FillHitBar(V) + 10
+    local hy = 8 + y + 5 + 10 + wh
+    hy = hy + FillHitBar(V)
+    center.wish:ClearAllPoints()
+    center.wish:SetPoint("TOPLEFT", center, "TOPLEFT", 8, -hy)
+    local h = hy + FillWish(V) + 10
     center:SetHeight(h)
     return h
 end
@@ -1249,21 +1434,6 @@ local function SpecMenu(anchor)
     ShowMenu(anchor, entries)
 end
 
-local function DungeonMenu(anchor)
-    local entries = {}
-    if UI.focus then entries[#entries + 1] = { text = "Overview (all items)", func = function() SetFocus(nil) end } end
-    local kind
-    for _, d in ipairs(ns.DungeonCounts(UI.V)) do
-        if d.type ~= kind then
-            kind = d.type
-            entries[#entries + 1] = { header = kind == "raid" and "Raids" or "Dungeons" }
-        end
-        entries[#entries + 1] = { text = d.name .. " (" .. d.n .. ")", checked = UI.focus == d.name, func = function() SetFocus(d.name) end }
-    end
-    if #entries == 0 then entries[1] = { header = "No dungeon has items still to get" } end
-    ShowMenu(anchor, entries)
-end
-
 local function Dropdown(parent, w, onClick)
     local b = CreateFrame("Button", nil, parent, BT)
     b:SetSize(w, 24)
@@ -1327,7 +1497,6 @@ local function SegFill(s, items)
     s:SetWidth(x + 1)
 end
 
-local PROG_TRACK = 66
 local function CreateTop()
     local bar = CreateFrame("Frame", nil, frame, BT)
     Paint(bar, C.panel)
@@ -1355,40 +1524,33 @@ local function CreateTop()
     top.tiers:SetPoint("LEFT", top.specDD, "RIGHT", 10, 0)
     top.fac = Segment(bar)
     top.fac:SetPoint("LEFT", top.tiers, "RIGHT", 10, 0)
-    top.dungeon = Dropdown(bar, 150, function(self) DungeonMenu(self) end)
-    top.dungeon:SetPoint("LEFT", top.fac, "RIGHT", 10, 0)
-    top.dungeon.tip = { "Highlight a dungeon", { "Its items light up in the lists, the others step back; the Dungeons panel lists them by boss. Only upgrades: not what this character has, nor items ranked below it." } }
-    -- BiS progress: points collected of the BiS row's points
-    top.prog = CreateFrame("Frame", nil, bar, BT)
-    Paint(top.prog, nil, C.line)
-    top.prog:SetSize(140, 22)
-    top.prog:SetPoint("LEFT", top.dungeon, "RIGHT", 10, 0)
-    top.prog:EnableMouse(true)
-    top.prog.label = Text(top.prog, 11, C.dim)
-    top.prog.label:SetPoint("LEFT", 9, 0)
-    top.prog.label:SetText("BiS")
-    top.prog.track = Rect(top.prog, "ARTWORK", C.panel2, 1)
-    top.prog.track:SetSize(PROG_TRACK, 7)
-    top.prog.track:SetPoint("LEFT", 32, 0)
-    top.prog.fill = Rect(top.prog, "OVERLAY", C.ok, 1)
-    top.prog.fill:SetHeight(7)
-    top.prog.fill:SetPoint("LEFT", top.prog.track, "LEFT", 0, 0)
-    top.prog.pct = Text(top.prog, 12, C.text, "RIGHT")
-    top.prog.pct:SetPoint("RIGHT", -9, 0)
-    top.prog:SetScript("OnEnter", function(self) if self.tip then Tip(self, "BiS progress", self.tip) end end)
-    top.prog:SetScript("OnLeave", HideTip)
-    -- BIS Collected n / m
-    top.got = CreateFrame("Frame", nil, bar, BT)
-    Paint(top.got, nil, C.line)
-    top.got:SetSize(116, 22)
-    top.got:SetPoint("LEFT", top.prog, "RIGHT", 8, 0)
-    top.got:EnableMouse(true)
-    top.got.text = Text(top.got, 12, C.dim, "CENTER")
-    top.got.text:SetPoint("CENTER")
-    top.got:SetScript("OnEnter", function(self)
-        Tip(self, "BIS Collected", { "Best in slot items this character has, of the BiS row as the filters show it (weapons: the better of two-hander or main + off hand)." })
+    -- Detailed / Simplified view (the site's switch; saved for all characters: db.view = "simple")
+    local sw = CreateFrame("Button", nil, bar)
+    sw:SetSize(190, 24)
+    sw:SetPoint("LEFT", top.fac, "RIGHT", 14, 0)
+    sw.left = Text(sw, 12, C.text, "RIGHT")
+    sw.left:SetPoint("LEFT", 0, 0)
+    sw.left:SetText("Detailed view")
+    sw.track = CreateFrame("Frame", nil, sw, BT)
+    Paint(sw.track, C.panel2, C.line)
+    sw.track:SetSize(30, 16)
+    sw.track:SetPoint("LEFT", sw.left, "RIGHT", 8, 0)
+    sw.knob = Rect(sw.track, "OVERLAY", C.text, 1)
+    sw.knob:SetSize(12, 12)
+    sw.right = Text(sw, 12, C.dim)
+    sw.right:SetPoint("LEFT", sw.track, "RIGHT", 8, 0)
+    sw.right:SetText("Simplified view")
+    sw:SetScript("OnClick", function()
+        ns.db.view = (ns.db.view == "simple") and nil or "simple"
+        UI.Refresh()
     end)
-    top.got:SetScript("OnLeave", HideTip)
+    sw:SetScript("OnEnter", function(self)
+        Border(self.track, C.accent)
+        Tip(self, "View", { "Detailed view: each slot in one row, with points and every detail.",
+            "Simplified view: every BiS on the left, 2nd best and alternatives on the right; no points or other extras." })
+    end)
+    sw:SetScript("OnLeave", function(self) Border(self.track, C.line) HideTip() end)
+    top.view = sw
     -- window size and close
     local close = Flat(bar, "x", 22, 22, C.dim, function() return "Close", { "Escape closes it too." } end)
     close:SetPoint("RIGHT", -PAD, 0)
@@ -1427,223 +1589,145 @@ local function RefreshTop(V)
                           onClick = function() ns.char.faction = name UI.focus = nil UI.Refresh() end }
     end
     SegFill(top.fac, fac)
-    if UI.focus then
-        local f = UI.focus
-        top.dungeon.text:SetText(f:sub(1, 5) == "type:" and (ns.TYPE[f:sub(6)] or f:sub(6)) or f)
-        top.dungeon.text:SetTextColor(Hex(C.accent))
-    else
-        top.dungeon.text:SetText("Highlight a dungeon...")
-        top.dungeon.text:SetTextColor(Hex(C.text))
-    end
-    local p = V.prog
-    if p.tot > 0 then
-        local pc = math.floor(100 * p.got / p.tot + 0.5)
-        top.prog.fill:SetWidth(math.max(0.01, PROG_TRACK * p.got / p.tot))
-        top.prog.fill:SetShown(p.got > 0)
-        top.prog.pct:SetText(pc .. "%")
-        top.prog.tip = { string.format("%.1f of %.1f Forever Leveling BiS points collected (%d of %d BiS items).", p.got, p.tot, p.own, p.n),
-                         "Follows the filters: hiding a source changes the BiS row and so this bar." }
-        top.prog:Show()
-    else
-        top.prog:Hide()
-    end
-    top.got.text:SetText("BIS Collected " .. p.own .. " / " .. p.n .. "  |T" .. CHECK .. ":12:12:0:0|t")
-    top.got.text:SetTextColor(Hex(p.own > 0 and C.ok or C.dim))
-    Border(top.got, p.own > 0 and C.okdark or C.line)
+    local simple = ns.db.view == "simple"
+    local sw = top.view
+    sw.knob:ClearAllPoints()
+    sw.knob:SetPoint("LEFT", sw.track, "LEFT", simple and 16 or 2, 0)
+    sw.track:SetBackdropColor(Hex(simple and C.okdark or C.panel2))
+    sw.left:SetTextColor(Hex(simple and C.dim or C.text))
+    sw.right:SetTextColor(Hex(simple and C.text or C.dim))
 end
 
--- ---------------------------------------------------------------- the sources row
-local chips
-local function NewChip()
-    local c = CreateFrame("Frame", nil, top.chips, BT)
-    Paint(c, nil, C.line)
-    c:SetHeight(20)
-    c:EnableMouse(true)
-    c.dot = Text(c, 13)
-    c.dot:SetPoint("LEFT", 7, 0)
-    c.dot:SetText("\226\128\162")
-    c.name = Text(c, 12, C.dim)
-    c.name:SetPoint("LEFT", c.dot, "RIGHT", 4, 0)
-    c.strike = Rect(c, "OVERLAY", C.dim, 0.9)
-    c.strike:SetHeight(1)
-    c.strike:SetPoint("LEFT", c.name, "LEFT", 0, 0)
-    c.state = Text(c, 9, C.dim)
-    c.state:SetPoint("LEFT", c.name, "RIGHT", 5, 0)
-    c:SetScript("OnEnter", function(self) if self.tip then Tip(self, self.tip[1], self.tip[2]) end end)
-    c:SetScript("OnLeave", HideTip)
-    return c
+-- ---------------------------------------------------------------- the filters row
+-- The website's saved filters as buttons (the site's Saved filters panel: Guide BiS, Custom list,
+-- the ones saved there), the one in use lit; on the right "Ranked for": place, time of day, enemy.
+-- (User 2026-12-18: the filters made on the website, visible; the source chips are gone.)
+local fbuttons
+local function NewFilterButton()
+    local b = CreateFrame("Button", nil, top.chips, BT)
+    Paint(b, C.panel2, C.line)
+    b:SetHeight(22)
+    b.text = Text(b, 12, C.dim)
+    b.text:SetPoint("LEFT", 9, 0)
+    b.sub = Text(b, 10, C.faint)
+    b.sub:SetPoint("LEFT", b.text, "RIGHT", 6, 0)
+    b:SetScript("OnEnter", function(self)
+        Border(self, C.accent)
+        if self.tip then Tip(self, self.tip[1], self.tip[2]) end
+    end)
+    b:SetScript("OnLeave", function(self) Border(self, self.on and C.accent or C.line) HideTip() end)
+    b:SetScript("OnClick", function(self)
+        local T2 = UI.V and UI.V.T
+        if T2 and self.which ~= false then UI.focus = ns.ApplyPreset(T2, self.which) ns.Changed() end
+    end)
+    return b
 end
 
-local STATE_TEXT = { hi = "HIGHLIGHT", hide = "HIDDEN", hideEpic = "EPIC HIDDEN" }
-local STATE_SAYS = { hi = "highlighted", hide = "hidden", hideEpic = "epics hidden (blues still shown)" }
+local PICK_UI = { { k = "place", list = "places", none = "Anywhere", w = 168, tip = "Some gear is better in one kind of area (e.g. forests)." },
+                  { k = "time", list = "times", none = "Any time", w = 96, tip = "Some gear is better by day or by night." },
+                  { k = "enemy", list = "types", none = "Any enemy", w = 130, tip = "Some gear is better against one kind of enemy (e.g. undead)." } }
 
 -- returns the row's height
 local function RefreshChips(V)
-    Release(chips)
+    Release(fbuttons)
     local row = top.chips
-    for _, x in ipairs(row.extras) do x:Hide() end
-    local maxX = W - 2 * PAD
-    local x, y, lineH = 0, 4, 22
-    local function Place(w)
-        if x + w > maxX and x > 0 then x, y = 0, y + lineH end
-        local px = x
-        x = x + w
-        return px, y
-    end
-    local function Label(i, text)
-        local l = row.extras[i]
-        if not l then l = Text(row, 10, C.faint) row.extras[i] = l end
-        l:SetText(text)
-        local w = (l:GetStringWidth() or 40) + 6
-        local px, py = Place(w)
-        l:ClearAllPoints()
-        l:SetPoint("TOPLEFT", row, "TOPLEFT", PAD + px, -(py + 5))
-        l:Show()
-    end
-    local function Sep(i)
-        local s = row.seps[i]
-        if not s then s = Rect(row, "ARTWORK", C.line, 1) s:SetSize(1, 16) row.seps[i] = s end
-        local px, py = Place(13)
-        s:ClearAllPoints()
-        s:SetPoint("TOPLEFT", row, "TOPLEFT", PAD + px + 6, -(py + 2))
-        s:Show()
-    end
-    for _, s in ipairs(row.seps) do s:Hide() end
-    -- the saved filters menu (the site's Saved filters panel): Guide BIS, Custom list, the site's saved filters
     local T = V.T
-    local on = ns.PresetOn(T, UI.focus)
-    local presets = ns.Presets(T)
-    local pd = row.preset
-    if not pd then
-        pd = Dropdown(row, 120, function(self)
-            local T2 = UI.V and UI.V.T
-            local cur = ns.PresetOn(T2, UI.focus)
-            local function Pick(which) return function() UI.focus = ns.ApplyPreset(T2, which) ns.Changed() end end
-            local entries = { { header = "Saved filters" },
-                              { text = "Guide BIS", checked = cur == -1, func = Pick(-1) } }
-            if ns.HasCustom(T2) then entries[#entries + 1] = { text = "Custom list", checked = cur == "custom", func = Pick("custom") } end
-            local ps = ns.Presets(T2)
-            for i, p in ipairs(ps) do
-                -- its name and, small and dim, what it does at a glance (the site's badges)
-                local b = ns.FilterBadges(p.f, p.h)
-                entries[#entries + 1] = { text = p.n .. "  " .. Cc(C.faint, #b > 0 and table.concat(b, " \194\183 ") or "Full list"),
-                                          checked = cur == i, func = Pick(i) }
-            end
-            if #ps == 0 then entries[#entries + 1] = { header = "Save filters on the website first" } end
-            ShowMenu(self, entries)
-        end)
-        pd:SetHeight(20)
-        row.preset = pd
-    end
-    local pdText = (on == -1 and "Guide BIS") or (on == "custom" and "Custom list") or (type(on) == "number" and presets[on] and presets[on].n)
-        or "Website's filters"
-    pd.text:SetText(pdText)
-    local pw = math.min(200, math.max(90, (pd.text:GetStringWidth() or 60) + 32))
-    pd:SetWidth(pw)
-    pd.tip = { "Saved filters", { "Switch between your saved filters from the website: " .. #presets .. " for this tier."
-        .. " Picking one uses its source filters and highlighted dungeon; Guide BIS shows everything.",
-        { "Make or change them on the website, then Copy to addon and Paste from website here.", C.faint } } }
-    do
-        local px, py = Place(pw + 5)
-        pd:ClearAllPoints()
-        pd:SetPoint("TOPLEFT", row, "TOPLEFT", PAD + px, -py)
-        pd:Show()
-    end
-    Sep(1)
-    Label(1, "Sources")
-    local list = ns.Chips(V.T)
-    local sep, reps, hidden = 1, false, nil
-    local chipList = {}
-    for _, ch in ipairs(list) do if ch.kind == "hid" then hidden = ch else chipList[#chipList + 1] = ch end end
-    list = chipList
-    for _, ch in ipairs(list) do
-        if ch.kind == "pvp" then sep = sep + 1 Sep(sep) end
-        if ch.kind == "rep" and not reps then
-            reps = true
-            sep = sep + 1
-            Sep(sep)
-            Label(2, "Reputation")
-        end
-        local c = Take(chips)
-        local color = ch.kind == "pvp" and C.bad or SRC[ch.kind == "rep" and "rep" or ch.key] or SRC.other
-        c.dot:SetTextColor(Hex(color))
-        c.name:SetText(ch.name)
-        local st = ch.state
-        local stText = ch.kind == "pvp" and (st == "on" and "INCLUDED" or "OFF") or STATE_TEXT[st or ""] or ""
-        c.state:SetText(stText)
-        local nameColor, border, stColor, alpha, strike = C.dim, C.line, C.dim, 1, false
-        if ch.kind == "pvp" then
-            if st == "on" then nameColor, border, stColor = C.text, C.bad, C.bad end
-        elseif st == "hi" then nameColor, border, stColor = C.text, C.hl, C.hl
-        elseif st == "hide" then stColor, alpha, strike = C.bad, 0.5, true
-        elseif st == "hideEpic" then border, stColor, alpha, strike = C.q4, C.q4, 0.75, true end
-        c.name:SetTextColor(Hex(nameColor))
-        c.state:SetTextColor(Hex(stColor))
-        Border(c, border)
-        c:SetAlpha(alpha)
-        c.strike:SetWidth(math.max(1, c.name:GetStringWidth() or 1))
-        c.strike:SetShown(strike)
-        local w = 7 + 8 + 4 + (c.name:GetStringWidth() or 40) + (stText ~= "" and (5 + (c.state:GetStringWidth() or 30)) or 0) + 9
-        c:SetWidth(w)
-        local px, py = Place(w + 5)
-        c:ClearAllPoints()
-        c:SetPoint("TOPLEFT", row, "TOPLEFT", PAD + px, -py)
-        -- the tooltip: what it is and how the website has it
-        local lines = {}
-        if ch.kind == "pvp" then
-            lines[1] = "PvP rank items (honor gear such as Premier Grand Marshal's) are in the lists only when this is on: Best in slot is then Forever Leveling BiS's set with them. Battleground reputation rewards count like any other item either way."
-            lines[2] = { "Now: " .. (st == "on" and "included" or "off") .. ".", C.text }
-        else
-            if ch.kind == "rep" then lines[#lines + 1] = "Needs " .. ch.rep .. (ch.standings ~= "" and (" at " .. ch.standings) or "") end
-            lines[#lines + 1] = ch.n and (ch.n .. " item(s) in these lists.") or nil
-            lines[#lines + 1] = { "Now: " .. (STATE_SAYS[st or ""] or "shown") .. ".", C.text }
-        end
-        lines[#lines + 1] = { "Switch with Saved filters (left of Sources); make filters on the website.", C.faint }
-        c.tip = { ch.name, lines }
-    end
-    -- items hidden on the website: "Hidden (n)", a menu of them (icon, name, tooltip); a click brings one back
-    local hd = row.hidden
-    if hidden then
-        if not hd then
-            hd = Dropdown(row, 110, function(self)
-                local h = self.list
-                if not h then return end
-                local entries = { { header = "Hidden items" } }
-                for _, it in ipairs(h.items) do
-                    local key = it.key
-                    entries[#entries + 1] = { text = it.name, icon = ns.Item(it.id).icon, id = it.id, tipLine = "Click: bring it back",
-                                              func = function() ns.Unhide(UI.V.T, key) ns.Changed() end }
-                end
-                if #h.items > 1 then
-                    entries[#entries + 1] = { text = "bring all back", func = function() ns.Unhide(UI.V.T, "*") ns.Changed() end }
+    -- Ranked for: the pickers sit at the right end
+    local picks = ns.Picks()
+    local px = W - 2 * PAD
+    if not row.pick then
+        row.pick = {}
+        for i = #PICK_UI, 1, -1 do
+            local P = PICK_UI[i]
+            local dd = Dropdown(row, P.w, function(self)
+                local entries = { { text = P.none, checked = ns.Picks()[P.k] == nil, func = function()
+                    ns.db.picks = ns.db.picks or {} ns.db.picks[P.k] = nil UI.Refresh() end } }
+                for _, key in ipairs(((ns.Data or {}).picks or {})[P.list] or {}) do
+                    entries[#entries + 1] = { text = ns.PICKN[key] or key, checked = ns.Picks()[P.k] == key, func = function()
+                        ns.db.picks = ns.db.picks or {} ns.db.picks[P.k] = key UI.Refresh() end }
                 end
                 ShowMenu(self, entries)
             end)
-            hd:SetHeight(20)
-            row.hidden = hd
+            dd:SetHeight(22)
+            dd.tip = { "Ranked for", { P.tip, "The lists are the Best in slot for anywhere. A pick adds what an item is worth there (Forever Leveling BiS's Biome and Enemy picks) and moves it up.",
+                                       { "Saved for all characters.", C.faint } } }
+            row.pick[i] = dd
         end
-        hd.list = hidden
-        hd.text:SetText(hidden.name)
-        local hw = (hd.text:GetStringWidth() or 70) + 32
-        hd:SetWidth(hw)
-        hd.tip = { hidden.name, { "Items you hid on the website with the button on the item. Click: the list; click one to bring it back (hover it for its tooltip).",
-                                  { "Saved in this tier's filters, like on the site.", C.faint } } }
-        sep = sep + 1
-        Sep(sep)
-        local px, py = Place(hw + 5)
-        hd:ClearAllPoints()
-        hd:SetPoint("TOPLEFT", row, "TOPLEFT", PAD + px, -py)
-        hd:Show()
-    elseif hd then
-        hd:Hide()
+        row.pickLabel = Text(row, 10, C.faint)
+        row.pickLabel:SetText("RANKED FOR")
     end
-    local h = y + lineH + 4
+    local hasPicks = (ns.Data or {}).picks ~= nil
+    local x = W - PAD
+    for i = #PICK_UI, 1, -1 do
+        local P, dd = PICK_UI[i], row.pick[i]
+        x = x - P.w
+        dd:ClearAllPoints()
+        dd:SetPoint("TOPLEFT", row, "TOPLEFT", x, -5)
+        local v = picks[P.k]
+        dd.text:SetText(v and (ns.PICKN[v] or v) or P.none)
+        dd.text:SetTextColor(Hex(v and C.accent or C.dim))
+        dd:SetShown(hasPicks)
+        x = x - 6
+    end
+    row.pickLabel:ClearAllPoints()
+    row.pickLabel:SetPoint("RIGHT", row, "TOPLEFT", x - 4, -16)
+    row.pickLabel:SetShown(hasPicks)
+    local maxX = hasPicks and (x - 90) or (W - PAD)
+    -- the saved filters
+    if not row.head then
+        row.head = Text(row, 10, C.faint)
+        row.head:SetText("SAVED FILTERS")
+        row.hint = Text(row, 11, C.faint)
+        row.hint:SetText("Save filters on the website, then Copy to addon and Paste from website here.")
+    end
+    row.head:ClearAllPoints()
+    row.head:SetPoint("LEFT", row, "TOPLEFT", PAD + 2, -16)
+    local on = ns.PresetOn(T, UI.focus)
+    local list = { { which = -1, name = "Guide BiS", sub = "Full list", tip = { "Guide BiS", { "Every source shown: Forever Leveling BiS's ranking as it is." } } } }
+    if ns.HasCustom(T) then
+        list[#list + 1] = { which = "custom", name = "Custom list", tip = { "Custom list", { "Your own BiS list, made on the website." } } }
+    end
+    for i, p in ipairs(ns.Presets(T)) do
+        local b = ns.FilterBadges(p.f, p.h)
+        list[#list + 1] = { which = i, name = p.n, sub = #b > 0 and table.concat(b, " \194\183 ") or "Full list",
+                            tip = { p.n, { "Saved on the website: " .. (#b > 0 and table.concat(b, ", ") or "every source shown") .. ".",
+                                           { "Make or change them on the website, then Copy to addon and Paste from website here.", C.faint } } } }
+    end
+    if on == nil then
+        -- the filters as the website had them, when they are none of the saved ones
+        local b = ns.FilterBadges(ns.View(T).f, UI.focus)
+        table.insert(list, 2, { which = false, name = "Website's filters", sub = #b > 0 and table.concat(b, " \194\183 ") or nil,
+                                tip = { "Website's filters", { "The filters this tier had on the website when you copied them: " .. (#b > 0 and table.concat(b, ", ") or "none") .. ".",
+                                                               { "Pick a saved filter to switch; Paste from website again brings these back.", C.faint } } } })
+        on = false
+    end
+    local bx, by = PAD + 2 + (row.head:GetStringWidth() or 80) + 12, 5
+    for _, f in ipairs(list) do
+        local b = Take(fbuttons)
+        b.which, b.tip, b.on = f.which, f.tip, (on == f.which)
+        b.text:SetText(f.name)
+        b.text:SetTextColor(Hex(b.on and C.text or C.dim))
+        b.sub:SetText(f.sub or "")
+        local w = 18 + (b.text:GetStringWidth() or 60) + (f.sub and (6 + math.min(160, b.sub:GetStringWidth() or 40)) or 0)
+        b.sub:SetWidth(math.min(160, (b.sub:GetStringWidth() or 40) + 2))
+        b:SetWidth(w)
+        if bx + w > maxX and bx > PAD + 100 then bx, by = PAD + 2 + (row.head:GetStringWidth() or 80) + 12, by + 26 end
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", row, "TOPLEFT", bx, -by)
+        Border(b, b.on and C.accent or C.line)
+        b:SetBackdropColor(Hex(b.on and C.panel2 or C.panel))
+        bx = bx + w + 6
+    end
+    row.hint:ClearAllPoints()
+    row.hint:SetPoint("LEFT", row, "TOPLEFT", bx + 4, -(by + 11))
+    row.hint:SetShown(#ns.Presets(T) == 0)
+    local h = by + 22 + 6
     row:SetHeight(h)
     return h
 end
 
 -- ---------------------------------------------------------------- the window
-local leftTiles, rightTiles
+local leftTiles, rightTiles, bisTiles, obtTiles
 
 local function Create()
     frame = CreateFrame("Frame", "WowForeverBiSFrame", UIParent, BT)
@@ -1669,78 +1753,105 @@ local function Create()
     frame:SetScale(math.max(0.5, math.min(1.5, scale)))
     local pt = ns.db.point
     if pt then frame:SetPoint(pt[1], UIParent, pt[2], pt[3], pt[4]) else frame:SetPoint("CENTER") end
-    -- a fully black window, like a page of the site on a black screen
+    -- the site's page background
     frame:SetBackdrop(PLAIN)
-    frame:SetBackdropColor(0, 0, 0, 1)
+    frame:SetBackdropColor(Hex(C.bg))
     frame:SetBackdropBorderColor(Hex(C.line))
     frame:Hide()
-    frame:SetScript("OnHide", HideMenu)
+    frame:SetScript("OnHide", function() HideMenu() HidePop() end)
     table.insert(UISpecialFrames, "WowForeverBiSFrame") -- (Escape closes it)
 
     CreateTop()
-    -- the sources row
+    -- the filters row
     top.chips = CreateFrame("Frame", nil, frame, BT)
     Paint(top.chips, C.panel)
     top.chips:SetPoint("TOPLEFT", top.bar, "BOTTOMLEFT", 0, 0)
     top.chips:SetPoint("TOPRIGHT", top.bar, "BOTTOMRIGHT", 0, 0)
     top.chips:SetHeight(30)
-    top.chips.extras, top.chips.seps = {}, {}
     local ln = Rect(top.chips, "ARTWORK", C.line, 1)
     ln:SetHeight(1)
     ln:SetPoint("BOTTOMLEFT")
     ln:SetPoint("BOTTOMRIGHT")
-    chips = Pool(NewChip)
+    fbuttons = Pool(NewFilterButton)
 
     -- the lists, the middle panel and the Dungeons panel scroll together
     scroll = CreateFrame("ScrollFrame", "WowForeverBiSScroll", frame, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", top.chips, "BOTTOMLEFT", PAD, -8)
     scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -(PAD + SCROLLBAR), PAD)
+    scroll:HookScript("OnVerticalScroll", HidePop)
     content = CreateFrame("Frame", nil, scroll)
     content:SetSize(CW, 1)
     scroll:SetScrollChild(content)
-    content.heads = {}
-    for i, x in ipairs({ 0, ICW + GAP + CENTER_W + GAP }) do
-        for _, h in ipairs({ { "ENCH.", ENCH_X - 4, C.q2 }, { "BIS", BIS_X, C.accent }, { "2ND BEST", OBT_X, C.ok }, { "ALTERNATIVES", ALT_X, C.faint } }) do
-            local fs = Text(content, 9, h[3])
-            fs:SetPoint("TOPLEFT", content, "TOPLEFT", x + h[2] + 5, -1)
-            fs:SetText(h[1])
-            content.heads[#content.heads + 1] = fs
+    -- the column heads: Detailed view (both sides: Ench. BiS 2nd best Alt.) and Simplified view
+    -- (left: Ench. BiS twice; right: 2nd best Alt. twice)
+    content.heads, content.sheads = {}, {}
+    local function Head(list, x, h)
+        local fs = Text(content, 10, h[3])
+        fs:SetPoint("TOPLEFT", content, "TOPLEFT", x + h[2], -1)
+        fs:SetText(h[1])
+        list[#list + 1] = fs
+    end
+    local RX = ICW + GAP + CENTER_W + GAP
+    for _, x in ipairs({ 0, RX }) do
+        for _, h in ipairs({ { "ENCH.", ENCH_X - 2, C.q2 }, { "BIS", BIS_X, C.accent }, { "2ND BEST", OBT_X, C.ok }, { "ALT.", MORE_X + 6, C.faint } }) do
+            Head(content.heads, x, h)
         end
     end
+    for _, x in ipairs({ 0, SCOL_W + CG }) do
+        Head(content.sheads, x, { "ENCH.", S_ENCH_X - 2, C.q2 })
+        Head(content.sheads, x, { "BIS", S_BIS_X, C.accent })
+        Head(content.sheads, RX + x, { "2ND BEST", S_OBT_X, C.ok })
+        Head(content.sheads, RX + x, { "ALT.", S_MORE_X + 6, C.faint })
+    end
     leftTiles, rightTiles = Pool(NewTile), Pool(NewTile)
+    bisTiles = Pool(function() return NewTile("bis") end)
+    obtTiles = Pool(function() return NewTile("obt") end)
     CreateCenter()
+    CreateWish()
     CreateFarm()
 end
 
 -- Sources row height decides where the lists start.
 local function Layout(V)
     UI.byId = {}
-    Release(leftTiles)
-    Release(rightTiles)
+    Release(leftTiles) Release(rightTiles) Release(bisTiles) Release(obtTiles)
     local T = V.T
     local view = ns.View(T)
     local function Has(slot) return view.customOn or #V.m[slot].all > 0 end
-    -- left column: a weapon tile only where the spec has items for it; Custom lists keep one tile per slot
-    local y = 16
+    -- the rows of each column: weapons only where the spec has items for them (Custom lists keep
+    -- every slot); rings and trinkets one row each
+    local colL, colR = {}, {}
     for _, slot in ipairs(LEFT) do
-        local list = {}
-        if slot == "twohand" then if Has("twohand") then list = { "twohand" } end
-        elseif slot == "weapons" then
-            if view.customOn then list = { "mainhand", "offhand" }
-            elseif Has("mainhand") or Has("offhand") then list = { "weapons" } end
-        else list = { slot } end
-        for _, s in ipairs(list) do
-            local t = Take(leftTiles)
-            y = y + FillTile(t, V, s, "L", y, 0) + TILE_GAP
-        end
+        if (slot ~= "twohand" and slot ~= "mainhand" and slot ~= "offhand") or Has(slot) then colL[#colL + 1] = { slot, 1 } end
     end
-    local leftH = y
-    y = 16
     for _, slot in ipairs(RIGHT) do
-        local t = Take(rightTiles)
-        y = y + FillTile(t, V, slot, "R", y, ICW + GAP + CENTER_W + GAP) + TILE_GAP
+        for r = 1, (ns.PER[slot] or 1) do colR[#colR + 1] = { slot, r } end
     end
-    local rightH = y
+    local simple = ns.db.view == "simple"
+    for _, fs in ipairs(content.heads) do fs:SetShown(not simple) end
+    for _, fs in ipairs(content.sheads) do fs:SetShown(simple) end
+    local RX = ICW + GAP + CENTER_W + GAP
+    local leftH, rightH = 16, 16
+    if simple then
+        -- BiS: head..off hand | hands..relic on the left; 2nd best the same on the right; rows line up across
+        for ci, col in ipairs({ colL, colR }) do
+            local y = 16
+            for _, sr in ipairs(col) do
+                local h = FillTile(Take(bisTiles), V, sr[1], sr[2], "L", y, (ci - 1) * (SCOL_W + CG))
+                FillTile(Take(obtTiles), V, sr[1], sr[2], "R", y, RX + (ci - 1) * (SCOL_W + CG))
+                y = y + h + TILE_GAP
+            end
+            leftH = math.max(leftH, y)
+        end
+        rightH = leftH
+    else
+        local y = 16
+        for _, sr in ipairs(colL) do y = y + FillTile(Take(leftTiles), V, sr[1], sr[2], "L", y, 0) + TILE_GAP end
+        leftH = y
+        y = 16
+        for _, sr in ipairs(colR) do y = y + FillTile(Take(rightTiles), V, sr[1], sr[2], "R", y, RX) + TILE_GAP end
+        rightH = y
+    end
     center:ClearAllPoints()
     center:SetPoint("TOPLEFT", content, "TOPLEFT", ICW + GAP, -16)
     local centerH = 16 + FillCenter(V)
@@ -1754,6 +1865,7 @@ end
 function UI.Refresh()
     if not (frame and frame:IsShown()) then return end
     HideMenu()
+    HidePop()
     local V = ns.BuildView(ns.Tier())
     UI.V = V
     RefreshTop(V)
