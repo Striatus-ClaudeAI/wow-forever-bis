@@ -838,7 +838,7 @@ function hitTargetHTML(T){
   const on = hitTarget() != null, v = on ? hitTarget() : +h.total || +h.talents || 0, lo = +h.talents || 0, hi = +h.cap;
   const tip = 'Hit target: how much hit you want. Off = Forever Leveling BiS\u2019s own set. With a target the BiS set is picked again so it reaches that hit if the gear allows it; hit above the target counts nothing. Saved on this device, per spec.';
   return `<div class="hitt${on ? ' on' : ''}" title="${esc(tip)}"><span>Hit target</span><input type="range" id="hitT" min="${lo}" max="${hi}" step="0.5" value="${Math.min(hi, Math.max(lo, v))}">` +
-         `<b id="hitTv">${on ? (Math.round(v * 10) / 10) + '%' : 'off'}</b>${on ? '<button class="hitt-x" data-hitoff="1" title="Back to Forever Leveling BiS\u2019s own set">off</button>' : ''}</div>`;
+         `<b id="hitTv">${(Math.round(v * 10) / 10) + '%'}${on ? '' : ' <small>(set\u2019s own)</small>'}</b>${on ? '<button class="hitt-x" data-hitoff="1" title="Back to Forever Leveling BiS\u2019s own set">off</button>' : ''}</div>`;
 }
 function picksHTML(){
   const P0 = D.picks; if(!P0) return '';
