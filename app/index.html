@@ -1534,7 +1534,7 @@ function render(){
   document.body.classList.toggle('focus', !!focus);
   if(!T || !T.bis.length){ $('#main').innerHTML = '<div class="msg">The guides have no items yet.</div>'; return; }
   const head = `<div class="colhead${customOn ? '' : ' apop'}"><span></span><span class="eh">Ench.</span><span>BiS</span><span>2nd best</span><span>${customOn ? 'Alternatives' : 'Alt.'}</span></div>`;
-  const center = `<div id="center">${infoHTML()}${hitBarHTML(T)}${hitTargetHTML(T)}${wishPanelHTML(T)}</div>`;
+  const center = `<div id="center">${infoHTML()}${hitTargetHTML(T)}${wishPanelHTML(T)}</div>`;
   $('#main').innerHTML = compactView
     ? `<div class="col scol">${[LEFT, RIGHT].map(l => `<div class="sub"><div class="colhead h-bis"><span></span><span class="eh">Ench.</span><span>BiS</span></div>${tilesFor(T, l, 'bis')}</div>`).join('')}</div>` + center +
       `<div class="col scol">${[LEFT, RIGHT].map(l => `<div class="sub"><div class="colhead h-rest"><span></span><span>2nd best</span><span>Alt.</span></div>${tilesFor(T, l, 'rest')}</div>`).join('')}</div>` +
