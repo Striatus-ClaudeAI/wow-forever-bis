@@ -373,7 +373,7 @@ foreach ($sp in $Specs) {
                 # Forever Leveling BiS: its score decides everything (BiS, 2nd best, the 4 best alternatives)
                 # an entry: random-suffix items carry their best suffix as the variant shown beside the name
                 $entry = { param($e, [int]$i, $sl) $x = [ordered]@{ id = [int]$e.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$e.twoHand; ench = $(if ($e.ench) { $flbEnchUsed["$($e.ench)"] = 1; Get-FlbEnchKey $e.ench } else { $null }); st = $e.st; sr = $i }
-                    if ($e.plan) { $x.plan = 1 }; if ($e.sfx) { $x.variant = $e.sfx }; if ($e.h) { $x.h = $e.h }
+                    if ($e.plan) { $x.plan = 1 }; if ($e.sfx) { $x.variant = $e.sfx }; if ($e.h) { $x.h = $e.h }; if ($e.set) { $x.set = $e.set }
                     # the site's place / time / enemy picks: its points there (px), and listed only for a pick (po)
                     if ($e.px) { $x.px = $e.px }; if ($e.po) { $x.po = 1 }; $x }
                 foreach ($sl in $SlotOrder) {

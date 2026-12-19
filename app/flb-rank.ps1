@@ -574,7 +574,7 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
         $plans += @{ key = $su; X = $X; plan = $plan; planPvp = $planPvp; planRaid = $planRaid; planRaidPvp = $planRaidPvp; groups = $groups; main = $main; off = $off }
     }
     if (-not $plans.Count) { return $null }
-    $mk = { param($c, [bool]$plan) $e = [ordered]@{ id = [int]$c.id; name = $c.it.name; st = [Math]::Round($c.score, 1); twoHand = ([int]$c.it.slot -eq 17); plan = $plan }; if ($c.h -gt 0) { $e.h = [Math]::Round([double]$c.h, 2) }
+    $mk = { param($c, [bool]$plan) $e = [ordered]@{ id = [int]$c.id; name = $c.it.name; st = [Math]::Round($c.score, 1); twoHand = ([int]$c.it.slot -eq 17); plan = $plan }; if ($c.h -gt 0) { $e.h = [Math]::Round([double]$c.h, 2) }; if ($c.set -and $c.set.name) { $e.set = "$($c.set.name)" }
         if ($c.pvp) { $e.pvp = 1 }; if ($c.raid) { $e.raid = 1 }
         if ($c.px) { $e.px = [ordered]@{}; foreach ($k in @($c.px.Keys | Sort-Object)) { $e.px[$k] = [Math]::Round($c.px[$k], 1) } }; $e }
     $r = Get-FlbOutput $plans $mk $keep 'plan'
@@ -621,6 +621,6 @@ function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
                              weapons = [Math]::Round((@($wp | ForEach-Object { $_.score }) | Measure-Object -Sum).Sum, 1) }
     }
     $X = $bestP.X
-    $hit = $(if ($X.caps.Length) { [ordered]@{ total = [Math]::Round($X.floors[0] + $bestP.$which.hit, 1); talents = $X.floors[0]; cap = $X.caps[0] } } else { $null })
+    $hit = $(if ($X.caps.Length) { [ordered]@{ total = [Math]::Round($X.floors[0] + $bestP.$which.hit, 1); talents = $X.floors[0]; cap = $X.caps[0]; w = [Math]::Round($X.below, 2); wo = [Math]::Round($X.over, 2) } } else { $null })
     return @{ slots = $out; hit = $hit; setups = $sOut; best = $bestP.key }
 }

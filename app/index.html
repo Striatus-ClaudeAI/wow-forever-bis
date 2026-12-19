@@ -387,6 +387,10 @@ body.focus .tile:not(.hasHit){opacity:.5}
 .wtools .reset{background:none;border:1px solid var(--line);border-radius:5px;color:var(--dim);font-size:11px;padding:1px 8px;cursor:pointer}
 .wtools .reset:hover{color:var(--bad);border-color:var(--bad)}
 .wbody{flex:1 1 0;min-height:0;overflow:auto;margin-top:2px;padding-right:2px}
+.hitt{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);padding:0 2px}
+.hitt input{flex:1;accent-color:var(--accent);height:14px;margin:0;cursor:pointer} .hitt b{min-width:30px;text-align:right;color:var(--text)}
+.hitt:not(.on) input{opacity:.55} .hitt:not(.on) b{color:var(--dim);font-weight:400}
+.hitt-x{background:none;border:1px solid var(--line);border-radius:5px;color:var(--dim);font-size:11px;padding:0 6px;cursor:pointer}
 .hitbar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);padding:0 2px;cursor:default}
 .hitbar .hb{position:relative;flex:1;height:9px;border-radius:5px;background:#2a2e38;border:1px solid #4a5060;overflow:hidden}
 .hitbar .hb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
@@ -722,9 +726,9 @@ function tierBase(){
 /* the tier as shown: with "PvP Rank Items" on, its lists, picks, weapon totals and hit come from the plan with them */
 const PVPVIEW = new WeakMap();
 function tier(){
-  const t = tierBase(); if(!t || !t.pvp || !pvpOn()) return pickView(t);
+  const t = tierBase(); if(!t || !t.pvp || !pvpOn()) return hitView(pickView(t));
   let v = PVPVIEW.get(t); if(!v){ v = Object.assign({}, t, {ranked: t.pvp.slots, setups: t.pvp.setups, hit: t.pvp.hit}); PVPVIEW.set(t, v); }
-  return pickView(v);
+  return hitView(pickView(v));
 }
 /* the place / time of day / enemy picks (user 2026-12-17: "implement the zone enemy picker as you think is best"). The lists
    are the generic Best in slot: Forever Leveling BiS with nothing picked, so a bonus up only in some area, at some time of
@@ -755,6 +759,86 @@ function pickView(t){
   let v = m.get(sig);
   if(!v){ const r = {}; Object.keys(t.ranked).forEach(k => r[k] = pickRank(t.ranked[k])); v = Object.assign({}, t, {ranked: r}); m.set(sig, v); }
   return v;
+}
+/* Hit target (user 2026-12-19: "a slider to choose how much hit you want, which then adjusts the set"). Off = Forever
+   Leveling BiS's own set. With a target the set is picked again: it reaches the target if the gear allows it (a shortfall
+   costs far more than any other stat gains), and hit above the target counts nothing. Every item's points without its hit
+   (its points minus what its hit is worth on its own) plus the hit the whole set ends up with decide; weapons are one
+   choice (a two-hander, or a main hand + off hand); pieces of a set the original BiS wears 2+ of stay, so a set bonus is
+   never lost by accident. Saved on this device, per spec. */
+let hitT = dev.get('hitT', {}) || {};
+const hitTarget = () => { const v = hitT[specKey]; return v == null || v === '' ? null : +v; };
+const HITVIEW = new WeakMap();
+function hitView(t){
+  const T0 = hitTarget(); if(!t || !t.ranked || T0 == null || !t.hit || !(+t.hit.w > 0)) return t;
+  let m = HITVIEW.get(t); if(!m){ m = new Map(); HITVIEW.set(t, m); }
+  let v = m.get(T0); if(!v){ v = rePick(t, T0); m.set(T0, v); }
+  return v;
+}
+function rePick(t, target){
+  const H = t.hit, w = +H.w, wo = +H.wo || 0, floor = +H.talents || 0, capG = Math.max(0, +H.cap - floor);
+  const need = Math.max(0, target - floor), P = 10 * w;
+  const hs = h => { const s1 = Math.min(h, capG); return s1 * w + Math.max(0, h - s1) * wo; };   // what an item's hit adds to its own points
+  const val = h => w * Math.min(h, need) - P * Math.max(0, need - h);                                // what the whole set's hit is worth now
+  const ok = e => e && !e.plus && e.st != null && +e.st > 0;
+  const nh = e => +e.st - hs(+e.h || 0), hh = e => +e.h || 0;
+  const L = s => ((t.ranked || {})[s] || []).filter(ok);
+  const W = ['twohand', 'mainhand', 'offhand'], rest = SLOTS.filter(s => !W.includes(s) && L(s).length);
+  // the original picks; pieces of a set it wears 2+ of are kept
+  const pick = {}; rest.forEach(s => pick[s] = L(s).slice(0, PER[s] || 1));
+  const setN = {}; rest.forEach(s => pick[s].forEach(e => { if(e.set) setN[e.set] = (setN[e.set] || 0) + 1; }));
+  const locked = e => e.set && setN[e.set] >= 2;
+  const two = L('twohand').slice(0, 40), mh = L('mainhand').slice(0, 25), oh = L('offhand').slice(0, 25);
+  const wopts = two.map(e => ({two: e})).concat(...mh.map(m => (oh.length ? oh : [null]).filter(o => !o || String(o.id) !== String(m.id)).map(o => ({m, o}))));
+  const wN = o => o.two ? nh(o.two) : nh(o.m) + (o.o ? nh(o.o) : 0), wH = o => o.two ? hh(o.two) : hh(o.m) + (o.o ? hh(o.o) : 0);
+  const S0 = t.setups || [], bestKey = S0.length ? S0.reduce((x, y) => y.total > x.total ? y : x).key : (two.length ? 'twohand' : '');
+  let wp = wopts.length ? (bestKey === 'twohand' && two.length ? {two: two[0]} : mh.length ? {m: mh[0], o: oh.find(o => String(o.id) !== String(mh[0].id)) || null} : {two: two[0]}) : null;
+  // hit from set bonuses (Grovekeeper ...): the highest step the worn pieces of each set reach
+  const HS = (D.specs[specKey] || {}).hitSets || [], sid = {};
+  HS.forEach((st, i) => st.items.forEach(x => (sid[String(x)] = sid[String(x)] || []).push(i)));
+  const bon = (i, n) => Object.keys(HS[i].at).reduce((a, k) => n >= +k ? Math.max(a, +HS[i].at[k]) : a, 0);
+  const cnt = HS.map(() => 0), wIds = o => !o ? [] : o.two ? [o.two.id] : [o.m.id].concat(o.o ? [o.o.id] : []);
+  rest.forEach(s => pick[s].forEach(e => (sid[String(e.id)] || []).forEach(i => cnt[i]++))); wIds(wp).forEach(x => (sid[String(x)] || []).forEach(i => cnt[i]++));
+  const dSet = (out, inn) => { const aff = new Map(); out.forEach(x => (sid[String(x)] || []).forEach(i => aff.set(i, (aff.get(i) || 0) - 1)));
+    inn.forEach(x => (sid[String(x)] || []).forEach(i => aff.set(i, (aff.get(i) || 0) + 1)));
+    let d = 0; aff.forEach((k, i) => { d += bon(i, cnt[i] + k) - bon(i, cnt[i]); }); return d; };
+  const apply = (out, inn) => { out.forEach(x => (sid[String(x)] || []).forEach(i => cnt[i]--)); inn.forEach(x => (sid[String(x)] || []).forEach(i => cnt[i]++)); };
+  let N = rest.reduce((a, s) => a + pick[s].reduce((x, e) => x + nh(e), 0), 0) + (wp ? wN(wp) : 0);
+  let Hs = rest.reduce((a, s) => a + pick[s].reduce((x, e) => x + hh(e), 0), 0) + (wp ? wH(wp) : 0) + HS.reduce((a, st, i) => a + bon(i, cnt[i]), 0);
+  // hit the original set gets that the items' own numbers do not show (spell penetration counted as hit ...): kept as it is
+  Hs += Math.max(0, (+H.total || 0) - floor - Hs);
+  for(let pass = 0; pass < 60; pass++){
+    let best = null, gain = 1e-6; const cur = N + val(Hs);
+    rest.forEach(s => pick[s].forEach((e, i) => { if(locked(e)) return;
+      L(s).forEach(c => { if(pick[s].some(x => String(x.id) === String(c.id))) return;
+        const g = (N - nh(e) + nh(c)) + val(Hs - hh(e) + hh(c) + dSet([e.id], [c.id])) - cur; if(g > gain){ gain = g; best = {s, i, c}; } }); }));
+    if(wp) wopts.forEach(o => { const g = (N - wN(wp) + wN(o)) + val(Hs - wH(wp) + wH(o) + dSet(wIds(wp), wIds(o))) - cur; if(g > gain){ gain = g; best = {w: o}; } });
+    if(!best) break;
+    if(best.w){ N += wN(best.w) - wN(wp); Hs += wH(best.w) - wH(wp) + dSet(wIds(wp), wIds(best.w)); apply(wIds(wp), wIds(best.w)); wp = best.w; }
+    else { const e = pick[best.s][best.i]; N += nh(best.c) - nh(e); Hs += hh(best.c) - hh(e) + dSet([e.id], [best.c.id]); apply([e.id], [best.c.id]); pick[best.s][best.i] = best.c; }
+  }
+  // each list: its picks first, then the rest by what they would add to the new set in that place
+  const order = (l, first, hOut, nOut) => { const ids = new Set(first.map(e => String(e.id)));
+    const mv = c => nh(c) - nOut + val(Hs - hOut + hh(c));
+    return first.concat(l.filter(e => !ids.has(String(e.id))).map(e => [e, ok(e) ? mv(e) : -1e9]).sort((a, b) => b[1] - a[1]).map(x => x[0])); };
+  const r = Object.assign({}, t.ranked);
+  rest.forEach(s => { const last = pick[s][pick[s].length - 1]; r[s] = order(t.ranked[s], pick[s], hh(last), nh(last)); });
+  // weapons: the best two-hander and the best pair each lead their own lists; the setups' totals say which one wins
+  const base = N - (wp ? wN(wp) : 0), baseH = Hs - (wp ? wH(wp) : 0), tot = o => base + wN(o) + val(baseH + wH(o));
+  const b2 = two.length ? two.map(e => ({two: e})).reduce((x, y) => tot(y) > tot(x) ? y : x) : null;
+  const pairs = wopts.filter(o => !o.two), bp = pairs.length ? pairs.reduce((x, y) => tot(y) > tot(x) ? y : x) : null;
+  // only the setup that now wins is picked again; the other keeps Forever Leveling BiS's order (it is not re-planned)
+  if(wp && wp.two && b2) r.twohand = order(t.ranked.twohand, [b2.two], hh(b2.two), nh(b2.two));
+  if(wp && !wp.two && bp){ r.mainhand = order(t.ranked.mainhand, [bp.m], hh(bp.m), nh(bp.m)); if(bp.o) r.offhand = order(t.ranked.offhand, [bp.o], hh(bp.o), nh(bp.o)); }
+  const setups = S0.length > 1 ? S0.map(s => Object.assign({}, s, {total: Math.round(10 * (s.key === 'twohand' ? (b2 ? tot(b2) : -1e9) : (bp ? tot(bp) : -1e9))) / 10})) : S0;
+  return Object.assign({}, t, {ranked: r, setups, hit: Object.assign({}, H, {total: Math.round((floor + Hs) * 10) / 10, target})});
+}
+function hitTargetHTML(T){
+  const h = (T || {}).hit; if(!h || !(+h.w > 0) || !h.cap) return '';
+  const on = hitTarget() != null, v = on ? hitTarget() : +h.total || +h.talents || 0, lo = +h.talents || 0, hi = +h.cap;
+  const tip = 'Hit target: how much hit you want. Off = Forever Leveling BiS\u2019s own set. With a target the BiS set is picked again so it reaches that hit if the gear allows it; hit above the target counts nothing. Saved on this device, per spec.';
+  return `<div class="hitt${on ? ' on' : ''}" title="${esc(tip)}"><span>Hit target</span><input type="range" id="hitT" min="${lo}" max="${hi}" step="0.5" value="${Math.min(hi, Math.max(lo, v))}">` +
+         `<b id="hitTv">${on ? (Math.round(v * 10) / 10) + '%' : 'off'}</b>${on ? '<button class="hitt-x" data-hitoff="1" title="Back to Forever Leveling BiS\u2019s own set">off</button>' : ''}</div>`;
 }
 function picksHTML(){
   const P0 = D.picks; if(!P0) return '';
@@ -1450,7 +1534,7 @@ function render(){
   document.body.classList.toggle('focus', !!focus);
   if(!T || !T.bis.length){ $('#main').innerHTML = '<div class="msg">The guides have no items yet.</div>'; return; }
   const head = `<div class="colhead${customOn ? '' : ' apop'}"><span></span><span class="eh">Ench.</span><span>BiS</span><span>2nd best</span><span>${customOn ? 'Alternatives' : 'Alt.'}</span></div>`;
-  const center = `<div id="center">${infoHTML()}${hitBarHTML(T)}${wishPanelHTML(T)}</div>`;
+  const center = `<div id="center">${infoHTML()}${hitBarHTML(T)}${hitTargetHTML(T)}${wishPanelHTML(T)}</div>`;
   $('#main').innerHTML = compactView
     ? `<div class="col scol">${[LEFT, RIGHT].map(l => `<div class="sub"><div class="colhead h-bis"><span></span><span class="eh">Ench.</span><span>BiS</span></div>${tilesFor(T, l, 'bis')}</div>`).join('')}</div>` + center +
       `<div class="col scol">${[LEFT, RIGHT].map(l => `<div class="sub"><div class="colhead h-rest"><span></span><span>2nd best</span><span>Alt.</span></div>${tilesFor(T, l, 'rest')}</div>`).join('')}</div>` +
@@ -1466,6 +1550,10 @@ const setView = c => { if(c === compactView) return; compactView = c; dev.set('v
 $('#viewSw').addEventListener('change', e => setView(e.target.checked));
 $('#filters').addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.pick; if(!k) return;
   if(e.target.value) picks[k] = e.target.value; else delete picks[k]; dev.set('pick', picks); render(); });
+// the hit target slider: the number follows while dragging, the set is picked again on release (one render)
+document.addEventListener('input', e => { if(e.target.id !== 'hitT') return; const l = $('#hitTv'); if(l) l.textContent = (+e.target.value) + '%'; });
+document.addEventListener('change', e => { if(e.target.id !== 'hitT') return; hitT[specKey] = +e.target.value; dev.set('hitT', hitT); render(); });
+document.addEventListener('click', e => { if(!e.target.closest('[data-hitoff]')) return; delete hitT[specKey]; dev.set('hitT', hitT); render(); });
 // clicking a name picks that view (the switch itself flips between them)
 document.querySelectorAll('.vl').forEach(x => x.addEventListener('click', e => { e.preventDefault(); setView(x.dataset.vl === 'simple'); }));
 
