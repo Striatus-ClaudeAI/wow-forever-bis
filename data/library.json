@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updated":  "2026-12-18",
+    "updated":  "2026-12-21",
     "zones":  {
                   "45":  {
                              "name":  "Arathi Highlands",
@@ -186435,6 +186435,162 @@
                                         },
                                  "fx":  [
                                             "Equip: Increases Strength by 10 while carrying a full inventory"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "291869":  {
+                                 "name":  "Wild God\u0027s Blessing",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/icon_upgradestone_beast_epic.jpg",
+                                 "slot":  "Trinket",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "SpellPower":  53
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage done to Beasts by magical spells and effects by up to 53."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250079,
+                                                     "npc":  "Valdrus Blackthorne",
+                                                     "chance":  43.24,
+                                                     "whChance":  43.75,
+                                                     "by":  [
+                                                                "icyveins",
+                                                                "wowhead",
+                                                                "guide"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-21",
+                                 "bind":  "BoP",
+                                 "flbCk":  "v1.18.2",
+                                 "setCk":  1,
+                                 "sv":  {
+
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases damage done to Beasts by magical spells and effects by up to 53"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278476":  {
+                                 "name":  "Bark of the Scale",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_herb_nightmareseed.jpg",
+                                 "slot":  "Trinket",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "SpellPower":  33
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage done to Dragonkin by magical spells and effects by up to 33.",
+                                                 "Equip: Restores 235 Health when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec. (10s cooldown)"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250078,
+                                                     "npc":  "Nythus the Dreambound",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Dropped by Nythus the Dreambound in Hyjal Summit .\u0027, but the databases list it as: "
+                                                },
+                                                {
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Nythus the Dreambound"
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-21",
+                                 "bind":  "BoP",
+                                 "lootedFrom":  [
+                                                    "Dreambound Cache"
+                                                ],
+                                 "flbCk":  "v1.18.2",
+                                 "setCk":  1,
+                                 "set":  241,
+                                 "sv":  {
+
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases damage done to Dragonkin by magical spells and effects by up to 33",
+                                            "Equip: Restores 235 Health when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec. (10s cooldown)"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278419":  {
+                                 "name":  "Old Gloomlurker Eye",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_elemental_primal_life.jpg",
+                                 "slot":  "Trinket",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "SpellPower":  35
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage done to Elementals by magical spells and effects by up to 35.",
+                                                 "Use: Increases your effective stealth detection level by 4 for 10 sec. (5 Min Cooldown)"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  250070,
+                                                     "npc":  "Old Gloomlurker",
+                                                     "chance":  10.55,
+                                                     "whChance":  13.01,
+                                                     "by":  [
+                                                                "icyveins",
+                                                                "wowhead",
+                                                                "guide"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-21",
+                                 "bind":  "BoP",
+                                 "flbCk":  "v1.18.2",
+                                 "setCk":  1,
+                                 "sv":  {
+
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases damage done to Elementals by magical spells and effects by up to 35",
+                                            "Use: Increases your effective stealth detection level by 4 for 10 sec. (5 Min Cooldown)"
                                         ],
                                  "reps":  [
 
