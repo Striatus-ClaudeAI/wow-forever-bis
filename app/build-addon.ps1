@@ -123,8 +123,9 @@ function SetupsOf($S) {
     $parts = foreach ($x in @($S)) { if ($x) { '{k=' + (Q $x.key) + ',l=' + (Q $x.label) + ',t=' + (Num $x.total) + ',w=' + (Num $x.weapons) + '}' } }
     return '{' + ($parts -join ',') + '}'
 }
-function HitOf($h) { $s = '{t=' + (Num $h.total) + ',c=' + (Num $h.cap); if ($null -ne $h.talents) { $s += ',tl=' + (Num $h.talents) }; return $s + '}' }
-# ---- each item's hit as Forever Leveling BiS counts it (entry.h), for the hit bar: { [itemId] = hit }
+function HitOf($h) { $s = '{t=' + (Num $h.total) + ',c=' + (Num $h.cap); if ($null -ne $h.talents) { $s += ',tl=' + (Num $h.talents) }
+    if ($null -ne $h.w) { $s += ',w=' + (Num $h.w) }; if ($h.wo) { $s += ',wo=' + (Num $h.wo) }; return $s + '}' }
+# ---- each item's hit as Forever Leveling BiS counts it (entry.h), for the Hit target: { [itemId] = hit }
 function HitMap($t) {
     $hm = [ordered]@{}
     $all = @(); if ($t.ranked) { foreach ($s in $t.ranked.PSObject.Properties) { $all += @($s.Value) } }
@@ -181,9 +182,10 @@ $sb = New-Object Text.StringBuilder
 [void]$sb.Append("-- S: specs; per faction its tiers: d = slot lists { itemId, points, itemId, points, ... } (points -1 = none),`n")
 [void]$sb.Append("-- p = the lists with PvP rank items on (only slots that differ; pv = the tier has such a plan).`n")
 [void]$sb.Append("-- su / psu = whole-set totals per weapon setup,`n")
-[void]$sb.Append("-- hit / phit = hit, cap and talent hit (tl; p...: with PvP rank items on), hh = each item's hit, en = enchant per item (item id, or s<spellId> for an enchanter's enchant),`n")
+[void]$sb.Append("-- hit / phit = hit, cap, talent hit (tl) and the points 1% hit is worth below / above the cap (w / wo; p...: with PvP rank items on), hh = each item's hit, en = enchant per item (item id, or s<spellId> for an enchanter's enchant),`n")
 [void]$sb.Append("-- po / ppo = per slot the items only a place / time / enemy pick brings in (pvp: with PvP rank items on).`n")
 [void]$sb.Append("-- none = no lists published yet. Specs: hs = set bonuses with hit { items, at = { [pieces] = hit } }, px = a pick's points per item.`n")
+[void]$sb.Append("-- sets = the set each set piece belongs to, as a number (for the Hit target: pieces of a worn set stay).`n")
 [void]$sb.Append("-- I: items { name, quality, icon, source line (Alliance), h = Horde source line if different, p = 1 PvP rank item, wf = stats Wowhead changed after Forever Leveling BiS's data,`n")
 [void]$sb.Append("--   c / ch = source filter (index in CATS, Alliance / Horde; none = world drop), s / sh = seasonal,`n")
 [void]$sb.Append("--   r / rh = reputation needed (index in R), rs / rsh = standing, o / oh = where it comes from (see SrcStruct) }.`n")
@@ -198,6 +200,15 @@ if ($D.picks) {
     $pl = foreach ($k in @('places', 'times', 'types')) { $k + '={' + ((@($D.picks.$k) | Where-Object { $_ } | ForEach-Object { Q $_ }) -join ',') + '}' }
     $pk = "  picks = { " + ($pl -join ', ') + " },`n"
 }
+# ---- the item set of each set piece (entry.set; the same everywhere for an item): sets = { [itemId] = n }
+$setIdx = @{}; $setOf = [ordered]@{}
+foreach ($sp in $D.specs.PSObject.Properties) { foreach ($f in $sp.Value.fac.PSObject.Properties) { foreach ($t in @($f.Value.tiers)) {
+    if (-not $t) { continue }
+    foreach ($r in @($t.ranked, $(if ($t.pvp) { $t.pvp.slots }))) { if (-not $r) { continue }
+        foreach ($s in $r.PSObject.Properties) { foreach ($e in @($s.Value)) { if ($e -and $e.set -and -not $setOf.Contains("$($e.id)")) {
+            if (-not $setIdx.ContainsKey("$($e.set)")) { $setIdx["$($e.set)"] = $setIdx.Count + 1 }
+            $setOf["$($e.id)"] = $setIdx["$($e.set)"] } } } } } } }
+if ($setOf.Count) { $pk += '  sets = { ' + (($setOf.Keys | ForEach-Object { '[' + $_ + ']=' + $setOf[$_] }) -join ',') + " },`n" }
 [void]$sb.Append($pk + "  inst = {`n  " + ($InstParts -join ",`n  ") + " } }`n")
 
 $specCount = 0

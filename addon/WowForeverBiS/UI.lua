@@ -14,7 +14,7 @@ local ADDON, ns = ...
 --                no points or extras. Checks on items this character has, stars on the
 --                wish list; highlighted sources pulse; "BiS hidden", "done" flags
 --   middle       BiS points, how the lists are ranked, the website's settings,
---                Copy for website / Paste from website, the hit bar, the wish list;
+--                Copy for website / Paste from website, the Hit target slider, the wish list;
 --                hovering an item docks its game tooltip here
 --   Dungeons     per dungeon (and other sources) what it gives; clicking one
 --                highlights its items and lists them by boss
@@ -832,47 +832,76 @@ local function CreateCenter()
     w.credit:SetWidth(CENTER_W - 16)
     w.credit:SetWordWrap(true)
     w.credit:SetText("Lists: the Forever Leveling BiS addon by Thunder.")
-    -- the hit bar (like the site's): the whole bar is the hit cap; inside it the BiS row's hit
-    -- (darker grey) and the collected items' hit (lighter grey) on top
-    local hb = CreateFrame("Frame", nil, center)
-    hb:SetSize(CENTER_W - 16, 16)
-    hb:SetPoint("TOPLEFT", center.web, "BOTTOMLEFT", 0, -10)
-    hb:EnableMouse(true)
-    hb.label = Text(hb, 12, C.dim)
-    hb.label:SetPoint("LEFT", 0, 0)
-    hb.label:SetText("Hit")
-    hb.num = Text(hb, 11, C.text)
-    hb.num:SetPoint("RIGHT", 0, 0)
-    hb.track = CreateFrame("Frame", nil, hb, BT)
-    Paint(hb.track, "2a2e38", "4a5060")
-    hb.track:SetHeight(9)
-    hb.track:SetPoint("LEFT", hb.label, "RIGHT", 8, 0)
-    hb.track:SetPoint("RIGHT", hb.num, "LEFT", -8, 0)
-    hb.bis = Rect(hb.track, "ARTWORK", "6d7383", 1)
-    hb.bis:SetPoint("TOPLEFT", 1, -1)
-    hb.bis:SetPoint("BOTTOMLEFT", 1, 1)
-    hb.got = Rect(hb.track, "OVERLAY", "c4c8d2", 1)
-    hb.got:SetPoint("TOPLEFT", 1, -1)
-    hb.got:SetPoint("BOTTOMLEFT", 1, 1)
-    hb:SetScript("OnEnter", function(self) if self.tip then Tip(self, "Hit", self.tip) end end)
-    hb:SetScript("OnLeave", HideTip)
-    center.hb = hb
+    -- the Hit target slider (the site's hitTargetHTML()): the number follows while dragging, the set
+    -- is picked again on release
+    local ht = CreateFrame("Frame", nil, center)
+    ht:SetSize(CENTER_W - 16, 18)
+    ht:SetPoint("TOPLEFT", center.web, "BOTTOMLEFT", 0, -10)
+    ht:EnableMouse(true)
+    ht.label = Text(ht, 12, C.dim)
+    ht.label:SetPoint("LEFT", 0, 0)
+    ht.label:SetText("Hit target")
+    ht.off = Flat(ht, "off", 28, 16, C.dim, function()
+        return "Hit target off", { "Back to Forever Leveling BiS's own set." }
+    end)
+    ht.off:SetPoint("RIGHT", 0, 0)
+    ht.off:SetScript("OnClick", function() ns.SetHitTarget(nil) UI.Refresh() end)
+    ht.num = Text(ht, 12, C.text)
+    ht.num:SetJustifyH("RIGHT")
+    local sl = CreateFrame("Slider", nil, ht)
+    sl:SetOrientation("HORIZONTAL")
+    sl:SetHeight(16)
+    sl:SetPoint("LEFT", ht.label, "RIGHT", 8, 0)
+    sl:SetPoint("RIGHT", ht.num, "LEFT", -8, 0)
+    sl:EnableMouse(true)
+    sl.line = Rect(sl, "BACKGROUND", C.line, 1)
+    sl.line:SetHeight(4)
+    sl.line:SetPoint("LEFT", 0, 0)
+    sl.line:SetPoint("RIGHT", 0, 0)
+    sl.thumb = Rect(sl, "OVERLAY", C.accent, 1)
+    sl.thumb:SetSize(8, 14)
+    sl:SetThumbTexture(sl.thumb)
+    sl:SetScript("OnValueChanged", function(self, v)
+        if self.filling then return end
+        ht.want = math.floor(v * 2 + 0.5) / 2
+        ht.num:SetText(Cc(C.text, ht.want .. "%"))
+    end)
+    sl:SetScript("OnMouseUp", function()
+        local v = ht.want
+        ht.want = nil
+        if v and v ~= ns.HitTarget() then ns.SetHitTarget(v) UI.Refresh() end
+    end)
+    local function Tips(self) if ht.tip then Tip(self, "Hit target", ht.tip) end end
+    ht:SetScript("OnEnter", Tips) ht:SetScript("OnLeave", HideTip)
+    sl:SetScript("OnEnter", Tips) sl:SetScript("OnLeave", HideTip)
+    ht.slider = sl
+    center.ht = ht
 end
 
--- returns the hit bar's height (0 when the tier has no hit cap)
-local function FillHitBar(V)
-    local hb, x = center.hb, ns.HitBar(V)
-    if not x then hb:Hide() return 0 end
-    local function F(v) return (math.floor(v * 10 + 0.5) / 10) .. "%" end
-    hb.num:SetText(Cc("c4c8d2", F(x.got)) .. Cc(C.dim, " / ") .. Cc("6d7383", F(x.bis)) .. Cc(C.dim, " / ") .. Cc("ffffff", F(x.cap)))
-    local tw = (CENTER_W - 16) - ((hb.label:GetStringWidth() or 20) + 8) - ((hb.num:GetStringWidth() or 90) + 8) - 2
-    local function W(v) return math.max(0.01, tw * math.min(1, v / x.cap)) end
-    hb.bis:SetWidth(W(x.bis)) hb.bis:SetShown(x.bis > 0)
-    hb.got:SetWidth(W(x.got)) hb.got:SetShown(x.got > 0)
-    hb.tip = { string.format("Hit cap %s (whole bar). Your BiS list as filtered gives %.1f%%, your collected items %.1f%% (both with %s from talents and any hit from set bonuses).",
-        F(x.cap), x.bis, x.got, F(x.tl)) }
-    hb:Show()
-    return 16 + 10
+-- returns the slider's height (0 when hit does nothing for this spec)
+local function FillHitTarget(V)
+    local ht, h = center.ht, ns.Hit(V.T)
+    if not h or not h.w or h.w <= 0 or not h.c or h.c <= 0 then ht:Hide() return 0 end
+    local on = ns.HitTarget()
+    local lo, hi = h.tl or 0, h.c
+    local v = on or h.t or lo
+    ht.want = nil
+    ht.off:SetShown(on ~= nil)
+    ht.num:ClearAllPoints()
+    if on then ht.num:SetPoint("RIGHT", ht.off, "LEFT", -6, 0) else ht.num:SetPoint("RIGHT", 0, 0) end
+    ht.num:SetText(Cc(on and C.text or C.dim, (math.floor(v * 10 + 0.5) / 10) .. "%") .. (on and "" or Cc(C.faint, " (set's own)")))
+    ht.slider.filling = true
+    ht.slider:SetMinMaxValues(lo, hi)
+    ht.slider:SetValueStep(0.5)
+    if ht.slider.SetObeyStepOnDrag then ht.slider:SetObeyStepOnDrag(true) end
+    ht.slider:SetValue(math.min(hi, math.max(lo, v)))
+    ht.slider.filling = false
+    ht.slider:SetAlpha(on and 1 or 0.55)
+    ht.tip = { "How much hit you want. Off: Forever Leveling BiS's own set. With a target the BiS set is picked again so it reaches that hit if the gear allows it; hit above the target counts nothing. Saved per spec, for all characters.",
+        string.format("Hit cap %s%%, %s%% of it from talents.", tostring(hi), tostring(lo)) }
+    if on and h.t < on then ht.tip[#ht.tip + 1] = "The gear in the lists reaches " .. tostring(h.t) .. "%." end
+    ht:Show()
+    return 18 + 10
 end
 
 -- ---------------------------------------------------------------- the wish list (middle panel)
@@ -1054,7 +1083,7 @@ local function FillCenter(V)
         + (w.how:GetStringHeight() or 26) + 8 + 22 + 5 + 22 + 8 + (w.ver:GetStringHeight() or 13) + 3 + (w.credit:GetStringHeight() or 13)
     w:SetHeight(wh)
     local hy = 8 + y + 5 + 10 + wh
-    hy = hy + FillHitBar(V)
+    hy = hy + FillHitTarget(V)
     center.wish:ClearAllPoints()
     center.wish:SetPoint("TOPLEFT", center, "TOPLEFT", 8, -hy)
     local h = hy + FillWish(V) + 10

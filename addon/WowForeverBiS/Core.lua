@@ -360,9 +360,16 @@ end
 
 
 -- A slot's list as the tier shows it: { itemId, points, ... } (points -1 = none); with
--- PvP Rank Items on, the tier's plan with them (the site's tier()).
+-- PvP Rank Items on, the tier's plan with them (the site's tier()); with a Hit target set, the
+-- lists picked again for it (ns.HitView).
 function ns.RawList(T, slot)
     if not T then return {} end
+    local v = ns.HitView(T)
+    if v and v.lists[slot] then return v.lists[slot] end
+    return ns.PickedList(T, slot)
+end
+-- the same before the Hit target
+function ns.PickedList(T, slot)
     local pvp = ns.PvPOn(T) and T.pv
     local base = (pvp and T.p and T.p[slot]) or (T.d and T.d[slot]) or {}
     return ns.PickRank(T, slot, base, pvp and T.ppo or T.po)
@@ -437,16 +444,236 @@ function ns.Lists(T)
     return out
 end
 
--- Weapon setups' whole-set totals and the hit, as the tier shows them.
-function ns.Setups(T)
-    if not T then return nil end
+-- Weapon setups' whole-set totals and the hit, as the tier shows them (before the Hit target: Base...).
+local function BaseSetups(T)
     if ns.PvPOn(T) and T.pv then return T.psu end
     return T.su
 end
-function ns.Hit(T)
-    if not T then return nil end
+local function BaseHit(T)
     if ns.PvPOn(T) and T.pv then return T.phit end
     return T.hit
+end
+function ns.Setups(T)
+    if not T then return nil end
+    local v = ns.HitView(T)
+    if v then return v.su end
+    return BaseSetups(T)
+end
+function ns.Hit(T)
+    if not T then return nil end
+    local v = ns.HitView(T)
+    if v then return v.hit end
+    return BaseHit(T)
+end
+
+-- ---------------------------------------------------------------- Hit target (the site's rePick())
+-- Off (no target) = Forever Leveling BiS's own set. With a target (db.hitT[spec], all characters)
+-- the set is picked again: it reaches the target if the gear allows it (a shortfall costs far more
+-- than any other stat gains) and hit above the target counts nothing. Items count with their points
+-- minus their own hit value, plus the hit of the whole set (set bonuses with hit included); weapons
+-- are one choice (a two-hander, or main hand + off hand); pieces of a set the original BiS wears 2+
+-- of stay. Same steps in the same order as the site, so ties fall the same way.
+function ns.HitTarget() return ns.db and ns.db.hitT and ns.db.hitT[ns.Spec().k] or nil end
+function ns.SetHitTarget(v)
+    ns.db.hitT = ns.db.hitT or {}
+    ns.db.hitT[ns.Spec().k] = v
+end
+
+local WEAPON = { twohand = true, mainhand = true, offhand = true }
+local function RePick(T, target)
+    local H, hhT, sets = BaseHit(T), T.hh or {}, D.sets or {}
+    local w, wo, floor = H.w, H.wo or 0, H.tl or 0
+    local capG = math.max(0, H.c - floor)
+    local need, P = math.max(0, target - floor), 10 * w
+    local function Val(h) return w * math.min(h, need) - P * math.max(0, need - h) end -- what the whole set's hit is worth now
+    -- the lists as entries: n = points without the item's hit, h = its hit, ok = it has points
+    local full, list = {}, {}
+    for _, slot in ipairs(ns.SLOTS) do
+        local raw, a, l = ns.PickedList(T, slot), {}, {}
+        for i = 1, #raw, 2 do
+            local id, st = raw[i], raw[i + 1]
+            local e = { id = id, st = st, ok = st > 0, h = hhT[id] or 0, set = sets[id] }
+            local s1 = math.min(e.h, capG)
+            e.n = st - (s1 * w + math.max(0, e.h - s1) * wo)
+            a[#a + 1] = e
+            if e.ok then l[#l + 1] = e end
+        end
+        full[slot], list[slot] = a, l
+    end
+    -- the original picks; pieces of a set it wears 2+ of are kept
+    local rest, pick, setN = {}, {}, {}
+    for _, slot in ipairs(ns.SLOTS) do
+        if not WEAPON[slot] and #list[slot] > 0 then
+            rest[#rest + 1] = slot
+            local p = {}
+            for i = 1, math.min(ns.PER[slot] or 1, #list[slot]) do
+                local e = list[slot][i]
+                p[i] = e
+                if e.set then setN[e.set] = (setN[e.set] or 0) + 1 end
+            end
+            pick[slot] = p
+        end
+    end
+    local function Locked(e) return e.set and (setN[e.set] or 0) >= 2 end
+    -- weapons: every two-hander, every main hand + off hand
+    local two, mh, oh = list.twohand, list.mainhand, list.offhand
+    local wopts, twos, pairsW = {}, {}, {}
+    for i = 1, math.min(40, #two) do
+        local e = two[i]
+        local o = { two = e, ids = { e.id }, n = e.n, h = e.h }
+        wopts[#wopts + 1] = o twos[#twos + 1] = o
+    end
+    local wp
+    local best = nil
+    local S0 = BaseSetups(T) or {}
+    for _, s in ipairs(S0) do if not best or s.t > best.t then best = s end end
+    local bestKey = best and best.k or (#two > 0 and "twohand" or "")
+    local firstPair
+    for i = 1, math.min(25, #mh) do
+        local m = mh[i]
+        if #oh > 0 then
+            for j = 1, math.min(25, #oh) do
+                local o = oh[j]
+                if o.id ~= m.id then
+                    local x = { m = m, o = o, ids = { m.id, o.id }, n = m.n + o.n, h = m.h + o.h }
+                    wopts[#wopts + 1] = x pairsW[#pairsW + 1] = x
+                    if i == 1 and not firstPair then firstPair = x end
+                end
+            end
+        else
+            local x = { m = m, ids = { m.id }, n = m.n, h = m.h }
+            wopts[#wopts + 1] = x pairsW[#pairsW + 1] = x
+            if i == 1 then firstPair = x end
+        end
+    end
+    if #wopts > 0 then
+        if bestKey == "twohand" and #two > 0 then wp = twos[1]
+        elseif #mh > 0 then wp = firstPair or { m = mh[1], ids = { mh[1].id }, n = mh[1].n, h = mh[1].h }
+        else wp = twos[1] end
+    end
+    -- hit from set bonuses: the highest step the worn pieces of each set reach
+    local HS, sid, cnt = ns.Spec().hs or {}, {}, {}
+    for i, st in ipairs(HS) do
+        cnt[i] = 0
+        for _, id in ipairs(st.items) do sid[id] = sid[id] or {} table.insert(sid[id], i) end
+    end
+    local function Bon(i, n)
+        local b = 0
+        for k, v in pairs(HS[i].at) do if n >= tonumber(k) and v > b then b = v end end
+        return b
+    end
+    local function Apply(ids, d)
+        for _, id in ipairs(ids) do for _, i in ipairs(sid[id] or {}) do cnt[i] = cnt[i] + d end end
+    end
+    local function DSet(out, inn)
+        local aff
+        for _, id in ipairs(out) do for _, i in ipairs(sid[id] or {}) do aff = aff or {} aff[i] = (aff[i] or 0) - 1 end end
+        for _, id in ipairs(inn) do for _, i in ipairs(sid[id] or {}) do aff = aff or {} aff[i] = (aff[i] or 0) + 1 end end
+        if not aff then return 0 end
+        local d = 0
+        for i, k in pairs(aff) do d = d + Bon(i, cnt[i] + k) - Bon(i, cnt[i]) end
+        return d
+    end
+    local N, Hs = 0, 0
+    for _, slot in ipairs(rest) do
+        local n, h = 0, 0
+        for _, e in ipairs(pick[slot]) do n = n + e.n h = h + e.h Apply({ e.id }, 1) end
+        N, Hs = N + n, Hs + h
+    end
+    if wp then N, Hs = N + wp.n, Hs + wp.h Apply(wp.ids, 1) end
+    local b0 = 0
+    for i in ipairs(HS) do b0 = b0 + Bon(i, cnt[i]) end
+    Hs = Hs + b0
+    -- hit the original set gets that the items' own numbers do not show (spell penetration ...): kept
+    Hs = Hs + math.max(0, (H.t or 0) - floor - Hs)
+    -- one swap at a time, always the one that gains the most, until none gains
+    for _ = 1, 60 do
+        local b, gain, cur = nil, 1e-6, N + Val(Hs)
+        for _, slot in ipairs(rest) do
+            local p = pick[slot]
+            for i, e in ipairs(p) do
+                if not Locked(e) then
+                    for _, c in ipairs(list[slot]) do
+                        local worn = false
+                        for _, x in ipairs(p) do if x.id == c.id then worn = true end end
+                        if not worn then
+                            local g = (N - e.n + c.n) + Val(Hs - e.h + c.h + DSet({ e.id }, { c.id })) - cur
+                            if g > gain then gain = g b = { s = slot, i = i, c = c } end
+                        end
+                    end
+                end
+            end
+        end
+        if wp then
+            for _, o in ipairs(wopts) do
+                local g = (N - wp.n + o.n) + Val(Hs - wp.h + o.h + DSet(wp.ids, o.ids)) - cur
+                if g > gain then gain = g b = { w = o } end
+            end
+        end
+        if not b then break end
+        if b.w then
+            N, Hs = N + (b.w.n - wp.n), Hs + (b.w.h - wp.h + DSet(wp.ids, b.w.ids))
+            Apply(wp.ids, -1) Apply(b.w.ids, 1)
+            wp = b.w
+        else
+            local e = pick[b.s][b.i]
+            N, Hs = N + (b.c.n - e.n), Hs + (b.c.h - e.h + DSet({ e.id }, { b.c.id }))
+            Apply({ e.id }, -1) Apply({ b.c.id }, 1)
+            pick[b.s][b.i] = b.c
+        end
+    end
+    -- each list: its picks first, then the rest by what they would add to the new set in that place
+    local lists = {}
+    local function Order(slot, first, last)
+        local ids, out, r = {}, {}, {}
+        for _, e in ipairs(first) do ids[e.id] = true out[#out + 1] = e.id out[#out + 1] = e.st end
+        for _, e in ipairs(full[slot]) do
+            if not ids[e.id] then
+                r[#r + 1] = { e = e, v = e.ok and (e.n - last.n + Val(Hs - last.h + e.h)) or -1e9 }
+            end
+        end
+        ns.StableSort(r, function(a, c) return a.v > c.v end)
+        for _, x in ipairs(r) do out[#out + 1] = x.e.id out[#out + 1] = x.e.st end
+        lists[slot] = out
+    end
+    for _, slot in ipairs(rest) do Order(slot, pick[slot], pick[slot][#pick[slot]]) end
+    -- weapons: only the setup that now wins is picked again; the setups' totals say which one that is
+    local base, baseH = N - (wp and wp.n or 0), Hs - (wp and wp.h or 0)
+    local function Tot(o) return base + o.n + Val(baseH + o.h) end
+    local function Best(l) local x for _, o in ipairs(l) do if not x or Tot(o) > Tot(x) then x = o end end return x end
+    local b2, bp = Best(twos), Best(pairsW)
+    if wp and wp.two and b2 then Order("twohand", { b2.two }, b2.two) end
+    if wp and not wp.two and bp then
+        Order("mainhand", { bp.m }, bp.m)
+        if bp.o then Order("offhand", { bp.o }, bp.o) end
+    end
+    local su = S0
+    if #S0 > 1 then
+        su = {}
+        for i, s in ipairs(S0) do
+            local o = s.k == "twohand" and b2 or (s.k ~= "twohand" and bp) or nil
+            su[i] = { k = s.k, l = s.l, w = s.w, t = math.floor(10 * (o and Tot(o) or -1e9) + 0.5) / 10 }
+        end
+    end
+    local hit = {}
+    for k, v in pairs(H) do hit[k] = v end
+    hit.t, hit.target = math.floor((floor + Hs) * 10 + 0.5) / 10, target
+    return { lists = lists, su = su, hit = hit }
+end
+
+-- The tier picked again for the Hit target ({ lists, su, hit }), or nil: no target, or no hit here.
+local hitCache = setmetatable({}, { __mode = "k" })
+function ns.HitView(T)
+    local target = ns.HitTarget()
+    if not T or not target or T.none then return nil end
+    local h = BaseHit(T)
+    if not h or not h.w or h.w <= 0 then return nil end
+    local p, pvp = ns.Picks(), ns.PvPOn(T) and T.pv
+    local sig = table.concat({ target, pvp and 1 or 0, p.place or "", p.time or "", p.enemy or "" }, "|")
+    local c = hitCache[T]
+    if not c then c = {} hitCache[T] = c end
+    if not c[sig] then c[sig] = RePick(T, target) end
+    return c[sig]
 end
 
 -- (The Icy Veins / Method picks, "Guides disagree" and Replace BiS are gone: user 2026-12-18,
@@ -458,88 +685,6 @@ end
 -- spot). BiS = the first items still shown, 2nd best = the next ones,
 -- alternatives the rest. worse: items ranked below what you own (no
 -- upgrade); better: how many shown items are ranked above your owned ones.
--- The hit bar (the site's hitBarHTML(), user 2026-12-12): the hit cap, the hit the BiS row gives
--- (as the filters show it) and the hit the collected items give. Both: talent hit + each item's
--- hit (hh, only items in that slot's list) + set bonuses with hit (the highest step the worn
--- pieces reach, summed over sets). Weapons: the two-hander or main + off hand, whichever gives
--- more hit. Collected: per slot the best-ranked items this character has (2 rings / trinkets).
--- { cap, bis, got, tl } or nil when the tier has no hit cap.
-function ns.HitBar(V)
-    local T = V.T
-    local h = ns.Hit(T)
-    if not h or not h.c or h.c <= 0 then return nil end
-    local hh, inList = (T and T.hh) or {}, {}
-    -- items you have from another tier's list count with their hit from there
-    local ext = {}
-    for _, slot in ipairs(ns.SLOTS) do ext[slot] = {} for _, x in ipairs(V.m[slot].ext or {}) do ext[slot][x.id] = x end end
-    local function InList(slot)
-        if not inList[slot] then
-            local s, raw = {}, ns.RawList(T, slot)
-            for i = 1, #raw, 2 do s[raw[i]] = true end
-            inList[slot] = s
-        end
-        return inList[slot]
-    end
-    local function Sum(slot, ids)
-        local n, s = 0, InList(slot)
-        for _, id in ipairs(ids) do
-            if s[id] then n = n + (hh[id] or 0) elseif ext[slot][id] then n = n + (ext[slot][id].h or 0) end
-        end
-        return n
-    end
-    local function BisIds(slot)
-        local out = {}
-        for _, r in ipairs(V.m[slot].rows) do if r.bis and r.bis.id and not r.bis.plus then out[#out + 1] = r.bis.id end end
-        return out
-    end
-    local function OwnIds(slot)
-        local l, raw, n = {}, ns.RawList(T, slot), ns.PER[slot] or 1
-        for i = 1, #raw, 2 do
-            if ns.char.owned[raw[i]] then l[#l + 1] = { id = raw[i], st = math.max(raw[i + 1], 0) } end
-        end
-        local xs = V.m[slot].ext or {}
-        if #xs > 0 then
-            for _, x in ipairs(xs) do l[#l + 1] = x end
-            ns.StableSort(l, function(a, b) return a.st > b.st end)
-        end
-        local out = {}
-        for i = 1, math.min(n, #l) do out[i] = l[i].id end
-        return out
-    end
-    local sets = ns.Spec().hs or {}
-    local function SetHit(worn)
-        local total = 0
-        for _, st in ipairs(sets) do
-            local n, b = 0, 0
-            for _, id in ipairs(st.items) do if worn[id] then n = n + 1 end end
-            for k, v in pairs(st.at) do if n >= tonumber(k) and v > b then b = v end end
-            total = total + b
-        end
-        return total
-    end
-    local function Total(pick)
-        local two, mh, oh = pick("twohand"), pick("mainhand"), pick("offhand")
-        local useTwo = Sum("twohand", two) >= Sum("mainhand", mh) + Sum("offhand", oh)
-        local n, worn = (h.tl or 0), {}
-        if useTwo then
-            n = n + Sum("twohand", two)
-            for _, id in ipairs(two) do worn[id] = true end
-        else
-            n = n + Sum("mainhand", mh) + Sum("offhand", oh)
-            for _, id in ipairs(mh) do worn[id] = true end
-            for _, id in ipairs(oh) do worn[id] = true end
-        end
-        for _, slot in ipairs(ns.SLOTS) do
-            if slot ~= "twohand" and slot ~= "mainhand" and slot ~= "offhand" then
-                local ids = pick(slot)
-                n = n + Sum(slot, ids)
-                for _, id in ipairs(ids) do worn[id] = true end
-            end
-        end
-        return n + SetHit(worn)
-    end
-    return { cap = h.c, bis = Total(BisIds), got = Total(OwnIds), tl = h.tl or 0 }
-end
 
 -- The weapon setup that loses (Forever Leveling BiS's whole-set totals, e.g. the two-hander for
 -- Balance Druids): the lists show it as usual, but in the Dungeons / Raids overview its BiS and
@@ -566,8 +711,8 @@ local function StableSortLocal(t, before)
 end
 
 -- The items this character has that another tier lists for this slot but this one does not
--- (the site's ownedElsewhere()), best first: { { id, st, h, from = tier name }, ... }.
--- PvP Rank Items as the shown tier has them; points and hit from that other tier.
+-- (the site's ownedElsewhere()), best first: { { id, st, from = tier name }, ... }.
+-- PvP Rank Items as the shown tier has them; points from that other tier.
 function ns.OwnedElsewhere(T, slot, all)
     local owned = ns.char.owned
     if not T or not next(owned) then return {} end
@@ -582,10 +727,10 @@ function ns.OwnedElsewhere(T, slot, all)
                 if owned[id] and not here[id] and st and st >= 0 then
                     local b = best[id]
                     if not b then
-                        b = { id = id, st = st, h = (t.hh or {})[id] or 0, from = t.n }
+                        b = { id = id, st = st, from = t.n }
                         best[id] = b order[#order + 1] = b
                     elseif st > b.st then
-                        b.st, b.h, b.from = st, (t.hh or {})[id] or 0, t.n
+                        b.st, b.from = st, t.n
                     end
                 end
             end
