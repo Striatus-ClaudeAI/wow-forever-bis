@@ -295,7 +295,9 @@ body.simple .tile .tag,body.simple .slot-lbl .flag,body.simple .bpts{display:non
 .ecell img{width:100%;height:100%;display:block}
 .ecell:hover{border-color:#fff}
 .ecell.none{border:0;background:none;box-shadow:none}
-.ecell.pick{cursor:pointer}
+.ewrap{position:relative;display:block;width:24px;height:24px}
+.eplus{position:absolute;right:-5px;bottom:-5px;width:13px;height:13px;padding:0;line-height:11px;font-size:11px;font-weight:700;text-align:center;border-radius:50%;border:1px solid #777;background:#222;color:#ddd;cursor:pointer}
+.eplus:hover{background:#444;color:#fff;border-color:#fff}
 #enchpop{position:absolute;z-index:60;background:var(--panel,#1b1b22);border:1px solid #555;border-radius:8px;padding:6px 8px;box-shadow:0 6px 20px rgba(0,0,0,.6);font-size:12px;min-width:210px}
 #enchpop .ep-h{color:#9aa;margin-bottom:4px}
 #enchpop .ep-r{display:flex;align-items:center;gap:6px;padding:2px 0}
@@ -1135,14 +1137,15 @@ function enchCell(T, slot, e){
   const id = enchOf(T, slot, e);
   if(!id) return `<span class="ecell none"></span>`;
   const it = item(id), l = enchList(T, slot, e);
-  return `<a class="ecell${l.length > 1 ? ' pick' : ''}" href="https://www.wowhead.com/forever/${esc(it.wh || 'item=' + id)}" target="_blank" rel="noopener"${l.length > 1 ? ` data-eopts="${esc(JSON.stringify(l))}" title="Click for the other enchants"` : ''}><img src="${esc(it.icon)}" alt="${esc(it.name)}"></a>`;
+  const a = `<a class="ecell" href="https://www.wowhead.com/forever/${esc(it.wh || 'item=' + id)}" target="_blank" rel="noopener"><img src="${esc(it.icon)}" alt="${esc(it.name)}"></a>`;
+  return l.length > 1 ? `<span class="ewrap">${a}<button type="button" class="eplus" data-eopts="${esc(JSON.stringify(l))}" title="Other enchants for this item">+</button></span>` : a;
 }
 function enchPopHTML(l){
   return `<div class="ep-h">Enchants, best first</div>` + l.map((x, i) => { const it = item(String(x[0]));
     return `<div class="ep-r${i ? '' : ' top'}"><span class="ep-n">${i + 1}</span><img src="${esc(it.icon)}" alt=""><a href="https://www.wowhead.com/forever/${esc(it.wh || 'item=' + x[0])}" target="_blank" rel="noopener" class="q${it.q != null ? it.q : 1}">${esc(it.name)}</a><span class="ep-p">${x[1]}</span></div>`; }).join('');
 }
 document.addEventListener('click', e => {
-  const old = $('#enchpop'); const c = e.target.closest('.ecell[data-eopts]');
+  const old = $('#enchpop'); const c = e.target.closest('.eplus[data-eopts]');
   if(old && !e.target.closest('#enchpop')) old.remove();
   if(!c) return; e.preventDefault(); if(old && old.dataset.for === c.dataset.eopts && old.__c === c){ return; }
   const d = document.createElement('div'); d.id = 'enchpop'; d.dataset.for = c.dataset.eopts; d.__c = c; d.innerHTML = enchPopHTML(JSON.parse(c.dataset.eopts));
