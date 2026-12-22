@@ -1364,8 +1364,9 @@ function farmHTML(T){
   // the overview is what is still to farm: collected items leave it (and a place with nothing left leaves it too)
   const need = m => [...m.values()].filter(x => !have(x.id));
   const score = xs => xs.reduce((n,x) => n + x.w, 0);
+  const cntOf = (xs, r) => xs.filter(x => x.role === r).length;   /* most BiS items first, then 2nd best, then points (user 2026-12-22) */
   const isMain = xs => xs.some(x => x.role === 'BiS' || x.role === '2nd best');
-  const rows = (map, want) => [...map.entries()].map(([k, m]) => [k, need(m)]).filter(([k, xs]) => xs.length && isMain(xs) === want).sort((a,b) => score(b[1]) - score(a[1])).map(([k, xs]) => {
+  const rows = (map, want) => [...map.entries()].map(([k, m]) => [k, need(m)]).filter(([k, xs]) => xs.length && isMain(xs) === want).sort((a,b) => cntOf(b[1], 'BiS') - cntOf(a[1], 'BiS') || cntOf(b[1], '2nd best') - cntOf(a[1], '2nd best') || score(b[1]) - score(a[1])).map(([k, xs]) => {
     const cnt = r => xs.filter(x => x.role === r).length;
     const nb = cnt('BiS'), no = cnt('2nd best'), na = xs.filter(x => x.role.startsWith('Alt')).length;
     const name = k.startsWith('type:') ? TYPE[k.slice(5)] : k;
