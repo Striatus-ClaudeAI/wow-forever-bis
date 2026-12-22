@@ -262,29 +262,37 @@ function Get-FlbEnchEffect([string]$effect, $X, [string]$gk, [string]$kind, $it)
     return $v
 }
 function Get-FlbEnchLevel($e) { if ($e.skill) { return [Math]::Ceiling($e.skill / 5) }; if ($e.reqLevel) { return [int]$e.reqLevel }; return [Math]::Max(0, [int]$e.itemLevel - 10) }
-# the best enchant's id (Enchants.lua key) for item $it in slot group $gk, or $null
-function Get-FlbEnchant($X, [string]$gk, $it) {
+# every enchant that fits item $it in slot group $gk, best first (a tie going to the lower level, then the lower id):
+# @{ id; sc } per enchant, or $null when nothing fits
+function Get-FlbEnchRanked($X, [string]$gk, $it) {
     if (-not $FlbE -or -not $it) { return $null }
     $ds = $FlbEnchSlot[$gk]; if (-not $ds) { $ds = $gk }
     $kind = Get-FlbEnchKind $gk $it; if ($null -eq $kind) { return $null }
     $ck = "$($X.cls).$($X.spec).$($X.setup)|$gk|$kind|$(if ($gk -in 'mainhand', 'offhand', 'twohand', 'relic') { $it.speed })"
     if ($FlbEnchCache.ContainsKey($ck)) { return $FlbEnchCache[$ck] }
-    $best = $null; $bs = 0.0; $bl = 0; $bid = 0
+    $all = @()
     foreach ($p in $FlbE.enchants.PSObject.Properties) { $e = $p.Value
         if ($e.slots -notcontains $ds) { continue }
         if ($e.classes -and $e.classes -notcontains $X.cls) { continue }
         if ($ds -eq 'weapon') { if ($e.hand) { if ($e.hand -ne $kind) { continue } } elseif ($kind -notin 'onehand', 'twohand') { continue } }
         if ($e.stats) {
-            $sc = 0.0; $unknown = $false
+            $sc = 0.0
             foreach ($q in $e.stats.PSObject.Properties) {
                 if ($FlbEnchSpecial -contains $q.Name) { $sc += Get-FlbEnchSpecial $q.Name ([double]$q.Value) $X $gk $kind $it } else { $sc += [double]$q.Value * (Get-FlbW $X $q.Name) } }
         } else { $sc = Get-FlbEnchEffect "$($e.effect)" $X $gk $kind $it; if ($null -eq $sc) { continue } }
         if (-not ($sc -gt 0.0001)) { continue }
-        $lv = Get-FlbEnchLevel $e; $id = [int]$p.Name
-        if (-not $best -or $sc -gt $bs + 1e-9 -or ([Math]::Abs($sc - $bs) -le 1e-9 -and ($lv -lt $bl -or ($lv -eq $bl -and $id -lt $bid)))) { $best = $p.Name; $bs = $sc; $bl = $lv; $bid = $id }
+        $all += [pscustomobject]@{ id = $p.Name; sc = [double]$sc; lv = (Get-FlbEnchLevel $e); n = [int]$p.Name }
     }
-    $FlbEnchCache[$ck] = $best
-    return $best
+    # scores within 1e-9 count as a tie (as before): sort by rounded score, then level, then id
+    $r = @($all | Sort-Object @{ e = { [Math]::Round($_.sc, 8) }; Descending = $true }, lv, n)
+    $FlbEnchCache[$ck] = $r
+    return $r
+}
+# the best enchant's id (Enchants.lua key) for item $it in slot group $gk, or $null
+function Get-FlbEnchant($X, [string]$gk, $it) {
+    $r = Get-FlbEnchRanked $X $gk $it
+    if ($r) { return $r[0].id }
+    return $null
 }
 # random suffixes (Scoring.lua ItemSuffixes / BestSuffixes / BestSuffix): a suffix's stats are shares (/ 10000)
 # of the item's stat budget (item level, quality, slot type); per suffix tree the 5 best plain and 5 best caster
@@ -606,7 +614,11 @@ function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
         $lift = @($rest | Select-Object -Skip $top.Count | Where-Object { $_.px -and ($_.score + [double](@($_.px.Values) | Measure-Object -Sum).Sum) -gt $floor })
         @(@($ps | ForEach-Object { & $mk $_ $true }) + @($top | ForEach-Object { & $mk $_ $false }) + @($lift | ForEach-Object { $e = & $mk $_ $false; $e.po = 1; $e })) }
     # each entry's BiS enchant, priced with the weights of the setup the row comes from
-    $addE = { param($rows, $X, [string]$gk) foreach ($e in @($rows)) { if ($e) { $en = Get-FlbEnchant $X $gk $FlbI.items."$($e.id)"; if ($en) { $e.ench = [int]$en } } }; $rows }
+    # ench: the best enchant; up to 5 with their points go along (only those within 75% of the best's points) (ea on a weapon row, eo per slot otherwise - same for every item there)
+    $eo = [ordered]@{}
+    $addE = { param($rows, $X, [string]$gk) foreach ($e in @($rows)) { if ($e) { $rk = @(Get-FlbEnchRanked $X $gk $FlbI.items."$($e.id)"); if ($rk.Count -and $rk[0]) { $e.ench = [int]$rk[0].id
+        $l = @($rk | Where-Object { $_.sc -ge 0.75 * $rk[0].sc } | Select-Object -First 5 | ForEach-Object { ,@([int]$_.id, [Math]::Round($_.sc, 1)) })
+        if ($gk -in 'mainhand', 'offhand', 'twohand', 'relic') { $e.ea = $l } elseif (-not $eo.Contains($gk)) { $eo[$gk] = $l } } } }; $rows }
     foreach ($gk in $FlbGroupOrder) { if ($bestP.groups.Contains($gk)) { $out[$gk] = & $addE (& $list $bestP.groups[$gk].cands $bestP.$which.picks[$gk] $bestP.groups[$gk].n $bestP.X (Get-FlbPlanPen $bestP.$which $bestP.X)) $bestP.X $gk } }
     # the weapons: a two-hand row from the two-hander's plan, main hand + off hand rows from the one-hand setup's
     $sOut = @()
@@ -622,5 +634,5 @@ function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
     }
     $X = $bestP.X
     $hit = $(if ($X.caps.Length) { [ordered]@{ total = [Math]::Round($X.floors[0] + $bestP.$which.hit, 1); talents = $X.floors[0]; cap = $X.caps[0]; w = [Math]::Round($X.below, 2); wo = [Math]::Round($X.over, 2) } } else { $null })
-    return @{ slots = $out; hit = $hit; setups = $sOut; best = $bestP.key }
+    return @{ slots = $out; hit = $hit; setups = $sOut; best = $bestP.key; eo = $eo }
 }

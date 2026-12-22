@@ -295,6 +295,15 @@ body.simple .tile .tag,body.simple .slot-lbl .flag,body.simple .bpts{display:non
 .ecell img{width:100%;height:100%;display:block}
 .ecell:hover{border-color:#fff}
 .ecell.none{border:0;background:none;box-shadow:none}
+.ecell.pick{cursor:pointer}
+#enchpop{position:absolute;z-index:60;background:var(--panel,#1b1b22);border:1px solid #555;border-radius:8px;padding:6px 8px;box-shadow:0 6px 20px rgba(0,0,0,.6);font-size:12px;min-width:210px}
+#enchpop .ep-h{color:#9aa;margin-bottom:4px}
+#enchpop .ep-r{display:flex;align-items:center;gap:6px;padding:2px 0}
+#enchpop .ep-r img{width:18px;height:18px;border-radius:3px}
+#enchpop .ep-r .ep-n{width:12px;color:#889}
+#enchpop .ep-r a{flex:1;text-decoration:none}
+#enchpop .ep-p{color:#9aa;font-variant-numeric:tabular-nums}
+#enchpop .ep-r.top .ep-p{color:#fff}
 /* soft separation: BiS | 2nd best | alternatives */
 .tile > .cellcol,.tile > .alts{align-self:center;border-radius:6px;padding:1px 4px 1px 5px;justify-content:center}
 .tile > .cellcol.cb{background:rgba(255,211,107,.05);box-shadow:inset 2px 0 0 rgba(255,211,107,.35)}
@@ -738,7 +747,7 @@ function tierBase(){
 const PVPVIEW = new WeakMap();
 function tier(){
   const t = tierBase(); if(!t || !t.pvp || !pvpOn()) return hitView(pickView(t));
-  let v = PVPVIEW.get(t); if(!v){ v = Object.assign({}, t, {ranked: t.pvp.slots, setups: t.pvp.setups, hit: t.pvp.hit}); PVPVIEW.set(t, v); }
+  let v = PVPVIEW.get(t); if(!v){ v = Object.assign({}, t, {ranked: t.pvp.slots, setups: t.pvp.setups, hit: t.pvp.hit, eo: t.pvp.eo || t.eo}); PVPVIEW.set(t, v); }
   return hitView(pickView(v));
 }
 /* the place / time of day / enemy picks (user 2026-12-17: "implement the zone enemy picker as you think is best"). The lists
@@ -1115,12 +1124,32 @@ function enchOf(T, slot, e){
   const r = ((T.ranked || {})[slot] || []).find(x => String(x.id) === String(e.id));
   return r && r.ench ? r.ench : null;
 }
+/* the enchants that fit this row's item, best first (up to 5, with their points): a weapon row carries its own (ea), other slots share the tier's (eo) */
+function enchList(T, slot, e){
+  if(!e || e.plus) return [];
+  const r = ((T.ranked || {})[slot] || []).find(x => String(x.id) === String(e.id));
+  const l = (r && r.ea) || ((T.eo || {})[slot]) || [];
+  return l.length && !Array.isArray(l[0]) ? [l] : l;   /* a one-item list comes as the bare pair */
+}
 function enchCell(T, slot, e){
   const id = enchOf(T, slot, e);
   if(!id) return `<span class="ecell none"></span>`;
-  const it = item(id);
-  return `<a class="ecell" href="https://www.wowhead.com/forever/${esc(it.wh || 'item=' + id)}" target="_blank" rel="noopener"><img src="${esc(it.icon)}" alt="${esc(it.name)}"></a>`;
+  const it = item(id), l = enchList(T, slot, e);
+  return `<a class="ecell${l.length > 1 ? ' pick' : ''}" href="https://www.wowhead.com/forever/${esc(it.wh || 'item=' + id)}" target="_blank" rel="noopener"${l.length > 1 ? ` data-eopts="${esc(JSON.stringify(l))}" title="Click for the other enchants"` : ''}><img src="${esc(it.icon)}" alt="${esc(it.name)}"></a>`;
 }
+function enchPopHTML(l){
+  return `<div class="ep-h">Enchants, best first</div>` + l.map((x, i) => { const it = item(String(x[0]));
+    return `<div class="ep-r${i ? '' : ' top'}"><span class="ep-n">${i + 1}</span><img src="${esc(it.icon)}" alt=""><a href="https://www.wowhead.com/forever/${esc(it.wh || 'item=' + x[0])}" target="_blank" rel="noopener" class="q${it.q != null ? it.q : 1}">${esc(it.name)}</a><span class="ep-p">${x[1]}</span></div>`; }).join('');
+}
+document.addEventListener('click', e => {
+  const old = $('#enchpop'); const c = e.target.closest('.ecell[data-eopts]');
+  if(old && !e.target.closest('#enchpop')) old.remove();
+  if(!c) return; e.preventDefault(); if(old && old.dataset.for === c.dataset.eopts && old.__c === c){ return; }
+  const d = document.createElement('div'); d.id = 'enchpop'; d.dataset.for = c.dataset.eopts; d.__c = c; d.innerHTML = enchPopHTML(JSON.parse(c.dataset.eopts));
+  document.body.appendChild(d); const b = c.getBoundingClientRect(), w = d.offsetWidth;
+  d.style.left = Math.max(4, Math.min(window.innerWidth - w - 4, b.left + window.scrollX)) + 'px'; d.style.top = (b.bottom + window.scrollY + 4) + 'px';
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ const o = $('#enchpop'); if(o) o.remove(); } });
 /* part: 'all' = the whole row (Detailed view); Simplified view: 'bis' = enchant + BiS, 'rest' = 2nd best + alternatives
    (the slot's flags go with its BiS) */
 /* row: for rings and trinkets, which of the two (each gets its own row, user 2026-12-17: "don't stack rings, trinkets and

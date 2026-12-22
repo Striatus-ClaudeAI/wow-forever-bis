@@ -12,6 +12,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'flb-rank.ps1')
 . (Join-Path $PSScriptRoot 'wowhead-guard.ps1')
 $flbEnchUsed = @{}
+# a list of @(Enchants.lua id, points) as @(site key, points); every enchant in it gets its name and icon
+function Convert-EnchList($l) { @(@($l) | Where-Object { $_ } | ForEach-Object { $flbEnchUsed["$($_[0])"] = 1; ,@((Get-FlbEnchKey $_[0]), $_[1]) }) }
 function Get-FlbEnchKey($id) { $en = $FlbE.enchants."$id"; if ($en -and $en.item) { return "$($en.item)" }; return "s$id" }
 
 # ---------------------------------------------------------------------------
@@ -374,6 +376,7 @@ foreach ($sp in $Specs) {
                 # an entry: random-suffix items carry their best suffix as the variant shown beside the name
                 $entry = { param($e, [int]$i, $sl) $x = [ordered]@{ id = [int]$e.id; refs = @('Forever Leveling BiS'); twoHand = [bool]$e.twoHand; ench = $(if ($e.ench) { $flbEnchUsed["$($e.ench)"] = 1; Get-FlbEnchKey $e.ench } else { $null }); st = $e.st; sr = $i }
                     if ($e.plan) { $x.plan = 1 }; if ($e.sfx) { $x.variant = $e.sfx }; if ($e.h) { $x.h = $e.h }; if ($e.set) { $x.set = $e.set }
+                    if ($e.ea) { $x.ea = Convert-EnchList $e.ea }
                     # the site's place / time / enemy picks: its points there (px), and listed only for a pick (po)
                     if ($e.px) { $x.px = $e.px }; if ($e.po) { $x.po = 1 }; $x }
                 foreach ($sl in $SlotOrder) {
@@ -383,7 +386,7 @@ foreach ($sp in $Specs) {
                 }
                 $hit = $flbT.hit; $setups = $flbT.setups
                 # with PvP rank items (the "PvP Rank Items" switch): its own lists, picks and totals
-                if ($flbT.pvp) { $pvp = [ordered]@{ setups = $flbT.pvp.setups; hit = $flbT.pvp.hit; slots = [ordered]@{} }
+                if ($flbT.pvp) { $pvp = [ordered]@{ setups = $flbT.pvp.setups; hit = $flbT.pvp.hit; slots = [ordered]@{} ; eo = $(if ($flbT.pvp.eo -and $flbT.pvp.eo.Count) { $o = [ordered]@{}; foreach ($k in $flbT.pvp.eo.Keys) { $o[$k] = Convert-EnchList $flbT.pvp.eo[$k] }; $o } else { $null }) }
                     foreach ($sl in $SlotOrder) { $i = 0; $lst = @(@($flbT.pvp.slots[$sl]) | Where-Object { $_ } | ForEach-Object { $i++; & $entry $_ $i $sl }); if ($lst.Count) { $pvp.slots[$sl] = $lst } } }
             }
             elseif (@($t.items).Count) {
@@ -426,7 +429,8 @@ foreach ($sp in $Specs) {
                 $topIds = @($top | ForEach-Object { $_.id })
                 if ($gb.Contains($sl) -and @(@($gb[$sl].iv) + @($gb[$sl].method) | Where-Object { $topIds -notcontains $_ }).Count) { $disagree += $sl }
             }
-            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $hit; setups = $setups; pvp = $pvp; guides = [ordered]@{}; disagree = @() }   # Icy Veins / Method picks are out of date: only Forever Leveling BiS counts (user 2026-12-18)
+            $eo = $null; if ($flbT -and $flbT.eo -and $flbT.eo.Count) { $eo = [ordered]@{}; foreach ($k in $flbT.eo.Keys) { $eo[$k] = Convert-EnchList $flbT.eo[$k] } }
+            $outTiers += [ordered]@{ name = $t.name; desc = $t.desc; bis = $bis; obt = $obt; ranked = $ranked; hit = $hit; setups = $setups; pvp = $pvp; eo = $eo; guides = [ordered]@{}; disagree = @() }   # Icy Veins / Method picks are out of date: only Forever Leveling BiS counts (user 2026-12-18)
             if (@($t.items).Count) { $first = $false }
         }
         $excluded = @($exWhy.Keys | ForEach-Object { [ordered]@{ id = [int]$_; reason = $exWhy[$_] } })

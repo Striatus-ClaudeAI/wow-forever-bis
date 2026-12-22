@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updated":  "2026-12-21",
+    "updated":  "2026-12-22",
     "zones":  {
                   "45":  {
                              "name":  "Arathi Highlands",
@@ -9097,6 +9097,25 @@
                                           ],
                                 "checked":  "2026-12-17",
                                 "short":  "KS"
+                            },
+                 "259913":  {
+                                "name":  "Umbrinoth",
+                                "zoneId":  16871,
+                                "zone":  "The Barrow Deeps",
+                                "instance":  "The Barrow Deeps",
+                                "type":  "raid",
+                                "status":  "partial",
+                                "evidence":  {
+                                                 "wowhead":  "The Barrow Deeps (Raid)",
+                                                 "wiki":  "",
+                                                 "guide":  "Barrow Deeps"
+                                             },
+                                "notes":  [
+                                              "Only Wowhead knows this NPC",
+                                              "Guide says Barrow Deeps"
+                                          ],
+                                "checked":  "2026-12-22",
+                                "short":  "Barrow"
                             }
              },
     "quests":  {
@@ -186591,6 +186610,418 @@
                                  "fx":  [
                                             "Equip: Increases damage done to Elementals by magical spells and effects by up to 35",
                                             "Use: Increases your effective stealth detection level by 4 for 10 sec. (5 Min Cooldown)"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278917":  {
+                                 "name":  "Drape of the Black March",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_cape_cloth_raidpriesthyjalc60_d_01.jpg",
+                                 "slot":  "Back",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  8,
+                                               "Intellect":  6,
+                                               "Crit":  1.5
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.5%.",
+                                                 "Equip: Increases healing done by up to 26"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Drops in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Drops in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-22",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  55,
+                                            "Sta":  8,
+                                            "Int":  6,
+                                            "Crit":  1.5,
+                                            "Healing":  26,
+                                            "SpellDmg":  9
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278923":  {
+                                 "name":  "Grips of Tortured Worlds",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_24.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Cloth",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  15,
+                                               "Intellect":  23,
+                                               "Crit":  1.5
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.5%.",
+                                                 "Equip: Increases healing done by up to 33"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  22.22,
+                                                     "by":  [
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Only Wowhead lists a drop source (Umbrinoth); Icy Veins has no drop data"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2026-12-22",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  69,
+                                            "Sta":  15,
+                                            "Int":  23,
+                                            "Spi":  -15,
+                                            "Crit":  1.5,
+                                            "Healing":  33,
+                                            "SpellDmg":  11
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278986":  {
+                                 "name":  "Defiance Waistcord",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_belt_29.jpg",
+                                 "slot":  "Waist",
+                                 "armor":  "Cloth",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  11,
+                                               "Intellect":  12,
+                                               "Spirit":  19,
+                                               "Crit":  1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Increases healing done by up to 33"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  22.22,
+                                                     "by":  [
+                                                                "wowhead",
+                                                                "guide"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Only Wowhead lists a drop source (Umbrinoth); Icy Veins has no drop data"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2026-12-22",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  62,
+                                            "Sta":  11,
+                                            "Int":  12,
+                                            "Spi":  19,
+                                            "Crit":  1,
+                                            "Healing":  33,
+                                            "SpellDmg":  11
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278990":  {
+                                 "name":  "Left Tusk of Umbrinoth",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_misc_horn_05.jpg",
+                                 "slot":  "Trinket",
+                                 "armor":  "",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Hit":  1.1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.1%.",
+                                                 "Equip: Harmful spell casts against Demons have a chance to deal 368 to 416 Shadowflame damage. (100ms cooldown)"
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Dropped by Umbrinoth in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Dropped by Umbrinoth in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-22",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Hit":  1.1
+                                        },
+                                 "fx":  [
+                                            "Equip: Harmful spell casts against Demons have a chance to deal 368 to 416 Shadowflame damage. (100ms cooldown)"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280899":  {
+                                 "name":  "Gauntlets of Glory",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_plate_raidwarriorhyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Plate",
+                                 "classes":  "Warrior",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  17,
+                                               "Agility":  14,
+                                               "Stamina":  16
+                                           },
+                                 "effects":  [
+                                                 "Equip: Reduces chance to be Dodged or Parried by 1.2%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Ravus and Darlissa in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Ravus and Darlissa in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-22",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2102,
+                                 "sv":  {
+                                            "Armor":  495,
+                                            "Str":  17,
+                                            "Agi":  14,
+                                            "Sta":  16,
+                                            "Expertise":  1.2
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280907":  {
+                                 "name":  "Legguards of Glory",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_pant_plate_raidwarriorhyjalc60_d_01.jpg",
+                                 "slot":  "Legs",
+                                 "armor":  "Plate",
+                                 "classes":  "Warrior",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  23,
+                                               "Stamina":  24,
+                                               "Defense":  12
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 12.",
+                                                 "Equip: Increases your chance to Parry an attack by 1.1%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Sonya Darkhallow in Barrow Deeps)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Sonya Darkhallow in Barrow Deeps\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-22",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2103,
+                                 "sv":  {
+                                            "Armor":  712,
+                                            "Str":  23,
+                                            "Sta":  24,
+                                            "Defense":  12,
+                                            "Parry":  1.1
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278948":  {
+                                 "name":  "Destructive Bindings",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_bracer_01.jpg",
+                                 "slot":  "Wrist",
+                                 "armor":  "Leather",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  12,
+                                               "Agility":  11,
+                                               "Stamina":  11,
+                                               "Hit":  1.1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.1%.",
+                                                 "Equip: Increases your attack speed and casting speed by 1.1%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-22",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  94,
+                                            "Str":  12,
+                                            "Agi":  11,
+                                            "Sta":  11,
+                                            "Hit":  1.1
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases your attack speed and casting speed by 1.1%"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "280905":  {
+                                 "name":  "Handguards of Glory",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_glove_plate_raidwarriorhyjalc60_d_01.jpg",
+                                 "slot":  "Hands",
+                                 "armor":  "Plate",
+                                 "classes":  "Warrior",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  16,
+                                               "Agility":  7,
+                                               "Stamina":  23,
+                                               "Defense":  10
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 10."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: Ravus and Darlissa in Barrow Deeps .)"
+                                                },
+                                                {
+                                                    "s":  "fix",
+                                                    "t":  "Guide says \u0027Ravus and Darlissa in Barrow Deeps .\u0027, but the databases list it as: "
+                                                }
+                                            ],
+                                 "status":  "corrected",
+                                 "checked":  "2026-12-22",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2103,
+                                 "sv":  {
+                                            "Armor":  495,
+                                            "Str":  16,
+                                            "Agi":  7,
+                                            "Sta":  23,
+                                            "Defense":  10
+                                        },
+                                 "fx":  [
+
                                         ],
                                  "reps":  [
 
