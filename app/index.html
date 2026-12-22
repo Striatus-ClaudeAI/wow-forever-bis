@@ -680,13 +680,24 @@ function pasteAddonText(text){
 }
 function addonBoxHTML(){
   return `<div class="side-box addon-box"><h2><span>In-game addon</span></h2>` +
-    `<div class="ab-row"><a href="../addon/${esc(window.BIS_ADDON_ZIP || ('WowForeverBiS-' + (window.BIS_ADDON_VERSION || '') + '.zip'))}" download title="Extract the zip into World of Warcraft\\_forever_\\Interface\\AddOns and restart the game. In game: /wfbis or the minimap button.">⬇ Download addon</a>` +
+    `<div class="ab-row"><a href="../addon/${esc(window.BIS_ADDON_ZIP || ('WowForeverBiS-' + (window.BIS_ADDON_VERSION || '') + '.zip'))}" download data-addon-dl title="Extract the zip into World of Warcraft\\_forever_\\Interface\\AddOns and restart the game. In game: /wfbis or the minimap button.">⬇ Download addon</a>` +
     `<button type="button" data-addon-copy title="Copies your filters, saved filters, Custom lists, guide picks and PvP Rank Items for the addon (no profile code needed). In game: /wfbis > Paste from website, Ctrl+V.">Copy to addon</button></div>` +
     `<div class="ab-in" title="The code from the addon (in game: Copy for website). OK marks the items that character has and unmarks the ones it no longer has. Needs the profile code."><span class="ab-lbl">Insert from addon</span>` +
     `<div class="ab-inrow"><input class="addon-paste" placeholder="Insert here" spellcheck="false" autocomplete="off"><button type="button" data-addon-ok>OK</button></div></div>` +
     `<div class="ab-msg"></div>` +
     (window.BIS_ADDON_VERSION ? `<div class="ab-ver" title="The addon you download is this version; the addon shows its version in its window">Version: <b>${esc(window.BIS_ADDON_VERSION)}</b></div>` : '') + `</div>`;
 }
+// Download addon: a release removes the older zips, so a page opened before it (or a cached one) would link to a file that is
+// gone (user 2026-12-22: "file not available on site"). A click asks the site which zip is the newest and downloads that one.
+document.addEventListener('click', async e => {
+  const a = e.target.closest && e.target.closest('a[data-addon-dl]'); if(!a) return;
+  e.preventDefault();
+  let zip = '';
+  try{ const r = await fetch('../data/addon-version.js?t=' + Date.now(), {cache: 'no-store'});
+    zip = r.ok ? ((await r.text()).match(/BIS_ADDON_ZIP\s*=\s*"([\w.-]+\.zip)"/) || [])[1] || '' : ''; }catch(x){}
+  const l = document.createElement('a'); l.href = zip ? '../addon/' + zip : a.href; l.download = '';
+  document.body.appendChild(l); l.click(); l.remove();
+});
 function saveOwned(){ ownedBy[clsOf(specKey)] = [...owned]; store.set('ownedBy', ownedBy); }
 
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
