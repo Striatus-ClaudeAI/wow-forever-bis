@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updated":  "2026-12-22",
+    "updated":  "2026-12-24",
     "zones":  {
                   "45":  {
                              "name":  "Arathi Highlands",
@@ -187022,6 +187022,60 @@
                                         },
                                  "fx":  [
 
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278985":  {
+                                 "name":  "Felbrand",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_sword_31.jpg",
+                                 "slot":  "Main Hand",
+                                 "armor":  "Sword",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Crit":  1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.0%.",
+                                                 "Equip: Increases your attack speed and casting speed by 1.8%.",
+                                                 "Equip: Increases healing done by up to 184"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  11.11,
+                                                     "by":  [
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Only Wowhead lists a drop source (Umbrinoth); Icy Veins has no drop data"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2026-12-24",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Speed":  2.4,
+                                            "DPS":  34.17,
+                                            "Spi":  -10,
+                                            "Crit":  1,
+                                            "Healing":  184,
+                                            "SpellDmg":  61
+                                        },
+                                 "fx":  [
+                                            "Equip: Increases your attack speed and casting speed by 1.8%"
                                         ],
                                  "reps":  [
 
