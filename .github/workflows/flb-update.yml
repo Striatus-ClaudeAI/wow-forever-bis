@@ -1,0 +1,141 @@
+# Every 3 hours: is there a new Forever Leveling BiS version online? Then rebuild and check the lists from it and publish
+# them - no PC needed. A version that fails a check is held: the published lists stay, app/flb-held.txt says why, and the run
+# fails (GitHub mails the owner). After a fix, run this by hand with "force" ticked.
+name: Forever Leveling BiS update
+
+on:
+  schedule:
+    - cron: '41 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Import the newest version again, also when it is held or already imported'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.v.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          new=$(gh api repos/thunder426/ForeverLevelingBiS-releases/releases/latest --jq .tag_name)
+          have=$(head -c 300 app/flb-items.json | grep -o 'Forever Leveling BiS v[0-9.]*' | grep -o 'v[0-9.]*$')
+          held=$(head -n1 app/flb-held.txt 2>/dev/null | tr -d '\r' || true)
+          [[ "$new" =~ ^v[0-9.]+$ ]] || { echo "unexpected version"; exit 1; }
+          echo "newest $new, imported $have, ${held:-nothing held}"
+          newest=$(printf '%s\n%s\n' "$new" "$have" | sort -V | tail -n1)
+          if [ "$FORCE" = true ]; then go=true
+          elif [ "$new" = "$have" ] || [ "$newest" = "$have" ] || [ "$held" = "held $new" ]; then go=false
+          else go=true; fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"; echo "go=$go"
+
+  # runs the addon's own code for the check, so it gets no write access to the repository
+  build:
+    needs: look
+    if: needs.look.outputs.go == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v4
+        id: lua
+        with:
+          path: tools/lua51
+          key: lua-5.1.5-win-1
+      - name: Build Lua 5.1 (the game's version) from lua.org's source
+        if: steps.lua.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 -o lua.tar.gz https://www.lua.org/ftp/lua-5.1.5.tar.gz
+          echo "2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333  lua.tar.gz" | sha256sum -c -
+          tar xzf lua.tar.gz; mkdir -p tools/lua51
+          cd lua-5.1.5/src; rm luac.c print.c
+          gcc -O2 -static -o ../../tools/lua51/lua5.1.exe *.c -lm
+          cd ../..; rm -rf lua-5.1.5 lua.tar.gz; tools/lua51/lua5.1.exe -v
+      - name: Download the newest version
+        shell: powershell
+        env:
+          GH_API_TOKEN: ${{ github.token }}
+        run: |
+          $d = & app/flb-online.ps1 -Out "$env:RUNNER_TEMP\flb"
+          "ADDON=$d" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Import, rebuild and check the lists
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\out" | Out-Null
+          powershell -NoProfile -ExecutionPolicy Bypass -File app/flb-ci.ps1 -AddOn $env:ADDON -Result "$env:RUNNER_TEMP\out\result.txt"
+          if (-not (Test-Path "$env:RUNNER_TEMP\out\result.txt")) { throw 'no result' }
+          if ((Get-Content "$env:RUNNER_TEMP\out\result.txt" -TotalCount 1) -like 'ok *') {
+            foreach ($f in @(git diff --name-only -- data app/flb-weights.json app/flb-items.json app/flb-enchants.json) + @(git ls-files --others --exclude-standard -- data)) {
+              if (-not $f) { continue }
+              $to = Join-Path "$env:RUNNER_TEMP\out\files" $f
+              New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null; Copy-Item $f $to }
+          }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lists
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: lists
+          path: ${{ runner.temp }}/out
+      - name: Publish the checked lists, or note why they are held
+        run: |
+          out="$RUNNER_TEMP/out"; res=$(head -n1 "$out/result.txt" | tr -d '\r'); echo "$res"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config core.autocrlf input   # (built on Windows: the repository keeps plain line ends)
+          case "$res" in
+            ok\ v*)
+              info=${res#ok }; ver=${info%%|*}; n=${info##*|}
+              [[ "$ver" =~ ^v[0-9.]+$ && "$n" =~ ^[0-9]*$ ]] || { echo 'unexpected result'; exit 1; }
+              # only the lists' own data files, nothing else the build may have left
+              cd "$out/files"
+              find . -type f | sed 's|^\./||' | while read -r f; do
+                case "$f" in
+                  *..*) echo "refused $f"; exit 1 ;;
+                  data/*.js|data/*.json|data/*.txt|app/flb-weights.json|app/flb-items.json|app/flb-enchants.json) cp "$f" "$GITHUB_WORKSPACE/$f" ;;
+                  *) echo "refused $f"; exit 1 ;;
+                esac
+              done
+              cd "$GITHUB_WORKSPACE"; git add data app/flb-weights.json app/flb-items.json app/flb-enchants.json; git rm -q --ignore-unmatch app/flb-held.txt
+              git diff --cached --quiet && { echo 'Nothing changed.'; exit 0; }
+              git commit -q -m "Forever Leveling BiS $ver imported (online, every check passed: ${n:-0} BiS changes)"
+              git pull -q --rebase; git push ;;
+            held\ v*)
+              tr -d '\r' < "$out/result.txt" | head -n 30 > app/flb-held.txt; cat app/flb-held.txt
+              git add app/flb-held.txt
+              git diff --cached --quiet || { git commit -q -m "Forever Leveling BiS ${res#held } held: a check failed"; git pull -q --rebase; git push; }
+              exit 1 ;;
+            *) echo 'Tried again at the next run.' ;;
+          esac
