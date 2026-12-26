@@ -17,9 +17,9 @@ function Read-Pairs([string]$s) {
 
 # 1. the model's level 60 row per spec (default weapon setup), and per weapon setup where the spec has its own
 #    ("enhancement@shield": Enhancement with a one-hander and shield)
-$specs = [ordered]@{}; $caps = [ordered]@{}; $baseHit = [ordered]@{}; $penHit = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false; $setup = ''
+$specs = [ordered]@{}; $caps = [ordered]@{}; $baseHit = [ordered]@{}; $penHit = [ordered]@{}; $expCaps = [ordered]@{}; $talentExp = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false; $setup = ''
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.lua'))) {
-    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; $baseHit[$cls] = [ordered]@{}; $penHit[$cls] = [ordered]@{}; continue }
+    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; $baseHit[$cls] = [ordered]@{}; $penHit[$cls] = [ordered]@{}; $expCaps[$cls] = [ordered]@{}; $talentExp[$cls] = [ordered]@{}; continue }
     if ($line -match '^        (\w+) = \{ source') { $spec = $Matches[1]; $inSetups = $false; $setup = ''; continue }
     if ($line -match 'setups = \{') { $inSetups = $true; continue }
     if ($inSetups -and $line -match '^\s+(\w+) = \{ brackets') { $setup = $Matches[1]; continue }
@@ -34,6 +34,9 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.l
     $th = [regex]::Match($line, 'talentHit = \{([^}]*)\}'); if ($th.Success) { $baseHit[$cls][$key] = Read-Pairs $th.Groups[1].Value }
     # where spell penetration counts as hit (v1.18.2, Frost: nearly every cast a Frostbolt): points per 1% hit, the build's talent pen
     $ph = [regex]::Match($line, 'penHit = \{([^}]*)\}'); if ($ph.Success) { $penHit[$cls][$key] = Read-Pairs $ph.Groups[1].Value }
+    # expertise has caps of its own (v1.19: dodge, a tank's parry too), and the build's expertise from talents
+    $xc = [regex]::Match($line, 'expCaps = \{([^}]*)\}'); if ($xc.Success) { $expCaps[$cls][$key] = @([regex]::Matches($xc.Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) }
+    if ($line -match 'talentExp = ([\d.]+)') { $talentExp[$cls][$key] = [double]$Matches[1] }
     $hc = [regex]::Match($line, 'hitCaps = \{([^}]*)\}'); if ($hc.Success) { $caps[$cls][$key] = @([regex]::Matches($hc.Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) }
 }
 
@@ -51,6 +54,12 @@ foreach ($key in 'critPct', 'hitPct') {
 # 2b. hit caps (total hit per kind) and a level 60 build's hit from talents before gear (Hit.lua)
 $hit = [IO.File]::ReadAllText((Join-Path $AddOn 'Hit.lua'))
 $capVal = Read-Pairs ([regex]::Match($hit, 'ns\.HIT_CAPS = \{([^}]*)\}').Groups[1].Value)
+$xv = Read-Pairs ([regex]::Match($hit, 'ns\.EXP_CAPS = \{([^}]*)\}').Groups[1].Value); foreach ($k in $xv.Keys) { $capVal[$k] = $xv[$k] }
+if ($xv.Count -lt 2) { throw 'EXP_CAPS not read from Hit.lua - not saving.' }
+# the share of a spec's crit weight that is its spells' crit (Weights.lua, v1.19: crit with weapons or spells alone)
+$spellCrit = [ordered]@{}
+foreach ($m in [regex]::Matches([regex]::Match($wt, '(?s)local SPELL_CRIT_SHARE = \{(.*?)\n\}').Groups[1].Value, '([A-Z]+)\s*=\s*\{([^}]*)\}')) { $spellCrit[$m.Groups[1].Value] = Read-Pairs $m.Groups[2].Value }
+if ($spellCrit.Count -lt 9) { throw 'SPELL_CRIT_SHARE not read from Weights.lua - not saving.' }
 $tb = [regex]::Match($hit, '(?s)local TEMPLATE_HIT = \{(.*?)\n\}').Groups[1].Value
 foreach ($m in [regex]::Matches($tb, '(?s)([A-Z]+) = \{(.*?)\},\s*(?=[A-Z]+ = |--|$)')) {
     $c = $m.Groups[1].Value; if (-not $baseHit[$c]) { $baseHit[$c] = [ordered]@{} }
@@ -70,13 +79,27 @@ foreach ($m in [regex]::Matches($sb, '(?s)\["([^"]+)"\] = \{ id = (\d+), size = 
             $vals[$c][$sm.Groups[1].Value] = $tiers
         }
     }
-    $sets += [ordered]@{ name = $m.Groups[1].Value; items = @([regex]::Matches($m.Groups[4].Value, '\d+') | ForEach-Object { [int]$_.Value }); values = $vals }
+    $sets += [ordered]@{ name = $m.Groups[1].Value; id = [int]$m.Groups[2].Value; items = @([regex]::Matches($m.Groups[4].Value, '\d+') | ForEach-Object { [int]$_.Value }); values = $vals }
 }
+
+# bonuses more than one set gives (Core.lua ns.SetSteps, v1.22): the same spells at a piece count; the game gives them once.
+# setSteps[set id] = @{ [pieces] = those spells as one key }, only the counts another set has the same spells at
+$allSteps = [ordered]@{}; $keyCount = @{}
+foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Sets.lua'))) {
+    if ($line -notmatch '^\{id=(\d+),') { continue }
+    $sid = $Matches[1]; if ($allSteps.Contains($sid)) { continue }
+    $by = @{}; foreach ($b in [regex]::Matches([regex]::Match($line, 'bonuses=\{((?:\{\d+,\d+\},?)*)\}').Groups[1].Value, '\{(\d+),(\d+)\}')) { $by[$b.Groups[1].Value] = @(@($by[$b.Groups[1].Value]) + @([int]$b.Groups[2].Value) | Where-Object { $_ }) }
+    $allSteps[$sid] = [ordered]@{}
+    foreach ($c in @($by.Keys)) { $k = @($by[$c] | Sort-Object) -join ','; $allSteps[$sid][$c] = $k; $keyCount[$k] = 1 + [int]$keyCount[$k] }
+}
+if ($allSteps.Count -lt 50) { throw "Read only $($allSteps.Count) sets from Data\Sets.lua - not saving." }
+$setSteps = [ordered]@{}
+foreach ($sid in $allSteps.Keys) { foreach ($c in $allSteps[$sid].Keys) { if ($keyCount[$allSteps[$sid][$c]] -gt 1) { if (-not $setSteps.Contains($sid)) { $setSteps[$sid] = [ordered]@{} }; $setSteps[$sid][$c] = $allSteps[$sid][$c] } } }
 
 $n = 0; foreach ($c in $specs.Keys) { $n += @($specs[$c].Keys | Where-Object { $_ -notlike '*@*' }).Count }
 if ($n -lt 27 -or $sets.Count -lt 20) { throw "Read only $n specs and $($sets.Count) sets - the addon's files changed; not saving." }
 $doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder (curseforge.com/wow/addons/forever-leveling-bis), used with permission"
-                   imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; hitCaps = $caps; capValues = $capVal; baseHit = $baseHit; penHit = $penHit; sets = $sets }
+                   imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; hitCaps = $caps; capValues = $capVal; baseHit = $baseHit; penHit = $penHit; expCaps = $expCaps; talentExp = $talentExp; spellCrit = $spellCrit; setSteps = $setSteps; sets = $sets }
 [IO.File]::WriteAllText($out, ($doc | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
 Write-Host "Saved $n specs and $($sets.Count) sets from Forever Leveling BiS $version to $out"
 
@@ -201,12 +224,14 @@ $areaFile = Join-Path $AddOn 'Data\AreaEffects.lua'
 if (Test-Path $areaFile) {
     foreach ($line in [IO.File]::ReadAllLines($areaFile)) {
         if ($line -notmatch '^\s+\[(\d+)\] = \{(.*)\},?\s*(--.*)?$') { continue }
-        $id = $Matches[1]; $rows = @()
-        foreach ($rm in [regex]::Matches($Matches[2], '\{\s*area = "(\w+)", stats = \{([^}]*)\}([^{}]*)\}')) {
+        $id = $Matches[1]; $txt2 = $Matches[2]; $rows = @()
+        foreach ($rm in [regex]::Matches($txt2, '\{\s*area = "(\w+)", stats = \{([^}]*)\}([^{}]*)\}')) {
             $r = [ordered]@{ area = $rm.Groups[1].Value; s = (Read-Stats $rm.Groups[2].Value) }
             if ($rm.Groups[3].Value -match 'effect = ([\d.]+)') { $r.e = [double]$Matches[1] }
             if ($rm.Groups[3].Value -match 'any = ([\d.]+)') { $r.a = [double]$Matches[1] }
             $rows += $r }
+        # or: the item's priced effect counts this many times there ("doubled in Volcanic areas", v1.20)
+        foreach ($rm in [regex]::Matches($txt2, '\{\s*area = "(\w+)", times = ([\d.]+)\s*\}')) { $rows += [ordered]@{ area = $rm.Groups[1].Value; x = [double]$rm.Groups[2].Value } }
         if ($rows.Count) { $area[$id] = $rows }
     }
     if ($area.Count -lt 5) { throw "Read only $($area.Count) items from Data\AreaEffects.lua - not saving." }

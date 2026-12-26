@@ -321,7 +321,7 @@ function Get-BossRoster {
     return $script:BossRoster
 }
 
-$InstanceAlias = @{ 'Sunken Temple' = "The Temple of Atal'Hakkar" }
+$InstanceAlias = @{ 'Sunken Temple' = "The Temple of Atal'Hakkar"; 'Stratholme - Live' = 'Stratholme - Living' }
 function ConvertTo-SiteInstance([string]$zn) {
     if (-not $zn) { return '' }
     if ($zn -match '^(.+): (Upper|Lower)$') { $zn = "$($Matches[2]) $($Matches[1])" }

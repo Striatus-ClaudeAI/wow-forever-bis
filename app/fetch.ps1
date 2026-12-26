@@ -172,11 +172,28 @@ foreach ($sp in $Specs) {
 # ---- 2b. the lists themselves: Forever Leveling BiS's score over every item in its data (flb-rank.ps1),
 # per spec and faction. Its items are verified below like guide items (sources, icons).
 $FlbRes = @{}
-foreach ($sp in $Specs) {
-    if (-not $IvG[$sp.key]) { continue }
-    # BiS + 2nd best + 10 more: 4 alternatives stay visible even when filters hide some items; lower items are not looked up
-    foreach ($fac in $Factions) { $r = Get-FlbRanking $sp.key $fac 10; if ($r) { $FlbRes["$($sp.key)|$fac"] = $r } }
+# BiS + 2nd best + 10 more: 4 alternatives stay visible even when filters hide some items; lower items are not looked up.
+# A few specs at the same time, each thread with data of its own (Wowhead's stats put in as above): all cores on GitHub,
+# up to 8 on a PC in use
+$rankPool = [RunspaceFactory]::CreateRunspacePool(1, $(if ($env:CI) { [Environment]::ProcessorCount } else { [Math]::Max(1, [Math]::Min(8, [int]([Environment]::ProcessorCount / 2))) }))
+$rankPool.Open()
+$rankJob = {
+    param($rankDir, $rankKey, $rankFacs)
+    $ErrorActionPreference = 'Stop'
+    foreach ($f in 'lib.ps1', 'statweights.ps1', 'flb-rank.ps1', 'wowhead-guard.ps1') { . (Join-Path $rankDir $f) }
+    [void](Apply-WhOverrides -Log { })
+    foreach ($fac in $rankFacs) { $r = Get-FlbRanking $rankKey $fac 10; if ($r) { @{ k = "$rankKey|$fac"; r = $r } } }
 }
+$rankRuns = @(foreach ($sp in $Specs) { if (-not $IvG[$sp.key]) { continue }
+    $ps = [PowerShell]::Create(); $ps.RunspacePool = $rankPool
+    [void]$ps.AddScript($rankJob.ToString()).AddArgument($PSScriptRoot).AddArgument($sp.key).AddArgument($Factions)
+    @{ key = $sp.key; ps = $ps; h = $ps.BeginInvoke() } })
+foreach ($j in $rankRuns) {
+    foreach ($o in @($j.ps.EndInvoke($j.h))) { $FlbRes[$o.k] = $o.r }          # (an error in a thread is thrown here)
+    if ($j.ps.Streams.Error.Count) { throw "ranking $($j.key): $($j.ps.Streams.Error[0])" }
+    $j.ps.Dispose()
+}
+$rankPool.Close()
 Say "  Forever Leveling BiS lists: $($FlbRes.Count) spec/faction views"
 
 # ---- 3. verify every item not seen before (one pass for all specs)
@@ -192,12 +209,19 @@ foreach ($s in $mSlugs) {
 $flbHave = @{}
 foreach ($r in @($FlbRes.Values) + @($FlbRes.Values | ForEach-Object { $_.pvp; $_.raid; if ($_.raid) { $_.raid.pvp } } | Where-Object { $_ })) { foreach ($sl in $r.slots.Keys) { foreach ($e in $r.slots[$sl]) { $k = "$($e.id)"
     if (-not $have.ContainsKey($k) -and -not $flbHave.ContainsKey($k)) { $flbHave[$k] = 1; $req += @{ id = [int]$e.id; name = $e.name; boss = ''; place = ''; text = ''; variant = '' } } } } }
+# an id the game gave to another item since it was looked up (279498 was Footpads of Final Judgment, now Locket of Forbidden
+# Love: 2026-12-26), or one Wowhead had nothing on yet: look it up again. The old entry comes back if Wowhead does not answer
+$plain = { param($t) "$t".ToLower() -replace '[^a-z0-9]', '' }; $again = @{}
+if ($FlbI) { foreach ($r in $req) { $k = "$($r.id)"; $li = $lib.items[$k]; $fi = $FlbI.items.$k; if (-not $li -or -not $fi -or $again.ContainsKey($k)) { continue }
+    if (-not $li.icon -or (& $plain $li.name) -ne (& $plain $fi.name)) { $again[$k] = $li; $lib.items.Remove($k) } } }
+if ($again.Count) { Say "  $($again.Count) item(s) looked up again: $(@($again.Values | ForEach-Object { $_.name }) -join ', ')" }
 $new = @($req | Where-Object { -not $lib.items.Contains("$($_.id)") })
 $libChanged = $false
 if ($new.Count) {
     Say "  $($new.Count) new item(s) - verifying (first run takes a while)..."
     $n = Update-Library $lib $new -Log { param($m) Say $m }
     if ($n -gt 0) { $libChanged = $true }
+    foreach ($k in $again.Keys) { if (-not $lib.items.Contains($k) -or -not $lib.items[$k].icon) { $lib.items[$k] = $again[$k] } }
 }
 Apply-Overrides $lib
 # items only Forever Leveling BiS gives a boss for (Forever's own raid bosses)

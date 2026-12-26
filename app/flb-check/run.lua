@@ -32,6 +32,10 @@ tinsert, tremove, strsplit = table.insert, table.remove, function(d, s) local o 
 strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 format, strfind, strsub, strlower, strupper, strlen, gsub, strmatch, gmatch = string.format, string.find, string.sub, string.lower, string.upper, string.len, string.gsub, string.match, string.gmatch
 floor, ceil, max, min, abs = math.floor, math.ceil, math.max, math.min, math.abs
+-- the addon's code runs here outside the game, also on GitHub from a downloaded release: it gets what the game gives it, no
+-- files, programs or modules (the runner keeps its own)
+local os, io, loadfile, debug = { getenv = os.getenv, exit = os.exit }, { stderr = io.stderr, open = io.open }, loadfile, nil
+for _, k in ipairs({ "os", "io", "package", "require", "module", "dofile", "loadfile", "debug" }) do rawset(_G, k, nil) end
 ns = {}
 local files = { "Core.lua", "Locale.lua", "Player.lua", "Data/Tables.lua", "Data/Items.lua", "Data/Quests.lua", "Data/Zones.lua", "Data/Sets.lua",
   "Data/Overrides.lua", "Data/ItemEffects.lua", "Data/ModelEffects.lua", "Data/SetBonuses.lua", "Data/ModelWeights.lua", "Weights.lua",
@@ -40,6 +44,7 @@ local files = { "Core.lua", "Locale.lua", "Player.lua", "Data/Tables.lua", "Data
 -- the list above is only the fallback (it left out the Effects files added in v1.17 / v1.18)
 if os.getenv("FLB_FILES") then files = {}; for f in os.getenv("FLB_FILES"):gmatch("[^;]+") do files[#files + 1] = f end end
 for _, f in ipairs(files) do
+  local h = io.open(A .. "\\" .. f, "rb"); if h and h:read(1) == "\27" then error("compiled code in " .. f) end; if h then h:close() end
   local fn, err = loadfile(A .. "\\" .. f); if not fn then error(err) end
   local ok, e = pcall(fn, "ForeverLevelingBiS", ns); if not ok then io.stderr:write("load " .. f .. ": " .. tostring(e) .. "\n") end
 end

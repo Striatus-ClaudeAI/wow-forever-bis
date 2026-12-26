@@ -39,12 +39,25 @@ $FlbFormSpeed = @{ 'DRUID.feral' = 1.0; 'DRUID.bear' = 2.5 }
 # the whole-set search (WholeSet.lua's problem, solved exactly): per slot group one option; maximise the options'
 # points without hit + the set bonuses + all the hit priced once against the caps
 if (-not ('FlbSearch' -as [type])) {
-Add-Type -Language CSharp -TypeDefinition @'
+if (-not ('FlbSearch' -as [type])) { Add-Type -Language CSharp -TypeDefinition @'
 using System; using System.Collections.Generic;
 public static class FlbSearch {
     class St { public double V; public int Prev; public int Opt; public long Key; }
     // hit steps per 1%: tenths, thirtieths where spell penetration counts as hit (WholeSet.lua TENTH)
-    public static double Step = 10.0;
+    // (per thread: fetch.ps1 ranks several specs at the same time; set before every Run)
+    [ThreadStatic] public static double Step;
+    // bonuses more than one set gives (Scoring.lua SetOverlap): OvKey[i][c] = the shared bonus set i gives at c pieces (0: none),
+    // OvId[i] = its set id. What the sets with counts cnt add up to more than the game gives: score, hit
+    [ThreadStatic] public static int[][] OvKey; [ThreadStatic] public static int[] OvId;
+    public static void Overlap(int[] cnt, double[][] sc, double[][] ht, out double score, out double hit) {
+        score = 0; hit = 0; var by = new Dictionary<int, List<double[]>>();
+        for (int i = 0; i < OvKey.Length; i++) for (int c = 1; c <= cnt[i] && c < OvKey[i].Length; c++) { int k = OvKey[i][c]; if (k == 0) continue;
+            List<double[]> l; if (!by.TryGetValue(k, out l)) { l = new List<double[]>(); by[k] = l; }
+            l.Add(new double[] { sc[i][c] - sc[i][c - 1], ht[i][c] - ht[i][c - 1], OvId[i] }); }
+        foreach (var l in by.Values) { if (l.Count < 2) continue;
+            l.Sort((a, b) => a[0] != b[0] ? b[0].CompareTo(a[0]) : a[1] != b[1] ? b[1].CompareTo(a[1]) : a[2].CompareTo(b[2]));
+            for (int j = 1; j < l.Count; j++) { score += l[j][0]; hit += l[j][1]; } }
+    }
     // optNonhit[g][o], optHit[g][o] (tenths), optSets[g][o] = tracked set indexes it adds a piece to
     // optLims[g][o] = limit categories it takes (WholeSet.lua OneOfLimit: crafted Tier 1, one in the whole set), limMost[i] how many may be in
     public static int[] Run(double[][] optNonhit, int[][] optHit, int[][][] optSets, int[] maxCount, double[][] setScore,
@@ -78,10 +91,12 @@ public static class FlbSearch {
             if (optNonhit[g].Length == 0) { foreach (St s in cur) next.Add(new St { V = s.V, Prev = cur.IndexOf(s), Opt = -1, Key = s.Key }); }
             layers.Add(next); cur = next;
         }
-        int best = -1; double bestT = double.MinValue;
+        int best = -1; double bestT = double.MinValue; int[] cnt = new int[nSets]; bool anyOv = false;
+        if (OvKey != null && OvKey.Length == nSets) foreach (var r in OvKey) foreach (int k in r) if (k != 0) anyOv = true;
         for (int si = 0; si < cur.Count; si++) {
             St s = cur[si]; double t = s.V; double hit = (s.Key % (room + 1)) / Step;
             for (int i = 0; i < nSets; i++) { int c = (int)((s.Key / radix[i]) % (maxCount[i] + 1)); t += setScore[i][c]; hit += setHit[i][c]; }
+            if (anyOv) { for (int i = 0; i < nSets; i++) cnt[i] = (int)((s.Key / radix[i]) % (maxCount[i] + 1)); double os, oh; Overlap(cnt, setScore, setHit, out os, out oh); t -= os; hit -= oh; }
             if (caps.Length > 0) t += HitWorth(hit, caps, floors, below, over);
             if (t > bestT + 1e-9) { bestT = t; best = si; }
         }
@@ -104,7 +119,7 @@ public static class FlbSearch {
         return seg1 * below + seg2 * over;
     }
 }
-'@
+'@ }
 }
 
 function ConvertTo-FlbHash($o) { $h = @{}; if ($o) { foreach ($p in $o.PSObject.Properties) { $h[$p.Name] = [double]$p.Value } }; $h }
@@ -179,15 +194,40 @@ function Get-FlbContext([string]$cls, [string]$spec, [string]$setup) {
     # spell penetration as hit (Hit.lua HitContext pen, v1.18.2: Frost): a point is 1/points % hit, the talents' pen part of the floor
     $ph = $Flb.penHit.$cls."$spec@$setup"; if (-not $ph) { $ph = $Flb.penHit.$cls.$spec }; $pen = $null
     if ($ph -and $kinds.Count -and [double]$ph.points -gt 0) { $pen = 1.0 / [double]$ph.points; $floors = @($floors | ForEach-Object { [double]$_ + [double]$ph.talent * $pen }) }
-    return @{ w = $w; pct = $pct; kinds = $kinds; caps = [double[]]$caps; floors = [double[]]$floors; below = [double]$w['hitPct']; pen = $pen
+    # crit with weapons or spells alone (Weights.lua SpellCritShare, v1.19): its share of the crit weight
+    $sh = $Flb.spellCrit.$cls; $share = $(if ($sh -and $null -ne $sh."$spec@$setup") { [double]$sh."$spec@$setup" } elseif ($sh) { [double]$sh.$spec } else { 0.0 })
+    $pct.physCritPct = $pct.critPct * (1 - $share); $pct.spellCritPct = $pct.critPct * $share
+    # expertise against caps of its own (Hit.lua ExpContext, v1.19), where hit has caps: dodge, then parry for a tank
+    $exp = $null
+    if ($kinds.Count) { $ek = @($Flb.expCaps.$cls.$ck | Where-Object { $_ }); if (-not $ek.Count) { $ek = @($Flb.expCaps.$cls.$spec | Where-Object { $_ }) }
+        if ($ek.Count) { $te = $Flb.talentExp.$cls."$spec@$setup"; if ($null -eq $te) { $te = $Flb.talentExp.$cls.$spec }
+            $exp = @{ caps = [double[]]@($ek | ForEach-Object { [double]$Flb.capValues.$_ }); below = [double]$w['expPct']; over = [double]$w['expPctOver']; floor = [double]$te } } }
+    return @{ exp = $exp; expPrice = 0.0; w = $w; pct = $pct; kinds = $kinds; caps = [double[]]$caps; floors = [double[]]$floors; below = [double]$w['hitPct']; pen = $pen
               over = $(if ($dropped) { 0.0 } else { [double]$w['hitPctOver'] }); cls = $cls; spec = $spec; setup = $setup }
 }
 function Get-FlbW($X, [string]$k) { if ($X.pct.ContainsKey($k)) { return $X.pct[$k] }; return [double]$X.w[$k] }
+# what $more % more expertise is worth on top of $from % (Hit.lua ExpGain)
+function Get-FlbExpWorth($e, [double]$total) {
+    $past = [Math]::Max(0.0, $total - $e.caps[0]); if ($e.caps.Length -gt 1) { $past = [Math]::Min($past, [Math]::Max(0.0, $e.caps[1] - $e.caps[0])) }
+    return $e.below * [Math]::Min($total, $e.caps[0]) + $e.over * $past
+}
+function Get-FlbExpGain($X, [double]$from, [double]$more) { if (-not $X.exp -or $more -eq 0) { return 0.0 }; return (Get-FlbExpWorth $X.exp ($from + $more)) - (Get-FlbExpWorth $X.exp $from) }
+# a weapon's speed (Weights.lua SpeedScore): on the weights' curve where they have one (v1.22: points 0.4, 0.8 and 1.2 s
+# faster and slower than the reference), else a straight line
 function Get-FlbSpeedScore($it, $X, [string]$key) {
-    $w = [double]$X.w[$key]; if (-not $w -or -not $it.speed) { return 0.0 }
+    if (-not $it.speed) { return 0.0 }
     $ref = $X.w["${key}Ref"]
     if (-not $ref) { $ref = $(if ($it.slot -eq 17) { 3.3 } elseif ($it.slot -in 15, 25, 26) { 2.8 } else { 2.4 }) }
-    return ([double]$it.speed - $ref) * 10 * $w
+    $d = [double]$it.speed - $ref; $side = "$key$(if ($d -lt 0) { 'Fast' } else { 'Slow' })"
+    if ($X.w.ContainsKey("${side}A") -and $X.w["${side}A"] -ne $null) {
+        $dist = [Math]::Abs($d); $x0 = 0.0; $y0 = 0.0; $slope = 0.0; $i = 0
+        foreach ($p in 'A', 'B', 'C') { if (-not $X.w.ContainsKey("$side$p")) { break }
+            $i++; $y = [double]$X.w["$side$p"]; $xx = $i * 0.4; $slope = ($y - $y0) / 0.4
+            if ($dist -le $xx) { return $y0 + $slope * ($dist - $x0) }
+            $x0 = $xx; $y0 = $y }
+        return $y0 + $slope * ($dist - $x0)
+    }
+    return $d * 10 * [double]$X.w[$key]
 }
 function Get-FlbWeaponScore($it, $X, [double]$dpsW, [string]$key, $dps = $null) {
     $dg = 0.0; if ($it.cls -eq 2 -and $it.sub -eq 15) { $dk = @{ speed = 'dagger'; ohSpeed = 'ohDagger' }[$key]; if ($dk) { $dg = [double]$X.w[$dk] } }
@@ -203,7 +243,7 @@ function Get-FlbWeaponScore($it, $X, [double]$dpsW, [string]$key, $dps = $null) 
 # Scoring.lua StatScore (no race): a stats table's points; hit priced apart where it has caps
 function Get-FlbStatScore($stats, $X) {
     $capped = $X.caps.Length -gt 0; $s = 0.0
-    foreach ($k in @($stats.Keys)) { if ($capped -and $k -in 'hitPct', 'rhitPct') { continue }; $s += [double]$stats[$k] * (Get-FlbW $X $k) }
+    foreach ($k in @($stats.Keys)) { if ($capped -and ($k -in 'hitPct', 'rhitPct' -or ($X.exp -and $k -eq 'expPct'))) { continue }; $s += [double]$stats[$k] * (Get-FlbW $X $k) }
     return $s
 }
 # ---- the BiS enchant (Enchants.lua, level 60): every enchant that fits the slot and the item there, priced with the
@@ -328,7 +368,7 @@ function Get-FlbBestSuffix($it, $X, [double]$dps, [double]$off) {
 function Get-FlbParts($it, [string]$id, $X) {
     $capped = $X.caps.Length -gt 0; $st = 0.0
     foreach ($p in $it.stats.PSObject.Properties) {
-        if ($capped -and ($p.Name -in 'hitPct', 'rhitPct' -or ($X.pen -and $p.Name -eq 'splpen'))) { continue }   # (priced as hit: below)
+        if ($capped -and ($p.Name -in 'hitPct', 'rhitPct' -or ($X.pen -and $p.Name -eq 'splpen') -or ($X.exp -and $p.Name -eq 'expPct'))) { continue }   # (priced against caps: below)
         $st += [double]$p.Value * (Get-FlbW $X $p.Name)
     }
     $ef = $FlbI.effects.$id; if ($ef) { $ef = Get-FlbSpecRow $ef.($X.cls) $X }
@@ -340,7 +380,10 @@ function Get-FlbParts($it, [string]$id, $X) {
     # The site's place / time of day / enemy picks (user 2026-12-17) add what one counts in full there: px[pick] = points
     $px = $null
     $ar = $FlbI.area.$id
-    if ($ar) { foreach ($r in @($ar)) { $share = - [double]$r.a - $(if ($ef) { [double]$r.e } else { 0 })
+    if ($ar) { foreach ($r in @($ar)) {
+        # an effect that counts x times there (AreaTimes, v1.20: "doubled in Snowy areas"): only when that place is picked
+        if ($r.x) { $v = ([double]$r.x - 1) * $es; if ($v -gt 0) { if (-not $px) { $px = @{} }; $px[$r.area] = [double]$px[$r.area] + $v }; continue }
+        $share = - [double]$r.a - $(if ($ef) { [double]$r.e } else { 0 })
         $v = 0.0; foreach ($p in $r.s.PSObject.Properties) { $v += [double]$p.Value * (Get-FlbW $X $p.Name) }
         if ($share -ne 0) { $st += $share * $v }
         if ($v -gt 0) { if (-not $px) { $px = @{} }; $px[$r.area] = [double]$px[$r.area] + $v } } }
@@ -371,33 +414,38 @@ function Get-FlbParts($it, [string]$id, $X) {
         $h1 = $hp + $(if ($X.kinds[0] -eq 'ranged') { $rh } else { 0 })
         if ($X.kinds.Count -gt 1) { $h2 = $hp + $(if ($X.kinds[1] -eq 'ranged') { $rh } else { 0 }) }
     }
-    return @{ stats = $st; dps = $dps; off = $off; h1 = $h1; h2 = $h2; sfx = $sfx; px = $px }
+    return @{ stats = $st; dps = $dps; off = $off; h1 = $h1; h2 = $h2; sfx = $sfx; px = $px; x = $(if ($X.exp) { [double]$it.stats.expPct } else { 0.0 }) }
 }
 # a candidate: points the addon's lists show (score), without hit (nonhit), its hit for the whole set (h)
 function New-FlbCand([string]$id, $it, $parts, $X, [bool]$offHand) {
     $nonhit = $parts.stats + $(if ($offHand) { $parts.off } else { $parts.dps })
     $hs = [FlbSearch]::HitScore($parts.h1, $parts.h2, $X.caps, $X.floors, $X.below, $X.over)
-    return @{ id = $id; it = $it; nonhit = $nonhit; h = $parts.h1; score = $nonhit + $hs; set = $FlbSetOf[$id]; sfx = $parts.sfx; rand = [bool]$it.rand; px = $parts.px }
+    if ($parts.x) { $hs += Get-FlbExpGain $X $X.exp.floor $parts.x }
+    return @{ x = $parts.x; id = $id; it = $it; nonhit = $nonhit; h = $parts.h1; score = $nonhit + $hs; set = $FlbSetOf[$id]; sfx = $parts.sfx; rand = [bool]$it.rand; px = $parts.px }
 }
 function Sort-FlbCands($list) { @($list | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
 
-# WholeSet.lua: the best whole set for one weapon setup. $groups: ordered key -> @{ n; cands } or @{ hands; main; off }
-function Get-FlbPlanCore($groups, $X) {
+# a set's bonuses at $count pieces (SetScore): points, hit and expertise (those two apart where they have caps)
+function Get-FlbSetVal($set, [int]$count, $X) {
+    $capped = $X.caps.Length -gt 0
+    $by = Get-FlbSpecRow $set.values.($X.cls) $X; $at = 0; $v = $null
+    if ($by) { foreach ($p in $by.PSObject.Properties) { $k = [int]$p.Name; if ($k -le $count -and $k -gt $at) { $at = $k; $v = $p.Value } } }
+    $sc = 0.0; $hit = 0.0; $exp = 0.0
+    if ($v) { foreach ($p in $v.PSObject.Properties) {
+        if ($capped -and $X.pen -and $p.Name -eq 'splpen') { $hit += [double]$p.Value * $X.pen; continue }
+        if ($capped -and $p.Name -in 'hitPct', 'rhitPct') { if ($p.Name -eq 'hitPct') { $hit += [double]$p.Value }; continue }
+        if ($X.exp -and $p.Name -eq 'expPct') { $exp += [double]$p.Value; continue }
+        $sc += [double]$p.Value * (Get-FlbW $X $p.Name) } }
+    return @($sc, $hit, $exp)
+}
+# WholeSet.lua SearchHit: the best whole set for one weapon setup, hit priced against its caps. $groups: ordered key -> @{ n; cands } or @{ hands; main; off }
+function Get-FlbPlanHit($groups, $X) {
     $capped = $X.caps.Length -gt 0; $below = $X.below
     # set values: per set the counts that pay and what they are worth (SetScore: points, and hit when capped)
     $setVal = @{}
     $valOf = { param($set, [int]$count)
         $key = "$($set.name)|$count"
-        if (-not $setVal.ContainsKey($key)) {
-            $by = Get-FlbSpecRow $set.values.($X.cls) $X; $at = 0; $v = $null
-            if ($by) { foreach ($p in $by.PSObject.Properties) { $k = [int]$p.Name; if ($k -le $count -and $k -gt $at) { $at = $k; $v = $p.Value } } }
-            $sc = 0.0; $hit = 0.0
-            if ($v) { foreach ($p in $v.PSObject.Properties) {
-                if ($capped -and $X.pen -and $p.Name -eq 'splpen') { $hit += [double]$p.Value * $X.pen; continue }
-                if ($capped -and $p.Name -in 'hitPct', 'rhitPct') { if ($p.Name -eq 'hitPct') { $hit += [double]$p.Value }; continue }
-                $sc += [double]$p.Value * (Get-FlbW $X $p.Name) } }
-            $setVal[$key] = @($sc, $hit)
-        }
+        if (-not $setVal.ContainsKey($key)) { $v3 = Get-FlbSetVal $set $count $X; $setVal[$key] = @(($v3[0] + $X.expPrice * $v3[2]), $v3[1]) }
         $setVal[$key] }
     # the sets worth tracking (TrackedSets): one whose bonus can make up for what its pieces lose
     $lists = @(); foreach ($g in $groups.Values) { if ($g.cands) { $lists += , @{ n = $g.n; l = $g.cands; gk = $g } } else { $lists += , @{ n = 1; l = $g.main; gk = $g }; if ($g.off) { $lists += , @{ n = 1; l = $g.off; gk = $g } } } }
@@ -469,6 +517,12 @@ function Get-FlbPlanCore($groups, $X) {
     $nS = $tracked.Count; $maxC = [int[]]@(0) * $nS; $sScore = New-Object 'double[][]' $nS; $sHit = New-Object 'double[][]' $nS
     foreach ($t in $tracked.Values) { $maxC[$t.i] = $t.max; $sScore[$t.i] = [double[]]@(0.0) * ($t.max + 1); $sHit[$t.i] = [double[]]@(0.0) * ($t.max + 1)
         for ($c = 1; $c -le $t.max; $c++) { $v = & $valOf $t.set $c; $sScore[$t.i][$c] = $v[0]; $sHit[$t.i][$c] = $v[1] } }
+    # the bonuses two of the tracked sets share (ns.SetSteps)
+    $ovK = New-Object 'int[][]' $nS; $ovI = New-Object 'int[]' $nS; $kIdx = @{}
+    foreach ($t in $tracked.Values) { $ovI[$t.i] = [int]$t.set.id; $row = New-Object 'int[]' ($t.max + 1); $stp = $Flb.setSteps."$($t.set.id)"
+        if ($stp) { foreach ($p in $stp.PSObject.Properties) { if ([int]$p.Name -le $t.max) { if (-not $kIdx.ContainsKey($p.Value)) { $kIdx[$p.Value] = $kIdx.Count + 1 }; $row[[int]$p.Name] = $kIdx[$p.Value] } } }
+        $ovK[$t.i] = $row }
+    [FlbSearch]::OvKey = $ovK; [FlbSearch]::OvId = $ovI
     $oN = New-Object 'double[][]' $opts.Count; $oH = New-Object 'int[][]' $opts.Count; $oS = New-Object 'int[][][]' $opts.Count; $oL = New-Object 'int[][][]' $opts.Count
     for ($g = 0; $g -lt $opts.Count; $g++) {
         $oN[$g] = [double[]]@($opts[$g] | ForEach-Object { $_.nh }); $oH[$g] = [int[]]@($opts[$g] | ForEach-Object { & $tenths $_.h })
@@ -484,6 +538,81 @@ function Get-FlbPlanCore($groups, $X) {
         foreach ($c in $ps) { $gearHit += $c.h; if ($c.set) { $counts[$c.set.name] = 1 + [int]$counts[$c.set.name] } } }
     $setHit = 0.0; foreach ($sn in $counts.Keys) { $s = @($Flb.sets | Where-Object { $_.name -eq $sn })[0]; if ($s) { $setHit += (& $valOf $s $counts[$sn])[1] } }
     return @{ picks = $out; total = $total; hit = $gearHit + $setHit; sets = $counts }
+}
+
+# a whole set as it is worth (WholeSet.lua Whole): hit and expertise each priced against its caps; @{ total; x = its gear expertise }
+$FlbSetByName = @{}
+function Get-FlbWhole($picks, $X) {
+    if (-not $FlbSetByName.Count) { foreach ($s in $Flb.sets) { $FlbSetByName[$s.name] = $s } }
+    $v = 0.0; $h = 0.0; $gx = 0.0; $n = @{}; $seen = @{}
+    foreach ($ps in $picks.Values) { foreach ($c in @($ps)) { $v += $c.nonhit; $h += $c.h; $gx += $c.x
+        if ($c.set -and -not $seen["$($c.id)"]) { $seen["$($c.id)"] = 1; $n[$c.set.name] = 1 + [int]$n[$c.set.name] } } }
+    $by = @{}
+    foreach ($sn in $n.Keys) { $set = $FlbSetByName[$sn]; $r = Get-FlbSetVal $set $n[$sn] $X; $v += $r[0]; $h += $r[1]; $gx += $r[2]
+        $stp = $Flb.setSteps."$($set.id)"
+        if ($stp) { foreach ($p in $stp.PSObject.Properties) { $at = [int]$p.Name; if ($at -gt $n[$sn]) { continue }
+            $a = Get-FlbSetVal $set $at $X; $b = Get-FlbSetVal $set ($at - 1) $X
+            if (-not $by[$p.Value]) { $by[$p.Value] = [Collections.ArrayList]@() }
+            [void]$by[$p.Value].Add(@{ s = $a[0] - $b[0]; h = $a[1] - $b[1]; e = $a[2] - $b[2]; id = [int]$set.id }) } } }
+    foreach ($l in $by.Values) { if ($l.Count -lt 2) { continue }
+        foreach ($o in @($l | Sort-Object @{ e = { $_.s }; Descending = $true }, @{ e = { $_.h }; Descending = $true }, @{ e = { $_.e }; Descending = $true }, @{ e = { $_.id } } | Select-Object -Skip 1)) { $v -= $o.s; $h -= $o.h; $gx -= $o.e } }
+    if ($X.caps.Length) { $v += [FlbSearch]::HitWorth($h, $X.caps, $X.floors, $X.below, $X.over) }
+    return @{ total = $v + (Get-FlbExpGain $X $X.exp.floor $gx); x = $gx; hit = $h; sets = $n }
+}
+# WholeSet.lua Search (v1.19): expertise has caps as hit does. Each 1% gets one price in the search, the set found its real
+# worth; where the price at the cap's two sides pulls the set over and under it, a few prices in between and the mixes of the
+# two nearest sets. Without expertise in play it is the plain search.
+function Get-FlbPlanCore($groups, $X) {
+    $e = $X.exp; if (-not $e) { return Get-FlbPlanHit $groups $X }
+    $cands = [Collections.ArrayList]@(); $any = $false; $sets = @{}
+    foreach ($g in $groups.Values) { foreach ($c in @(@($g.cands) + @($g.main) + @($g.off))) { if (-not $c) { continue }
+        if ($c.x) { $any = $true; [void]$cands.Add($c) }
+        if ($c.set -and -not $sets[$c.set.name]) { $sets[$c.set.name] = 1; $by = Get-FlbSpecRow $c.set.values.($X.cls) $X
+            if ($by) { foreach ($p in $by.PSObject.Properties) { if ($p.Value.expPct) { $any = $true } } } } } }
+    if (-not $any) { return Get-FlbPlanHit $groups $X }
+    $inf = [double]::PositiveInfinity
+    $slopes = @(@{ w = $e.below; to = $e.caps[0] }, @{ w = $e.over; to = $(if ($e.caps.Length -gt 1) { [Math]::Max($e.caps[0], $e.caps[1]) } else { $inf }) }); if ($e.caps.Length -gt 1) { $slopes += @{ w = 0.0; to = $inf } }
+    $res = @{ best = $null; bound = $inf }
+    $at = { param([double]$price)
+        $own = @($cands | ForEach-Object { $_.nonhit }); foreach ($c in $cands) { $c.nonhit += $price * $c.x }
+        $X.expPrice = $price
+        try { $a = Get-FlbPlanHit $groups $X } finally { $X.expPrice = 0.0; for ($i = 0; $i -lt $cands.Count; $i++) { $cands[$i].nonhit = $own[$i] } }
+        $w = Get-FlbWhole $a.picks $X; $a.total = $w.total; $a.at = $e.floor + $w.x
+        $top = 0.0; $from = $e.floor
+        foreach ($s in $slopes) { if ($s.to -gt $from -and $s.w -gt $price) { $top += ($s.w - $price) * ($s.to - $from); $from = $s.to } }
+        $a.bound = $w.total - (Get-FlbExpGain $X $e.floor $w.x) + $price * $w.x + $top
+        if (-not $res.best -or $a.total -gt $res.best.total + 1e-9) { $res.best = $a }
+        $res.bound = [Math]::Min($res.bound, $a.bound)
+        $a }
+    $side = { param($a, [double]$price) $left = $null; $right = $null
+        foreach ($s in $slopes) { if ($null -eq $left -and $a.at -le $s.to + 1e-6) { $left = $s.w }; if ($null -eq $right -and $a.at -lt $s.to - 1e-6) { $right = $s.w } }
+        if ($left -lt $price - 1e-9) { return 1 }; if ($right -gt $price + 1e-9) { return -1 }; return 0 }
+    $high = $null; $low = $null; $over = $null; $under = $null
+    foreach ($s in $slopes) { if ($s.to -le $e.floor) { continue }
+        $a = & $at $s.w; $sd = & $side $a $s.w
+        if ($sd -eq 0) { $high = $null; $low = $null; break }
+        if ($sd -gt 0) { $high = $s.w; $over = $a } elseif ($null -ne $high) { $low = $s.w; $under = $a; break } }
+    if ($null -ne $high -and $null -ne $low) {
+        for ($t = 0; $t -lt 5; $t++) {
+            if ($res.bound - $res.best.total -le 2e-4 * [Math]::Abs($res.best.total)) { break }
+            $price = ($high + $low) / 2; $a = & $at $price; $sd = & $side $a $price
+            if ($sd -eq 0) { break }
+            if ($sd -gt 0) { $high = $price; $over = $a } else { $low = $price; $under = $a } }
+        if ($res.bound - $res.best.total -gt 2e-4 * [Math]::Abs($res.best.total)) {
+            # every mix of the two sets nearest the cap, over the slots they differ in (no more than 8)
+            $keys = @(@($over.picks.Keys) + @($under.picks.Keys) | Select-Object -Unique)
+            $differ = @($keys | Where-Object { (@($over.picks[$_] | ForEach-Object { $_.id }) -join ',') -ne (@($under.picks[$_] | ForEach-Object { $_.id }) -join ',') })
+            if ($differ.Count -le 8) { for ($n = 1; $n -le [Math]::Pow(2, $differ.Count) - 2; $n++) {
+                $mix = [ordered]@{}; foreach ($k in $over.picks.Keys) { $mix[$k] = $over.picks[$k] }
+                for ($i = 0; $i -lt $differ.Count; $i++) { if ($n -band (1 -shl $i)) { if ($under.picks.Contains($differ[$i])) { $mix[$differ[$i]] = $under.picks[$differ[$i]] } else { $mix.Remove($differ[$i]) } } }
+                $lim = @{}; $fits = $true
+                foreach ($ps in $mix.Values) { foreach ($c in @($ps)) { $lm = [string]$c.it.limit; if ($lm) { if ($lim[$lm]) { $fits = $false }; $lim[$lm] = 1 } } }
+                if (-not $fits) { continue }
+                $w = Get-FlbWhole $mix $X
+                if ($w.total -gt $res.best.total + 1e-9) { $res.best = @{ picks = $mix; total = $w.total; hit = $w.hit; sets = $w.sets } } } }
+        }
+    }
+    return $res.best
 }
 
 # Spell Pierce (user 2026-12-16: "the most accurate for ingame performance"): below 6 points it does nothing at level 60

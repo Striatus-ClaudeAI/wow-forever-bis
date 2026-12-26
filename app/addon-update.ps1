@@ -1,3 +1,4 @@
+# The PC's fallback for GitHub's own online update (.github/workflows/flb-update.yml, app/flb-ci.ps1), which needs no PC.
 # Keeps the site on the newest "Forever Leveling BiS" addon data. Run by the Windows scheduled task
 # "WoW Forever BiS - addon update" (every hour and at logon; see register-addon-task.ps1).
 # When the installed addon's version differs from the one in app/flb-items.json it imports the addon
@@ -28,6 +29,12 @@ if (-not (Test-Path $toc)) { exit 0 }                                    # addon
 $installed = ((Get-Content $toc | Where-Object { $_ -match '^## Version:' }) -replace '^## Version:\s*', '').Trim()
 if (-not ($Force -or $Accept) -and $installed -eq (Get-Imported)) { exit 0 }           # nothing new
 if (-not ($Force -or $Accept) -and (Test-Path $heldFile) -and (Get-Content $heldFile -TotalCount 1) -eq "held $installed") { exit 0 }   # held: waits for a look
+# GitHub looks for new versions online by itself (.github/workflows/flb-update.yml, every 3 hours): this PC only steps in for a
+# version the author's release page does not have, or when that page cannot be read
+if (-not ($Force -or $Accept)) {
+    $online = ''; try { $online = "$(& (Join-Path $PSScriptRoot 'flb-online.ps1') -VersionOnly)" } catch { }
+    if ($online -match '^v[\d.]+$' -and [version]$online.Substring(1) -ge [version]$installed.Substring(1)) { exit 0 }
+}
 # the CurseForge app may still be writing the files: wait until they are a few minutes old
 $newest = Get-ChildItem $AddOn -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if ($newest -and $newest.LastWriteTime -gt (Get-Date).AddMinutes(-5)) { exit 0 }

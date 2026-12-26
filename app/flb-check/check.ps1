@@ -12,7 +12,7 @@
 # flb-files.json does not know is reported first ("NEW FILE") - it may be a new rule the site does not have yet.
 # Needs Lua 5.1 (luabinaries) in tools\lua51 (or %LOCALAPPDATA%\WowForeverBis\lua51).
 # Exit code 0 = everything matches, 1 = differences, 2 = cannot run, 4 = the addon has files flb-files.json does not know.
-param([string]$Only = '*', [string]$AddOn = '')
+param([string]$Only = '*', [string]$AddOn = '', [int]$Jobs = 0)
 # No -AddOn given: use the World of Warcraft folder on whichever drive it is on
 if (-not $AddOn) { $AddOn = Get-PSDrive -PSProvider FileSystem | ForEach-Object { Join-Path $_.Root 'World of Warcraft\_forever_\Interface\AddOns\ForeverLevelingBiS' } | Where-Object { Test-Path $_ } | Select-Object -First 1; if (-not $AddOn) { throw 'Forever Leveling BiS addon not found in X:\World of Warcraft\_forever_ on any drive: pass -AddOn <folder>' } }
 $app = Split-Path $PSScriptRoot -Parent
@@ -32,6 +32,29 @@ $isSkip = { param($f) foreach ($pat in @($known.skip)) { if ($f -like $pat) { re
 $newFiles = @($toc | Where-Object { $_ -notin @($known.check) -and $_ -notin @($known.ui) -and -not (& $isSkip $_) })
 $missing = @($known.check | Where-Object { $_ -notin $toc })
 if ($newFiles.Count) { $newFiles | ForEach-Object { "NEW FILE in the addon: $_ - may be a new rule; add it to app/flb-files.json (check or ui)" }; "$($newFiles.Count) new file(s) - not checked further"; exit 4 }
+# every spec: one process each, a few side by side (-Jobs; by default all cores on GitHub, half of them on a PC in use)
+if ($Only -eq '*') {
+    if (-not $Jobs) { $Jobs = $(if ($env:CI) { [Environment]::ProcessorCount } else { [Math]::Max(1, [Math]::Min(8, [int]([Environment]::ProcessorCount / 2))) }) }
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) "flb-check-$PID"; New-Item -ItemType Directory -Force $tmp | Out-Null
+    $todo = [Collections.Queue]@($FlbSpec.Keys | Sort-Object); $run = @(); $done = @{}
+    while ($todo.Count -or $run.Count) {
+        while ($todo.Count -and $run.Count -lt $Jobs) { $k = $todo.Dequeue(); $f = Join-Path $tmp "$k.txt"
+            $p = Start-Process powershell -NoNewWindow -PassThru -RedirectStandardOutput $f -RedirectStandardError "$f.err" -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Only $k -AddOn `"$AddOn`""
+            $null = $p.Handle; if (-not $env:CI) { try { $p.PriorityClass = 'BelowNormal' } catch { } }
+            $run += @{ k = $k; p = $p; f = $f } }
+        Start-Sleep -Milliseconds 300
+        foreach ($r in @($run | Where-Object { $_.p.HasExited })) { $done[$r.k] = $r.p.ExitCode }
+        $run = @($run | Where-Object { -not $done.ContainsKey($_.k) })
+    }
+    $runs = 0; $diffs = 0; $bad = @()
+    foreach ($k in ($done.Keys | Sort-Object)) { $l = @(Get-Content (Join-Path $tmp "$k.txt")); $m = [regex]::Match("$(@($l)[-1])", '^(\d+) runs, (\d+) with differences')
+        if ($m.Success -and $done[$k] -in 0, 1) { $runs += [int]$m.Groups[1].Value; $diffs += [int]$m.Groups[2].Value; if ([int]$m.Groups[2].Value) { $l[0..($l.Count - 2)] } }
+        else { $bad += $k; "$k could not be checked: $(@($l)[-1]) $(@(Get-Content (Join-Path $tmp "$k.txt.err") | Select-Object -First 3) -join ' ')" } }
+    Remove-Item $tmp -Recurse -Force -Confirm:$false
+    if ($bad.Count -or -not $runs) { "$($bad.Count) spec(s) could not be checked: $($bad -join ', ')"; exit 2 }
+    "$runs runs, $diffs with differences"
+    exit $(if ($diffs) { 1 } else { 0 })
+}
 $env:FLB_FILES = (@($toc | Where-Object { $_ -in @($known.check) }) -join ';')
 if ($missing.Count) { "(no longer in the addon: $($missing -join ', '))" }
 $A = $AddOn -replace '\\', '/'
@@ -71,5 +94,7 @@ foreach ($k in ($FlbSpec.Keys | Sort-Object | Where-Object { $_ -like $Only })) 
         } }
     }
 }
+# nothing compared is not a pass (an engine that does not load would otherwise look like one)
+if (-not $runs) { "no list was compared - the ranking engine did not load, or no spec is called $Only"; exit 2 }
 "$runs runs, $diffs with differences$(if ($ties) { " ($ties with a different pick of equal score - a tie the addon settles at random)" })"
 exit $(if ($diffs) { 1 } else { 0 })

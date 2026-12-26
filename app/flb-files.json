@@ -14,7 +14,8 @@
     "EnchantsView.lua", "WowSims.lua", "FilterBar.lua", "ItemSets.lua", "WeightsPanel.lua", "WeightsEditor.lua", "QuestsTab.lua",
     "QuestPanel.lua", "Settings.lua", "Tooltip.lua", "TooltipEditor.lua", "QuestWindow.lua", "DialogueUI.lua", "API.lua",
     "BagMarks.lua", "CharacterPanel.lua", "WishLists.lua", "WishList.lua", "WishToast.lua", "BlacklistUI.lua", "LockUI.lua",
-    "Search.lua", "WhatsNew.lua", "Commands.lua", "Minimap.lua", "Options.lua"
+    "Search.lua", "WhatsNew.lua", "Commands.lua", "Minimap.lua", "Options.lua",
+    "Presets.lua", "Inspect.lua", "InspectPanel.lua", "Help.lua", "SideDock.lua", "BisFor.lua"
   ],
   "skip": [ "Libs\\*", "Locales\\*", "Data\\Names_*" ]
 }

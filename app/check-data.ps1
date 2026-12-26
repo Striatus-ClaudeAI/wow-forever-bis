@@ -106,13 +106,19 @@ if ($n -and $fi -and $lib) {
     # its dungeon / raid names as the site's (lib.ps1 ConvertTo-SiteInstance), compared without spaces and punctuation;
     # a site name that is the whole of a multi-wing place (Dire Maul, Stratholme) matches any of its wings
     $place = { param([string]$z) if ($z -match '^(.+): (Upper|Lower)$') { $z = "$($Matches[2]) $($Matches[1])" } elseif ($z -match '^(.+): (.+)$') { $z = "$($Matches[1]) $($Matches[2])" }
-        if ($z -eq "The Temple of Atal'Hakkar") { $z = 'Sunken Temple' }; ($z.ToLower() -replace '[^a-z]', '') }
+        if ($z -eq "The Temple of Atal'Hakkar") { $z = 'Sunken Temple' }; if ($z -eq 'Stratholme Live') { $z = 'Stratholme Living' }; ($z.ToLower() -replace '[^a-z]', '') }
     $samePlace = { param($a, $b) $a -and $b -and ($a -eq $b -or $a.Contains($b) -or $b.Contains($a)) }
     # one boss under two names: it changes form in the fight (Dathrohan), or gives the chest the addon names (Mizzle the
     # Crafty: the Gordok Tribute; Jarien and Sothos: their Heirlooms), or Wowhead names it otherwise (NPC 8440). A shorter name the other starts with is the same boss (Kathris / Kathris the Haunted).
     $bossAlias = @{ 'Grand Crusader Dathrohan' = 'Balnazzar'; 'Mizzle the Crafty' = 'Gordok Tribute'; 'Jarien and Sothos' = "Sothos and Jarien's Heirlooms"; 'Shade of Hakkar' = 'Avatar of Hakkar' }
     $boss = { param([string]$b) $(if ($bossAlias.ContainsKey($b)) { $bossAlias[$b] } else { $b }).ToLower() -replace '[^a-z ]', '' }
     $sameBoss = { param($a, $b) $a -and $b -and ($a -eq $b -or $a.StartsWith("$b ") -or $b.StartsWith("$a ")) }
+    # an id shown with the name of another item (the game gave the id to something else, the library kept the old name)
+    $plain = { param($t) "$t".ToLower() -replace '[^a-z0-9]', '' }; $flbNames = @{}
+    foreach ($p in $fi.items.PSObject.Properties) { $flbNames[(& $plain $p.Value.name)] = $p.Name }
+    foreach ($id in @($checked.Keys | Where-Object { $_ -notlike 'chg:*' })) {
+        $f1 = $fi.items.$id; $n1 = & $plain $n.items.$id.name
+        if ($f1 -and $n1 -and $n1 -ne (& $plain $f1.name) -and $flbNames.ContainsKey($n1)) { $errs.Add("name: $($n.items.$id.name) ($id) is $($f1.name) in Forever Leveling BiS") } }
     foreach ($id in @($checked.Keys | Where-Object { $_ -notlike 'chg:*' })) {
         $it = $n.items.$id; $s = $it.src; if (-not $it -or -not $s -or $s.type -in 'tier1', 'upgrade') { continue }
         $x = $(if ($ex) { $ex.$id } else { $null })
