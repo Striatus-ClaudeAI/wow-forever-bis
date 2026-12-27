@@ -206,6 +206,9 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(270px,320px) mi
 .side-new{display:flex;gap:4px;margin-top:4px}
 .addon-box .ab-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .addon-box .ab-row a,.addon-box .ab-row button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--accent);cursor:pointer;font-size:12px;padding:3px 8px}
+.addon-box .ab-row a.ab-cf{display:inline-flex;align-items:center;gap:5px;background:#f16436;border-color:#f16436;color:#1a0d07;font-weight:600;text-decoration:none}
+.addon-box .ab-row a.ab-cf:hover{background:#ff7d52;border-color:#ff7d52}
+.addon-box .ab-cf svg{width:14px;height:14px;fill:currentColor;flex:none}
 .addon-box .ab-in{margin-top:6px}
 .addon-box .ab-lbl{display:block;font-size:11px;color:var(--dim);margin-bottom:2px}
 .addon-box .ab-inrow{display:flex;gap:4px}
@@ -693,6 +696,8 @@ function addonBoxHTML(){
   return `<div class="side-box addon-box"><h2><span>In-game addon</span></h2>` +
     `<div class="ab-row"><a href="../addon/${esc(window.BIS_ADDON_ZIP || ('WowForeverBiS-' + (window.BIS_ADDON_VERSION || '') + '.zip'))}" download data-addon-dl title="Extract the zip into World of Warcraft\\_forever_\\Interface\\AddOns and restart the game. In game: /wfbis or the minimap button.">⬇ Download addon</a>` +
     `<button type="button" data-addon-copy title="Copies your filters, saved filters, Custom lists, guide picks and PvP Rank Items for the addon (no profile code needed). In game: /wfbis > Paste from website, Ctrl+V.">Copy to addon</button></div>` +
+    // the same addon on CurseForge, there called Striatus BiS (own folder and /sbis), uploaded after each release (user 2026-12-27)
+    `<div class="ab-row" style="margin-top:6px"><a class="ab-cf" href="https://www.curseforge.com/wow/addons/striatus-bis" target="_blank" rel="noopener" title="Opens the addon on CurseForge, where it is called Striatus BiS. Install it with the CurseForge app to get updates there. Delete the WowForeverBiS folder first if you installed the addon from here. In game: /sbis."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/></svg>Download with CurseForge</a></div>` +
     `<div class="ab-in" title="The code from the addon (in game: Copy for website). OK marks the items that character has and unmarks the ones it no longer has. Needs the profile code."><span class="ab-lbl">Insert from addon</span>` +
     `<div class="ab-inrow"><input class="addon-paste" placeholder="Insert here" spellcheck="false" autocomplete="off"><button type="button" data-addon-ok>OK</button></div></div>` +
     `<div class="ab-msg"></div>` +
