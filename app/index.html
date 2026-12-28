@@ -32,6 +32,10 @@ h1{font-size:16px;margin:0;font-weight:600}
 .brand .vsw .sw::after{width:15px;height:15px}
 .brand .vsw input:checked + .sw::after{transform:translateX(13px)}
 h1 small{color:var(--dim);font-weight:400;margin-left:6px}
+.held{padding:7px 16px;border-bottom:1px solid var(--line);background:rgba(240,180,60,.09);color:var(--text);font-size:12.5px;line-height:1.45}
+.held[hidden]{display:none}
+.held b{color:var(--accent)}
+.held small{display:block;color:var(--dim);font-size:11.5px;overflow-wrap:anywhere}
 .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{background:none;border:0;padding:5px 12px;cursor:pointer;color:var(--dim)}
 .seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
@@ -522,6 +526,7 @@ body.ttR #cmpTips{left:auto;right:var(--ttr)}
   <div class="seg fac" id="fac" title="Items only the other faction can get are left out"></div>
   <div class="status" id="status"></div>
 </header>
+<div class="held" id="held" role="status" hidden></div>
 <div class="filters" id="filters"></div>
 <div class="pop" id="pop"></div>
 <div class="dlg-back" id="dlgBack"><form class="dlg" id="dlg" autocomplete="off"></form></div>
@@ -2190,8 +2195,21 @@ document.addEventListener('visibilitychange', async () => {
   }catch(e){}
 });
 
+/* ---- a Forever Leveling BiS version that failed a check is held: the lists stay on an older one (user 2026-12-29: "Add the
+   notice"). The online update writes app/flb-held.txt ("held v1.23.0" + why) and removes it once the version is in. */
+async function heldNotice(){
+  try{
+    const r = await fetch('flb-held.txt', {cache: 'no-cache'}); if(!r.ok) return;   // no file: nothing is held
+    const [first, ...why] = (await r.text()).split(/\r?\n/).map(x => x.trim()).filter(Boolean), v = (/^held (v[\d.]+)$/.exec(first || '') || [])[1];
+    if(!v) return;
+    const el = $('#held'), w = why.map(x => x.replace(/^-\s*/, '')).slice(0, 3).join(' · ').replace(/: · /g, ': ');
+    el.innerHTML = `<b>Forever Leveling BiS ${esc(v)} is out, but these lists do not use it yet.</b> The update did not pass a check, so the lists are still from an older version and can differ from what Forever Leveling BiS shows in game.` + (w ? `<small>Reason: ${esc(w)}</small>` : '');
+    el.hidden = false;
+  }catch(e){}   // not reachable: no notice
+}
+
 /* ---- start */
-loadState(); render();
+loadState(); render(); heldNotice();
 try{
   await refreshList();
   let id = dev.get('profile', null); if(!profiles.some(p => p.id === id)) id = profiles[0] ? profiles[0].id : null;
