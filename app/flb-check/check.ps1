@@ -65,6 +65,11 @@ foreach ($k in ($FlbSpec.Keys | Sort-Object | Where-Object { $_ -like $Only })) 
     $cls, $spec = $FlbSpec[$k] -split '\.'
     foreach ($fac in 'Alliance', 'Horde') {
         $r = Get-FlbRanking $k $fac 0
+        # the weapon setup the site leads with (its armor picks follow it): where setups have weights of their own, the addon's default
+        if (@($r.plans | Where-Object { $_.X.unit -ne 1 }).Count) {
+            $def = "$(@(& $lua (Join-Path $PSScriptRoot 'run.lua') $A $cls $spec $(if ($fac -eq 'Alliance') { 4 } else { 5 }) '' 2>&1 | Where-Object { "$_" -like 'setup*' })[0])" -split "`t"
+            foreach ($o in @(@('Pre-Raid', $r), @('Pre-Raid (PvP rank items)', $r.pvp), @('Phase I', $r.raid), @('Phase I (PvP rank items)', $r.raid.pvp))) { $runs++
+                if ($o[1].best -ne $def[1]) { $diffs++; "$k $fac $($o[0]): the site leads with weapon setup $($o[1].best), the addon with $($def[1])" } } }
         foreach ($pl0 in $r.plans) { foreach ($which in 'plan', 'planPvp', 'planRaid', 'planRaidPvp') {
             $pl = @{ key = $pl0.key; plan = $pl0.$which }
             $env:FLB_NORAND = '1'; $env:FLB_BOP = '1'; $env:FLB_PVP = $(if ($which -like '*Pvp') { 'all' } else { 'bg' }); $env:FLB_RAID = $(if ($which -like 'planRaid*') { '1' } else { '' })
@@ -74,6 +79,8 @@ foreach ($k in ($FlbSpec.Keys | Sort-Object | Where-Object { $_ -like $Only })) 
             $head = "$(@($out | Where-Object { "$_" -like 'setup*' })[0])" -split "`t"
             $theirs = @{}; $tsc = @{}   # addon picks per slot, and their scores
             foreach ($l in @($out | Where-Object { "$_" -like 'pick*' })) { $f = "$l" -split "`t"; $g = $(if ($map[$f[1]]) { $map[$f[1]] } else { $f[1] }); if (-not $theirs[$g]) { $theirs[$g] = @{} }; $theirs[$g][$f[2]] = $f[3]; if (-not $tsc[$g]) { $tsc[$g] = @{} }; $tsc[$g][$f[2]] = "$($f[4])" }
+            # the addon's enchants for each of its picks, best first: "slot|item" -> "id:points,..." (2026-12-28: they were never checked)
+            $thEnch = @{}; foreach ($l in @($out | Where-Object { "$_" -like 'ench*' })) { $f = "$l" -split "`t"; $g = $(if ($map[$f[1]]) { $map[$f[1]] } else { $f[1] }); $thEnch["$g|$($f[2])"] = "$($f[3])" }
             $ours = @{}; $osc = @{}
             foreach ($gk in $pl.plan.picks.Keys) { $ps = @($pl.plan.picks[$gk])
                 $sc = { param($c) '{0:0.0}' -f [Math]::Round($c.score, 1, [MidpointRounding]::AwayFromZero) }
@@ -86,6 +93,16 @@ foreach ($k in ($FlbSpec.Keys | Sort-Object | Where-Object { $_ -like $Only })) 
                     # items with exactly the same score: the addon's order among them is arbitrary (Lua's table.sort over a hash table)
                     if (((@(if ($tsc[$g]) { $tsc[$g].Values }) | Sort-Object) -join ',') -eq ((@($osc[$g]) | Sort-Object) -join ',')) { $tie += $g; continue }
                     $bad += "    $g : addon $((@($t | ForEach-Object { & $name $_ })) -join ' + ')  |  site $((@($o | ForEach-Object { & $name $_ })) -join ' + ')" } }
+            # enchants: the site's list for the same item must have the same ones in the same order, with the same points
+            if ($which -in 'plan', 'planRaid') { $XE = Get-FlbContext $cls $spec $pl.key
+                foreach ($ek in @($thEnch.Keys | Sort-Object)) { $g, $iid = $ek -split '\|'
+                    $te = @($thEnch[$ek] -split ',' | Where-Object { $_ } | ForEach-Object { $two = $_ -split ':'; [pscustomobject]@{ id = $two[0]; sc = [double]$two[1] } })
+                    $all = @(Get-FlbEnchRanked $XE $g $FlbI.items.$iid | Where-Object { $_ -and $_.sc -gt 0.05 }); $oe = @($all | Select-Object -First 8)
+                    $same = $te.Count -eq $oe.Count; for ($i = 0; $same -and $i -lt $te.Count; $i++) { if ([Math]::Abs($te[$i].sc - $oe[$i].sc) -gt 0.02) { $same = $false }
+                        # (another enchant with exactly as many points in its place: a tie, not a difference)
+                        elseif ("$($te[$i].id)" -ne "$($oe[$i].id)" -and -not @($all | Where-Object { "$($_.id)" -eq "$($te[$i].id)" -and [Math]::Abs($_.sc - $oe[$i].sc) -le 0.006 }).Count) { $same = $false } }
+                    if (-not $same) { $show = { param($l) @($l | Select-Object -First 4 | ForEach-Object { "$($FlbE.enchants."$($_.id)".name) $([Math]::Round($_.sc, 1))" }) -join ', ' }
+                        $bad += "    enchants for $(& $name $iid) ($g): addon $(& $show $te)  |  site $(& $show $oe)" } } }
             $tt = $(if ($head.Count -gt 3) { [double]$head[3] } else { -1 }); $ot = [Math]::Round($pl.plan.total, 1)
             if ($tie.Count) { $ties++ }
             if ($bad.Count -or [Math]::Abs($tt - $ot) -gt 0.15 -or $head[1] -ne $pl.key) {

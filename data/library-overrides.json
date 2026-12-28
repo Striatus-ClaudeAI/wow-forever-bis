@@ -56,6 +56,22 @@
       "notes": [
         "Checked 2026-12-17. NPC 8440 is called Shade of Hakkar on Wowhead (Forever); the game, Warcraft Wiki and Forever Leveling BiS call it the Avatar of Hakkar, so the site says that."
       ]
+    },
+    "278266": {
+      "sources": [
+        {
+          "type": "drop",
+          "npcId": 263564,
+          "npc": "Time-Lost Battalion",
+          "chance": null,
+          "by": [
+            "manual"
+          ]
+        }
+      ],
+      "notes": [
+        "Checked 2026-12-29. Forever Leveling BiS v1.23.0 moved Legionstriders, Footwraps of the Fallen Watch and Moonscribe Trousers from Vaelorian to the Time-Lost Battalion (Hyjal Summit); Icy Veins still gives Vaelorian, Wowhead's hover names no boss."
+      ]
     }
   }
 }

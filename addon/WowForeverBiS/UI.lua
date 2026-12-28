@@ -897,7 +897,7 @@ local function FillHitTarget(V)
     ht.slider:SetValue(math.min(hi, math.max(lo, v)))
     ht.slider.filling = false
     ht.slider:SetAlpha(on and 1 or 0.55)
-    ht.tip = { "How much hit you want. Off: Forever Leveling BiS's own set. With a target the BiS set is picked again so it reaches that hit if the gear allows it; hit above the target counts nothing. Saved per spec, for all characters.",
+    ht.tip = { "How much hit you want. Off: Forever Leveling BiS's own set. With a target the BiS set is picked again so it reaches that hit if the gear allows it; hit above the target counts nothing. Items you hide are left out, and the rest of the set changes to make up for their hit. Saved per spec, for all characters.",
         string.format("Hit cap %s%%, %s%% of it from talents.", tostring(hi), tostring(lo)) }
     if on and h.t < on then ht.tip[#ht.tip + 1] = "The gear in the lists reaches " .. tostring(h.t) .. "%." end
     ht:Show()

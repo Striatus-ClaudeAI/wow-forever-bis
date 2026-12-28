@@ -9,7 +9,7 @@
     "Scoring.lua", "OffClass.lua", "Enchants.lua", "WholeSet.lua", "MinStats.lua", "WeaponTypes.lua"
   ],
   "ui": [
-    "Waypoint.lua", "AuctionSearch.lua", "Equipped.lua", "Alts.lua", "EquipBest.lua", "Theme.lua", "Skins\\Elwynn.lua",
+    "Waypoint.lua", "AuctionSearch.lua", "AuctionButton.lua", "Equipped.lua", "Alts.lua", "EquipBest.lua", "Theme.lua", "Skins\\Elwynn.lua",
     "Skins\\ElwynnWinterVeil.lua", "ForeverArt.lua", "Widgets.lua", "BuildCard.lua", "Sound.lua", "BisStats.lua", "UI.lua",
     "EnchantsView.lua", "WowSims.lua", "FilterBar.lua", "ItemSets.lua", "WeightsPanel.lua", "WeightsEditor.lua", "QuestsTab.lua",
     "QuestPanel.lua", "Settings.lua", "Tooltip.lua", "TooltipEditor.lua", "QuestWindow.lua", "DialogueUI.lua", "API.lua",

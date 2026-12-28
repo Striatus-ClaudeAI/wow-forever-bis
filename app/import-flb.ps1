@@ -17,9 +17,9 @@ function Read-Pairs([string]$s) {
 
 # 1. the model's level 60 row per spec (default weapon setup), and per weapon setup where the spec has its own
 #    ("enhancement@shield": Enhancement with a one-hander and shield)
-$specs = [ordered]@{}; $caps = [ordered]@{}; $baseHit = [ordered]@{}; $penHit = [ordered]@{}; $expCaps = [ordered]@{}; $talentExp = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false; $setup = ''
+$specs = [ordered]@{}; $caps = [ordered]@{}; $baseHit = [ordered]@{}; $penHit = [ordered]@{}; $expCaps = [ordered]@{}; $talentExp = [ordered]@{}; $scales = [ordered]@{}; $cls = ''; $spec = ''; $inSetups = $false; $setup = ''
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.lua'))) {
-    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; $baseHit[$cls] = [ordered]@{}; $penHit[$cls] = [ordered]@{}; $expCaps[$cls] = [ordered]@{}; $talentExp[$cls] = [ordered]@{}; continue }
+    if ($line -match '^    ([A-Z]+) = \{') { $cls = $Matches[1]; $specs[$cls] = [ordered]@{}; $caps[$cls] = [ordered]@{}; $baseHit[$cls] = [ordered]@{}; $penHit[$cls] = [ordered]@{}; $expCaps[$cls] = [ordered]@{}; $talentExp[$cls] = [ordered]@{}; $scales[$cls] = [ordered]@{}; continue }
     if ($line -match '^        (\w+) = \{ source') { $spec = $Matches[1]; $inSetups = $false; $setup = ''; continue }
     if ($line -match 'setups = \{') { $inSetups = $true; continue }
     if ($inSetups -and $line -match '^\s+(\w+) = \{ brackets') { $setup = $Matches[1]; continue }
@@ -30,6 +30,8 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelWeights.l
     $ref = Read-Pairs ([regex]::Match($line, 'speedRef = \{([^}]*)\}').Groups[1].Value)
     foreach ($k in @($ref.Keys)) { $w[$k + 'Ref'] = $ref[$k] }
     $specs[$cls][$key] = $w
+    # a weapon setup with weights of its own counts in points of its own: what one is worth (Weights.lua `scale`), to compare setups
+    if ($line -match '[{,] ?scale = ([\d.]+)') { $scales[$cls][$key] = [double]$Matches[1] }
     # a level 60 build's hit from talents before gear (v1.18: the row's talentHit; Hit.lua's TEMPLATE_HIT before)
     $th = [regex]::Match($line, 'talentHit = \{([^}]*)\}'); if ($th.Success) { $baseHit[$cls][$key] = Read-Pairs $th.Groups[1].Value }
     # where spell penetration counts as hit (v1.18.2, Frost: nearly every cast a Frostbolt): points per 1% hit, the build's talent pen
@@ -99,7 +101,7 @@ foreach ($sid in $allSteps.Keys) { foreach ($c in $allSteps[$sid].Keys) { if ($k
 $n = 0; foreach ($c in $specs.Keys) { $n += @($specs[$c].Keys | Where-Object { $_ -notlike '*@*' }).Count }
 if ($n -lt 27 -or $sets.Count -lt 20) { throw "Read only $n specs and $($sets.Count) sets - the addon's files changed; not saving." }
 $doc = [ordered]@{ source = "Forever Leveling BiS $version by Thunder (curseforge.com/wow/addons/forever-leveling-bis), used with permission"
-                   imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; hitCaps = $caps; capValues = $capVal; baseHit = $baseHit; penHit = $penHit; expCaps = $expCaps; talentExp = $talentExp; spellCrit = $spellCrit; setSteps = $setSteps; sets = $sets }
+                   imported = (Get-Date).ToString('yyyy-MM-dd'); specs = $specs; hitCaps = $caps; capValues = $capVal; baseHit = $baseHit; penHit = $penHit; expCaps = $expCaps; talentExp = $talentExp; spellCrit = $spellCrit; scale = $scales; setSteps = $setSteps; sets = $sets }
 [IO.File]::WriteAllText($out, ($doc | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding $false))
 Write-Host "Saved $n specs and $($sets.Count) sets from Forever Leveling BiS $version to $out"
 
@@ -199,15 +201,20 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ItemEffects.lu
     }
 }
 # effects the addon's own model prices (Data/ModelEffects.lua), added to the ones above (Core.lua does the same)
-$cur = $null
+# `max` (v1.22.1): an item's model values at 60 in place of its own ones (Core.lua effectsMax: Ragged John's Neverending Cup on
+# the tanks' boss fight): the lists are for 60, so the ones above come off again and these go on
+$cur = $null; $inMax = $false; $model = @{}
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\ModelEffects.lua'))) {
     $line = $line -replace '\["([\w:]+)"\] =', '$1 ='
-    if ($line -match '^    \[(\d+)\] = \{') { $id = $Matches[1]; if (-not $effects.Contains($id)) { $effects[$id] = [ordered]@{} }; $cur = $effects[$id]; continue }
+    if ($line -match '^    \[(\d+)\] = \{') { $id = $Matches[1]; if (-not $effects.Contains($id)) { $effects[$id] = [ordered]@{} }; $cur = $effects[$id]; $inMax = $false; $model = @{}; continue }
+    if ($line -match '^\s+max = \{\s*$') { $inMax = $true; continue }
+    if ($inMax -and $line -match '^        \},?\s*$') { $inMax = $false; continue }
     if (-not $cur -or $line -notmatch '^\s+([A-Z]+) = \{(.*)\},?\s*$') { continue }
     $c = $Matches[1]; if (-not $cur.Contains($c)) { $cur[$c] = [ordered]@{} }
     foreach ($sm in [regex]::Matches($Matches[2], '([\w:]+) = \{([^{}]*)\}')) {
         $sp2 = $sm.Groups[1].Value; $add = Read-Stats $sm.Groups[2].Value
         if (-not $cur[$c].Contains($sp2)) { $cur[$c][$sp2] = [ordered]@{ s = [ordered]@{} } }
+        if ($inMax) { $was = $model["$c.$sp2"]; if ($was) { foreach ($k in $was.Keys) { $cur[$c][$sp2].s[$k] = [double]$cur[$c][$sp2].s[$k] - $was[$k] } } } else { $model["$c.$sp2"] = $add }
         foreach ($k in $add.Keys) { $cur[$c][$sp2].s[$k] = [double]$cur[$c][$sp2].s[$k] + $add[$k] }
     }
 }
@@ -288,7 +295,9 @@ $ench = [ordered]@{}
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $AddOn 'Data\Enchants.lua'))) {
     if ($line -notmatch '^\[(\d+)\]=\{') { continue }
     $id = $Matches[1]; $e = [ordered]@{}
-    foreach ($k in 'effect', 'skill', 'reqLevel', 'itemLevel', 'item') { if ($line -match "[{,]$k=(\d+)") { $e[$k] = [int]$Matches[1] } }
+    # (its own fields only: a kit's `sources` has the crafter's skill, which is not the enchant's)
+    $own = $line -replace ',sources=\{.*$', ''
+    foreach ($k in 'effect', 'skill', 'reqLevel', 'itemLevel', 'item') { if ($own -match "[{,]$k=(\d+)") { $e[$k] = [int]$Matches[1] } }
     $e.name = [regex]::Match($line, 'name="([^"]*)"').Groups[1].Value
     $e.slots = @([regex]::Matches([regex]::Match($line, 'slots=\{([^}]*)\}').Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value })
     $st = [regex]::Match($line, '[{,]stats=\{([^}]*)\}'); if ($st.Success) { $e.stats = Read-Stats $st.Groups[1].Value }
@@ -301,5 +310,11 @@ $body = [regex]::Match($fx, '(?s)ns\.EnchantEffects = (\{.*\})').Groups[1].Value
 $body = $body -replace '--[^\n]*', '' -replace '\["([^"]+)"\]\s*=', '"$1":' -replace '\[(\d+)\]\s*=', '"$1":' -replace '\b([A-Za-z_]\w*)\s*=', '"$1":' -replace ',(\s*\})', '$1'
 $enchFx = $body | ConvertFrom-Json
 if ($ench.Count -lt 100 -or @($enchFx.PSObject.Properties).Count -lt 15) { throw "Read only $($ench.Count) enchants / $(@($enchFx.PSObject.Properties).Count) enchant effects - not saving." }
-[IO.File]::WriteAllText($outEnch, ([ordered]@{ source = "Forever Leveling BiS $version by Thunder, used with permission"; enchants = $ench; effects = $enchFx } | ConvertTo-Json -Depth 10 -Compress), (New-Object Text.UTF8Encoding $false))
+# the share of the haste weight that faster swings alone are worth (Enchants.lua SWING_SHARE: Enhancement 0.52, half its damage is
+# spells), and the slaying enchants (TargetEffects.lua: worth nothing with no enemy picked)
+$swing = [ordered]@{}; $eTxt = [IO.File]::ReadAllText((Join-Path $AddOn 'Enchants.lua'))
+foreach ($m in [regex]::Matches([regex]::Match($eTxt, 'local SWING_SHARE = \{(.*)\}').Groups[1].Value, '([A-Z]+) = \{([^}]*)\}')) { $swing[$m.Groups[1].Value] = Read-Pairs $m.Groups[2].Value }
+if ($eTxt -match 'SWING_SHARE' -and -not $swing.Count) { throw 'SWING_SHARE not read from Enchants.lua - not saving.' }
+$slay = @(); if (Test-Path $targetFile) { $slay = @([regex]::Matches([regex]::Match($tTxt, '(?s)\n    enchants = \{(.*?)\n    \}').Groups[1].Value, '(?m)^\s+\[(\d+)\] = \{') | ForEach-Object { [int]$_.Groups[1].Value }) }
+[IO.File]::WriteAllText($outEnch, ([ordered]@{ source = "Forever Leveling BiS $version by Thunder, used with permission"; swingShare = $swing; slay = $slay; enchants = $ench; effects = $enchFx } | ConvertTo-Json -Depth 10 -Compress), (New-Object Text.UTF8Encoding $false))
 Write-Host "Saved $($ench.Count) enchants and $(@($enchFx.PSObject.Properties).Count) enchant effects to $outEnch"

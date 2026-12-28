@@ -64,8 +64,13 @@ function Get-Pages($jobs, [string]$agent = $UA) {
 }
 # Download a set of keyed URLs, return key -> text (temp files removed)
 function Get-Texts([hashtable]$urls, [string]$agent = $UA) {
-    $dir = Join-Path $CacheDir 'tmp'
+    # a folder of its own for every call: two runs at the same time used to overwrite each other's p1.txt, p2.txt ... and
+    # items got each other's pages (2026-12-28: "Quel'Serrar" on a pair of shoulders)
+    $dir = Join-Path (Join-Path $CacheDir 'tmp') "$PID-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
     New-Item -ItemType Directory -Force $dir | Out-Null
+    # a Wowhead item tooltip names its item ("<!--i?11745:..."): another item's answer is no answer
+    $other = { param($u, $txt) $m = [regex]::Match($u, '/tooltip/item/(\d+)$'); if (-not $m.Success) { return $false }
+        $t = [regex]::Match("$txt", '<!--i\?(\d+):'); return ($t.Success -and $t.Groups[1].Value -ne $m.Groups[1].Value) }
     $jobs = @(); $n = 0; $map = @{}
     foreach ($k in $urls.Keys) { $n++; $f = Join-Path $dir "p$n.txt"; $map[$k] = $f; $jobs += @{ url = $urls[$k]; file = $f } }
     if ($jobs.Count) { Get-Pages $jobs $agent }
@@ -74,13 +79,14 @@ function Get-Texts([hashtable]$urls, [string]$agent = $UA) {
     # an Icy Veins database page is ~100 KB; a throttled answer is a short error page
     $isApi = { param($u, $txt) if ($u -match 'db\.icy-veins\.com') { return ($txt.Length -gt 15000) }; if ($u -notmatch 'api\.php') { return [bool]$txt } ; return ($txt -match '^\s*\{' -and $txt -notmatch '"code"\s*:\s*"(ratelimited|maxlag|readonly|internal_api_error)') }
     for ($try = 1; $try -le 3; $try++) {
-        $bad = @($map.Keys | Where-Object { -not (& $isApi $urls[$_] (Read-Text $map[$_])) })
+        $bad = @($map.Keys | Where-Object { $x = Read-Text $map[$_]; -not (& $isApi $urls[$_] $x) -or (& $other $urls[$_] $x) })
         if (-not $bad.Count) { break }
         Start-Sleep -Seconds (3 * $try)
         foreach ($k in $bad) { Get-Page $urls[$k] $map[$k] $agent | Out-Null; Start-Sleep -Milliseconds 300 }
     }
     $out = @{}
-    foreach ($k in $map.Keys) { $out[$k] = Read-Text $map[$k]; if (Test-Path $map[$k]) { Remove-Item -Force $map[$k] } }
+    foreach ($k in $map.Keys) { $x = Read-Text $map[$k]; $out[$k] = $(if (& $other $urls[$k] $x) { '' } else { $x }); if (Test-Path $map[$k]) { Remove-Item -Force $map[$k] } }
+    Remove-Item -Force -Recurse $dir -ErrorAction SilentlyContinue
     return $out
 }
 

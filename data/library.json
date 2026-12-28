@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updated":  "2026-12-26",
+    "updated":  "2026-12-29",
     "zones":  {
                   "45":  {
                              "name":  "Arathi Highlands",
@@ -17450,7 +17450,7 @@
                                  "faction":  "Both",
                                  "zone":  "Winterspring",
                                  "qtype":  "quest ID: 97235 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Acquire 8 Enchanted Thorium Bars for Nelanna Keeneye in Winterspring. \u003cimg class=\"icydb-quest-object",
-                                 "instance":  "",
+                                 "instance":  "The Barrow Deeps",
                                  "status":  "partial",
                                  "evidence":  {
                                                   "icyveins":  "quest ID: 97235 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Acquire 8 Enchanted Thorium Bars for Nelanna Keeneye in Winterspring. \u003cimg class=\"icydb-quest-object / Both / Winterspring"
@@ -18172,6 +18172,58 @@
 
                                              ],
                                 "objective":  "Storm Shadowhoof at Everlook in Winterspring wants you to defeat Shy-Rotam.",
+                                "factionIv":  "Both"
+                            },
+                   "4902":  {
+                                "name":  "Wildkin of Elune",
+                                "faction":  "Both",
+                                "zone":  "Winterspring",
+                                "qtype":  "quest ID: 4902 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Speak with Arch Druid Fandral Staghelm in Darnassus. Map \u003cbutton type=\"button\" class=\"icydb-map__tab\" role=\"tab\" id=\"icydb-map-tab-1457\" aria-controls=\"icydb-map-panel-1457\" aria-selected=\"t",
+                                "instance":  "",
+                                "status":  "partial",
+                                "evidence":  {
+                                                 "icyveins":  "quest ID: 4902 In-game link: Copy link Check if complete: Copy Added in patch: 1.60.1.70532 Objectives Speak with Arch Druid Fandral Staghelm in Darnassus. Map \u003cbutton type=\"button\" class=\"icydb-map__tab\" role=\"tab\" id=\"icydb-map-tab-1457\" aria-controls=\"icydb-map-panel-1457\" aria-selected=\"t / Both / Winterspring",
+                                                 "wiki":  "(wiki page is about something else - ignored)"
+                                             },
+                                "notes":  [
+
+                                          ],
+                                "checked":  "2026-12-29",
+                                "requires":  [
+
+                                             ],
+                                "objective":  "Speak with Arch Druid Fandral Staghelm in Darnassus.",
+                                "factionIv":  "Both"
+                            },
+                   "7509":  {
+                                "name":  "The Forging of Quel\u0027Serrar (Onyxia\u0027s Lair)",
+                                "faction":  "Both",
+                                "zone":  "Onyxia\u0027s Lair Reference",
+                                "qtype":  "Raid",
+                                "instance":  "Onyxia\u0027s Lair",
+                                "status":  "partial",
+                                "evidence":  {
+                                                 "icyveins":  "Raid / Both / Onyxia\u0027s Lair Reference"
+                                             },
+                                "notes":  [
+                                              "Only Icy Veins (Forever) data"
+                                          ],
+                                "checked":  "2026-12-29",
+                                "requires":  [
+                                                 {
+                                                     "id":  18492,
+                                                     "q":  4,
+                                                     "name":  "Treated Ancient Blade",
+                                                     "count":  1
+                                                 },
+                                                 {
+                                                     "id":  18489,
+                                                     "q":  4,
+                                                     "name":  "Unfired Ancient Blade",
+                                                     "count":  1
+                                                 }
+                                             ],
+                                "objective":  "You must get Onyxia to breathe fire on the Unfired Ancient Blade. Once this is done, pick up the now Heated Ancient Blade. Be warned, a Heated Ancient Blade will not remain heated forever - time is of the essence.",
                                 "factionIv":  "Both"
                             }
                },
@@ -22728,7 +22780,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "11904":  {
@@ -23102,7 +23154,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.22.0",
+                                "flbCk":  "v1.23.0",
                                 "svVer":  3
                             },
                   "14112":  {
@@ -35871,7 +35923,7 @@
                                 "sources":  [
                                                 {
                                                     "type":  "drop",
-                                                    "npc":  "Trash mobs",
+                                                    "npc":  "Chest of The Seven",
                                                     "zoneInst":  "Blackrock Depths",
                                                     "zoneType":  "dungeon",
                                                     "chance":  null,
@@ -35887,7 +35939,7 @@
                                                },
                                                {
                                                    "s":  "info",
-                                                   "t":  "Source from Forever Leveling BiS: Trash mobs in Blackrock Depths"
+                                                   "t":  "Source from Forever Leveling BiS: Chest of The Seven in Blackrock Depths"
                                                }
                                            ],
                                 "status":  "corrected",
@@ -41695,7 +41747,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.22.0",
+                                "flbCk":  "v1.23.0",
                                 "svVer":  3
                             },
                   "18499":  {
@@ -43452,7 +43504,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.22.0",
+                                "flbCk":  "v1.23.0",
                                 "svVer":  3
                             },
                   "11932":  {
@@ -60318,7 +60370,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.22.0",
+                                "flbCk":  "v1.23.0",
                                 "svVer":  3
                             },
                   "22334":  {
@@ -69611,7 +69663,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.22.0",
+                                "flbCk":  "v1.23.0",
                                 "svVer":  3
                             },
                   "280060":  {
@@ -92366,7 +92418,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.22.0",
+                                "flbCk":  "v1.23.0",
                                 "svVer":  3
                             },
                   "274417":  {
@@ -96383,7 +96435,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.22.0",
+                                "flbCk":  "v1.23.0",
                                 "svVer":  3
                             },
                   "15051":  {
@@ -98784,7 +98836,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "14629":  {
@@ -99357,7 +99409,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "287029":  {
@@ -100974,7 +101026,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "18695":  {
@@ -105173,7 +105225,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "10033":  {
@@ -106194,7 +106246,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "10021":  {
@@ -107320,7 +107372,7 @@
                                "reps":  [
 
                                         ],
-                               "flbCk":  "v1.22.0",
+                               "flbCk":  "v1.23.0",
                                "svVer":  3
                            },
                   "7553":  {
@@ -108512,7 +108564,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "252539":  {
@@ -115471,7 +115523,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "1315":  {
@@ -116339,7 +116391,7 @@
                                "reps":  [
 
                                         ],
-                               "flbCk":  "v1.22.0",
+                               "flbCk":  "v1.23.0",
                                "svVer":  3
                            },
                   "270119":  {
@@ -122046,7 +122098,7 @@
                                 "sources":  [
                                                 {
                                                     "type":  "drop",
-                                                    "npc":  "Trash mobs",
+                                                    "npc":  "Chest of The Seven",
                                                     "zoneInst":  "Blackrock Depths",
                                                     "zoneType":  "dungeon",
                                                     "chance":  null,
@@ -122058,7 +122110,7 @@
                                 "checks":  [
                                                {
                                                    "s":  "info",
-                                                   "t":  "Source from Forever Leveling BiS: Trash mobs in Blackrock Depths"
+                                                   "t":  "Source from Forever Leveling BiS: Chest of The Seven in Blackrock Depths"
                                                }
                                            ],
                                 "status":  "partial",
@@ -126216,7 +126268,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "279853":  {
@@ -157793,7 +157845,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "18205":  {
@@ -162410,7 +162462,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "17068":  {
@@ -163494,7 +163546,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "278414":  {
@@ -163704,8 +163756,8 @@
                                  "sources":  [
                                                  {
                                                      "type":  "drop",
-                                                     "npcId":  250081,
-                                                     "npc":  "Vaelorian",
+                                                     "npcId":  263564,
+                                                     "npc":  "Time-Lost Battalion",
                                                      "chance":  null,
                                                      "by":  [
                                                                 "flb"
@@ -163715,7 +163767,7 @@
                                  "checks":  [
                                                 {
                                                     "s":  "info",
-                                                    "t":  "Source from Forever Leveling BiS: dropped by Vaelorian"
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Time-Lost Battalion"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -163949,7 +164001,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "278254":  {
@@ -163974,8 +164026,8 @@
                                  "sources":  [
                                                  {
                                                      "type":  "drop",
-                                                     "npcId":  250081,
-                                                     "npc":  "Vaelorian",
+                                                     "npcId":  263564,
+                                                     "npc":  "Time-Lost Battalion",
                                                      "chance":  null,
                                                      "by":  [
                                                                 "flb"
@@ -163985,7 +164037,7 @@
                                  "checks":  [
                                                 {
                                                     "s":  "info",
-                                                    "t":  "Source from Forever Leveling BiS: dropped by Vaelorian"
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Time-Lost Battalion"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -164354,7 +164406,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "278209":  {
@@ -164410,7 +164462,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "278658":  {
@@ -167559,7 +167611,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "20710":  {
@@ -168182,7 +168234,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "15965":  {
@@ -169884,7 +169936,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "278918":  {
@@ -170047,7 +170099,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "279268":  {
@@ -174199,7 +174251,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "280961":  {
@@ -179964,7 +180016,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "278495":  {
@@ -180150,19 +180202,18 @@
                                  "sources":  [
                                                  {
                                                      "type":  "drop",
-                                                     "npcId":  250081,
-                                                     "npc":  "Vaelorian",
-                                                     "chance":  11.88,
-                                                     "whChance":  null,
+                                                     "npcId":  263564,
+                                                     "npc":  "Time-Lost Battalion",
+                                                     "chance":  null,
                                                      "by":  [
-                                                                "icyveins"
+                                                                "manual"
                                                             ]
                                                  }
                                              ],
                                  "checks":  [
 
                                             ],
-                                 "status":  "verified",
+                                 "status":  "manual",
                                  "checked":  "2026-12-16",
                                  "bind":  "BoP",
                                  "setCk":  1,
@@ -180178,7 +180229,10 @@
                                  "reps":  [
 
                                           ],
-                                 "svVer":  3
+                                 "svVer":  3,
+                                 "notes":  [
+                                               "Checked 2026-12-29. Forever Leveling BiS v1.23.0 moved Legionstriders, Footwraps of the Fallen Watch and Moonscribe Trousers from Vaelorian to the Time-Lost Battalion (Hyjal Summit); Icy Veins still gives Vaelorian, Wowhead\u0027s hover names no boss."
+                                           ]
                              },
                   "278447":  {
                                  "name":  "Sacred Glade Talwar",
@@ -180447,7 +180501,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "278321":  {
@@ -180613,7 +180667,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "280956":  {
@@ -183158,7 +183212,7 @@
                                  "status":  "warning",
                                  "checked":  "2026-12-17",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "setCk":  1,
                                  "sv":  {
                                             "Armor":  107,
@@ -185902,7 +185956,7 @@
                                 "status":  "corrected",
                                 "checked":  "2026-12-18",
                                 "bind":  "BoP",
-                                "flbCk":  "v1.22.0",
+                                "flbCk":  "v1.23.0",
                                 "setCk":  1,
                                 "sv":  {
 
@@ -186415,7 +186469,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-21",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "setCk":  1,
                                  "sv":  {
 
@@ -186471,7 +186525,7 @@
                                  "lootedFrom":  [
                                                     "Dreambound Cache"
                                                 ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "setCk":  1,
                                  "set":  241,
                                  "sv":  {
@@ -186522,7 +186576,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-21",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "setCk":  1,
                                  "sv":  {
 
@@ -186555,16 +186609,24 @@
                                                  "Equip: Increases healing done by up to 26"
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: Drops in Barrow Deeps .)"
-                                                },
-                                                {
                                                     "s":  "fix",
                                                     "t":  "Guide says \u0027Drops in Barrow Deeps .\u0027, but the databases list it as: "
+                                                },
+                                                {
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Umbrinoth"
                                                 }
                                             ],
                                  "status":  "corrected",
@@ -186641,7 +186703,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "278986":  {
@@ -186891,16 +186953,24 @@
                                                  "Equip: Increases your attack speed and casting speed by 1.1%."
                                              ],
                                  "sources":  [
-
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
                                              ],
                                  "checks":  [
                                                 {
-                                                    "s":  "warn",
-                                                    "t":  "No source found in the databases (guide says: Barrow Deeps .)"
-                                                },
-                                                {
                                                     "s":  "fix",
                                                     "t":  "Guide says \u0027Barrow Deeps .\u0027, but the databases list it as: "
+                                                },
+                                                {
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Umbrinoth"
                                                 }
                                             ],
                                  "status":  "corrected",
@@ -187033,7 +187103,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "svVer":  3
                              },
                   "284199":  {
@@ -188662,7 +188732,7 @@
                                "status":  "verified",
                                "checked":  "2026-12-26",
                                "bind":  "BoP",
-                               "flbCk":  "v1.22.0",
+                               "flbCk":  "v1.23.0",
                                "setCk":  1,
                                "sv":  {
                                           "Sta":  4,
@@ -188762,7 +188832,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-26",
                                  "bind":  "BoE",
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "setCk":  1,
                                  "sv":  {
                                             "Speed":  2.6,
@@ -188811,7 +188881,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-26",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "setCk":  1,
                                  "sv":  {
                                             "Int":  9
@@ -192262,7 +192332,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-26",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "setCk":  1,
                                  "sv":  {
                                             "Speed":  2.5,
@@ -192317,7 +192387,7 @@
                                  "lootedFrom":  [
                                                     "Cache of the Warden"
                                                 ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "setCk":  1,
                                  "sv":  {
                                             "Speed":  2.5,
@@ -201481,7 +201551,7 @@
                                  "lootedFrom":  [
                                                     "Cache of the Warden"
                                                 ],
-                                 "flbCk":  "v1.22.0",
+                                 "flbCk":  "v1.23.0",
                                  "setCk":  1,
                                  "sv":  {
                                             "Armor":  76,
@@ -201741,7 +201811,632 @@
 
                                           ],
                                  "svVer":  3
-                             }
+                             },
+                  "20503":  {
+                                "name":  "Enamored Water Spirit",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_wand_01.jpg",
+                                "slot":  "Trinket",
+                                "armor":  "",
+                                "classes":  "Shaman",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+
+                                          },
+                                "effects":  [
+                                                "Use: Summons a Mana Spring Totem for 24 sec, restoring 33 Mana every 2 sec to party members within 30 yards. (10 Min Cooldown)"
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  8413,
+                                                    "quest":  "Da Voodoo",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+                                               {
+                                                   "s":  "fix",
+                                                   "t":  "Guide says \u0027Reward from Da Voodoo .\u0027, but the databases list it as: quest"
+                                               }
+                                           ],
+                                "status":  "corrected",
+                                "checked":  "2026-12-29",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "MP5":  4
+                                       },
+                                "fx":  [
+                                           "Use: Summons a Mana Spring Totem for 24 sec, restoring 33 Mana every 2 sec to party members within 30 yards. (10 Min Cooldown)"
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "252572":  {
+                                 "name":  "Skirmisher\u0027s Mail Bracers",
+                                 "q":  3,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_bracer_31.jpg",
+                                 "slot":  "Wrist",
+                                 "armor":  "Mail",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  9,
+                                               "Stamina":  6,
+                                               "Intellect":  5,
+                                               "SpellPower":  8
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 8"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "craft",
+                                                     "profession":  "",
+                                                     "by":  [
+                                                                "icyveins"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+
+                                            ],
+                                 "status":  "verified",
+                                 "checked":  "2026-12-29",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  131,
+                                            "Str":  9,
+                                            "Sta":  6,
+                                            "Int":  5,
+                                            "SpellDmg":  8,
+                                            "Healing":  8
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "11745":  {
+                                "name":  "Fists of Phalanx",
+                                "q":  3,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_gauntlets_22.jpg",
+                                "slot":  "Hands",
+                                "armor":  "Plate",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Strength":  20,
+                                              "Stamina":  9,
+                                              "AttackPower":  6
+                                          },
+                                "effects":  [
+                                                "Equip: + 4 Attack Power.",
+                                                "Equip: + 6 Attack Power against Elementals."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "drop",
+                                                    "npcId":  9502,
+                                                    "npc":  "Phalanx",
+                                                    "chance":  22.38,
+                                                    "whChance":  22.86,
+                                                    "by":  [
+                                                               "icyveins",
+                                                               "wowhead"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-29",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Armor":  367,
+                                           "Str":  20,
+                                           "Sta":  9,
+                                           "AP":  4
+                                       },
+                                "fx":  [
+                                           "Equip: +6 Attack Power against Elementals"
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "16622":  {
+                                "name":  "Thornflinger",
+                                "q":  2,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_weapon_bow_06.jpg",
+                                "slot":  "Ranged",
+                                "armor":  "Bow",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Agility":  8
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  4902,
+                                                    "quest":  "Wildkin of Elune",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-29",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  2.8,
+                                           "DPS":  26.61,
+                                           "Agi":  8
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "278987":  {
+                                 "name":  "Doomwarden Spaulders",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_16.jpg",
+                                 "slot":  "Shoulder",
+                                 "armor":  "Leather",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  17,
+                                               "Stamina":  24,
+                                               "Defense":  9
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 9.",
+                                                 "Equip: Reduces chance to be Dodged or Parried by 1.2%."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259912,
+                                                     "npc":  "Sonya Darkhallow",
+                                                     "chance":  null,
+                                                     "by":  [
+                                                                "flb"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "info",
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Sonya Darkhallow"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-29",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  161,
+                                            "Str":  17,
+                                            "Sta":  24,
+                                            "Defense":  9,
+                                            "Expertise":  1.2
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278973":  {
+                                 "name":  "Warhide Vest",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_chest_chain_17.jpg",
+                                 "slot":  "Chest",
+                                 "armor":  "Mail",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Agility":  29,
+                                               "Stamina":  20,
+                                               "Intellect":  22,
+                                               "AttackPower":  33
+                                           },
+                                 "effects":  [
+                                                 "Equip: + 33 Attack Power against Demons."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  30.77,
+                                                     "by":  [
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Only Wowhead lists a drop source (Umbrinoth); Icy Veins has no drop data"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2026-12-29",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  458,
+                                            "Agi":  29,
+                                            "Sta":  20,
+                                            "Int":  22
+                                        },
+                                 "fx":  [
+                                            "Equip: +33 Attack Power against Demons"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "274187":  {
+                                 "name":  "Premier Field Marshal\u0027s Flatmail Armor",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_chest_chain_11.jpg",
+                                 "slot":  "Chest",
+                                 "armor":  "Mail",
+                                 "classes":  "Shaman",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  17,
+                                               "Stamina":  35,
+                                               "Intellect":  11,
+                                               "Crit":  1.1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.1%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: )"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-29",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  2089,
+                                 "sv":  {
+                                            "Armor":  446,
+                                            "Str":  17,
+                                            "Sta":  35,
+                                            "Crit":  1.1
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278915":  {
+                                 "name":  "Pauldrons of Shattered Summits",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shoulder_27.jpg",
+                                 "slot":  "Shoulder",
+                                 "armor":  "Plate",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  23,
+                                               "Hit":  1.1,
+                                               "Crit":  1.5
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.1%.",
+                                                 "Equip: Improves your chance to get a critical strike by 1.5%.",
+                                                 "Equip: Strength increased by 6 in Mountainous areas."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  7.69,
+                                                     "by":  [
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Only Wowhead lists a drop source (Umbrinoth); Icy Veins has no drop data"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2026-12-29",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  610,
+                                            "Str":  23,
+                                            "Hit":  1.1,
+                                            "Crit":  1.5
+                                        },
+                                 "fx":  [
+                                            "Equip: Strength increased by 6 in Mountainous areas"
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278685":  {
+                                 "name":  "Armplates of Dominion",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_bracer_17.jpg",
+                                 "slot":  "Wrist",
+                                 "armor":  "Plate",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  23,
+                                               "Stamina":  10
+                                           },
+                                 "effects":  [
+                                                 "Equip: Reduces chance to be Dodged or Parried by 1.1%."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  15.38,
+                                                     "by":  [
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Only Wowhead lists a drop source (Umbrinoth); Icy Veins has no drop data"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2026-12-29",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  370,
+                                            "Str":  23,
+                                            "Sta":  10,
+                                            "Expertise":  1.1
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "18348":  {
+                                "name":  "Quel\u0027Serrar",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_sword_01.jpg",
+                                "slot":  "Main Hand",
+                                "armor":  "Sword",
+                                "classes":  "Warrior, Paladin",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+                                              "Stamina":  13
+                                          },
+                                "effects":  [
+                                                "Chance on hit: Grants the wielder 13 Defense, 300 Armor, 30 Attack Power, and 36 additional Attack Power against Dragonkin for 10 sec."
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "quest",
+                                                    "questId":  7509,
+                                                    "quest":  "The Forging of Quel\u0027Serrar (Onyxia\u0027s Lair)",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-29",
+                                "bind":  "BoP",
+                                "setCk":  1,
+                                "sv":  {
+                                           "Speed":  2,
+                                           "DPS":  51.5,
+                                           "Sta":  13
+                                       },
+                                "fx":  [
+                                           "Chance on hit: Grants the wielder 13 Defense, 300 Armor, 30 Attack Power, and 36 additional Attack Power against Dragonkin for 10 sec"
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "272542":  {
+                                 "name":  "Premier Warlord\u0027s Linked Armor",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_chest_chain_11.jpg",
+                                 "slot":  "Chest",
+                                 "armor":  "Mail",
+                                 "classes":  "Shaman",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  17,
+                                               "Stamina":  35,
+                                               "Intellect":  11,
+                                               "Crit":  1.1
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to get a critical strike by 1.1%."
+                                             ],
+                                 "sources":  [
+
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "No source found in the databases (guide says: )"
+                                                }
+                                            ],
+                                 "status":  "partial",
+                                 "checked":  "2026-12-29",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "set":  386,
+                                 "sv":  {
+                                            "Armor":  446,
+                                            "Str":  17,
+                                            "Sta":  35,
+                                            "Crit":  1.1
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "18492":  {
+                                "name":  "Treated Ancient Blade",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_sword_28.jpg",
+                                "slot":  "",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+
+                                          },
+                                "effects":  [
+
+                                            ],
+                                "sources":  [
+                                                {
+                                                    "type":  "craft",
+                                                    "profession":  "",
+                                                    "by":  [
+                                                               "icyveins"
+                                                           ]
+                                                }
+                                            ],
+                                "checks":  [
+
+                                           ],
+                                "status":  "verified",
+                                "checked":  "2026-12-29",
+                                "bind":  "",
+                                "component":  true,
+                                "setCk":  1,
+                                "sv":  {
+
+                                       },
+                                "fx":  [
+
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            },
+                  "18489":  {
+                                "name":  "Unfired Ancient Blade",
+                                "q":  4,
+                                "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_sword_47.jpg",
+                                "slot":  "",
+                                "armor":  "",
+                                "classes":  "",
+                                "random":  false,
+                                "req":  "",
+                                "stats":  {
+
+                                          },
+                                "effects":  [
+                                                "Use: Place under the flaming breath of Onyxia."
+                                            ],
+                                "sources":  [
+
+                                            ],
+                                "checks":  [
+                                               {
+                                                   "s":  "warn",
+                                                   "t":  "No source found in the databases (guide says: )"
+                                               }
+                                           ],
+                                "status":  "partial",
+                                "checked":  "2026-12-29",
+                                "bind":  "BoP",
+                                "component":  true,
+                                "setCk":  1,
+                                "sv":  {
+
+                                       },
+                                "fx":  [
+                                           "Use: Place under the flaming breath of Onyxia"
+                                       ],
+                                "reps":  [
+
+                                         ],
+                                "svVer":  3
+                            }
               },
     "sets":  {
                  "1667":  {

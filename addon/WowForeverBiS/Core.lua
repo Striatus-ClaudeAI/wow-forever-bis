@@ -463,7 +463,7 @@ function ns.Hit(T)
     if not T then return nil end
     local v = ns.HitView(T)
     if v then return v.hit end
-    return BaseHit(T)
+    return ns.OwnHit(T)
 end
 
 -- ---------------------------------------------------------------- Hit target (the site's rePick())
@@ -480,11 +480,19 @@ function ns.SetHitTarget(v)
 end
 
 local WEAPON = { twohand = true, mainhand = true, offhand = true }
-local function RePick(T, target)
+-- A weapon setup with stat weights of its own (Enhancement's one-hander + shield, Fury's two-hander) has points on its own
+-- scale: what one is worth on the leading scale (su[].u, 1 for every other spec; the site's setupUnit(), user 2026-12-28)
+local function SetupUnit(S, two)
+    for _, s in ipairs(S or {}) do if (s.k == "twohand") == two then return s.u or 1 end end
+    return 1
+end
+-- may(id): can it be picked (all when nil: what your filters hide can not, user 2026-12-29); xh: hit the set gets that no
+-- item shows, measured on the set with nothing hidden. Without a target only the hit of the set as listed: { hs, xh }
+local function RePick(T, target, may, xh)
     local H, hhT, sets = BaseHit(T), T.hh or {}, D.sets or {}
     local w, wo, floor = H.w, H.wo or 0, H.tl or 0
     local capG = math.max(0, H.c - floor)
-    local need, P = math.max(0, target - floor), 10 * w
+    local need, P = math.max(0, (target or 0) - floor), 10 * w
     local function Val(h) return w * math.min(h, need) - P * math.max(0, need - h) end -- what the whole set's hit is worth now
     -- the lists as entries: n = points without the item's hit, h = its hit, ok = it has points
     local full, list = {}, {}
@@ -496,7 +504,7 @@ local function RePick(T, target)
             local s1 = math.min(e.h, capG)
             e.n = st - (s1 * w + math.max(0, e.h - s1) * wo)
             a[#a + 1] = e
-            if e.ok then l[#l + 1] = e end
+            if e.ok and (not may or may(id)) then l[#l + 1] = e end
         end
         full[slot], list[slot] = a, l
     end
@@ -518,9 +526,10 @@ local function RePick(T, target)
     -- weapons: every two-hander, every main hand + off hand
     local two, mh, oh = list.twohand, list.mainhand, list.offhand
     local wopts, twos, pairsW = {}, {}, {}
+    local uT, uP = SetupUnit(BaseSetups(T), true), SetupUnit(BaseSetups(T), false)
     for i = 1, math.min(40, #two) do
         local e = two[i]
-        local o = { two = e, ids = { e.id }, n = e.n, h = e.h }
+        local o = { two = e, ids = { e.id }, n = uT * e.n, h = e.h }
         wopts[#wopts + 1] = o twos[#twos + 1] = o
     end
     local wp
@@ -535,20 +544,20 @@ local function RePick(T, target)
             for j = 1, math.min(25, #oh) do
                 local o = oh[j]
                 if o.id ~= m.id then
-                    local x = { m = m, o = o, ids = { m.id, o.id }, n = m.n + o.n, h = m.h + o.h }
+                    local x = { m = m, o = o, ids = { m.id, o.id }, n = uP * (m.n + o.n), h = m.h + o.h }
                     wopts[#wopts + 1] = x pairsW[#pairsW + 1] = x
                     if i == 1 and not firstPair then firstPair = x end
                 end
             end
         else
-            local x = { m = m, ids = { m.id }, n = m.n, h = m.h }
+            local x = { m = m, ids = { m.id }, n = uP * m.n, h = m.h }
             wopts[#wopts + 1] = x pairsW[#pairsW + 1] = x
             if i == 1 then firstPair = x end
         end
     end
     if #wopts > 0 then
         if bestKey == "twohand" and #two > 0 then wp = twos[1]
-        elseif #mh > 0 then wp = firstPair or { m = mh[1], ids = { mh[1].id }, n = mh[1].n, h = mh[1].h }
+        elseif #mh > 0 then wp = firstPair or { m = mh[1], ids = { mh[1].id }, n = uP * mh[1].n, h = mh[1].h }
         else wp = twos[1] end
     end
     -- hit from set bonuses: the highest step the worn pieces of each set reach
@@ -585,7 +594,9 @@ local function RePick(T, target)
     for i in ipairs(HS) do b0 = b0 + Bon(i, cnt[i]) end
     Hs = Hs + b0
     -- hit the original set gets that the items' own numbers do not show (spell penetration ...): kept
-    Hs = Hs + math.max(0, (H.t or 0) - floor - Hs)
+    if not xh then xh = math.max(0, (H.t or 0) - floor - Hs) end
+    Hs = Hs + xh
+    if not target then return { hs = floor + Hs, xh = xh } end
     -- one swap at a time, always the one that gains the most, until none gains
     for _ = 1, 60 do
         local b, gain, cur = nil, 1e-6, N + Val(Hs)
@@ -650,15 +661,54 @@ local function RePick(T, target)
     local su = S0
     if #S0 > 1 then
         su = {}
-        for i, s in ipairs(S0) do
+        for _, s in ipairs(S0) do
             local o = s.k == "twohand" and b2 or (s.k ~= "twohand" and bp) or nil
-            su[i] = { k = s.k, l = s.l, w = s.w, t = math.floor(10 * (o and Tot(o) or -1e9) + 0.5) / 10 }
+            -- (a setup with nothing left to wear is no setup)
+            if o then su[#su + 1] = { k = s.k, l = s.l, w = s.w, u = s.u, t = math.floor(10 * Tot(o) + 0.5) / 10 } end
         end
     end
     local hit = {}
     for k, v in pairs(H) do hit[k] = v end
     hit.t, hit.target = math.floor((floor + Hs) * 10 + 0.5) / 10, target
-    return { lists = lists, su = su, hit = hit }
+    return { lists = lists, su = su, hit = hit, xh = xh }
+end
+
+-- What the filters hide in this tier's lists: a may(id) for RePick(), or nil when nothing is hidden.
+local function MayFor(T)
+    local f = ns.View(T).f
+    for _, slot in ipairs(ns.SLOTS) do
+        local l = ns.PickedList(T, slot)
+        for i = 1, #l, 2 do
+            if ns.Hidden(l[i], f) then return function(id) return not ns.Hidden(id, f) end end
+        end
+    end
+end
+-- The filters (and picks) as one string, to know when a set has to be picked again. (The same table gives its keys in the
+-- same order; another order only means picking once more.)
+local function ViewSig(T, target)
+    local p, pvp, out = ns.Picks(), ns.PvPOn(T) and T.pv, {}
+    for k, v in pairs(ns.View(T).f) do out[#out + 1] = tostring(k) .. "=" .. tostring(v) end
+    return table.concat({ tostring(target), pvp and 1 or 0, p.place or "", p.time or "", p.enemy or "", ns.char.faction or "", table.concat(out, ",") }, "|")
+end
+-- No target: the lists stay as they are, but the hit shown is that of the items the filters leave.
+local ownCache = setmetatable({}, { __mode = "k" })
+function ns.OwnHit(T)
+    local h = BaseHit(T)
+    if not h or not h.w or h.w <= 0 or T.none then return h end
+    local sig, c = ViewSig(T), ownCache[T]
+    if c and c.sig == sig then return c.hit end
+    local may, hit = MayFor(T), h
+    if may then
+        local a = RePick(T, nil)
+        local b = RePick(T, nil, may, a.xh)
+        if b.hs ~= a.hs then
+            hit = {}
+            for k, v in pairs(h) do hit[k] = v end
+            hit.t = math.floor(((h.t or 0) - a.hs + b.hs) * 10 + 0.5) / 10
+        end
+    end
+    ownCache[T] = { sig = sig, hit = hit }
+    return hit
 end
 
 -- The tier picked again for the Hit target ({ lists, su, hit }), or nil: no target, or no hit here.
@@ -668,12 +718,27 @@ function ns.HitView(T)
     if not T or not target or T.none then return nil end
     local h = BaseHit(T)
     if not h or not h.w or h.w <= 0 then return nil end
-    local p, pvp = ns.Picks(), ns.PvPOn(T) and T.pv
-    local sig = table.concat({ target, pvp and 1 or 0, p.place or "", p.time or "", p.enemy or "" }, "|")
-    local c = hitCache[T]
-    if not c then c = {} hitCache[T] = c end
-    if not c[sig] then c[sig] = RePick(T, target) end
-    return c[sig]
+    local sig, c = ViewSig(T, target), hitCache[T]
+    if c and c.sig == sig then return c.v end
+    local v, may = RePick(T, target), MayFor(T)
+    if may then
+        local a = v
+        v = RePick(T, target, may, a.xh)
+        -- a hidden item that would be picked goes first in its list, so the row still says "BiS hidden"
+        for _, slot in ipairs(ns.SLOTS) do
+            local l = v.lists[slot] or ns.PickedList(T, slot)
+            local old, front, ids = a.lists[slot] or ns.PickedList(T, slot), {}, {}
+            for i = 1, math.min(#old, 2 * (ns.PER[slot] or 1)), 2 do
+                if not may(old[i]) then ids[old[i]] = true front[#front + 1] = old[i] front[#front + 1] = old[i + 1] end
+            end
+            if #front > 0 then
+                for i = 1, #l, 2 do if not ids[l[i]] then front[#front + 1] = l[i] front[#front + 1] = l[i + 1] end end
+                v.lists[slot] = front
+            end
+        end
+    end
+    hitCache[T] = { sig = sig, v = v }
+    return v
 end
 
 -- (The Icy Veins / Method picks, "Guides disagree" and Replace BiS are gone: user 2026-12-18,
@@ -860,6 +925,9 @@ function ns.SetupFlag(T, which)
     for _, s in ipairs(S) do parts[#parts + 1] = s.l .. " " .. tostring(s.t) end
     local tip = "Forever Leveling BiS points of the best whole set with each weapon setup: " .. table.concat(parts, " \194\183 ")
         .. ". These weapons alone: " .. tostring(me.w) .. " points."
+    for _, s in ipairs(S) do
+        if s.u then tip = tip .. " The two totals are put on one scale here (what a point of each setup is worth in Forever Leveling BiS's simulations); the items keep their own points." break end
+    end
     if me == best then return { text = "best " .. tostring(me.t), best = true, tip = tip } end
     return { text = tostring(me.t) .. " (" .. string.format("%.1f", me.t - best.t) .. ")", best = false, tip = tip }
 end
@@ -919,7 +987,9 @@ function ns.Progress(T, models)
         return p
     end
     local function Add(a, b) return { tot = a.tot + b.tot, got = a.got + b.got, n = a.n + b.n, own = a.own + b.own } end
-    local two, pair = Part("twohand"), Add(Part("mainhand"), Part("offhand"))
+    local function By(a, u) return { tot = a.tot * u, got = a.got * u, n = a.n, own = a.own } end -- (setups on one scale)
+    local S = ns.Setups(T)
+    local two, pair = By(Part("twohand"), SetupUnit(S, true)), By(Add(Part("mainhand"), Part("offhand")), SetupUnit(S, false))
     local s = (two.tot >= pair.tot) and two or pair
     for _, slot in ipairs(ns.SLOTS) do
         if slot ~= "twohand" and slot ~= "mainhand" and slot ~= "offhand" then s = Add(s, Part(slot)) end

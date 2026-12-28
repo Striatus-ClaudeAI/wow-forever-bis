@@ -1,2 +1,0 @@
-held v1.23.0
-  - the addon has new files the site does not know: AuctionButton.lua

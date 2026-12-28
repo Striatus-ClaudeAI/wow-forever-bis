@@ -50,6 +50,12 @@ for _, f in ipairs(files) do
 end
 for _, h in ipairs(handlers) do local ok, e = pcall(h[2], h[1], "ADDON_LOADED", "ForeverLevelingBiS"); if not ok then io.stderr:write("ADDON_LOADED: " .. tostring(e) .. string.char(10)) end end
 ns.db.chars = ns.db.chars or {}
+-- the role an enchant is priced for: BisStats.lua's Role, all of that window file the rankings use (its look is the stub)
+do
+  local own = setmetatable({}, { __index = function(_, k) local v = ns[k]; if v == nil then return Dummy end; return v end })
+  local fn = loadfile(A .. "\\BisStats.lua"); local ok, e = pcall(fn or error, "ForeverLevelingBiS", own)
+  local role = rawget(own, "BisStats"); if type(role) == "table" and rawget(role, "Role") then ns.BisStats = { Role = role.Role } else io.stderr:write("load BisStats.lua: " .. tostring(e) .. "\n") end
+end
 -- Biome.lua / Target.lua (v1.18: a place / time of day / enemy pick): nothing picked, as on the site (the generic BiS)
 ns.Biome = ns.Biome or function() return nil, nil end
 ns.Target = ns.Target or function() return nil end
@@ -59,7 +65,7 @@ ns.Locks = ns.Locks or { Active = function() return nil end }   -- Locks.lua (v1
 local pvpMode = os.getenv("FLB_PVP")
 if pvpMode then ns.db = setmetatable({ pvp = true, pvpHonor = (pvpMode == "all") }, { __index = ns.db }) end  -- (ns.db is the stub: these sit on top of it)
 -- Quest's "Current zone" switch (v1.18, off by default): the stub would answer on, leaving out every quest outside the zone
-ns.db = setmetatable({ questZone = false }, { __index = ns.db })
+ns.db = setmetatable({ questZone = false, enchantAny = false }, { __index = ns.db })
 -- FLB_RAID: the addon's Raid source on (off by default): the site's Phase I lists
 if os.getenv("FLB_RAID") then ns.db = setmetatable({ raid = true, raidOff = false }, { __index = ns.db }) end   -- (raidOff: the stub would answer every raid off)
 if os.getenv("FLB_NORAND") then for id, it in pairs(ns.Items) do if it.rand then ns.Items[id] = nil end end end
@@ -83,6 +89,14 @@ for _, g in ipairs(ns.SlotGroups) do
       local sp = b.setPick or {}
       for place = 1, 2 do local e = sp[place]; if e then print("pick", k, place, e.id, string.format("%.1f", e.score or 0)) end end
       for i = 1, 5 do local e = b.all and b.all[i]; if e then print("top", k, i, e.id, string.format("%.1f", e.score or 0)) end end
+      -- the enchants for each pick, best first (Enchants.lua), for the site's enchant lists
+      for place = 1, 2 do local e = sp[place]; local item = e and ns.Items[e.id]
+        if item and ns.EnchantsFor then
+          local list, t = ns.EnchantsFor(k, p, item), {}
+          for i = 1, math.min(8, #(list and list.ranked or {})) do t[#t + 1] = string.format("%d:%.2f", list.ranked[i].e.id, list.ranked[i].score) end
+          print("ench", k, e.id, table.concat(t, ","))
+        end
+      end
     end
   end
 end

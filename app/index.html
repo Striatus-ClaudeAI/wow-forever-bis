@@ -797,19 +797,38 @@ let hitT = dev.get('hitT', {}) || {};
 const hitTarget = () => { const v = hitT[specKey]; return v == null || v === '' ? null : +v; };
 const HITVIEW = new WeakMap();
 function hitView(t){
-  const T0 = hitTarget(); if(!t || !t.ranked || T0 == null || !t.hit || !(+t.hit.w > 0)) return t;
+  const T0 = hitTarget(); if(!t || !t.ranked || !t.hit || !(+t.hit.w > 0)) return t;
   let m = HITVIEW.get(t); if(!m){ m = new Map(); HITVIEW.set(t, m); }
-  let v = m.get(T0); if(!v){ v = rePick(t, T0); m.set(T0, v); }
+  // what your filters hide can not be worn: the set is picked again without it (user 2026-12-29: "if I choose to hide an
+  // item, it should change which items are BiS based on the hit target chosen")
+  const key = T0 + '|' + JSON.stringify(filt || {}); let v = m.get(key);
+  if(!v){ if(m.size > 60) m.clear();
+    const some = Object.keys(t.ranked).some(s => (t.ranked[s] || []).some(e => e && !e.plus && hidden(e.id))), may = e => !hidden(e.id);
+    if(T0 == null){ v = t;   // no target: the lists stay as they are, but the hit shown is that of the items left
+      if(some){ const a = rePick(t, null), b = rePick(t, null, may, a.xh); if(b.hs !== a.hs) v = Object.assign({}, t, {hit: Object.assign({}, t.hit, {total: Math.round((+t.hit.total - a.hs + b.hs) * 10) / 10})}); } }
+    else { v = rePick(t, T0);
+      if(some){ const a = v, r = {}; v = rePick(t, T0, may, a.xh);
+        // a hidden item that would be picked goes first in its list, so the row still says "BiS hidden"
+        Object.keys(v.ranked).forEach(s => { const h = (a.ranked[s] || []).slice(0, PER[s] || 1).filter(e => e && !e.plus && hidden(e.id)), ids = new Set(h.map(e => String(e.id)));
+          r[s] = h.length ? h.concat(v.ranked[s].filter(e => !ids.has(String(e.id)))) : v.ranked[s]; });
+        v = Object.assign({}, v, {ranked: r}); } }
+    m.set(key, v); }
   return v;
 }
-function rePick(t, target){
+/* a weapon setup with stat weights of its own (Enhancement's one-hander + shield, Fury's two-hander; Survival's two-hander) has points on its own
+   scale: what one is worth in points of the leading scale (setups[].u, 1 for every other spec; user 2026-12-28) */
+const setupUnit = (T, two) => { const s = (planOf(T).setups || []).find(x => (x.key === 'twohand') === two); return s && +s.u > 0 ? +s.u : 1; };
+// may(e): can it be picked (all when left out); xh: hit the set gets that no item shows, measured on the set with nothing hidden.
+// Without a target only the hit of the set as listed: {hs, xh}
+function rePick(t, target, may, xh){
   const H = t.hit, w = +H.w, wo = +H.wo || 0, floor = +H.talents || 0, capG = Math.max(0, +H.cap - floor);
   const need = Math.max(0, target - floor), P = 10 * w;
   const hs = h => { const s1 = Math.min(h, capG); return s1 * w + Math.max(0, h - s1) * wo; };   // what an item's hit adds to its own points
   const val = h => w * Math.min(h, need) - P * Math.max(0, need - h);                                // what the whole set's hit is worth now
   const ok = e => e && !e.plus && e.st != null && +e.st > 0;
+  if(!may) may = () => true;
   const nh = e => +e.st - hs(+e.h || 0), hh = e => +e.h || 0;
-  const L = s => ((t.ranked || {})[s] || []).filter(ok);
+  const L = s => ((t.ranked || {})[s] || []).filter(e => ok(e) && may(e));
   const W = ['twohand', 'mainhand', 'offhand'], rest = SLOTS.filter(s => !W.includes(s) && L(s).length);
   // the original picks; pieces of a set it wears 2+ of are kept
   const pick = {}; rest.forEach(s => pick[s] = L(s).slice(0, PER[s] || 1));
@@ -817,7 +836,8 @@ function rePick(t, target){
   const locked = e => e.set && setN[e.set] >= 2;
   const two = L('twohand').slice(0, 40), mh = L('mainhand').slice(0, 25), oh = L('offhand').slice(0, 25);
   const wopts = two.map(e => ({two: e})).concat(...mh.map(m => (oh.length ? oh : [null]).filter(o => !o || String(o.id) !== String(m.id)).map(o => ({m, o}))));
-  const wN = o => o.two ? nh(o.two) : nh(o.m) + (o.o ? nh(o.o) : 0), wH = o => o.two ? hh(o.two) : hh(o.m) + (o.o ? hh(o.o) : 0);
+  const uT = setupUnit(t, true), uP = setupUnit(t, false);
+  const wN = o => o.two ? uT * nh(o.two) : uP * (nh(o.m) + (o.o ? nh(o.o) : 0)), wH = o => o.two ? hh(o.two) : hh(o.m) + (o.o ? hh(o.o) : 0);
   const S0 = t.setups || [], bestKey = S0.length ? S0.reduce((x, y) => y.total > x.total ? y : x).key : (two.length ? 'twohand' : '');
   let wp = wopts.length ? (bestKey === 'twohand' && two.length ? {two: two[0]} : mh.length ? {m: mh[0], o: oh.find(o => String(o.id) !== String(mh[0].id)) || null} : {two: two[0]}) : null;
   // hit from set bonuses (Grovekeeper ...): the highest step the worn pieces of each set reach
@@ -833,7 +853,9 @@ function rePick(t, target){
   let N = rest.reduce((a, s) => a + pick[s].reduce((x, e) => x + nh(e), 0), 0) + (wp ? wN(wp) : 0);
   let Hs = rest.reduce((a, s) => a + pick[s].reduce((x, e) => x + hh(e), 0), 0) + (wp ? wH(wp) : 0) + HS.reduce((a, st, i) => a + bon(i, cnt[i]), 0);
   // hit the original set gets that the items' own numbers do not show (spell penetration counted as hit ...): kept as it is
-  Hs += Math.max(0, (+H.total || 0) - floor - Hs);
+  if(xh == null) xh = Math.max(0, (+H.total || 0) - floor - Hs);
+  Hs += xh;
+  if(target == null) return {hs: floor + Hs, xh};
   for(let pass = 0; pass < 60; pass++){
     let best = null, gain = 1e-6; const cur = N + val(Hs);
     rest.forEach(s => pick[s].forEach((e, i) => { if(locked(e)) return;
@@ -857,15 +879,16 @@ function rePick(t, target){
   // only the setup that now wins is picked again; the other keeps Forever Leveling BiS's order (it is not re-planned)
   if(wp && wp.two && b2) r.twohand = order(t.ranked.twohand, [b2.two], hh(b2.two), nh(b2.two));
   if(wp && !wp.two && bp){ r.mainhand = order(t.ranked.mainhand, [bp.m], hh(bp.m), nh(bp.m)); if(bp.o) r.offhand = order(t.ranked.offhand, [bp.o], hh(bp.o), nh(bp.o)); }
-  const setups = S0.length > 1 ? S0.map(s => Object.assign({}, s, {total: Math.round(10 * (s.key === 'twohand' ? (b2 ? tot(b2) : -1e9) : (bp ? tot(bp) : -1e9))) / 10})) : S0;
-  return Object.assign({}, t, {ranked: r, setups, hit: Object.assign({}, H, {total: Math.round((floor + Hs) * 10) / 10, target})});
+  const setups = S0.length > 1 ? S0.map(s => Object.assign({}, s, {total: Math.round(10 * (s.key === 'twohand' ? (b2 ? tot(b2) : -1e9) : (bp ? tot(bp) : -1e9))) / 10})).filter(s => s.total > -1e8) : S0;   // (a setup with nothing left to wear is no setup)
+  return Object.assign({}, t, {xh, ranked: r, setups, hit: Object.assign({}, H, {total: Math.round((floor + Hs) * 10) / 10, target})});
 }
 function hitTargetHTML(T){
   const h = (T || {}).hit; if(!h || !(+h.w > 0) || !h.cap) return '';
   const on = hitTarget() != null, v = on ? hitTarget() : +h.total || +h.talents || 0, lo = +h.talents || 0, hi = +h.cap;
-  const tip = 'Hit target: how much hit you want. Off = Forever Leveling BiS\u2019s own set. With a target the BiS set is picked again so it reaches that hit if the gear allows it; hit above the target counts nothing. Saved on this device, per spec.';
+  const tip = 'Hit target: how much hit you want. Off = Forever Leveling BiS\u2019s own set. With a target the BiS set is picked again so it reaches that hit if the gear allows it; hit above the target counts nothing. Items you hide are left out, and the rest of the set changes to make up for their hit. Saved on this device, per spec.';
+  const short = on && +h.total < v - 0.05 ? ` <small>(gear reaches ${Math.round(h.total * 10) / 10}%)</small>` : '';
   return `<div class="hitt${on ? ' on' : ''}" title="${esc(tip)}"><span>Hit target</span><input type="range" id="hitT" min="${lo}" max="${hi}" step="0.5" value="${Math.min(hi, Math.max(lo, v))}">` +
-         `<b id="hitTv">${(Math.round(v * 10) / 10) + '%'}${on ? '' : ' <small>(set\u2019s own)</small>'}</b>${on ? '<button class="hitt-x" data-hitoff="1" title="Back to Forever Leveling BiS\u2019s own set">off</button>' : ''}</div>`;
+         `<b id="hitTv">${(Math.round(v * 10) / 10) + '%'}${on ? short : ' <small>(set\u2019s own)</small>'}</b>${on ? '<button class="hitt-x" data-hitoff="1" title="Back to Forever Leveling BiS\u2019s own set">off</button>' : ''}</div>`;
 }
 function picksHTML(){
   const P0 = D.picks; if(!P0) return '';
@@ -949,20 +972,21 @@ function weaponCut(T){
   const two = L('twohand'), mh = L('mainhand'), oh = L('offhand');
   if(!two.length || (!mh.length && !oh.length)) return null;   // only one kind of setup listed: nothing to compare
   // what you have: this list's points, items from another tier's list with their points there
-  const ownOf = (s, l) => l.filter(e => have(e.id) && sc(e) != null).map(e => ({id: String(e.id), st: sc(e)}))
-    .concat(ownedElsewhere(T, s, l).map(x => ({id: String(x.id), st: x.st})));
+  const uT = setupUnit(T, true), uP = setupUnit(T, false), u = s => s === 'twohand' ? uT : uP;   // (one scale for both setups)
+  const ownOf = (s, l) => l.filter(e => have(e.id) && sc(e) != null).map(e => ({id: String(e.id), st: sc(e) * u(s)}))
+    .concat(ownedElsewhere(T, s, l).map(x => ({id: String(x.id), st: x.st * u(s)})));
   const o2 = ownOf('twohand', two), om = ownOf('mainhand', mh), oo = ownOf('offhand', oh);
   let pair = 0, pm = null, po = null;   // a one-hander can be listed for both hands: never the same item twice
   [null, ...om].forEach(a => [null, ...oo].forEach(b => { if(a && b && a.id === b.id) return;
     const v = (a ? a.st : 0) + (b ? b.st : 0); if(v > pair){ pair = v; pm = a; po = b; } }));
   const t2 = o2.reduce((m, x) => x.st > m ? x.st : m, 0), V = Math.max(t2, pair);
   if(!V) return null;
-  const pool = (l, own) => own.concat(l.filter(e => !hidden(e.id) && sc(e) != null).map(e => ({id: String(e.id), st: sc(e)})));
+  const pool = (l, own) => own.concat(l.filter(e => !hidden(e.id) && sc(e) != null).map(e => ({id: String(e.id), st: sc(e) * uP})));
   const am = pool(mh, om), ao = pool(oh, oo), partner = (P, id) => P.reduce((m, x) => x.id !== id && x.st > m ? x.st : m, 0);
-  const f = v => Math.round(v * 10) / 10, by2h = t2 >= pair;
+  const by2h = t2 >= pair, f = v => Math.round(v / (by2h ? uT : uP) * 10) / 10;
   const yours = by2h ? `your two-hander (${f(V)} points)` : `your ${pm && po ? 'main hand + off hand' : pm ? 'main hand' : 'off hand'} (${f(V)} points)`;
   return {
-    no: (slot, e) => { const v = sc(e); if(v == null) return false; const id = String(e.id);
+    no: (slot, e) => { if(sc(e) == null) return false; const v = sc(e) * u(slot); const id = String(e.id);
       return slot === 'twohand' ? v <= V : slot === 'mainhand' ? v + partner(ao, id) <= V : slot === 'offhand' ? v + partner(am, id) <= V : false; },
     why: slot => slot === 'twohand' ? `${yours} ${by2h ? 'is' : 'are'} better`
       : `even with ${(slot === 'mainhand' ? oo : om).length ? 'your' : 'the best'} ${slot === 'mainhand' ? 'off hand' : 'main hand'} it does not beat ${yours}` };
@@ -1232,7 +1256,8 @@ function bisProgress(T){
   const part = slot => slotModel(T, slot).rows.map(r => r.bis).filter(e => e && !e.plus)
     .reduce((a, e) => { const p = pts(slot, e); a.tot += p; a.n++; if(have(e.id)){ a.got += p; a.own++; } return a; }, {tot: 0, got: 0, n: 0, own: 0});
   const add = (a, b) => ({tot: a.tot + b.tot, got: a.got + b.got, n: a.n + b.n, own: a.own + b.own});
-  const two = part('twohand'), pair = add(part('mainhand'), part('offhand'));
+  const by = (a, u) => ({tot: a.tot * u, got: a.got * u, n: a.n, own: a.own});   // (setups on one scale)
+  const two = by(part('twohand'), setupUnit(T, true)), pair = by(add(part('mainhand'), part('offhand')), setupUnit(T, false));
   let s = two.tot >= pair.tot ? two : pair;
   SLOTS.filter(x => !['twohand', 'mainhand', 'offhand'].includes(x)).forEach(x => s = add(s, part(x)));
   return s;
@@ -1276,7 +1301,8 @@ function setupFlag(T, slot){
   const S = planOf(T).setups || []; if(customOn || S.length < 2 || !['twohand', 'weapons'].includes(slot)) return '';
   const me = S.find(s => slot === 'twohand' ? s.key === 'twohand' : s.key !== 'twohand'); if(!me) return '';
   const best = S.reduce((x, y) => y.total > x.total ? y : x);
-  const tip = 'Forever Leveling BiS points of the best whole set with each weapon setup: ' + S.map(s => s.label + ' ' + s.total).join(' \u00b7 ') + '. These weapons alone: ' + me.weapons + ' points.';
+  const tip = 'Forever Leveling BiS points of the best whole set with each weapon setup: ' + S.map(s => s.label + ' ' + s.total).join(' \u00b7 ') + '. These weapons alone: ' + me.weapons + ' points.' +
+    (S.some(s => s.u) ? ' The two totals are put on one scale here (what a point of each setup is worth in Forever Leveling BiS\u2019s simulations); the items keep their own points.' : '');
   return me === best ? `<span class="flag pts best" title="${esc(tip)}">&#9733; best ${me.total}</span>`
                      : `<span class="flag pts" title="${esc(tip)}">${me.total} (${(me.total - best.total).toFixed(1)})</span>`;
 }

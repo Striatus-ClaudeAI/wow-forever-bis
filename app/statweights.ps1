@@ -102,7 +102,7 @@ function Get-StatScore($sv, $SW, [string]$slot, $it = $null, [string]$id = '') {
 # Specs the addon does not split out (Protection Warrior Threat / Survivability) keep the weights above.
 $FlbSpec = @{ 'balance-druid' = 'DRUID.balance'; 'feral-cat-druid' = 'DRUID.feral'; 'feral-bear-off-druid' = 'DRUID.bear'; 'feral-bear-def-druid' = 'DRUID.bear'
     'restoration-druid' = 'DRUID.restoration'; 'beast-mastery-hunter' = 'HUNTER.beastmastery'; 'marksmanship-hunter' = 'HUNTER.marksmanship'
-    'survival-weave-hunter' = 'HUNTER.survival'; 'survival-melee-hunter' = 'HUNTER.survivalmelee'; 'arcane-mage' = 'MAGE.arcane'; 'fire-mage' = 'MAGE.fire'
+    'survival-weave-hunter' = 'HUNTER.survivalweave'; 'survival-melee-hunter' = 'HUNTER.survivalmelee'; 'arcane-mage' = 'MAGE.arcane'; 'fire-mage' = 'MAGE.fire'
     'frost-mage' = 'MAGE.frost'; 'holy-paladin' = 'PALADIN.holy'; 'protection-paladin' = 'PALADIN.protection'; 'retribution-paladin' = 'PALADIN.retribution'
     'discipline-priest' = 'PRIEST.discipline'; 'holy-priest' = 'PRIEST.holy'; 'shadow-priest' = 'PRIEST.shadow'; 'assassination-rogue' = 'ROGUE.assassination'
     'combat-rogue' = 'ROGUE.combat'; 'subtlety-rogue' = 'ROGUE.subtlety'; 'elemental-shaman' = 'SHAMAN.elemental'; 'enhancement-shaman' = 'SHAMAN.enhancement'
@@ -143,8 +143,8 @@ function Get-FlbWeights([string]$key) {
 function Get-FlbHitValue([double]$rest, [double]$h, $SW) {
     $w = $SW.flb; $c1 = $SW.caps[0]; $c2 = $(if ($SW.caps.Count -gt 1) { $SW.caps[1] } else { [double]::MaxValue })
     $over = $(if ($w.ContainsKey('hitPctOver')) { $w.hitPctOver } else { 0.0 })
-    $a = [Math]::Max(0, [Math]::Min($rest + $h, $c1) - $rest)                                   # below the first cap
-    $b = [Math]::Max(0, [Math]::Min($rest + $h, $c2) - [Math]::Max($rest, $c1))                 # between the caps
+    $a = [Math]::Max(0.0, [Math]::Min($rest + $h, $c1) - $rest)                                   # below the first cap
+    $b = [Math]::Max(0.0, [Math]::Min($rest + $h, $c2) - [Math]::Max($rest, $c1))                 # between the caps
     return $a * [double]$w.hitPct + $b * $over
 }
 function Get-FlbVecScore($vec, $w) { $t = 0.0; foreach ($k in @($vec.Keys)) { if ($w.ContainsKey($k)) { $t += [double]$vec[$k] * $w[$k] } }; $t }

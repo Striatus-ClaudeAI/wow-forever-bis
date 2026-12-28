@@ -120,7 +120,7 @@ function SrcStruct($s) {
 }
 # ---- the whole-set totals per weapon setup ("Two-hander 552.6", "One-hander + off hand 567.9") and the hit
 function SetupsOf($S) {
-    $parts = foreach ($x in @($S)) { if ($x) { '{k=' + (Q $x.key) + ',l=' + (Q $x.label) + ',t=' + (Num $x.total) + ',w=' + (Num $x.weapons) + '}' } }
+    $parts = foreach ($x in @($S)) { if ($x) { '{k=' + (Q $x.key) + ',l=' + (Q $x.label) + ',t=' + (Num $x.total) + ',w=' + (Num $x.weapons) + $(if ($x.u) { ',u=' + ([double]$x.u).ToString('0.######', $inv) }) + '}' } }
     return '{' + ($parts -join ',') + '}'
 }
 function HitOf($h) { $s = '{t=' + (Num $h.total) + ',c=' + (Num $h.cap); if ($null -ne $h.talents) { $s += ',tl=' + (Num $h.talents) }

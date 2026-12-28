@@ -24,10 +24,17 @@ $FlbClassId = @{ WARRIOR = 1; PALADIN = 2; HUNTER = 3; ROGUE = 4; PRIEST = 5; SH
 $FlbSpecSetups = @{
     'WARRIOR.arms' = @('twohand'); 'WARRIOR.fury' = @('dualwield', 'twohand'); 'WARRIOR.protection' = @('shield')
     'PALADIN.holy' = @('held', 'twohand'); 'PALADIN.protection' = @('shield'); 'PALADIN.retribution' = @('twohand')
-    'HUNTER.beastmastery' = @('twohand', 'dualwield'); 'HUNTER.marksmanship' = @('twohand', 'dualwield'); 'HUNTER.survival' = @('twohand', 'dualwield'); 'HUNTER.survivalmelee' = @('twohand', 'dualwield')
+    'HUNTER.beastmastery' = @('twohand', 'dualwield'); 'HUNTER.marksmanship' = @('twohand', 'dualwield'); 'HUNTER.survival' = @('twohand', 'dualwield'); 'HUNTER.survivalmelee' = @('twohand', 'dualwield'); 'HUNTER.survivalweave' = @('twohand')
     'ROGUE.assassination' = @('dualwield'); 'ROGUE.combat' = @('dualwield'); 'ROGUE.subtlety' = @('dualwield')
     'SHAMAN.elemental' = @('held', 'twohand'); 'SHAMAN.enhancement' = @('twohand', 'shield'); 'SHAMAN.restoration' = @('held', 'twohand')
 }
+# a build (Player.lua ns.Builds: a way of playing a spec, with weights of its own): what is not measured for it is its spec's
+# (Melee Weave, the site's Survival (Weaving): until 2026-12-28 the site gave it the ranged Survival's weights)
+$FlbParent = @{ 'HUNTER.survivalweave' = 'survival' }
+# what a point of a setup is worth where the addon's simulations, not its points, say which setup leads (Scoring.lua SIXTY_FIRST):
+# Survival (Melee) does 1004 dps dual wielding and 882 with a two-hander, while the two-hander's set has more points (3132.6 to
+# 2870.4 in Phase I): 882 / 1004 x 2870.4 / 3132.6
+$FlbSimUnit = @{ 'HUNTER.survivalmelee@twohand' = 0.805 }
 $FlbSetupLabel = @{ twohand = 'Two-hander'; dualwield = 'Dual wield'; shield = 'One-hander + shield'; held = 'One-hander + off hand' }
 $FlbOneHand = @(15, 7, 4, 13, 0); $FlbTwoHand = @(8, 5, 1, 6, 10)
 $FlbRepSide = @{ 2798 = 2; 2799 = 1; 509 = 1; 510 = 2; 729 = 2; 730 = 1; 889 = 2; 890 = 1 }
@@ -202,7 +209,12 @@ function Get-FlbContext([string]$cls, [string]$spec, [string]$setup) {
     if ($kinds.Count) { $ek = @($Flb.expCaps.$cls.$ck | Where-Object { $_ }); if (-not $ek.Count) { $ek = @($Flb.expCaps.$cls.$spec | Where-Object { $_ }) }
         if ($ek.Count) { $te = $Flb.talentExp.$cls."$spec@$setup"; if ($null -eq $te) { $te = $Flb.talentExp.$cls.$spec }
             $exp = @{ caps = [double[]]@($ek | ForEach-Object { [double]$Flb.capValues.$_ }); below = [double]$w['expPct']; over = [double]$w['expPctOver']; floor = [double]$te } } }
-    return @{ exp = $exp; expPrice = 0.0; w = $w; pct = $pct; kinds = $kinds; caps = [double[]]$caps; floors = [double[]]$floors; below = [double]$w['hitPct']; pen = $pen
+    # a setup with weights of its own (Enhancement's one-hander + shield, Fury's two-hander) has points on a scale of its own:
+    # unit = what one is worth in points of the spec's default setup. Totals of two setups are only compared through it
+    # (user 2026-12-28: raw totals put Enhancement on a shield and Fury on a two-hander, the other way round than the addon)
+    $unit = 1.0; if ($ck -ne $spec) { $sc0 = [double]$Flb.scale.$cls.$spec; $sc1 = [double]$Flb.scale.$cls.$ck; if ($sc0 -gt 0 -and $sc1 -gt 0) { $unit = $sc1 / $sc0 } }
+    if ($FlbSimUnit["$fk@$setup"]) { $unit = $FlbSimUnit["$fk@$setup"] }
+    return @{ unit = $unit; exp = $exp; expPrice = 0.0; w = $w; pct = $pct; kinds = $kinds; caps = [double[]]$caps; floors = [double[]]$floors; below = [double]$w['hitPct']; pen = $pen
               over = $(if ($dropped) { 0.0 } else { [double]$w['hitPctOver'] }); cls = $cls; spec = $spec; setup = $setup }
 }
 function Get-FlbW($X, [string]$k) { if ($X.pct.ContainsKey($k)) { return $X.pct[$k] }; return [double]$X.w[$k] }
@@ -263,7 +275,7 @@ function Get-FlbEnchKind([string]$gk, $it) {
     return ''
 }
 function Get-FlbEnchSpecial([string]$stat, [double]$v, $X, [string]$gk, [string]$kind, $it) {
-    $w = $X.w; $role = $FlbRole["$($X.cls).$($X.spec)"]; if (-not $role) { $role = 'melee' }
+    $w = $X.w; $role = $FlbRole["$($X.cls).$($X.spec)"]; if (-not $role) { $role = $FlbRole["$($X.cls).$($FlbParent["$($X.cls).$($X.spec)"])"] }; if (-not $role) { $role = 'melee' }
     switch ($stat) {
         'wpndmg' { if ($X.cls -eq 'DRUID' -and $X.spec -in 'feral', 'bear') { return 0.0 }
             $ww = $(if ($gk -eq 'relic') { [double]$w['rangedDps'] } elseif ($gk -eq 'offhand') { $(if ($w.ContainsKey('ohDps')) { [double]$w['ohDps'] } else { 0.5 * [double]$w['dps'] }) } else { [double]$w['dps'] })
@@ -276,7 +288,9 @@ function Get-FlbEnchSpecial([string]$stat, [double]$v, $X, [string]$gk, [string]
     $spells = $role -in 'caster', 'healer'
     if (($stat -eq 'atkSpeedPct' -and $spells) -or ($stat -eq 'meleeSpeedPct' -and ($spells -or $role -eq 'ranged'))) { return 0.0 }
     $share = 1.0; $ap = [double]$w['atkpwr']; $rap = [double]$w['rgdatkpwr']
-    if ($stat -eq 'meleeSpeedPct' -and $X.cls -eq 'HUNTER' -and $ap -gt 0) { $share = [Math]::Max(0, $ap - $rap) / $ap }
+    if ($stat -eq 'meleeSpeedPct' -and $X.cls -eq 'HUNTER' -and $ap -gt 0) { $share = [Math]::Max(0.0, $ap - $rap) / $ap }
+    # swings alone, for a spec whose casts take a big part of its haste weight (Enchants.lua SWING_SHARE: Enhancement 0.52)
+    if ($stat -in 'meleeSpeedPct', 'atkSpeedPct') { $sw = $FlbE.swingShare.($X.cls); if ($sw -and $null -ne $sw.($X.spec)) { $share *= [double]$sw.($X.spec) } }
     return $v * [double]$w['hastePct'] * $share
 }
 function Get-FlbEnchStats($stats, $X, [string]$gk, [string]$kind, $it) {
@@ -290,15 +304,20 @@ function Get-FlbEnchStats($stats, $X, [string]$gk, [string]$kind, $it) {
 function Get-FlbSpecRow($byClass, $X) {
     if (-not $byClass) { return $null }
     if ($X.setup) { $own = $byClass."$($X.spec):$($X.setup)"; if ($null -ne $own) { return $own } }
-    return $byClass.($X.spec)
+    if ($null -ne $byClass.($X.spec)) { return $byClass.($X.spec) }
+    $up = $FlbParent["$($X.cls).$($X.spec)"]; if (-not $up) { return $null }
+    if ($X.setup) { $own = $byClass."${up}:$($X.setup)"; if ($null -ne $own) { return $own } }
+    return $byClass.$up
 }
 function Get-FlbEnchEffect([string]$effect, $X, [string]$gk, [string]$kind, $it) {
     $t = $FlbE.effects.$effect; if (-not $t) { return $null }
+    if (@($FlbE.slay) -contains [int]$effect) { return 0.0 }   # (a slaying enchant: nothing with no enemy picked)
     if ($t.all) { return Get-FlbEnchStats $t.all $X $gk $kind $it }
     $row = Get-FlbSpecRow $t.($X.cls) $X; if (-not $row) { return 0.0 }
     if ($gk -eq 'offhand' -and $row.offHand) { $row = $row.offHand }
     $v = Get-FlbEnchStats $row $X $gk $kind $it
-    if ($t.cap) { $o = Get-FlbEnchEffect "$($t.cap.effect)" $X $gk $kind $it; if ($null -ne $o) { $v = [Math]::Min($v, $o * [double]$t.cap.share) } }
+    # held under another enchant's value (Recovery at 90% of Crusader), but only where the spec has one: a bear has no Crusader
+    if ($t.cap) { $ct = $FlbE.effects."$($t.cap.effect)"; $o = $(if ($ct -and (Get-FlbSpecRow $ct.($X.cls) $X)) { Get-FlbEnchEffect "$($t.cap.effect)" $X $gk $kind $it }); if ($null -ne $o) { $v = [Math]::Min($v, $o * [double]$t.cap.share) } }
     return $v
 }
 function Get-FlbEnchLevel($e) { if ($e.skill) { return [Math]::Ceiling($e.skill / 5) }; if ($e.reqLevel) { return [int]$e.reqLevel }; return [Math]::Max(0, [int]$e.itemLevel - 10) }
@@ -368,7 +387,7 @@ function Get-FlbBestSuffix($it, $X, [double]$dps, [double]$off) {
 function Get-FlbParts($it, [string]$id, $X) {
     $capped = $X.caps.Length -gt 0; $st = 0.0
     foreach ($p in $it.stats.PSObject.Properties) {
-        if ($capped -and ($p.Name -in 'hitPct', 'rhitPct' -or ($X.pen -and $p.Name -eq 'splpen') -or ($X.exp -and $p.Name -eq 'expPct'))) { continue }   # (priced against caps: below)
+        if ($capped -and ($p.Name -in 'hitPct', 'rhitPct' -or ($X.exp -and $p.Name -eq 'expPct'))) { continue }   # (priced against caps: below; penetration that counts as hit keeps its own weight too, its bonus damage: v1.22.1)
         $st += [double]$p.Value * (Get-FlbW $X $p.Name)
     }
     $ef = $FlbI.effects.$id; if ($ef) { $ef = Get-FlbSpecRow $ef.($X.cls) $X }
@@ -432,7 +451,7 @@ function Get-FlbSetVal($set, [int]$count, $X) {
     if ($by) { foreach ($p in $by.PSObject.Properties) { $k = [int]$p.Name; if ($k -le $count -and $k -gt $at) { $at = $k; $v = $p.Value } } }
     $sc = 0.0; $hit = 0.0; $exp = 0.0
     if ($v) { foreach ($p in $v.PSObject.Properties) {
-        if ($capped -and $X.pen -and $p.Name -eq 'splpen') { $hit += [double]$p.Value * $X.pen; continue }
+        if ($capped -and $X.pen -and $p.Name -eq 'splpen') { $hit += [double]$p.Value * $X.pen }   # (and its own weight below: v1.22.1)
         if ($capped -and $p.Name -in 'hitPct', 'rhitPct') { if ($p.Name -eq 'hitPct') { $hit += [double]$p.Value }; continue }
         if ($X.exp -and $p.Name -eq 'expPct') { $exp += [double]$p.Value; continue }
         $sc += [double]$p.Value * (Get-FlbW $X $p.Name) } }
@@ -656,7 +675,7 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
     $cls, $spec = $FlbSpec[$specKey] -split '\.'; $fk = "$cls.$spec"
     $cid = $FlbClassId[$cls]; $side = $(if ($fac -eq 'Alliance') { 1 } else { 2 })
     $setups = $(if ($FlbSpecSetups[$fk]) { $FlbSpecSetups[$fk] } else { @('twohand', 'held') })
-    $dagger = @{ 'ROGUE.assassination' = 'both'; 'ROGUE.subtlety' = 'main' }[$fk]
+    $dagger = @{ 'ROGUE.assassination' = 'both' }[$fk]   # (Subtlety at 60: any main hand, a dagger is weighed - v1.22.1 SPEC_RANGES)
     # the items this spec and faction can have
     $usable = [Collections.ArrayList]@()
     foreach ($p in $FlbI.items.PSObject.Properties) { $it = $p.Value
@@ -727,7 +746,7 @@ function Get-FlbRanking([string]$specKey, [string]$fac, [int]$keep = 10, [switch
 # then the rest by points (only items that plan may use: no honor gear without PvP, no raid loot outside Phase I)
 $FlbPlanOk = @{ plan = 'pre'; planPvp = 'prePvp'; planRaid = 'raid'; planRaidPvp = '' }
 function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
-    $bestP = @($plans | Sort-Object @{ e = { $_.$which.total }; Descending = $true })[0]
+    $bestP = @($plans | Sort-Object @{ e = { $_.$which.total * $_.X.unit }; Descending = $true })[0]
     $out = [ordered]@{}; $okKey = $FlbPlanOk[$which]
     $list = { param($cands, $picks, [int]$n, $X, [double]$planPen)
         $ps = @($picks); $ids = @($ps | ForEach-Object { $_.id })
@@ -758,8 +777,9 @@ function Get-FlbOutput($plans, $mk, [int]$keep, [string]$which) {
             $out['mainhand'] = & $addE (& $list $p.main $(if ($wp.Count) { @($wp[0]) } else { @() }) 1 $p.X (Get-FlbPlanPen $p.$which $p.X)) $p.X 'mainhand'
             if ($p.off.Count) { $out['offhand'] = & $addE (& $list $p.off $(if ($wp.Count -gt 1) { @($wp[1]) } else { @() }) 1 $p.X (Get-FlbPlanPen $p.$which $p.X)) $p.X 'offhand' }
         }
-        $sOut += [ordered]@{ key = $p.key; label = $FlbSetupLabel[$p.key]; total = [Math]::Round($p.$which.total, 1)
+        $sOut += [ordered]@{ key = $p.key; label = $FlbSetupLabel[$p.key]; total = [Math]::Round($p.$which.total * $p.X.unit, 1)
                              weapons = [Math]::Round((@($wp | ForEach-Object { $_.score }) | Measure-Object -Sum).Sum, 1) }
+        if ($p.X.unit -ne 1) { $sOut[-1].u = [Math]::Round($p.X.unit, 4) }   # (its items' points x u = points of the default setup)
     }
     $X = $bestP.X
     $hit = $(if ($X.caps.Length) { [ordered]@{ total = [Math]::Round($X.floors[0] + $bestP.$which.hit, 1); talents = $X.floors[0]; cap = $X.caps[0]; w = [Math]::Round($X.below, 2); wo = [Math]::Round($X.over, 2) } } else { $null })
