@@ -1,2 +1,2 @@
-held v1.22.1
-  - the site's picks differ from the addon's own: 424 runs, 40 with differences
+held v1.23.0
+  - the addon has new files the site does not know: AuctionButton.lua
