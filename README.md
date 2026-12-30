@@ -6,7 +6,7 @@ The lists are the ranking of the **Forever Leveling BiS** addon by Thunder (used
 ## In-game addon (WowForeverBiS)
 
 The site's lists in World of Warcraft, in `addon/WowForeverBiS/` (download: `addon/WowForeverBiS-<version>.zip`,
-e.g. `WowForeverBiS-1.02.zip`, the "Download addon" button on the site).
+e.g. `WowForeverBiS-1.23.1.0.zip`, the "Download addon" button on the site).
 
 - **Install:** extract the zip into `World of Warcraft\_forever_\Interface\AddOns` (you get a
   `WowForeverBiS` folder), restart the game.
@@ -49,9 +49,11 @@ e.g. `WowForeverBiS-1.02.zip`, the "Download addon" button on the site).
 
 ### Versions and the code format
 
-- **Version:** one number, the same on the site (*In-game addon* box) and in the addon (its window, `## Version`
-  in the `.toc`): "Version: 1.NN". `app\build-addon.ps1` raises it by one on each release run where any
-  of the addon's files changed (its code or its lists); `addon/version.json` keeps it, `Version.lua` and `data/addon-version.js`
+- **Version:** the same on the site (*In-game addon* box) and in the addon (its window, `## Version` in the `.toc`):
+  "Version: 1.23.1.0" = the Forever Leveling BiS version the lists come from (1.23.1, from `app/flb-items.json`) + our own
+  number. That one starts at 0 for each new Forever Leveling BiS version, and `app\build-addon.ps1` raises it by one on
+  each release run where any of the addon's files changed (its code or its lists). (Up to December 2026 it was 1.02 to 1.18.)
+  `addon/version.json` keeps it, `Version.lua` and `data/addon-version.js`
   carry it. The lists' date and rank version are still in `Data.lua` and `/wfbis version`. The code format is
   `fmt` (`CODE_FMT` in `app/index.html`, `ns.FMT` in `Core.lua`; now 1).
 - **Format:** base64 of compact JSON, the same envelope both ways: `{fmt, from: "addon"|"site", data, rv}`.
