@@ -277,9 +277,11 @@ function Get-FlbEnchKind([string]$gk, $it) {
 function Get-FlbEnchSpecial([string]$stat, [double]$v, $X, [string]$gk, [string]$kind, $it) {
     $w = $X.w; $role = $FlbRole["$($X.cls).$($X.spec)"]; if (-not $role) { $role = $FlbRole["$($X.cls).$($FlbParent["$($X.cls).$($X.spec)"])"] }; if (-not $role) { $role = 'melee' }
     switch ($stat) {
-        'wpndmg' { if ($X.cls -eq 'DRUID' -and $X.spec -in 'feral', 'bear') { return 0.0 }
+        'wpndmg' {
             $ww = $(if ($gk -eq 'relic') { [double]$w['rangedDps'] } elseif ($gk -eq 'offhand') { $(if ($w.ContainsKey('ohDps')) { [double]$w['ohDps'] } else { 0.5 * [double]$w['dps'] }) } else { [double]$w['dps'] })
             $sp = [double]$it.speed
+            # in Cat and Bear Form each paw swing gets it, at the paw's own speed (v1.23.1; before that it counted nothing)
+            if ($gk -in 'mainhand', 'twohand' -and $FlbFormSpeed["$($X.cls).$($X.spec)"]) { $sp = [double]$FlbFormSpeed["$($X.cls).$($X.spec)"] }
             if (-not ($sp -gt 0)) { $sp = $(if ($gk -eq 'relic') { $(if ($w.rangedSpeedRef) { $w.rangedSpeedRef } else { 2.8 }) } elseif ($gk -eq 'offhand') { $(if ($w.ohSpeedRef) { $w.ohSpeedRef } else { 2.4 }) } elseif ($w.speedRef) { $w.speedRef } elseif ($kind -eq 'twohand') { 3.3 } else { 2.4 }) }
             return $v * $ww / $sp }
         'rcritPct' { if ($role -eq 'ranged') { return $v * [double]$X.pct.critPct }; return 0.0 }
