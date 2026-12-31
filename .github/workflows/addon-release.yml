@@ -1,0 +1,81 @@
+# Releases the in-game addon with the lists that are on the site: builds it (app/build-addon.ps1), checks it
+# (app/addon-check.ps1: its own code run outside the game, every list the same as the site's) and publishes it.
+# flb-update.yml calls it once a new Forever Leveling BiS version is on the site (user 2026-12-31: "Yes, automatically"), so
+# it releases once per Forever Leveling BiS version. Our own changes in between (.1, .2, ...) are still released by hand:
+# app/build-addon.ps1 on the PC, or this from the Actions tab with "own" ticked and "dry_run" not.
+name: Addon release
+
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only build and check it, publish nothing'
+        type: boolean
+        default: true
+      own:
+        description: 'Release our own changes too (same Forever Leveling BiS version, next last number)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main     # (the lists this run has just published, not the commit it started from)
+      - id: new
+        name: Is there anything to release?
+        shell: bash
+        env:
+          DRY: ${{ inputs.dry_run }}
+          OWN: ${{ inputs.own }}
+        run: |
+          lists=$(head -c 300 app/flb-items.json | grep -o 'Forever Leveling BiS v[0-9.]*' | grep -o '[0-9.]*$')
+          addon=$(grep -o '"flb": *"[0-9.]*"' addon/version.json | grep -o '[0-9][0-9.]*')
+          echo "lists: Forever Leveling BiS $lists, addon: $addon"
+          if [ "$lists" != "$addon" ] || [ "$OWN" = true ] || [ "$DRY" = true ]; then go=true; else go=false; echo 'Already released.'; fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+      - name: Build Lua 5.1 for the check   # (its own build, not the cache the other job's checks can write to)
+        if: steps.new.outputs.go == 'true'
+        shell: bash
+        run: bash app/build-lua.sh
+      - name: Build and check the addon
+        if: steps.new.outputs.go == 'true'
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File app/build-addon.ps1
+          if ($LASTEXITCODE) { throw 'the addon could not be built' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File app/addon-check.ps1
+          if ($LASTEXITCODE) { throw 'the addon did not pass its check: nothing is released' }
+      - name: Publish it
+        if: steps.new.outputs.go == 'true'
+        shell: bash
+        env:
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          ver=$(grep -o '"version": *"[0-9.]*"' addon/version.json | grep -o '[0-9][0-9.]*'); flb=${ver%.*}
+          [[ "$ver" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "unexpected version $ver"; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config core.autocrlf input
+          git add addon data/addon-version.js
+          git status --short
+          if git diff --cached --quiet; then echo 'Nothing changed.'; exit 0; fi
+          if [ "$DRY" = true ]; then echo "Dry run: addon $ver is fine, not published."; exit 0; fi
+          git commit -q -m "In-game addon $ver: Forever Leveling BiS v$flb (online, every check passed)"
+          git pull -q --rebase; git push -q
+          want=$(git cat-file blob "HEAD:addon/WowForeverBiS-$ver.zip" | sha1sum)
+          url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
+          for i in $(seq 1 40); do
+            if curl -s -m 20 "$url/data/addon-version.js?$RANDOM" | grep -q "\"$ver\"" && [ "$(curl -s -m 60 "$url/addon/WowForeverBiS-$ver.zip?$RANDOM" | sha1sum)" = "$want" ]; then echo "Addon $ver is live."; exit 0; fi
+            sleep 15
+          done
+          echo "Addon $ver is published but not on the live site after 10 minutes: look at the Pages build."; exit 1

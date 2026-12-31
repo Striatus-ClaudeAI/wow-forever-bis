@@ -1,6 +1,7 @@
 # Every 3 hours: is there a new Forever Leveling BiS version online? Then rebuild and check the lists from it and publish
 # them - no PC needed. A version that fails a check is held: the published lists stay, app/flb-held.txt says why, and the run
 # fails (GitHub mails the owner). After a fix, run this by hand with "force" ticked.
+# Once the lists of a new version are out, the in-game addon is released with them (addon-release.yml).
 name: Forever Leveling BiS update
 
 on:
@@ -26,6 +27,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       go: ${{ steps.v.outputs.go }}
+      addon: ${{ steps.v.outputs.addon }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,6 +47,10 @@ jobs:
           elif [ "$new" = "$have" ] || [ "$newest" = "$have" ] || [ "$held" = "held $new" ]; then go=false
           else go=true; fi
           echo "go=$go" >> "$GITHUB_OUTPUT"; echo "go=$go"
+          # the lists got a new version but the addon did not follow yet (published by hand, or its release failed): release it now
+          addon=v$(grep -o '"flb": *"[0-9.]*"' addon/version.json | grep -o '[0-9][0-9.]*')
+          [ "$addon" = "$have" ] && behind=false || behind=true
+          echo "addon=$behind" >> "$GITHUB_OUTPUT"; echo "addon $addon, behind=$behind"
 
   # runs the addon's own code for the check, so it gets no write access to the repository
   build:
@@ -64,13 +70,7 @@ jobs:
       - name: Build Lua 5.1 (the game's version) from lua.org's source
         if: steps.lua.outputs.cache-hit != 'true'
         shell: bash
-        run: |
-          curl -fsSL --retry 3 -o lua.tar.gz https://www.lua.org/ftp/lua-5.1.5.tar.gz
-          echo "2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333  lua.tar.gz" | sha256sum -c -
-          tar xzf lua.tar.gz; mkdir -p tools/lua51
-          cd lua-5.1.5/src; rm luac.c print.c
-          gcc -O2 -static -o ../../tools/lua51/lua5.1.exe *.c -lm
-          cd ../..; rm -rf lua-5.1.5 lua.tar.gz; tools/lua51/lua5.1.exe -v
+        run: bash app/build-lua.sh
       - name: Download the newest version
         shell: powershell
         env:
@@ -103,6 +103,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    outputs:
+      done: ${{ steps.pub.outputs.done }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -110,6 +112,7 @@ jobs:
           name: lists
           path: ${{ runner.temp }}/out
       - name: Publish the checked lists, or note why they are held
+        id: pub
         run: |
           out="$RUNNER_TEMP/out"; res=$(head -n1 "$out/result.txt" | tr -d '\r'); echo "$res"
           git config user.name 'github-actions[bot]'
@@ -129,6 +132,7 @@ jobs:
                 esac
               done
               cd "$GITHUB_WORKSPACE"; git add data app/flb-weights.json app/flb-items.json app/flb-enchants.json; git rm -q --ignore-unmatch app/flb-held.txt
+              echo 'done=true' >> "$GITHUB_OUTPUT"
               git diff --cached --quiet && { echo 'Nothing changed.'; exit 0; }
               git commit -q -m "Forever Leveling BiS $ver imported (online, every check passed: ${n:-0} BiS changes)"
               git pull -q --rebase; git push ;;
@@ -139,3 +143,11 @@ jobs:
               exit 1 ;;
             *) echo 'Tried again at the next run.' ;;
           esac
+
+  # the in-game addon follows: with the lists just published, or on its own when it is a version behind them
+  addon:
+    needs: [look, publish]
+    if: ${{ !cancelled() && (needs.publish.outputs.done == 'true' || (needs.look.outputs.addon == 'true' && needs.look.outputs.go == 'false')) }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/addon-release.yml
