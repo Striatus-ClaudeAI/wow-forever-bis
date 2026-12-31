@@ -594,5 +594,5 @@ if ($libChanged) { Save-Json $LibFile $lib -Pretty }
 foreach ($e in $out.errors) { Say "  ! $e" }
 Write-Text $prevFile ('window.BIS_DATA = ' + ($out | ConvertTo-Json -Depth 14 -Compress) + ';')
 Say 'Saved.'
-# the in-game addon is not rebuilt here: a new addon version is released by hand (app\build-addon.ps1),
+# the in-game addon is not rebuilt here: it is released with every new Forever Leveling BiS version (addon-release.yml) or by hand,
 # so small changes to the lists do not make a new addon each time

@@ -42,9 +42,10 @@ e.g. `WowForeverBiS-1.23.1.0.zip`, the "Download addon" button on the site).
     same lists as the site. It carries no collected items: those come from the game.
 - **Building:** `app\build-addon.ps1` writes `addon\WowForeverBiS\Data.lua` from `data\data.js` and zips the
   folder into `addon\WowForeverBiS-<version>.zip` (older versions' zips are removed; `data\addon-version.js`
-  tells the site the name). **Releases are by hand:** nothing runs it automatically (not `app\fetch.ps1`,
-  not the daily GitHub job), so small changes to the site or its lists do not make a new addon each time.
-  Run it when enough has changed to be worth a new addon; the addon's lists then catch up with the site's.
+  tells the site the name). **Releases:** GitHub releases the addon by itself once a new Forever Leveling BiS version is on the
+  site (`.github/workflows/addon-release.yml`, after `app\addon-check.ps1` has passed). Our own changes in between do
+  not make a new addon each time (not `app\fetch.ps1`, not the daily GitHub job): run it by hand when enough has
+  changed; the addon's lists then catch up with the site's.
   The zip is only rewritten when the addon's files change.
 
 ### Versions and the code format

@@ -4,8 +4,8 @@
 #     where they come from, and the data date),
 #  2. zips the addon folder into addon\WowForeverBiS-<version>.zip, e.g. WowForeverBiS-1.23.1.0.zip (the site's
 #     "Download addon" button; data\addon-version.js names it) and removes the zips of older versions.
-# Run it by hand to release a new addon version (nothing runs it automatically: small changes to the lists
-# do not need a new addon each time). The version is Forever Leveling BiS's own + a number for our changes (see below).
+# GitHub runs it after every new Forever Leveling BiS version (.github/workflows/addon-release.yml); for our own changes
+# run it by hand (small changes to the lists do not need a new addon each time). The version is Forever Leveling BiS's own + a number for our changes (see below).
 # The zip is byte-for-byte the same when the data is the same (fixed file times, fixed order).
 # Keep this file ASCII-only (PowerShell 5.1).
 param([string]$Repo = (Split-Path $PSScriptRoot -Parent), [switch]$Quiet)
