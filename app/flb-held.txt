@@ -1,0 +1,2 @@
+held v1.24.1
+  - the addon has new files the site does not know: Background.lua, Data\Consumables.lua, Consumables.lua, ConsumablesView.lua
