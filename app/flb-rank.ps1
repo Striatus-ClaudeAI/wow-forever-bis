@@ -394,7 +394,9 @@ function Get-FlbParts($it, [string]$id, $X) {
     }
     $ef = $FlbI.effects.$id; if ($ef) { $ef = Get-FlbSpecRow $ef.($X.cls) $X }
     $es = 0.0; if ($ef -and $ef.s) { foreach ($p in $ef.s.PSObject.Properties) { $es += [double]$p.Value * (Get-FlbW $X $p.Name) } }
-    $st += $es
+    # a proc that only fires against one kind of enemy (TargetTimes, a row's `only`, v1.24): nothing with no enemy picked
+    $tg = $FlbI.target.$id; $only = [bool]@(@($tg) | Where-Object { $_ -and $_.o }).Count
+    if (-not $only) { $st += $es }
     # bonuses up only in some area or at a time of day (Scoring.lua AreaScore, import-flb.ps1 `area`): the lists are the generic
     # BiS, no place or time picked (user 2026-12-17), so none counts and the share already in the numbers comes off -
     # `e` of the effect's (when this spec has one), `a` of the item's own stats
@@ -403,19 +405,19 @@ function Get-FlbParts($it, [string]$id, $X) {
     $ar = $FlbI.area.$id
     if ($ar) { foreach ($r in @($ar)) {
         # an effect that counts x times there (AreaTimes, v1.20: "doubled in Snowy areas"): only when that place is picked
-        if ($r.x) { $v = ([double]$r.x - 1) * $es; if ($v -gt 0) { if (-not $px) { $px = @{} }; $px[$r.area] = [double]$px[$r.area] + $v }; continue }
+        if ($r.x) { $v = $(if ($only) { 0.0 } else { ([double]$r.x - 1) * $es }); if ($v -gt 0) { if (-not $px) { $px = @{} }; $px[$r.area] = [double]$px[$r.area] + $v }; continue }
         $share = - [double]$r.a - $(if ($ef) { [double]$r.e } else { 0 })
         $v = 0.0; foreach ($p in $r.s.PSObject.Properties) { $v += [double]$p.Value * (Get-FlbW $X $p.Name) }
         if ($share -ne 0) { $st += $share * $v }
         if ($v -gt 0) { if (-not $px) { $px = @{} }; $px[$r.area] = [double]$px[$r.area] + $v } } }
     # bonuses against one kind of enemy (Scoring.lua TargetScore, TargetTimes): nothing with no enemy picked; picked, a row's
     # stats in full, a proc that hits that type x times its effect x times (also against a race's own type: orc -> humanoid)
-    $tg = $FlbI.target.$id
-    if ($tg) { foreach ($t in @($FlbI.picks.types)) { $v = 0.0; $times = 1.0
+    if ($tg) { foreach ($t in @($FlbI.picks.types)) { $v = 0.0; $times = 1.0; $met = $false
         foreach ($r in @($tg)) { if ($r.type -ne $t -and $FlbI.picks.within.$t -ne $r.type) { continue }
             if ($r.s) { foreach ($p in $r.s.PSObject.Properties) { $v += [double]$p.Value * (Get-FlbW $X $p.Name) } }
+            if ($r.o) { $met = $true }
             if ($r.x) { $times = [Math]::Max($times, [double]$r.x) } }
-        $v += ($times - 1) * $es
+        $v += $(if (-not $only) { $times - 1 } elseif ($met) { $times } else { 0.0 }) * $es
         if ($v -gt 0) { if (-not $px) { $px = @{} }; $px[$t] = $v } } }
     $dps = 0.0; $off = 0.0
     if ($it.dps) {
@@ -444,8 +446,11 @@ function New-FlbCand([string]$id, $it, $parts, $X, [bool]$offHand) {
     if ($parts.x) { $hs += Get-FlbExpGain $X $X.exp.floor $parts.x }
     return @{ x = $parts.x; id = $id; it = $it; nonhit = $nonhit; h = $parts.h1; score = $nonhit + $hs; set = $FlbSetOf[$id]; sfx = $parts.sfx; rand = [bool]$it.rand; px = $parts.px }
 }
-function Sort-FlbCands($list) { @($list | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
+# (Scoring.lua ByScore: on a tie the most armor first, v1.24 - a raid healer's weights have none, so cloth and mail can score the same)
+function Sort-FlbCands($list) { @($list | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [double]$_.it.stats.armor }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
 
+# the Tier 0 sets (OffClass.lua TIER0: set id -> its class): on another class their bonuses count half (SetScore, v1.24)
+$FlbTier0 = @{ 181 = 'MAGE'; 182 = 'PRIEST'; 183 = 'WARLOCK'; 184 = 'ROGUE'; 185 = 'DRUID'; 186 = 'HUNTER'; 187 = 'SHAMAN'; 188 = 'PALADIN'; 189 = 'WARRIOR' }
 # a set's bonuses at $count pieces (SetScore): points, hit and expertise (those two apart where they have caps)
 function Get-FlbSetVal($set, [int]$count, $X) {
     $capped = $X.caps.Length -gt 0
@@ -457,6 +462,7 @@ function Get-FlbSetVal($set, [int]$count, $X) {
         if ($capped -and $p.Name -in 'hitPct', 'rhitPct') { if ($p.Name -eq 'hitPct') { $hit += [double]$p.Value }; continue }
         if ($X.exp -and $p.Name -eq 'expPct') { $exp += [double]$p.Value; continue }
         $sc += [double]$p.Value * (Get-FlbW $X $p.Name) } }
+    $own = $FlbTier0[[int]$set.id]; if ($own -and $own -ne $X.cls) { $sc *= 0.5; $hit *= 0.5; $exp *= 0.5 }
     return @($sc, $hit, $exp)
 }
 # WholeSet.lua SearchHit: the best whole set for one weapon setup, hit priced against its caps. $groups: ordered key -> @{ n; cands } or @{ hands; main; off }
@@ -501,9 +507,9 @@ function Get-FlbPlanHit($groups, $X) {
         foreach ($c in $cands) { $k = "$(& $tenths $c.h):$(& $tidx $c):$([int]$c.it.limit)"; if (-not $by[$k]) { $by[$k] = [Collections.ArrayList]@() }; [void]$by[$k].Add($c) }
         $out = @()
         foreach ($l in $by.Values) { $kept = 0; $lim = @{}
-            foreach ($c in @($l | Sort-Object @{ e = { $_.nonhit }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } })) { if ($kept -ge $keep) { break }
+            foreach ($c in @($l | Sort-Object @{ e = { $_.nonhit }; Descending = $true }, @{ e = { [double]$_.it.stats.armor }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } })) { if ($kept -ge $keep) { break }
                 if ($c.it.limit -and $lim[[string]$c.it.limit]) { continue }; if ($c.it.limit) { $lim[[string]$c.it.limit] = 1 }; $out += $c; $kept++ } }
-        @($out | Sort-Object @{ e = { $_.nonhit }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
+        @($out | Sort-Object @{ e = { $_.nonhit }; Descending = $true }, @{ e = { [double]$_.it.stats.armor }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }
     $same = { param($a, $b, [bool]$isSelf) if ($a.id -ne $b.id) { return -not ($a.it.limit -and $a.it.limit -eq $b.it.limit) }; return $isSelf -and (Test-FlbTwoCopies $a.it) }   # (rings: $isSelf = the same candidate)
     $gKeys = @($groups.Keys); $opts = @()
     # OneOfLimit: the limit categories more than one group has candidates of (crafted Tier 1, "Unique-Equipped: Artisan's Tier (1)"
@@ -555,7 +561,7 @@ function Get-FlbPlanHit($groups, $X) {
     $pick = [FlbSearch]::Run($oN, $oH, $oS, $maxC, $sScore, $sHit, $room, $X.caps, $X.floors, $X.below, $X.over, [ref]$total, $oL, $limMost)
     $out = [ordered]@{}; $gearHit = 0.0; $counts = @{}
     for ($g = 0; $g -lt $gKeys.Count; $g++) { if ($pick[$g] -lt 0) { continue }
-        $ps = @($opts[$g][$pick[$g]].picks); if ($gKeys[$g] -ne 'weapons') { $ps = @($ps | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }; $out[$gKeys[$g]] = $ps
+        $ps = @($opts[$g][$pick[$g]].picks); if ($gKeys[$g] -ne 'weapons') { $ps = @($ps | Sort-Object @{ e = { $_.score }; Descending = $true }, @{ e = { [double]$_.it.stats.armor }; Descending = $true }, @{ e = { [int]$_.it.ilvl }; Descending = $true }, @{ e = { [int]$_.id } }) }; $out[$gKeys[$g]] = $ps
         foreach ($c in $ps) { $gearHit += $c.h; if ($c.set) { $counts[$c.set.name] = 1 + [int]$counts[$c.set.name] } } }
     $setHit = 0.0; foreach ($sn in $counts.Keys) { $s = @($Flb.sets | Where-Object { $_.name -eq $sn })[0]; if ($s) { $setHit += (& $valOf $s $counts[$sn])[1] } }
     return @{ picks = $out; total = $total; hit = $gearHit + $setHit; sets = $counts }

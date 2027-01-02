@@ -1,6 +1,6 @@
 {
     "version":  1,
-    "updated":  "2026-12-31",
+    "updated":  "2027-01-02",
     "zones":  {
                   "45":  {
                              "name":  "Arathi Highlands",
@@ -9422,7 +9422,23 @@
                                           ],
                                 "checked":  "2026-12-31",
                                 "short":  "TST"
-                            }
+                            },
+                 "1851":  {
+                              "name":  "The Husk",
+                              "zoneId":  28,
+                              "zone":  "Western Plaguelands",
+                              "instance":  "Western Plaguelands",
+                              "type":  "zone",
+                              "status":  "verified",
+                              "evidence":  {
+                                               "wowhead":  "Western Plaguelands (Zone)",
+                                               "wiki":  ""
+                                           },
+                              "notes":  [
+
+                                        ],
+                              "checked":  "2027-01-02"
+                          }
              },
     "quests":  {
                    "7484":  {
@@ -22894,7 +22910,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "11904":  {
@@ -23268,7 +23284,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.23.1",
+                                "flbCk":  "v1.24.2",
                                 "svVer":  3
                             },
                   "14112":  {
@@ -24315,9 +24331,10 @@
                                                     "npcId":  10812,
                                                     "npc":  "Grand Crusader Dathrohan",
                                                     "chance":  17.7,
-                                                    "whChance":  null,
+                                                    "whChance":  18.01,
                                                     "by":  [
-                                                               "icyveins"
+                                                               "icyveins",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -26460,9 +26477,10 @@
                                                     "npcId":  10812,
                                                     "npc":  "Grand Crusader Dathrohan",
                                                     "chance":  17.79,
-                                                    "whChance":  null,
+                                                    "whChance":  18.45,
                                                     "by":  [
-                                                               "icyveins"
+                                                               "icyveins",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -34717,9 +34735,10 @@
                                                     "npcId":  11261,
                                                     "npc":  "Doctor Theolen Krastinov",
                                                     "chance":  17.93,
-                                                    "whChance":  null,
+                                                    "whChance":  17.96,
                                                     "by":  [
-                                                               "icyveins"
+                                                               "icyveins",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -37095,10 +37114,11 @@
                                                     "npcId":  8929,
                                                     "npc":  "Princess Moira Bronzebeard",
                                                     "chance":  20,
-                                                    "whChance":  null,
+                                                    "whChance":  22.05,
                                                     "by":  [
                                                                "icyveins",
-                                                               "guide"
+                                                               "guide",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -41861,7 +41881,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.23.1",
+                                "flbCk":  "v1.24.2",
                                 "svVer":  3
                             },
                   "18499":  {
@@ -43618,7 +43638,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.23.1",
+                                "flbCk":  "v1.24.2",
                                 "svVer":  3
                             },
                   "11932":  {
@@ -51886,9 +51906,10 @@
                                                     "npcId":  10901,
                                                     "npc":  "Lorekeeper Polkelt",
                                                     "chance":  17.75,
-                                                    "whChance":  null,
+                                                    "whChance":  18.47,
                                                     "by":  [
-                                                               "icyveins"
+                                                               "icyveins",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -52590,9 +52611,10 @@
                                                     "npcId":  10812,
                                                     "npc":  "Grand Crusader Dathrohan",
                                                     "chance":  18.3,
-                                                    "whChance":  null,
+                                                    "whChance":  17.69,
                                                     "by":  [
-                                                               "icyveins"
+                                                               "icyveins",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -53254,10 +53276,11 @@
                                                     "npcId":  8929,
                                                     "npc":  "Princess Moira Bronzebeard",
                                                     "chance":  26.44,
-                                                    "whChance":  null,
+                                                    "whChance":  22.33,
                                                     "by":  [
                                                                "icyveins",
-                                                               "guide"
+                                                               "guide",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -54030,10 +54053,11 @@
                                                     "npcId":  10440,
                                                     "npc":  "Baron Rivendare",
                                                     "chance":  13.6,
-                                                    "whChance":  null,
+                                                    "whChance":  14.26,
                                                     "by":  [
                                                                "icyveins",
-                                                               "guide"
+                                                               "guide",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -55785,10 +55809,11 @@
                                                     "npcId":  10812,
                                                     "npc":  "Grand Crusader Dathrohan",
                                                     "chance":  17.06,
-                                                    "whChance":  null,
+                                                    "whChance":  17.22,
                                                     "by":  [
                                                                "icyveins",
-                                                               "guide"
+                                                               "guide",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -56145,10 +56170,11 @@
                                                     "npcId":  10812,
                                                     "npc":  "Grand Crusader Dathrohan",
                                                     "chance":  19.08,
-                                                    "whChance":  null,
+                                                    "whChance":  18.39,
                                                     "by":  [
                                                                "icyveins",
-                                                               "guide"
+                                                               "guide",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -60484,7 +60510,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.23.1",
+                                "flbCk":  "v1.24.2",
                                 "svVer":  3
                             },
                   "22334":  {
@@ -62719,10 +62745,11 @@
                                                     "npcId":  10812,
                                                     "npc":  "Grand Crusader Dathrohan",
                                                     "chance":  18.53,
-                                                    "whChance":  null,
+                                                    "whChance":  17.65,
                                                     "by":  [
                                                                "icyveins",
-                                                               "guide"
+                                                               "guide",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -69777,7 +69804,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.23.1",
+                                "flbCk":  "v1.24.2",
                                 "svVer":  3
                             },
                   "280060":  {
@@ -72596,10 +72623,11 @@
                                                     "npcId":  8929,
                                                     "npc":  "Princess Moira Bronzebeard",
                                                     "chance":  21.02,
-                                                    "whChance":  null,
+                                                    "whChance":  21.65,
                                                     "by":  [
                                                                "icyveins",
-                                                               "guide"
+                                                               "guide",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -92532,7 +92560,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.23.1",
+                                "flbCk":  "v1.24.2",
                                 "svVer":  3
                             },
                   "274417":  {
@@ -96523,9 +96551,10 @@
                                                     "npcId":  10812,
                                                     "npc":  "Grand Crusader Dathrohan",
                                                     "chance":  17.79,
-                                                    "whChance":  null,
+                                                    "whChance":  18.23,
                                                     "by":  [
-                                                               "icyveins"
+                                                               "icyveins",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -96549,7 +96578,7 @@
                                 "reps":  [
 
                                          ],
-                                "flbCk":  "v1.23.1",
+                                "flbCk":  "v1.24.2",
                                 "svVer":  3
                             },
                   "15051":  {
@@ -98950,7 +98979,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "14629":  {
@@ -99523,7 +99552,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "287029":  {
@@ -101140,7 +101169,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "18695":  {
@@ -105339,7 +105368,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "10033":  {
@@ -106360,7 +106389,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "10021":  {
@@ -107486,7 +107515,7 @@
                                "reps":  [
 
                                         ],
-                               "flbCk":  "v1.23.1",
+                               "flbCk":  "v1.24.2",
                                "svVer":  3
                            },
                   "7553":  {
@@ -108678,7 +108707,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "252539":  {
@@ -115637,7 +115666,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "1315":  {
@@ -116505,7 +116534,7 @@
                                "reps":  [
 
                                         ],
-                               "flbCk":  "v1.23.1",
+                               "flbCk":  "v1.24.2",
                                "svVer":  3
                            },
                   "270119":  {
@@ -116954,9 +116983,10 @@
                                                     "npcId":  10812,
                                                     "npc":  "Grand Crusader Dathrohan",
                                                     "chance":  17.38,
-                                                    "whChance":  null,
+                                                    "whChance":  17.78,
                                                     "by":  [
-                                                               "icyveins"
+                                                               "icyveins",
+                                                               "wowhead"
                                                            ]
                                                 }
                                             ],
@@ -126382,7 +126412,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "279853":  {
@@ -157959,7 +157989,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "18205":  {
@@ -162576,7 +162606,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "17068":  {
@@ -163660,7 +163690,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "278414":  {
@@ -164115,7 +164145,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "278254":  {
@@ -164520,7 +164550,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "278209":  {
@@ -164576,7 +164606,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "278658":  {
@@ -167725,7 +167755,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "20710":  {
@@ -168348,7 +168378,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "15965":  {
@@ -170050,7 +170080,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "278918":  {
@@ -170213,7 +170243,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "279268":  {
@@ -174365,7 +174395,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "280961":  {
@@ -174558,8 +174588,8 @@
                                  "sources":  [
                                                  {
                                                      "type":  "drop",
-                                                     "npcId":  250082,
-                                                     "npc":  "Elder Sendariel",
+                                                     "npcId":  250083,
+                                                     "npc":  "Council of Thorns",
                                                      "chance":  null,
                                                      "by":  [
                                                                 "flb"
@@ -174569,7 +174599,7 @@
                                  "checks":  [
                                                 {
                                                     "s":  "info",
-                                                    "t":  "Source from Forever Leveling BiS: dropped by Elder Sendariel"
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Council of Thorns"
                                                 }
                                             ],
                                  "status":  "partial",
@@ -179117,9 +179147,10 @@
                                                      "npcId":  250081,
                                                      "npc":  "Vaelorian",
                                                      "chance":  3.12,
-                                                     "whChance":  null,
+                                                     "whChance":  2.49,
                                                      "by":  [
-                                                                "icyveins"
+                                                                "icyveins",
+                                                                "wowhead"
                                                             ]
                                                  }
                                              ],
@@ -179885,9 +179916,10 @@
                                                      "npcId":  249787,
                                                      "npc":  "Anara Chillwind",
                                                      "chance":  3.12,
-                                                     "whChance":  null,
+                                                     "whChance":  6.28,
                                                      "by":  [
-                                                                "icyveins"
+                                                                "icyveins",
+                                                                "wowhead"
                                                             ]
                                                  }
                                              ],
@@ -180130,7 +180162,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "278495":  {
@@ -180615,7 +180647,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "278321":  {
@@ -180781,7 +180813,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "280956":  {
@@ -181707,8 +181739,10 @@
                                                      "npc":  "Umbrinoth",
                                                      "chance":  null,
                                                      "by":  [
-                                                                "flb"
-                                                            ]
+                                                                "flb",
+                                                                "wowhead"
+                                                            ],
+                                                     "whChance":  12.5
                                                  }
                                              ],
                                  "checks":  [
@@ -181821,8 +181855,10 @@
                                                      "npc":  "Darlissa",
                                                      "chance":  null,
                                                      "by":  [
-                                                                "flb"
-                                                            ]
+                                                                "flb",
+                                                                "wowhead"
+                                                            ],
+                                                     "whChance":  11.14
                                                  }
                                              ],
                                  "checks":  [
@@ -181988,7 +182024,7 @@
                                                  {
                                                      "type":  "drop",
                                                      "npcId":  250083,
-                                                     "npc":  "Lady Starsong",
+                                                     "npc":  "Council of Thorns",
                                                      "chance":  null,
                                                      "by":  [
                                                                 "flb"
@@ -182002,7 +182038,7 @@
                                                 },
                                                 {
                                                     "s":  "info",
-                                                    "t":  "Source from Forever Leveling BiS: dropped by Lady Starsong"
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Council of Thorns"
                                                 }
                                             ],
                                  "status":  "corrected",
@@ -183326,7 +183362,7 @@
                                  "status":  "warning",
                                  "checked":  "2026-12-17",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "setCk":  1,
                                  "sv":  {
                                             "Armor":  107,
@@ -184985,8 +185021,10 @@
                                                      "npc":  "Umbrinoth",
                                                      "chance":  null,
                                                      "by":  [
-                                                                "flb"
-                                                            ]
+                                                                "flb",
+                                                                "wowhead"
+                                                            ],
+                                                     "whChance":  7.69
                                                  }
                                              ],
                                  "checks":  [
@@ -185395,8 +185433,10 @@
                                                      "npc":  "Darlissa",
                                                      "chance":  null,
                                                      "by":  [
-                                                                "flb"
-                                                            ]
+                                                                "flb",
+                                                                "wowhead"
+                                                            ],
+                                                     "whChance":  12.35
                                                  }
                                              ],
                                  "checks":  [
@@ -185513,8 +185553,8 @@
                                  "sources":  [
                                                  {
                                                      "type":  "drop",
-                                                     "npcId":  250085,
-                                                     "npc":  "Mave Whisperwind",
+                                                     "npcId":  250083,
+                                                     "npc":  "Council of Thorns",
                                                      "chance":  null,
                                                      "by":  [
                                                                 "flb"
@@ -185528,7 +185568,7 @@
                                                 },
                                                 {
                                                     "s":  "info",
-                                                    "t":  "Source from Forever Leveling BiS: dropped by Mave Whisperwind"
+                                                    "t":  "Source from Forever Leveling BiS: dropped by Council of Thorns"
                                                 }
                                             ],
                                  "status":  "corrected",
@@ -186070,7 +186110,7 @@
                                 "status":  "corrected",
                                 "checked":  "2026-12-18",
                                 "bind":  "BoP",
-                                "flbCk":  "v1.23.1",
+                                "flbCk":  "v1.24.2",
                                 "setCk":  1,
                                 "sv":  {
 
@@ -186160,8 +186200,10 @@
                                                      "npc":  "Umbrinoth",
                                                      "chance":  null,
                                                      "by":  [
-                                                                "flb"
-                                                            ]
+                                                                "flb",
+                                                                "wowhead"
+                                                            ],
+                                                     "whChance":  10
                                                  }
                                              ],
                                  "checks":  [
@@ -186583,7 +186625,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-21",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "setCk":  1,
                                  "sv":  {
 
@@ -186639,7 +186681,7 @@
                                  "lootedFrom":  [
                                                     "Dreambound Cache"
                                                 ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "setCk":  1,
                                  "set":  241,
                                  "sv":  {
@@ -186690,7 +186732,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-21",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "setCk":  1,
                                  "sv":  {
 
@@ -186817,7 +186859,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "278986":  {
@@ -187073,8 +187115,10 @@
                                                      "npc":  "Umbrinoth",
                                                      "chance":  null,
                                                      "by":  [
-                                                                "flb"
-                                                            ]
+                                                                "flb",
+                                                                "wowhead"
+                                                            ],
+                                                     "whChance":  2.5
                                                  }
                                              ],
                                  "checks":  [
@@ -187217,7 +187261,7 @@
                                  "reps":  [
 
                                           ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "svVer":  3
                              },
                   "284199":  {
@@ -188846,7 +188890,7 @@
                                "status":  "verified",
                                "checked":  "2026-12-26",
                                "bind":  "BoP",
-                               "flbCk":  "v1.23.1",
+                               "flbCk":  "v1.24.2",
                                "setCk":  1,
                                "sv":  {
                                           "Sta":  4,
@@ -188946,7 +188990,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-26",
                                  "bind":  "BoE",
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "setCk":  1,
                                  "sv":  {
                                             "Speed":  2.6,
@@ -188995,7 +189039,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-26",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "setCk":  1,
                                  "sv":  {
                                             "Int":  9
@@ -192165,8 +192209,10 @@
                                                      "npc":  "Umbrinoth",
                                                      "chance":  null,
                                                      "by":  [
-                                                                "flb"
-                                                            ]
+                                                                "flb",
+                                                                "wowhead"
+                                                            ],
+                                                     "whChance":  5
                                                  }
                                              ],
                                  "checks":  [
@@ -192446,7 +192492,7 @@
                                  "status":  "verified",
                                  "checked":  "2026-12-26",
                                  "bind":  "BoP",
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "setCk":  1,
                                  "sv":  {
                                             "Speed":  2.5,
@@ -192501,7 +192547,7 @@
                                  "lootedFrom":  [
                                                     "Cache of the Warden"
                                                 ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "setCk":  1,
                                  "sv":  {
                                             "Speed":  2.5,
@@ -195498,8 +195544,10 @@
                                                      "npc":  "Umbrinoth",
                                                      "chance":  null,
                                                      "by":  [
-                                                                "flb"
-                                                            ]
+                                                                "flb",
+                                                                "wowhead"
+                                                            ],
+                                                     "whChance":  7.5
                                                  }
                                              ],
                                  "checks":  [
@@ -201665,7 +201713,7 @@
                                  "lootedFrom":  [
                                                     "Cache of the Warden"
                                                 ],
-                                 "flbCk":  "v1.23.1",
+                                 "flbCk":  "v1.24.2",
                                  "setCk":  1,
                                  "sv":  {
                                             "Armor":  76,
@@ -203683,7 +203731,168 @@
 
                                          ],
                                 "svVer":  3
-                            }
+                            },
+                  "284066":  {
+                                 "name":  "Husk of the Husk",
+                                 "q":  2,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_shield_24.jpg",
+                                 "slot":  "Off Hand",
+                                 "armor":  "Shield",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Spirit":  12
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increases healing done by up to 18"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  1851,
+                                                     "npc":  "The Husk",
+                                                     "chance":  7.69,
+                                                     "by":  [
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Only Wowhead lists a drop source (The Husk); Icy Veins has no drop data"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2027-01-02",
+                                 "bind":  "BoE",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  1946,
+                                            "BlockValue":  37,
+                                            "Spi":  12,
+                                            "Healing":  18,
+                                            "SpellDmg":  6
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278972":  {
+                                 "name":  "Hood of Fractured Halls",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_helmet_24.jpg",
+                                 "slot":  "Head",
+                                 "armor":  "Leather",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Strength":  22,
+                                               "Agility":  20,
+                                               "Stamina":  17,
+                                               "Intellect":  11,
+                                               "Hit":  1.7
+                                           },
+                                 "effects":  [
+                                                 "Equip: Improves your chance to hit by 1.7%."
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  15,
+                                                     "by":  [
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Only Wowhead lists a drop source (Umbrinoth); Icy Veins has no drop data"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2027-01-02",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  175,
+                                            "Str":  22,
+                                            "Agi":  20,
+                                            "Sta":  17,
+                                            "Int":  11,
+                                            "Hit":  1.7
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             },
+                  "278974":  {
+                                 "name":  "Dreadbound Sabatons",
+                                 "q":  4,
+                                 "icon":  "https://wow.zamimg.com/images/wow/icons/large/inv_boots_plate_01.jpg",
+                                 "slot":  "Feet",
+                                 "armor":  "Plate",
+                                 "classes":  "",
+                                 "random":  false,
+                                 "req":  "",
+                                 "stats":  {
+                                               "Stamina":  15,
+                                               "Defense":  7,
+                                               "SpellPower":  34
+                                           },
+                                 "effects":  [
+                                                 "Equip: Increased Defense + 7.",
+                                                 "Equip: Increases damage and healing done by magical spells and effects by up to 34"
+                                             ],
+                                 "sources":  [
+                                                 {
+                                                     "type":  "drop",
+                                                     "npcId":  259913,
+                                                     "npc":  "Umbrinoth",
+                                                     "chance":  5,
+                                                     "by":  [
+                                                                "wowhead"
+                                                            ]
+                                                 }
+                                             ],
+                                 "checks":  [
+                                                {
+                                                    "s":  "warn",
+                                                    "t":  "Only Wowhead lists a drop source (Umbrinoth); Icy Veins has no drop data"
+                                                }
+                                            ],
+                                 "status":  "warning",
+                                 "checked":  "2027-01-02",
+                                 "bind":  "BoP",
+                                 "setCk":  1,
+                                 "sv":  {
+                                            "Armor":  559,
+                                            "Sta":  15,
+                                            "Defense":  7,
+                                            "SpellDmg":  34,
+                                            "Healing":  34
+                                        },
+                                 "fx":  [
+
+                                        ],
+                                 "reps":  [
+
+                                          ],
+                                 "svVer":  3
+                             }
               },
     "sets":  {
                  "1667":  {

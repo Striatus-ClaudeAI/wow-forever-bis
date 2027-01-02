@@ -132,7 +132,7 @@ function Get-ItemSlot($lib, $id, [string]$guideSlot) {
 
 # Wowhead stat guard: items Wowhead changed after Forever Leveling BiS's data rank with Wowhead's stats (wowhead-guard.ps1)
 [void](Update-WhStats -Log { param($m) Say $m }); [void](Apply-WhOverrides -Log { param($m) Say $m })
-$lib = Get-Library
+$lib = Get-Library; $hoverNew = Update-HoverDrops $lib
 $prevFile = Join-Path $DataDir 'data.js'
 $prev = $null
 $prevTxt = Read-Text $prevFile
@@ -590,7 +590,7 @@ if ($out.specs.Count -eq 0) {
     Say 'Nothing could be fetched and there is no saved copy yet. Check your internet connection.'
     if ($prevTxt) { exit 0 } else { exit 1 }
 }
-if ($libChanged) { Save-Json $LibFile $lib -Pretty }
+if ($libChanged -or $hoverNew) { Save-Json $LibFile $lib -Pretty }
 foreach ($e in $out.errors) { Say "  ! $e" }
 Write-Text $prevFile ('window.BIS_DATA = ' + ($out | ConvertTo-Json -Depth 14 -Compress) + ';')
 Say 'Saved.'

@@ -49,6 +49,26 @@ function Get-FlbStatPrint($it) {
     return ($p -join ';')
 }
 
+# the boss the tooltips read this run name ("Dropped by: X", "Drop Chance: n%"): item id -> @(boss, chance)
+$WhDrops = @{}
+function Add-WhDrop([string]$id, [string]$json) {
+    $tt = "$(($json | ConvertFrom-Json).tooltip)"; $m = [regex]::Match($tt, 'Dropped by: ([^<]+)'); if (-not $m.Success) { return }
+    $c = [regex]::Match($tt, 'Drop Chance: ([\d.]+)%')
+    $WhDrops[$id] = @([Net.WebUtility]::HtmlDecode($m.Groups[1].Value).Trim(), $(if ($c.Success) { [double]$c.Groups[1].Value } else { $null }))
+}
+# a drop the library has from another source, looked up before Wowhead's hover named a boss, gets Wowhead as a source too once the
+# hover names the same boss: the hover decides (user 2026-12-17), and without it check-data.ps1 holds an update when Forever
+# Leveling BiS says another boss (Astraea's Promise, 2027-01-02). Returns how many
+function Update-HoverDrops($lib) {
+    $n = 0
+    foreach ($k in $WhDrops.Keys) {
+        if (-not $lib.items.Contains($k)) { continue }
+        foreach ($d in @($lib.items[$k].sources | Where-Object { $_ -and $_.type -eq 'drop' -and $_.npc -eq $WhDrops[$k][0] -and @($_.by) -notcontains 'wowhead' })) {
+            $d['by'] = @(@($d.by) + 'wowhead'); $d['whChance'] = $WhDrops[$k][1]; $n++ }
+    }
+    return $n
+}
+
 # reads the tooltips due this run into data/wowhead-stats.json; returns how many were read
 function Update-WhStats([int]$Budget = 600, [scriptblock]$Log = { param($m) Write-Host $m }) {
     if (-not $FlbI) { return 0 }
@@ -70,6 +90,7 @@ function Update-WhStats([int]$Budget = 600, [scriptblock]$Log = { param($m) Writ
         $pg = $pages[$k]; if (-not $pg) { continue }
         try { $nm = ($pg | ConvertFrom-Json).name } catch { continue }
         if ($nm -ne $FlbI.items.$k.name) { continue }                     # not the item (or renamed): leave it to Forever Leveling BiS
+        Add-WhDrop $k $pg
         $s = Convert-WhStats $pg; if ($null -eq $s) { continue }
         $old = $store[$k]; $e = [ordered]@{ ck = $stamp; s = $s; since = 'base'; fh = $null }
         if ($old) {

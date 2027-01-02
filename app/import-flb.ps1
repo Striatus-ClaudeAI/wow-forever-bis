@@ -262,6 +262,7 @@ if (Test-Path $targetFile) {
             $r = [ordered]@{ type = $rm.Groups[1].Value }; $rest = $rm.Groups[2].Value
             $sm = [regex]::Match($rest, 'stats = \{([^}]*)\}'); if ($sm.Success) { $r.s = Read-Stats $sm.Groups[1].Value }
             if ($rest -match 'times = ([\d.]+)') { $r.x = [double]$Matches[1] }
+            if ($rest -match 'only = true') { $r.o = 1 }                    # (its priced effect is there against this type alone, v1.24)
             $rows += $r }
         if ($rows.Count) { $target[$id] = $rows }
     }

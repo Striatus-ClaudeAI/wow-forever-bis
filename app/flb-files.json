@@ -1,7 +1,7 @@
 {
   "about": "Every file of the Forever Leveling BiS addon (its .toc) and what it is to the site. check: loaded by flb-check/run.lua, the addon's own ranking run outside the game (anything that can change a score). ui: windows, tooltips, settings screens - no effect on rankings. skip: libraries and translations. A file the addon lists that is not here holds the hourly update (addon-update.ps1) until someone looks at it and adds it here.",
   "check": [
-    "Core.lua", "Locale.lua", "Player.lua",
+    "Core.lua", "Locale.lua", "Player.lua", "Background.lua",
     "Data\\Tables.lua", "Data\\Items.lua", "Data\\Quests.lua", "Data\\Zones.lua", "Data\\Sets.lua", "Data\\Enchants.lua",
     "Data\\Overrides.lua", "Data\\ItemEffects.lua", "Data\\ModelEffects.lua", "Data\\EnchantEffects.lua", "Data\\TargetEffects.lua",
     "Data\\AreaEffects.lua", "Data\\SetBonuses.lua", "Data\\LevelSetEffects.lua", "Data\\ModelWeights.lua", "Data\\Builds.lua",
@@ -15,7 +15,8 @@
     "QuestPanel.lua", "Settings.lua", "Tooltip.lua", "TooltipEditor.lua", "QuestWindow.lua", "DialogueUI.lua", "API.lua",
     "BagMarks.lua", "CharacterPanel.lua", "WishLists.lua", "WishList.lua", "WishToast.lua", "BlacklistUI.lua", "LockUI.lua",
     "Search.lua", "WhatsNew.lua", "Commands.lua", "Minimap.lua", "Options.lua",
-    "Presets.lua", "Inspect.lua", "InspectPanel.lua", "Help.lua", "SideDock.lua", "BisFor.lua"
+    "Presets.lua", "Inspect.lua", "InspectPanel.lua", "Help.lua", "SideDock.lua", "BisFor.lua",
+    "Data\\Consumables.lua", "Consumables.lua", "ConsumablesView.lua", "Tokens.lua"
   ],
   "skip": [ "Libs\\*", "Locales\\*", "Data\\Names_*" ]
 }
